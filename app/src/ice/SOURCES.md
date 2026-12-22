@@ -25,7 +25,7 @@ A spring is written as stiffness / damping / mass.
 | Part | Source | Taken | Changed |
 |---|---|---|---|
 | Switch | Animate UI Switch | 300 / 25, the knob stretches 19:16 while held | CSS `linear()` instead of Motion |
-| Checkbox | Animate UI Checkbox | The stroke starts after 200 ms and takes 200 ms | A dash for “some of them” |
+| Checkbox | Animate UI Checkbox | The stroke is drawn over the filled box | It starts at once instead of after 200 ms; a dash for “some of them” |
 | Radio | Animate UI Radio Group | 200 / 16 | |
 | Highlight, tabs | Animate UI Highlight, Tabs | 350 / 35 under the pointer, 200 / 25 for the choice | One layer on four springs instead of a shared `layoutId` |
 | Tooltip | Animate UI Tooltip | 300 / 35, one tooltip for the toolbar | Waits 500 ms instead of 700, grows from 0.5 |
@@ -56,3 +56,5 @@ A spring is written as stiffness / damping / mass.
 From Lucide Animated: `mic phone clip smile home link bookmark chart-line trend pie activity gauge server cpu terminal branch package rocket key wifi layers history timer wrench zap sparkles palette language keyboard shield-check folder-open file archive edit card expand sidebar loader`.
 
 Written here: morphing between icons ([flow.js](./flow.js), the idea of Line MD), the table, charts apart from the line, the select with search, the slider with two thumbs, toasts, materials, light behind the pointer, refraction (`feDisplacementMap` with a map drawn once per size), the calm Dock.
+
+Written here after studying how others behave, without their code: the calendar and its period (the date grid of the [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/), React DayPicker), the code field (input-otp), the line between panels (the window splitter of the same Practices), the card on hover (Radix Hover Card), the row of pages.

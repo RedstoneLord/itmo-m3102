@@ -46,6 +46,8 @@ An interface that already exists is moved by [MOVE.md](./MOVE.md): the same prod
 | Things with a picture | `.ice-tiles`; rows with a menu on them: `data-ice-context` and a “More” button |
 | A value over time or by group | `.ice-chart`; one number that matters: `.ice-stat` |
 | More than about eight options | `<select data-ice-search>` |
+| A date or a period | `data-ice-date` around native date inputs; a birthday is a plain date input |
+| A list of hundreds of rows | `data-ice-pages` under it; three levels deep: `.ice-path` over the heading |
 | Up to a few actions or fields | A popover; a task with several fields: a dialog |
 | An error in a field | `aria-invalid` and a reason in `<small>`; an error of the whole action: `toast` with `tone:'error'`; a state that lasts: `.ice-note` |
 
@@ -61,7 +63,7 @@ Layout is yours: grid, gaps, widths. Everything visible comes from tokens, `colo
 | Radix, shadcn, MUI, Bootstrap, Tailwind colors | The parts of the index and tokens |
 | Rebuilding an icon to change it | Changing the attribute, it morphs |
 | CSS keyframes for entering, leaving, reordering | `enter()`, `exit()`, `moveList()` |
-| `alert`, `confirm`, a home-made modal or select | `toast()`, `data-ice-hold`, `openDialog()`, `.ice-field` with `<select>` |
+| `alert`, `confirm`, a home-made modal, select or calendar | `toast()`, `data-ice-hold`, `openDialog()`, `.ice-field` with `<select>`, `data-ice-date` |
 | A chart library for a line, bars or a spark line | `.ice-chart`, `.ice-spark` |
 | Entrance animation on every block | None. At most one `data-ice-reveal` per page |
 

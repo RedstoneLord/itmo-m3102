@@ -27,8 +27,8 @@
 
 /* Draw and erase using the existing Ice icon with a normalised path length. */
 .ice-ui .control.checkbox {
-  transition: background-color calc(var(--ice-unit) * 500) cubic-bezier(.4, 0, .2, 1),
-              border-color calc(var(--ice-unit) * 500) cubic-bezier(.4, 0, .2, 1),
+  transition: background-color calc(var(--ice-unit) * 140) ease-out,
+              border-color calc(var(--ice-unit) * 140) ease-out,
               scale calc(var(--ice-unit) * 160) ease-out;
 }
 .ice-ui .control.checkbox > i { transform: none; transition: none }
@@ -38,14 +38,14 @@
   stroke-dashoffset: var(--ice-check-length);
   opacity: 0;
   transition-property: stroke-dashoffset, opacity;
-  transition-duration: calc(var(--ice-unit) * var(--ice-check-ms, 200));
+  transition-duration: calc(var(--ice-unit) * var(--ice-check-ms, 220));
   transition-timing-function: var(--ice-check-ease, ease-out);
 }
 .ice-ui .control.checkbox path[pathLength="1"] { --ice-check-length: 1 }
 .ice-ui .control.checkbox[aria-checked=true] path {
   stroke-dashoffset: 0;
   opacity: 1;
-  transition-delay: calc(var(--ice-unit) * var(--ice-check-delay, 200));
+  transition-delay: calc(var(--ice-unit) * var(--ice-check-delay, 40));
 }
 
 .ice-ui .control.radio {

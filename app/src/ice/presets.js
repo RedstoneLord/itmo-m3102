@@ -148,7 +148,7 @@ export function mountPopover(trigger, panel, options = {}) {
     }
     panel.hidden = false
     delete panel.dataset.closing
-    if (!spot) trigger.setAttribute('aria-expanded', 'true')
+    if (!spot && !context) trigger.setAttribute('aria-expanded', 'true')
     onOpen?.()
     raise(trigger.closest('dialog'))
     place()
@@ -180,8 +180,17 @@ export function mountPopover(trigger, panel, options = {}) {
     // Arrows work at once, without a mark on the first item.
     if (!options?.focus) { panel.tabIndex = -1; panel.focus({preventScroll:true}) }
   }
+  /** One panel for many elements of a page, a card of a person for example: it opens at the one that asked. */
+  function openFor(target) {
+    if (open && trigger === target) return
+    if (open) close()
+    trigger = target
+    spot = null
+    panel.iceSource = target
+    show()
+  }
   const api = {
-    open:show, close, openAt, toggle:() => open ? close() : show(),
+    open:show, close, openAt, openFor, toggle:() => open ? close() : show(),
     get isOpen() { return open },
     destroy() {
       events.abort()
@@ -420,29 +429,47 @@ export function toast(message, {title = '', tone = 'info', duration = 4000, them
 export function mountTabs(tablist) {
   const tabs = () => /** @type {HTMLElement[]} */ ([...tablist.querySelectorAll(':scope > [role=tab]')])
   const doc = tablist.ownerDocument
-  const panelOf = tab => doc.getElementById(tab.getAttribute('aria-controls'))
+  const panelOf = tab => tab && doc.getElementById(tab.getAttribute('aria-controls'))
+  const chosen = () => tabs().find(tab => tab.getAttribute('aria-selected') === 'true')
   const events = new AbortController()
   tablist.classList.add('ice-tabs')
-  let current = tabs().find(tab => tab.getAttribute('aria-selected') === 'true') ?? tabs()[0]
-  for (const tab of tabs()) {
-    const on = tab === current
-    tab.setAttribute('aria-selected', String(on))
-    tab.tabIndex = on ? 0 : -1
-    const panel = panelOf(tab)
-    if (panel) panel.hidden = !on
+  /** The page may fill the list later or draw it again: the tabs that are there now get their state. */
+  function settle() {
+    const current = chosen() ?? tabs()[0]
+    for (const tab of tabs()) {
+      const on = tab === current
+      if (tab.getAttribute('aria-selected') !== String(on)) tab.setAttribute('aria-selected', String(on))
+      tab.tabIndex = on ? 0 : -1
+      const panel = panelOf(tab)
+      if (panel) panel.hidden = !on
+    }
+    reach(current, 'instant')
+  }
+  /** A long row scrolls inside itself: the chosen tab is never left behind its edge. */
+  function reach(tab, behavior) {
+    if (!tab || tablist.scrollWidth <= tablist.clientWidth) return
+    const left = tab.offsetLeft - 32, right = tab.offsetLeft + tab.offsetWidth + 32
+    if (left < tablist.scrollLeft) tablist.scrollTo({left, behavior})
+    else if (right > tablist.scrollLeft + tablist.clientWidth) tablist.scrollTo({left:right - tablist.clientWidth, behavior})
   }
   const highlight = mountHighlight(tablist, {mode:'value', items:':scope > [role=tab]'})
+  settle()
+  const filled = new MutationObserver(records => {
+    if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node => /** @type {Element} */ (node).matches?.('[role=tab]')))) settle()
+  })
+  filled.observe(tablist, {childList:true})
   function select(tab, focus = false) {
+    const current = chosen()
     if (!tab || tab === current) return
     const list = tabs()
     const forward = list.indexOf(tab) > list.indexOf(current)
     const previous = panelOf(current)
-    current = tab
     for (const item of list) {
       item.setAttribute('aria-selected', String(item === tab))
       item.tabIndex = item === tab ? 0 : -1
     }
-    if (focus) tab.focus()
+    if (focus) tab.focus({preventScroll:true})
+    reach(tab, motionAllowed(tablist) ? 'smooth' : 'instant')
     const next = panelOf(tab)
     if (previous) previous.hidden = true
     if (next) {
@@ -458,14 +485,14 @@ export function mountTabs(tablist) {
   tablist.addEventListener('keydown', event => {
     const list = tabs()
     const step = {ArrowRight:1, ArrowLeft:-1, ArrowDown:1, ArrowUp:-1}[event.key]
-    const index = list.indexOf(current)
+    const index = list.indexOf(chosen())
     if (step) select(list[(index + step + list.length) % list.length], true)
     else if (event.key === 'Home') select(list[0], true)
     else if (event.key === 'End') select(list.at(-1), true)
     else return
     event.preventDefault()
   }, {signal:events.signal})
-  return {select, destroy() { events.abort(); highlight.destroy() }}
+  return {select, destroy() { events.abort(); filled.disconnect(); highlight.destroy() }}
 }
 
 /* ---------------------------------------------------------------- Disclosure */
@@ -591,6 +618,44 @@ export function mountPresets(root) {
     const keys = event.button !== 2 && !event.clientX, box = keys && /** @type {Element} */ (event.target).getBoundingClientRect()
     if (call(event.target, box ? box.left + 12 : event.clientX, box ? box.top + box.height / 2 : event.clientY, keys)) event.preventDefault()
   }, {signal:events.signal})
+  /* A card with details: opens when the pointer rests on its element or the keyboard gets there, stays while the pointer
+     is on either of them. The waits are those of Radix Hover Card. */
+  const wait = {open:600, close:260}
+  let ahead = 0, card = /** @type {ReturnType<typeof mountPopover>|null} */ (null), over = /** @type {Element|null} */ (null)
+  const cardOf = target => {
+    const el = /** @type {HTMLElement|null} */ (target.closest?.('[data-ice-card]')), panel = el && doc.getElementById(el.dataset.iceCard)
+    return el && panel ? {el, panel, menu:/** @type {ReturnType<typeof mountPopover>} */ (contexts.get(panel))} : null
+  }
+  function ask({el, panel, menu}, delay) {
+    clearTimeout(ahead)
+    over = el
+    ahead = doc.defaultView.setTimeout(() => {
+      // A menu or a calendar that is open is what the person works with.
+      if (!el.isConnected || [...openPopovers].some(other => other !== card)) return
+      // The page may fill the card first: it is told whose card is asked for.
+      if (!menu.isOpen || panel.iceSource !== el) panel.dispatchEvent(new CustomEvent('ice-card', {bubbles:true, detail:{source:el}}))
+      card = menu
+      menu.openFor(el)
+    }, delay)
+  }
+  function leave() {
+    clearTimeout(ahead)
+    over = null
+    ahead = doc.defaultView.setTimeout(() => { card?.close(); card = null }, wait.close)
+  }
+  const inCard = target => target.closest?.('.ice-card')
+  root.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return
+    const asked = cardOf(event.target)
+    if (asked) { if (asked.el !== over) ask(asked, card?.isOpen ? 120 : wait.open) }
+    else if (inCard(event.target)) { clearTimeout(ahead); over = inCard(event.target) }
+    else if (over) leave()
+  }, {signal:events.signal, passive:true})
+  root.addEventListener('pointerleave', () => { if (over) leave() }, {signal:events.signal})
+  root.addEventListener('focusin', event => { const asked = cardOf(event.target); if (asked && /** @type {Element} */ (event.target).matches(':focus-visible')) ask(asked, wait.open) }, {signal:events.signal})
+  root.addEventListener('focusout', event => { if (cardOf(event.target) && !inCard(event.relatedTarget ?? root)) leave() }, {signal:events.signal})
+  root.addEventListener('pointerdown', event => { if (cardOf(event.target)) { clearTimeout(ahead); over = null } }, {signal:events.signal, passive:true})
+  events.signal.addEventListener('abort', () => clearTimeout(ahead))
   /** Mount what is new, release what has left the page. Safe to call again after rendering. */
   function scan() {
     for (const [el, handle] of mounted) if (!root.contains(el)) {
@@ -605,6 +670,12 @@ export function mountPresets(root) {
     for (const area of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-ice-context]'))) {
       const panel = doc.getElementById(area.dataset.iceContext)
       if (panel && !contexts.has(panel) && ![...mounted.keys()].some(el => el.getAttribute('aria-controls') === panel.id)) contexts.set(panel, mountPopover(area, panel, {context:true}))
+    }
+    for (const el of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-ice-card]'))) {
+      const panel = doc.getElementById(el.dataset.iceCard)
+      if (!panel || contexts.has(panel)) continue
+      panel.classList.add('ice-card')
+      contexts.set(panel, mountPopover(el, panel, {context:true, placement:/** @type {any} */ (panel.dataset.icePlacement) || 'bottom-start', offset:8}))
     }
     add('[role=tablist][data-ice-tabs]', mountTabs)
     add('[data-ice-disclosure]', mountDisclosure)

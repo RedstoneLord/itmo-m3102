@@ -28,6 +28,10 @@ The frame first (side, bar, pane), then the content, then the windows. Change th
 | `<input>` with a wrapper of its own | `.ice-label` and `.ice-field` around the same input |
 | `<input type="checkbox">` | `<button role="switch">` or `role="checkbox"`: the listener takes `ice-change` and `detail.checked`, the value is in `aria-checked` |
 | A custom select or autocomplete | `<select>` in `.ice-field`, `data-ice-search` when it is long |
+| A date picker, react-datepicker, flatpickr | `<input type="date">` in `data-ice-date`, two of them for a period |
+| Breadcrumbs, pagination | `.ice-path`, `data-ice-pages` |
+| Split panes, a resizable sidebar | `.ice-grip` |
+| An OTP or PIN input | `data-ice-code` |
 | `<div class="modal">` | `<dialog class="ice-dialog ice-material">` and `openDialog()` |
 | `alert`, a snackbar | `toast()` |
 | `confirm("Delete?")` | Delete and `toast()` with “Undo”, or `data-ice-hold` when it cannot be undone |

@@ -2,6 +2,28 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.2.0
+
+The parts that admin panels and forms kept asking for, and three things that were in the way.
+
+**New**
+
+- `data-ice-date`: a calendar over one native date input, or a period over two, with quick choices in `data-ice-quick`. `setDate()` fills it from code.
+- `data-ice-code`: a code from a message in cells, one real input under them.
+- `.ice-path`: where the page stands. `data-ice-pages`: pages of a long list.
+- `.ice-split` and `.ice-grip`: a line between two panels that can be pulled, also for the sidebar of `.ice-app`.
+- `data-ice-card`: a card with details when the pointer rests on a name, one card for many names.
+- `.ice-close`: the cross in the corner of a dialog.
+
+**Changed**
+
+- The tick of a checkbox is drawn at once; it waited 200 ms for the background.
+
+**Fixed**
+
+- A `data-ice-tabs` list that is filled after it was mounted threw an error on the first press.
+- The chosen tab of a row that does not fit could stay behind its edge, on a phone most of all.
+
 ## 2.1.0
 
 What the first real page moved to the kit was missing: its heading, sections and states had all become equal.

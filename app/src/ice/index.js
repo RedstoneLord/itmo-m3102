@@ -10,6 +10,10 @@ import { mountLive } from './live.js'
 import { mountData } from './data.js'
 import { mountCharts } from './chart.js'
 import { mountSelect } from './select.js'
+import { mountDate } from './calendar.js'
+import { mountPages } from './pager.js'
+import { mountCode } from './code.js'
+import { mountGrip } from './grip.js'
 import { springEase } from './spring.js'
 import { setSurface, mountRefraction, mountGlare } from './surface.js'
 
@@ -25,6 +29,7 @@ export { busy, mountHold } from './button.js'
 export { setRange, openDialog, mountPalette, moveList } from './parts.js'
 export { tableOf } from './data.js'
 export { setChart } from './chart.js'
+export { setDate } from './calendar.js'
 export { icon, icons, flows, playIcon, restIcon, swapIcon } from './icons.js'
 export { burst, rollTo, togglePanel, easeHeight, mountMagnetic, liveMotion } from './live.js'
 export { springTo, springStop, springEase, follow } from './spring.js'
@@ -203,8 +208,14 @@ export function mountIce(root, options = {}) {
     add('.ice-dock', el => mountDock(el, {tips:true}))
     add('[data-ice-hold]', el => mountHold(el).destroy)
     add('select[data-ice-search]', el => mountSelect(/** @type {any} */ (el)).destroy)
+    add('[data-ice-date]', el => mountDate(el).destroy)
+    add('[data-ice-pages]', el => mountPages(el).destroy)
+    add('input[data-ice-code]', el => mountCode(/** @type {any} */ (el)).destroy)
+    add('.ice-grip', el => mountGrip(el).destroy)
   }
   scan()
+  // The parts above bring icons of their own.
+  icons.scan()
   release.push(() => kinds.forEach(mounted => mounted.forEach(dispose => dispose())))
   if (watch) {
     const observer = new MutationObserver(records => {

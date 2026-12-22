@@ -4,12 +4,18 @@ const all = {
   en: {
     busy:'Working', done:'Done', error:'Failed', hold:'Hold', confirm:' to confirm',
     copying:'Copying', copied:'Copied', notCopied:'Could not copy',
+    chooseDate:'Choose a date', choosePeriod:'Choose a period', today:'Today', thisMonth:'This month', clear:'Clear',
+    previousMonth:'Previous month', nextMonth:'Next month', previousYear:'Previous year', nextYear:'Next year',
+    pages:'Pages', page:'Page', previousPage:'Previous page', nextPage:'Next page',
     ask:'Search or run', find:'Search', nothing:'Nothing found', notices:'Notifications',
     shade:'Saturation and brightness', hue:'Hue', saturation:'Saturation', brightness:'brightness'
   },
   ru: {
     busy:'Выполняется', done:'Готово', error:'Не удалось', hold:'Удерживайте', confirm:', чтобы подтвердить',
     copying:'Копирую', copied:'Скопировано', notCopied:'Не скопировалось',
+    chooseDate:'Выберите дату', choosePeriod:'Выберите период', today:'Сегодня', thisMonth:'Этот месяц', clear:'Очистить',
+    previousMonth:'Предыдущий месяц', nextMonth:'Следующий месяц', previousYear:'Предыдущий год', nextYear:'Следующий год',
+    pages:'Страницы', page:'Страница', previousPage:'Предыдущая страница', nextPage:'Следующая страница',
     ask:'Найти или сделать', find:'Найти', nothing:'Ничего не нашлось', notices:'Уведомления',
     shade:'Насыщенность и яркость', hue:'Цветовой тон', saturation:'Насыщенность', brightness:'яркость'
   }

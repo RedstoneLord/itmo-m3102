@@ -10,13 +10,19 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | React, Vue, Svelte, a router | `mountIce(root, {watch:true})` | [Frameworks](#frameworks) |
 | A page with a sidebar, a header, a side panel | `.ice-app` | [App shell](#app-shell) |
 | The name of a page, a line about it, its actions | `.ice-head` | [Page heading](#page-heading) |
+| Where the page stands: Projects / Website / Settings | `.ice-path` | [Path and pages](#path-and-pages) |
+| Pages of a long list | `data-ice-pages` | [Path and pages](#path-and-pages) |
+| Two panels, the line between them can be pulled | `.ice-split`, `.ice-grip` | [Panels](#panels) |
 | Any button; saving, sending, deleting | `.ice-button`, `.ice-quiet`, `busy()`, `data-ice-hold` | [Buttons](#buttons) |
 | An icon, two icons that turn into each other | `data-ice-icon` | [Icons](#icons) |
 | A hint for an icon button | `data-ice-tip` | [Tooltip](#tooltip) |
 | Actions behind a button, a sort choice, a small form | `data-ice-popover` | [Menu and popover](#menu-and-popover) |
+| Details of a person or a thing when the pointer rests on its name | `data-ice-card` | [Card on hover](#card-on-hover) |
 | Actions on a right click | `data-ice-context` | [Menu and popover](#menu-and-popover) |
 | Text, search, select, textarea, validation | `.ice-field`, `.ice-label` | [Fields](#fields) |
 | A long list to choose from: region, branch, person | `<select data-ice-search>` | [Select with search](#select-with-search) |
+| A date, a period: due date, report from and to | `data-ice-date`, `setDate()` | [Dates](#dates) |
+| A code from a message or an authenticator | `data-ice-code` | [Code](#code) |
 | Files to upload | `.ice-drop` | [File drop](#file-drop) |
 | On/off, one of several, a tick | `role="switch"`, `role="radio"`, `role="checkbox"` | [Switches](#switches) |
 | One of a few colors | `.ice-swatches` | [Switches](#switches) |
@@ -195,6 +201,35 @@ A sidebar and one pane; an optional panel on the right. Below 820 px the sidebar
 - Another face: `--ice-title-font` next to `@font-face` of your own. `--ice-title` is the size, 28px in soft and 24px in strict.
 - Below it, in this order: sections (`data-ice-tabs="line"`), a search and filters (`.ice-tools`), then the list or the table.
 
+## Path and pages
+
+```html
+<nav class="ice-path" aria-label="Path"><ol>
+  <li><a href="/projects">Projects</a></li>
+  <li><a href="/projects/7">Website</a></li>
+  <li aria-current="page"><span>Settings</span></li></ol></nav>
+
+<nav data-ice-pages="24" data-ice-page="4"></nav>
+```
+
+`.ice-path` is markup only: levels above are links, the last one is the page. On a phone the parent stays as the way back. It is for three levels and more; with two a heading is enough.
+
+`data-ice-pages` is how many pages there are, `data-ice-page` the one on the screen. Change either and the row is drawn again. It always has the same number of places, seven or five in a narrow parent, so the arrow stays where it was. A press changes `data-ice-page` and sends `ice-change` with `detail.value`. With `data-ice-href="?page=*"` the numbers are links; `preventDefault()` on `ice-change` keeps the browser on the page.
+
+## Panels
+
+```html
+<div class="ice-split" style="height:240px">
+  <div id="files">Files</div>
+  <div class="ice-grip" role="separator" aria-label="Width of the files" aria-controls="files" aria-valuemin="160" aria-valuemax="420" aria-valuenow="240"></div>
+  <div>Text</div></div>
+```
+
+The line sizes the panel named in `aria-controls`; the rest takes what is left. `aria-valuenow` is the size in pixels, the limits are `aria-valuemin` and `aria-valuemax`. Arrows, Home and End move it, a double press or Enter returns the first size. `ice-change` with `detail.value` comes when the hand lets go: keep the number and write it into `aria-valuenow` next time.
+
+- One above the other: `data-rows` on `.ice-split`, `aria-orientation="horizontal"` on the line.
+- The sidebar of `.ice-app`: put the line right after `.ice-side` with its `id` in `aria-controls`. It is gone on a phone, where the sidebar is a drawer.
+
 ## Buttons
 
 ```html
@@ -295,6 +330,15 @@ One tooltip travels along a toolbar instead of blinking. It also names a button 
 - `data-ice-context="id"` on a row, a tile or a whole list opens that menu at the pointer on a right click, the menu key or a long press (not on iPhone, where the browser does not report it). One menu serves many rows: `detail.source` is the row. Text fields and Shift keep the browser's own menu. The actions must also be reachable another way, for example from a “More” button with `data-ice-popover` and the same `aria-controls`.
 - On the first open the panel moves to the mounted root, so style it by its own class, not through a parent. Listen for `ice-select` on the panel or on the root.
 
+## Card on hover
+
+```html
+<p>Reviewed by <a href="/people/vera" data-ice-card="person" data-id="vera">Vera Orlova</a></p>
+<div id="person" hidden><h3>Vera Orlova</h3><p>Design, since 2024</p></div>
+```
+
+Opens when the pointer rests on the element or the keyboard gets there, stays while the pointer goes into it. One card serves many elements: before it opens it sends `ice-card` with `detail.source`, fill it there. There is no hover on a touch screen, so the card only repeats what the link leads to. For one line of text take `data-ice-tip`, for a press `data-ice-popover`.
+
 ## Fields
 
 ```html
@@ -319,6 +363,35 @@ The border belongs to `.ice-field`, so icons, keys and buttons go inside. For an
 ```
 
 For lists of about eight options and more; a short list is a plain `<select>`. It stays a real one: read `select.value`, listen for `change`, use it in a form, change its options at any time. Only its list is drawn by the kit, with groups, a `data-note` on the right and a search that ignores case and accents. The value of `data-ice-search` is the hint of the search field and may be empty. An `<option value="">` is left out of the results. Works inside dialogs. `multiple` is not supported.
+
+## Dates
+
+```html
+<label class="ice-label"><span>Due</span><span class="ice-field" data-ice-date><i data-ice-icon="calendar"></i>
+  <input type="date" name="due" min="2026-12-01"></span></label>
+<label class="ice-label"><span>Period</span><span class="ice-field" data-ice-date="Any time" data-ice-quick="today 7 30 month"><i data-ice-icon="calendar"></i>
+  <input type="date" name="from"><input type="date" name="to"></span></label>
+<div data-ice-date><input type="date" aria-label="Day of the visit"></div>
+```
+
+One native date input is a date, two are a period. They stay real: `name`, `min`, `max`, `required`, `disabled`, `change` and forms work, a value is `2026-12-24` in any language. Only the text of the field and the calendar are drawn by the kit; months, days and the first day of the week follow `lang`. Without `.ice-field` the calendar stays open in place.
+
+- The value of `data-ice-date` is the text of an empty field; without it the kit has its own.
+- `data-ice-quick` on a period: any of `today`, `month` and numbers of last days. A choice outside `min` and `max` is hidden.
+- `ice-change` on the field: `detail.value`, for a period `detail.from` and `detail.to`; it comes once, when both ends are chosen. An empty text means cleared.
+- From code: `setDate(field, '2026-12-24')`, `setDate(field, ['2026-12-01', '2026-12-24'])`, `setDate(field, '')`. It sends no events.
+- Keys: arrows, Home and End for the week, PageUp and PageDown for the month, with Shift for the year.
+- For a birthday or any date known by heart use a plain `<input type="date">` in `.ice-field`: typing is faster than turning months.
+
+## Code
+
+```html
+<label class="ice-label"><span>Code from the email</span>
+  <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-ice-code data-ice-group="3" name="code">
+  <small>We sent it to nika@example.com</small></label>
+```
+
+One input under a row of cells, so pasting “123-456”, autofill of a phone and screen readers work. `maxlength` is the number of cells, `data-ice-group` puts a gap after every so many. Letters are allowed with `inputmode="text"`. When all cells are full the input sends `ice-change` with `detail.value`: check the code there, no button is needed. A wrong one: `aria-invalid="true"`, the row shakes, the text is selected to be typed over, the first new digit takes the error away.
 
 ## File drop
 
@@ -593,7 +666,7 @@ form.addEventListener('submit', async event => {
 })
 ```
 
-Open with `openDialog(dialog)`. Esc, a press outside, `[data-ice-close]` and `dialog.close()` close it, all with the same motion. Give Cancel `type="button"`: Enter in a field presses the first submit button of the form. Menus, tooltips and toasts work over an open dialog. `.ice-form` lays out a heading, fields and a `<footer>` with the actions; it works outside a dialog too. Variables: `--ice-dialog-fill`, `--ice-scrim`.
+Open with `openDialog(dialog)`. Esc, a press outside, `[data-ice-close]` and `dialog.close()` close it, all with the same motion. Give Cancel `type="button"`: Enter in a field presses the first submit button of the form. Menus, tooltips and toasts work over an open dialog. `.ice-form` lays out a heading, a `<p>` under it that says what the dialog is for, fields and a `<footer>` with the actions; it works outside a dialog too. A cross in the corner is `<button type="button" class="ice-quiet ice-square ice-close" data-ice-close aria-label="Close"><i data-ice-icon="x"></i></button>`, the last thing in the form, so that the focus starts in the first field. Take it when there is no Cancel. Variables: `--ice-dialog-fill`, `--ice-scrim`.
 
 ## Command palette
 
