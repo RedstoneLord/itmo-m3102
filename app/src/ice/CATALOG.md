@@ -9,6 +9,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | The two lines, theme, accent, density | `ice.css`, `auto.js`, `data-ice-*` on `<body>` | [Setup](#setup) |
 | React, Vue, Svelte, a router | `mountIce(root, {watch:true})` | [Frameworks](#frameworks) |
 | A page with a sidebar, a header, a side panel | `.ice-app` | [App shell](#app-shell) |
+| The name of a page, a line about it, its actions | `.ice-head` | [Page heading](#page-heading) |
 | Any button; saving, sending, deleting | `.ice-button`, `.ice-quiet`, `busy()`, `data-ice-hold` | [Buttons](#buttons) |
 | An icon, two icons that turn into each other | `data-ice-icon` | [Icons](#icons) |
 | A hint for an icon button | `data-ice-tip` | [Tooltip](#tooltip) |
@@ -27,6 +28,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | A search and filters over a table or a list | `.ice-tools` | [Table](#table) |
 | Values over time or by group: requests, load, sales | `.ice-chart`, `setChart()` | [Charts](#charts) |
 | One figure with its change and trend | `.ice-stat`, `.ice-spark` | [Figures](#figures) |
+| Sections of a page: orders and returns, open and closed | `data-ice-tabs="line"` | [Tabs](#tabs) |
 | Switching a view in place; one of a few on screen: grid or list, day or week | `data-ice-tabs` | [Tabs](#tabs) |
 | A setting: words on the left, a control on the right; a sheet of them | `.ice-setting`, `.ice-settings` | [Switches](#switches) |
 | Hidden details, FAQ | `data-ice-disclosure` | [Disclosure](#disclosure) |
@@ -38,6 +40,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | Content or an answer is on its way | `.ice-skeleton`, `.ice-shine`, `data-ice-beam` | [Waiting](#waiting) |
 | A number that changes | `data-ice-number`, `countTo()` | [Numbers](#numbers) |
 | A floating strip of tools or choices | `.ice-dock` | [Dock](#dock) |
+| A state or a kind in a row: late, ready, paid | `.ice-tag` with `data-ice-tone` | [Small pieces](#small-pieces) |
 | Tags, counters, avatars, empty state, copy | `.ice-tag`, `.ice-count`, `.ice-avatar`, `.ice-empty`, `data-ice-copy` | [Small pieces](#small-pieces) |
 | Something of yours should appear, leave or move | `enter()`, `exit()`, `springTo()` | [Motion](#motion) |
 | A light/dark button | `data-ice-theme-toggle` | [Setup](#setup) |
@@ -58,10 +61,11 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 
 | Attribute | Values |
 |---|---|
-| `data-ice-style` | `soft` (default): 14 px text, 46 px rows, large radii, accent in controls. `strict`: 13 px, 36 px rows, small radii, accent only on the main action. Tools and dashboards read best in `strict` |
+| `data-ice-style` | `soft` (default): 14 px text, 42 px rows, larger radii, accent in controls. `strict`: 13 px, 36 px rows, small radii, accent only on the main action. Tools and dashboards read best in `strict` |
 | `data-ice-surface` | `solid`, `gloss`, `clear`, `acrylic`, `glass`. Without it: opaque, no material |
 | `data-ice-theme` | `system` (default), `light`, `dark` |
 | `data-ice-accent` | HEX of the brand, or `ink`, the color of the text. Default: `#3366E6`, in strict `ink`. A pale color is deepened where it fills a button |
+| `data-ice-title` | `wide`: the name of a page in Unbounded. Without it: Onest, like the rest. See [Page heading](#page-heading) |
 | `data-ice-light`, `data-ice-dark` | Page color of each theme, default `#FFFFFF` and `#000000` |
 
 A button that switches the theme needs one attribute with `auto.js`:
@@ -176,6 +180,20 @@ A sidebar and one pane; an optional panel on the right. Below 820 px the sidebar
 - `data-ice-side="id"` opens the drawer. Esc, a press outside, a choice in `.ice-nav` or `data-ice-side-close` close it.
 - `togglePanel(aside)` opens and closes `.ice-aside`, pushing the content.
 - Variables: `--ice-side-w` (248px).
+
+## Page heading
+
+```html
+<header class="ice-head">
+  <div><h1>Releases</h1><p>What is being prepared and what people already have.</p></div>
+  <button class="ice-button" data-main><i data-ice-icon="plus"></i>New release</button>
+</header>
+```
+
+- For a page that scrolls as a whole or opens with its name. An app with a sidebar has the name in `.ice-bar`; do not repeat it.
+- `data-ice-title="wide"` on `<body>` or on the header sets the name in Unbounded, a wide face with a character. It suits a site, a launcher, an app for a club or a group; in an admin panel leave it out. The face is for the name of the page only, not for headings inside it.
+- Another face: `--ice-title-font` next to `@font-face` of your own. `--ice-title` is the size, 28px in soft and 24px in strict.
+- Below it, in this order: sections (`data-ice-tabs="line"`), a search and filters (`.ice-tools`), then the list or the table.
 
 ## Buttons
 
@@ -389,7 +407,14 @@ Two thumbs on one line, “from” and “to”:
 </ul>
 ```
 
-`.ice-open` stretches over the row, so the whole line opens it; other buttons in the row need `.ice-above`. `data-lines` draws separators, `data-current` marks the opened row.
+```html
+<ul class="ice-list" data-lines data-sheet data-tall>
+  <li class="ice-row"><button class="ice-open"><span><strong><span class="ice-tag" data-ice-tone="info">Web</span> Search across projects</strong>
+    <small>Dec 19, Vera</small></span></button><span class="ice-tag" data-ice-tone="error">3 days late</span></li>
+</ul>
+```
+
+`.ice-open` stretches over the row, so the whole line opens it; other buttons in the row need `.ice-above`. `data-lines` draws separators, `data-current` marks the opened row. `data-tall` gives two lines, a name and a `<small>`. `data-sheet` puts the list on a sheet, for a list that stands on the page by itself; inside `.ice-pane` it is not needed.
 
 `moveList(container, selector, key, update)` animates any re-render, even a full `innerHTML`: rows that stay travel to their new places, new ones grow in, removed ones shrink away.
 
@@ -524,6 +549,15 @@ setChart(chart, {labels:['Mon', 'Tue'], series:[{name:'Load', values:[42, 58]}],
 <div id="week" role="tabpanel" hidden>48 tasks</div>
 ```
 
+```html
+<div role="tablist" aria-label="Section" data-ice-tabs="line">
+  <button role="tab" aria-selected="true" data-value="open">Open <small>8</small></button>
+  <button role="tab" data-value="closed">Closed <small>1</small></button>
+</div>
+```
+
+Two levels, do not mix them up. `data-ice-tabs="line"`: the sections of a page, once, under its name. Plain `data-ice-tabs`: a switch inside a section, a view, a period, a filter. Two plain ones under each other look equal, and nobody sees which one rules the page. An `<i data-ice-icon>` before the word and a trailing `<small>` with a number work in both.
+
 The panel slides in from the side of travel. `ice-change` carries `detail.value`. Without `aria-controls` it is a segmented choice: act on the event. Icons alone work too, each with `aria-label`.
 
 ## Disclosure
@@ -651,12 +685,15 @@ A floating strip that keeps its size; the highlight and the tooltip glide betwee
 
 ```html
 <span class="ice-tag"><i style="--ice-tint:#35B36B"></i>Running</span> <span class="ice-count">3</span>
+<span class="ice-tag" data-ice-tone="error">3 days late</span> <span class="ice-tag" data-ice-tone="info">Web</span>
 <span class="ice-avatars"><span class="ice-avatar">AK</span><span class="ice-avatar" data-online style="--ice-tint:#6E5FD8">MR</span></span>
 <div class="ice-empty"><strong>Nothing here yet</strong>Create a task or choose another section.</div>
 <button class="ice-button" data-ice-copy="npm test"><i data-ice-icon="copy"></i>Copy</button>
 <button class="ice-button" data-ice-magnetic>Pulls towards the pointer</button>
 <span class="ice-sr">Only for screen readers</span>
 ```
+
+`data-ice-tone` colors the whole tag: `info` (the accent), `success`, `warning`, `error`; `--ice-tint` on it gives any other color, the text stays readable. Take it for what must be noticed in a row, and no dot with it. A plain tag with a dot is for a state that is fine most of the time.
 
 `.ice-avatar` also goes on an `<img>`; `--ice-avatar-size:72px` makes a large one. `data-ice-copy` takes text or `#id` of an element and sends `ice-copy`. `data-ice-ripple` adds a wave to any button; `data-main` has it already. `.ice-magic` lights the edge of a card under the pointer.
 
@@ -690,6 +727,7 @@ transitionTheme(button, () => setTheme(root, {theme:'dark', accent}))   // opens
 | `acrylic` | Strong blur and grain. A safe choice for tools | One blur per layer |
 | `glass` | Nearly transparent, bright edge. Needs color behind it | One blur per layer |
 
+- Material is for what floats over the page: menus, dialogs, a player, a strip of tools. What the page is made of, lists, tables, settings, lies on a sheet: `.ice-list[data-sheet]`, `.ice-table`, `.ice-settings`, or `background: var(--ice-pane-bg)` of your own. A long list on a grey or glass plate is hard to read.
 - A panel of your own: `<div class="ice-material">`. Do not write `backdrop-filter` or a translucent background by hand. `ice-thin` keeps a sample as thin as the Dock.
 - `data-ice-refract` bends the background at the edge like a thick lens. Chromium only, others show plain glass; use it on one or two elements.
 - `--ice-blur` and `--ice-glass`, `--ice-acrylic`, `--ice-clear` tune the materials; text layers have their own, `--ice-blur-text`, `--ice-glass-text`, `--ice-acrylic-text`, `--ice-clear-text`.
@@ -707,8 +745,9 @@ Use these in your own CSS instead of literal colors; they follow the theme, the 
 | `--solid`, `--on` | The fill of an action, made from the accent, and the text on it |
 | `--accent` | The accent as it was given: a tint, a picture. Not under text |
 | `--label`, `--mark` | Accent as text, accent as a thin line or a sign |
-| `--ice-ok`, `--ice-danger-ink` | Success, danger |
+| `--ice-ok`, `--ice-warn`, `--ice-danger-ink` | Success, warning, danger |
 | `--ice-text`, `--ice-small`, `--ice-font` | Text sizes, font |
+| `--ice-title`, `--ice-title-font` | Size and face of the name of a page |
 | `--control`, `--ice-row`, `--ice-bar` | Heights of a control, a row, a bar |
 | `--ice-r`, `--ice-r-pane` | Radius of a control and of a sheet |
 | `--ice-ease-out`, `--ice-release` | Curves |

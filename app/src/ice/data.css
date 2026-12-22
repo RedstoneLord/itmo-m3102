@@ -1,5 +1,5 @@
 /* Progress and tables. data.js moves them, CATALOG.md describes the markup. */
-[data-tone=light] { --ice-ok: #1C8148 } [data-tone=dark] { --ice-ok: #5BD08D }
+[data-tone=light] { --ice-ok: #1C8148; --ice-warn: #9A6200 } [data-tone=dark] { --ice-ok: #5BD08D; --ice-warn: #F0B44C }
 :is(.ice-progress, .ice-ring) { --ice-now: var(--ice-progress, var(--mark, var(--accent))); --ice-rest: color-mix(in srgb, var(--ink) 11%, transparent) }
 [data-ice-style=strict] :is(.ice-progress, .ice-ring) { --ice-now: var(--ice-progress, var(--ink)) }
 /* An answer colours the track as well: the whole figure says it, not a piece of it. */

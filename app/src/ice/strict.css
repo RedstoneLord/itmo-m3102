@@ -63,8 +63,11 @@
 [data-ice-style=strict] .ice-material { border-radius: 12px }
 
 /* Tabs */
-[data-ice-style=strict] .ice-tabs { padding: 2px; gap: 0; border-radius: 8px }
-[data-ice-style=strict] .ice-tabs > [role=tab] { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12.5px; font-weight: 500 }
+[data-ice-style=strict] .ice-tabs:not([data-ice-tabs=line]) { padding: 2px; gap: 0; border-radius: 8px }
+[data-ice-style=strict] .ice-tabs:not([data-ice-tabs=line]) > [role=tab] { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12.5px; font-weight: 500 }
+[data-ice-style=strict] .ice-tabs[data-ice-tabs=line] { gap: 20px }
+[data-ice-style=strict] .ice-tabs[data-ice-tabs=line] > [role=tab] { height: 34px }
+[data-ice-style=strict] .ice-tabs[data-ice-tabs=line] > [role=tab]::before { inset-inline: -10px }
 [data-ice-style=strict] .ice-tabs .ice-highlight { --ice-highlight-radius: 6px }
 
 /* Dock: a compact rail with square keys. dock.js still writes --ice-icon from a 40 px base. */
@@ -79,7 +82,8 @@
 @media (pointer: coarse) {
   [data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --control: 40px }
   [data-ice-style=strict] .ice-popover [role^=menuitem] { min-height: 38px }
-  [data-ice-style=strict] .ice-tabs > [role=tab] { height: 34px }
+  [data-ice-style=strict] .ice-tabs:not([data-ice-tabs=line]) > [role=tab] { height: 34px }
+  [data-ice-style=strict] .ice-tabs[data-ice-tabs=line] > [role=tab] { height: 42px }
   [data-ice-style=strict] .ice-dock { height: 52px }
   [data-ice-style=strict] .ice-dock > :is(button, a) { width: 40px; height: 40px; padding: 9px }
 }

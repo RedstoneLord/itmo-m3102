@@ -2,6 +2,28 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.1.0
+
+What the first real page moved to the kit was missing: its heading, sections and states had all become equal.
+
+**New**
+
+- `.ice-head`: the name of a page, a line about it, actions at the end. `data-ice-title="wide"` sets the name in Unbounded, 82 KB that load only when it is used.
+- `data-ice-tabs="line"`: the sections of a page, underlined. Plain `data-ice-tabs` stays a switch inside a section. A trailing `<small>` is a number in both.
+- `data-ice-tone` on `.ice-tag`: `info`, `success`, `warning`, `error`, or any `--ice-tint`; the text keeps its contrast.
+- `.ice-list`: `data-sheet` puts it on a sheet, `data-tall` gives a second line.
+- `--ice-warn`, a token next to `--ice-ok` and `--ice-danger-ink`.
+
+**Changed**
+
+- A plain `.ice-tag` has a soft fill instead of an outline: an outline in every row flickered.
+- `.ice-list` sets its own text size, so it looks the same outside `.ice-app`.
+
+**Fixed**
+
+- The text of a narrow select went to a second line, now it ends with an ellipsis.
+- An icon in a tab stuck to its word.
+
 ## 2.0.0
 
 The look has grown up: denser, one typeface, real colors on buttons. Markup, events and calls are the same, so most pages only need a look after the update.

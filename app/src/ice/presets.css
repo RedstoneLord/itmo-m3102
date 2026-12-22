@@ -57,7 +57,7 @@
   max-width: 100%; overflow-x: auto; scrollbar-width: none;
 }
 .ice-tabs > [role=tab] {
-  height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: none; flex: none;
+  height: 30px; gap: 7px; padding: 0 12px; border: 0; border-radius: 7px; background: none; flex: none;
   color: var(--faint); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: color .2s ease-out;
 }
 .ice-tabs > [aria-selected=true], .ice-tabs > [role=tab]:hover { color: var(--ink) }
@@ -66,6 +66,18 @@
   --ice-highlight: var(--ice-raised-fill, var(--surface, var(--panel))); --ice-highlight-radius: 10px;
   box-shadow: var(--ice-raised-shadow, 0 0 0 .5px #0000000a, 0 1px 2px #00000012, 0 2px 8px #0000000a);
 }
+
+/* A trailing number. */
+.ice-tabs > [role=tab] > small { font-size: .9em; font-variant-numeric: tabular-nums; color: var(--faint) }
+/* data-ice-tabs="line": the sections of a page, a level above the switches in it. The mark runs along one line. */
+.ice-tabs[data-ice-tabs=line] { display: flex; gap: 24px; padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px var(--line) }
+.ice-tabs[data-ice-tabs=line] > [role=tab] { height: 40px; padding: 0; border-radius: 4px; font-size: var(--ice-text) }
+/* The gap belongs to the tabs around it: no dead zone between two names. */
+.ice-tabs[data-ice-tabs=line] > [role=tab]::before { content: ""; position: absolute; inset: 0 -12px }
+.ice-tabs[data-ice-tabs=line] > .ice-highlight { background: none; box-shadow: none; border-radius: 0; outline: none }
+.ice-tabs[data-ice-tabs=line] > .ice-highlight::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--mark, var(--accent)) }
+@media (forced-colors: active) { .ice-tabs[data-ice-tabs=line] > .ice-highlight::after { background: Highlight } }
+@media (pointer: coarse) { .ice-tabs[data-ice-tabs=line] > [role=tab] { height: 46px } }
 
 /* Toasts */
 .ice-toasts {

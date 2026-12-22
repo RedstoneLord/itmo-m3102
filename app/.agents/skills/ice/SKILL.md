@@ -30,6 +30,10 @@ An interface that already exists is moved by [MOVE.md](./MOVE.md): the same prod
 |---|---|
 | A tool, admin panel, dashboard | `data-ice-style="strict"`, surface `acrylic` or none, the brand's color as the accent or none |
 | A player, launcher, personal app | `soft`; `glass` when there is color or pictures behind the panels |
+| A page that opens with its name | `.ice-head`; `data-ice-title="wide"` when the product has a character of its own, not in an admin panel |
+| Sections of a page | `data-ice-tabs="line"`; a view, a period or a filter inside a section: plain `data-ice-tabs` |
+| A state in every row | `.ice-tag` with `data-ice-tone` |
+| What lies under a list or a table | A sheet: `data-sheet`, `.ice-table`. `.ice-material` only floats |
 | A settings page | `.ice-settings`, one sheet per topic, a heading over each |
 | The main action | One `data-main` per screen and per dialog, the rest plain or `.ice-quiet` |
 | Destructive and cannot be undone | `data-ice-hold`, no confirmation window |
