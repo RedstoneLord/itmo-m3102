@@ -81,8 +81,6 @@ export function startIce() {
   const { body } = document;
   body.classList.add('ice-ui');
   body.dataset.iceStyle = 'soft';
-  // Скорость движения — явно, как это делает mountIce: сборка сжимает 320ms из ice.css в .32s, а набор читает число как миллисекунды
-  body.style.setProperty('--time', '320ms');
   watchLook(body, (look) => {
     const { panel, accent, theme, surface, still } = look;
     applyTokens(body, themeTokens(parseHex(panel ?? (theme === 'dark' ? '#000' : '#fff'))!, parseHex(accent ?? '#3366E6')!));
