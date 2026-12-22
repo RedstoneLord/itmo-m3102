@@ -1,0 +1,91 @@
+/* Лента дней — верх листа: выбранный день приподнят, под числом — его часы с восьми до девяти вечера */
+.days {
+  display: flex;
+  gap: 2px;
+  margin: -6px -10px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.days::-webkit-scrollbar {
+  display: none;
+}
+
+.day {
+  position: relative;
+  flex: 1 0 66px;
+  display: grid;
+  gap: 9px;
+  padding: 10px 10px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: var(--ice-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.pick {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--color-accent) 16%, transparent);
+}
+
+.name {
+  position: relative;
+}
+
+.name b {
+  margin-left: 2px;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.day[aria-selected='true'] {
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .day:hover {
+    color: var(--ink);
+  }
+}
+
+.load {
+  position: relative;
+  height: 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.load i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--type-color);
+  opacity: 0.6;
+}
+
+.day[aria-selected='true'] .load i {
+  opacity: 1;
+}
+
+/* Строки — от края до края листа, как в остальных блоках (Section.module.css): между ними и листом стоит обёртка смены дня */
+.rows :global(.ice-list) {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+
+  margin: 0 -16px -12px;
+  border-top: 1px solid var(--line);
+}

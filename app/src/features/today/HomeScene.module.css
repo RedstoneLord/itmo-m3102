@@ -1,0 +1,324 @@
+/* ice-own-file: сцена главной — картинка этого сайта. Цвета — из двух акцентов палитры; яркость задана числом, чтобы белый текст поверх
+   читался при любом выбранном цвете */
+.scene {
+  --zoom: 1;
+  --land: 420px;
+  --chroma: min(c, 0.15);
+  --sign-scale: 1.08;
+
+  /* дневное небо — акцент, подмешанный к синему: у жёлтого и зелёного оно иначе вышло бы болотным */
+  --blue: color-mix(in oklab, var(--accent-base), oklch(0.62 0.17 258));
+  --sky-top: oklch(from var(--blue) 0.45 min(c, 0.15) h);
+  --sky-mid: oklch(from color-mix(in oklab, var(--blue), var(--accent-base) 40%) 0.54 min(c, 0.14) h);
+  --sky-low: oklch(from var(--accent-base) 0.93 calc(var(--chroma) * 0.3) calc(h - 6));
+  --hill-1: oklch(from var(--accent-base) 0.77 calc(var(--chroma) * 0.6) h);
+  --hill-2: oklch(from var(--accent-base) 0.6 calc(var(--chroma) * 0.9) h);
+  --hill-3: oklch(from var(--accent-base) 0.42 calc(var(--chroma) * 0.98) h);
+  --light: oklch(0.99 0.03 90);
+  --glow: oklch(0.95 0.05 80);
+  --window: transparent;
+  --snow: #fff;
+  --mist: color-mix(in oklab, var(--hill-1), var(--sky-low));
+
+  /* рисунок продолжается под холмами: там снег тает в лист страницы (MELT в sceneStage.ts) */
+  --melt: 96px;
+
+  position: absolute;
+  top: calc(-1 * (var(--page-top) + var(--topbar-height)));
+  bottom: calc(-1 * var(--melt));
+  left: 50%;
+  z-index: -1;
+  /* шире страницы: лишнее обрезает колонка (AppShell.module.css), и картинка идёт от края до края листа при любой ширине */
+  width: 100vw;
+  overflow: hidden;
+  translate: -50%;
+}
+
+.scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Без видеокарты — рисунок: небо переливом, ближний холм вырезан маской, сквозь него видно страницу */
+.scene:not([data-live]) {
+  background: linear-gradient(
+    in oklab,
+    var(--sky-top),
+    var(--sky-mid) calc(100% - var(--melt) - var(--land) * 0.77),
+    var(--sky-low) calc(100% - var(--melt) - var(--land) * 0.46)
+  );
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--melt) - var(--land) + 1px) no-repeat,
+    var(--ridge) center calc(100% - var(--melt)) / calc(3600px * var(--zoom)) var(--land) no-repeat;
+}
+
+.scene[data-live] .land {
+  visibility: hidden;
+}
+
+.scene[data-sky='morning'] {
+  --sky-top: oklch(from var(--accent-base) 0.4 calc(var(--chroma) * 0.8) h);
+  --sky-mid: oklch(from var(--accent-base-2) 0.55 calc(var(--chroma) * 0.8) calc(h - 10));
+  --sky-low: oklch(from var(--accent-base-2) 0.88 calc(var(--chroma) * 0.6) calc(h + 34));
+  --hill-1: oklch(from var(--accent-base-2) 0.75 calc(var(--chroma) * 0.6) calc(h + 6));
+  --hill-2: oklch(from var(--accent-base-2) 0.58 calc(var(--chroma) * 0.7) calc(h - 14));
+  --hill-3: oklch(from var(--accent-base) 0.4 calc(var(--chroma) * 0.8) h);
+  --glow: oklch(0.92 0.09 70);
+  --window: oklch(0.93 0.11 85 / 0.7);
+}
+
+.scene[data-sky='evening'] {
+  --sky-top: oklch(from var(--accent-base) 0.28 calc(var(--chroma) * 0.85) h);
+  --sky-mid: oklch(from var(--accent-base-2) 0.48 calc(var(--chroma) * 0.95) calc(h - 14));
+  --sky-low: oklch(from var(--accent-base-2) 0.8 calc(var(--chroma) * 0.9) calc(h + 34));
+  --hill-1: oklch(from var(--accent-base-2) 0.58 calc(var(--chroma) * 0.85) calc(h - 2));
+  --hill-2: oklch(from var(--accent-base) 0.42 calc(var(--chroma) * 0.9) calc(h + 14));
+  --hill-3: oklch(from var(--accent-base) 0.28 calc(var(--chroma) * 0.8) h);
+  --light: oklch(0.94 0.09 72);
+  --glow: oklch(0.86 0.13 55);
+  --window: oklch(0.93 0.11 85);
+}
+
+.scene[data-sky='night'] {
+  --sky-top: oklch(from var(--accent-base) 0.17 calc(var(--chroma) * 0.5) h);
+  --sky-mid: oklch(from var(--accent-base) 0.3 calc(var(--chroma) * 0.7) h);
+  --sky-low: oklch(from var(--accent-base) 0.5 calc(var(--chroma) * 0.75) h);
+  --hill-1: oklch(from var(--accent-base) 0.4 calc(var(--chroma) * 0.7) h);
+  --hill-2: oklch(from var(--accent-base) 0.31 calc(var(--chroma) * 0.65) h);
+  --hill-3: oklch(from var(--accent-base) 0.23 calc(var(--chroma) * 0.55) h);
+  --light: oklch(0.97 0.015 280);
+  --glow: oklch(from var(--accent-base) 0.72 calc(var(--chroma) * 0.6) h);
+  --window: oklch(0.9 0.12 85);
+}
+
+/* Тёмная тема: тот же час, но тише — экран не слепит */
+:global(:root[data-theme='dark']) .scene:not([data-live])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: oklch(from var(--accent-base) 0.12 0.03 h / 0.3);
+}
+
+:global(:root[data-theme='dark']) .land {
+  filter: brightness(0.76);
+}
+
+.land {
+  position: absolute;
+  bottom: var(--melt);
+  left: 50%;
+  width: calc(3600px * var(--zoom));
+  height: var(--land);
+  translate: -50%;
+}
+
+/* Гряда: сверху — свой цвет, к подножию — дымка. Зимой в нём ещё и снег (--bare — сколько цвета из-под него видно) */
+.land linearGradient {
+  --hill: var(--hill-1);
+  --bare: var(--bare-1, 100%);
+}
+
+.land linearGradient[data-layer='1'] {
+  --hill: var(--hill-2);
+  --bare: var(--bare-2, 100%);
+}
+
+.land linearGradient[data-layer='2'] {
+  --hill: var(--hill-3);
+  --bare: var(--bare-3, 100%);
+}
+
+.land stop {
+  stop-color: color-mix(in oklab, var(--hill) var(--bare), var(--snow));
+}
+
+.land stop:last-child {
+  stop-color: color-mix(in oklab, color-mix(in oklab, var(--hill) var(--bare), var(--snow)) 58%, var(--mist));
+}
+
+/* Кромка ближнего холма: на неё падает свет неба */
+.rim {
+  fill: none;
+  stroke: color-mix(in oklab, var(--light) 26%, transparent);
+  stroke-width: 3;
+}
+
+/* Город в дымке: между цветом неба у горизонта и дальней грядой */
+.city {
+  fill: color-mix(in oklab, var(--hill-1) 92%, var(--hill-2));
+}
+
+.city rect {
+  fill: var(--window);
+}
+
+/* ---------- Светило ---------- */
+.light {
+  position: absolute;
+  top: calc(100% - var(--melt) - var(--land) * (var(--low, 0.6) + var(--up) * var(--rise, 0.5)));
+  left: calc(50% + min(50vw, var(--content-max-width) / 2) * (0.76 + var(--across) * 0.2));
+  width: 84px;
+  height: 84px;
+  margin: -42px;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow: 0 0 60px 10px color-mix(in oklab, var(--glow) 60%, transparent);
+}
+
+.light::before {
+  content: '';
+  position: absolute;
+  inset: -460px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--glow) 56%, transparent),
+    color-mix(in oklab, var(--glow) 16%, transparent) 36%,
+    color-mix(in oklab, var(--glow) 3%, transparent) 64%,
+    transparent
+  );
+}
+
+.scene[data-sky='night'] .light {
+  width: 54px;
+  height: 54px;
+  margin: -27px;
+}
+
+.scene > i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--light);
+  opacity: 0.6;
+}
+
+.scene > i[data-big] {
+  width: 3px;
+  height: 3px;
+  opacity: 0.9;
+}
+
+/* Зерно набора: без него широкие переливы видны полосами */
+.scene:not([data-live])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ice-noise);
+}
+
+/* Зима: холмы под снегом — светлее и холоднее */
+.scene[data-winter] {
+  --bare-1: 62%;
+  --bare-2: 74%;
+  --bare-3: 86%;
+}
+
+.scene[data-winter][data-sky='night'] {
+  --snow: oklch(from var(--accent-base) 0.72 0.05 h);
+}
+
+/* Стекло: листа нет, картинка — во всё окно, и боковая панель лежит на ней */
+@media (min-width: 768px) {
+  :global(:root[data-style='glass']:not([data-sidebar='collapsed'])) .scene {
+    translate: calc(-50% - var(--sidebar-width) / 2);
+  }
+}
+
+/* Рядом со словами тесно: солнце держится ближе к холмам */
+@media (max-width: 1199px) {
+  .scene {
+    --low: 0.55;
+    --rise: 0.24;
+  }
+}
+
+@media (max-width: 767px) {
+  .scene {
+    --zoom: 0.66;
+    --land: 277px;
+    --sign-scale: 0.8;
+  }
+
+  .light {
+    width: 56px;
+    height: 56px;
+    margin: -28px;
+  }
+}
+
+/* ---------- Снег: ближние хлопья крупные, мягкие и быстрые, дальние — мелкие и медленные ---------- */
+.snow::before,
+.snow::after {
+  --tile: 940px;
+
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--tile)) 0 0;
+  background: var(--near-snow) 0 0 / var(--tile) var(--tile);
+  opacity: 0.8;
+  animation: snowfall 30s linear infinite;
+}
+
+.snow::after {
+  --tile: 610px;
+
+  background-image: var(--far-snow);
+  opacity: 0.6;
+  animation-duration: 38s;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translateY(var(--tile));
+  }
+}
+
+:global(:root:is([data-motion='calm'], [data-motion='minimal'], [data-motion='off'])) .snow::before,
+:global(:root:is([data-motion='calm'], [data-motion='minimal'], [data-motion='off'])) .snow::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow::before,
+  .snow::after {
+    animation: none;
+  }
+}
+
+/* ---------- «Минимализм»: тот же вид тушью — без света и цвета, на самой странице ---------- */
+:global(:root[data-style='minimal']) .scene {
+  --sky-top: transparent;
+  --sky-mid: transparent;
+  --sky-low: transparent;
+  --hill-1: color-mix(in srgb, var(--ink) 9%, var(--ground));
+  --hill-2: color-mix(in srgb, var(--ink) 17%, var(--ground));
+  --hill-3: color-mix(in srgb, var(--ink) 30%, var(--ground));
+  --light: color-mix(in srgb, var(--ink) 12%, var(--ground));
+  --window: transparent;
+  --ground: var(--color-bg);
+}
+
+:global(:root[data-style='minimal']) .scene::before,
+:global(:root[data-style='minimal']) .scene::after,
+:global(:root[data-style='minimal']) .light::before,
+:global(:root[data-style='minimal']) .snow {
+  content: none;
+  display: none;
+}
+
+:global(:root[data-style='minimal']) .land {
+  filter: none;
+}
+
+:global(:root[data-style='minimal']) .light {
+  box-shadow: none;
+}
+
+:global(:root[data-style='minimal']) .city {
+  fill: var(--hill-1);
+}

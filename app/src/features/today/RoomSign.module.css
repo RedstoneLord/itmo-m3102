@@ -1,0 +1,182 @@
+/* ice-own-file: фонарь с табличкой — часть картинки главной (HomeScene): чугун, стекло и свет, а не элемент набора */
+.sign {
+  --s: calc(1px * var(--sign-scale, 1));
+
+  position: absolute;
+  bottom: calc(var(--melt) + var(--sign-y) - 8px);
+  left: calc(50% + var(--sign-x));
+  width: calc(200 * var(--s));
+  height: calc(310 * var(--s));
+  margin-left: calc(-40 * var(--s));
+}
+
+.post {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #10131f;
+}
+
+.scroll {
+  fill: none;
+  stroke: #10131f;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Стекло фонаря: днём — небо в нём, в сумерках — огонь */
+.head {
+  position: absolute;
+  top: calc(28 * var(--s));
+  left: calc(24 * var(--s));
+  width: calc(32 * var(--s));
+  height: calc(38 * var(--s));
+  background:
+    linear-gradient(90deg, transparent 47%, #10131f 47% 53%, transparent 53%),
+    color-mix(in oklab, #ffe9b8 calc(var(--lit) * 100%), rgb(196 214 240 / 0.62));
+  clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+}
+
+.sign::after {
+  content: '';
+  position: absolute;
+  top: calc(47 * var(--s));
+  left: calc(40 * var(--s));
+  width: calc(260 * var(--s));
+  height: calc(260 * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 190 96 / 0.5), rgb(255 170 80 / 0.13) 42%, transparent);
+  opacity: var(--lit);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.plate {
+  position: absolute;
+  top: calc(100 * var(--s));
+  left: calc(58 * var(--s));
+  display: grid;
+  place-items: center;
+  width: calc(116 * var(--s));
+  height: calc(58 * var(--s));
+  margin-top: calc(9 * var(--s));
+  border: calc(2.5 * var(--s)) solid #10131f;
+  border-radius: calc(7 * var(--s));
+  background: color-mix(in oklab, #ffedc4 calc(var(--lit) * 100%), #f4f6fb);
+  box-shadow: 0 0 calc(var(--lit) * 34px) calc(var(--lit) * 3px) rgb(255 196 110 / 0.55);
+  color: #14182b;
+  font-family: var(--font-display);
+  font-size: calc(30 * var(--s));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  transform-origin: 50% calc(-9 * var(--s));
+  animation:
+    hang 2.6s cubic-bezier(0.3, 0, 0.2, 1) 0.5s backwards,
+    wind 7s ease-in-out 3.1s infinite;
+}
+
+.plate[data-long] {
+  font-size: calc(21 * var(--s));
+}
+
+/* На телефоне и узком планшете столб стоит у самого края, а табличка смотрит к середине */
+@media (max-width: 1023px) {
+  .sign {
+    margin-left: calc(-160 * var(--s));
+  }
+
+  .post {
+    scale: -1 1;
+  }
+
+  .head {
+    left: calc(144 * var(--s));
+  }
+
+  .sign::after {
+    left: calc(160 * var(--s));
+  }
+
+  .plate {
+    left: calc(26 * var(--s));
+  }
+}
+
+/* Две цепочки */
+.plate::before,
+.plate::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: calc(16 * var(--s));
+  width: calc(2 * var(--s));
+  height: calc(11 * var(--s));
+  background: #10131f;
+}
+
+.plate::after {
+  right: calc(16 * var(--s));
+  left: auto;
+}
+
+/* Табличку повесили — она качнулась и успокоилась */
+@keyframes hang {
+  0% {
+    rotate: -24deg;
+  }
+
+  22% {
+    rotate: 15deg;
+  }
+
+  44% {
+    rotate: -8.5deg;
+  }
+
+  64% {
+    rotate: 4.5deg;
+  }
+
+  82% {
+    rotate: -2deg;
+  }
+}
+
+@keyframes wind {
+  50% {
+    rotate: 1.6deg;
+  }
+}
+
+:global(:root:is([data-motion='calm'], [data-motion='minimal'], [data-motion='off'])) .plate {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate {
+    animation: none;
+  }
+}
+
+/* «Минимализм»: тушь и бумага, без огня */
+:global(:root[data-style='minimal']) .sign {
+  --lit: 0;
+}
+
+:global(:root[data-style='minimal']) .post {
+  fill: var(--page-ink);
+}
+
+:global(:root[data-style='minimal']) .scroll {
+  fill: none;
+  stroke: var(--page-ink);
+}
+
+:global(:root[data-style='minimal']) .plate {
+  border-color: var(--page-ink);
+  background: var(--color-bg-elevated);
+  box-shadow: none;
+  color: var(--page-ink);
+}

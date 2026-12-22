@@ -1,269 +1,122 @@
-/* Крупное время, предмет и весь день одной полоской. Сам по себе — на листе набора; на пейзаже лист убирает панель (TodayPage.module.css) */
+/* Цвета — от места, где стоит: на сцене главной они белые (TodayHeader.module.css) */
 .block {
-  /* раскладка зависит от ширины самой карточки: она бывает и в 8 колонок, и во всю страницу, и на телефоне */
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.window {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr auto;
-  gap: 12px 16px;
-  padding: 22px 26px 18px;
-  border-radius: var(--ice-r-pane);
-  background: var(--sheet-bg, var(--ice-pane-bg));
-  box-shadow: var(--sheet-ring, inset 0 0 0 1px var(--line));
   color: var(--ink);
 }
 
-.main {
-  display: flex;
-  grid-row: 2;
-  grid-column: 1 / -1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 32px;
-  min-width: 0;
+.lead {
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
-.info {
-  flex: 1 1 15rem;
-  /* крупный текст: не помещается рядом со временем — уходит под него, а не за край карточки */
-  min-width: min-content;
-}
-
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  font-size: var(--ice-text);
-  font-weight: 500;
-}
-
-.status > p:first-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.liveDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--mark);
-  animation: live-pulse 1.8s ease-in-out infinite;
-}
-
-@keyframes live-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .liveDot {
-    animation: none;
-  }
-}
-
+/* Время — самое крупное на странице: за ним сюда и приходят */
 .big {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+  margin: 2px 0 10px -0.04em;
   font-family: var(--font-display);
-  font-size: var(--text-display);
+  font-size: clamp(4rem, 2.4rem + 5.4vw, 6.75rem);
   font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.big small {
-  font-family: var(--font-sans);
-  font-size: var(--ice-text);
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--faint);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
 }
 
 .title {
-  font-size: clamp(1.125rem, 0.9rem + 0.9vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  max-width: 21em;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1rem + 1.05vw, 1.875rem);
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.details {
-  display: flex;
-  flex-wrap: wrap;
+.title[data-alone] {
+  /* Двумя-тремя короткими строками: одной длинной заголовок ложился бы на город и фонарь */
+  max-width: 11em;
+  /* строк меньше, чем с парой: без запаса фонарь упёрся бы в верхнюю полосу */
+  padding-bottom: 72px;
+  font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3.25rem);
+}
+
+.more {
   margin-top: 6px;
-  font-size: var(--ice-text);
   color: var(--faint);
-  font-variant-numeric: tabular-nums;
 }
 
-.details span {
-  white-space: nowrap;
-}
-
-.details span + span::before {
-  content: '·';
-  margin: 0 8px;
-}
-
-/* «Конспект» и «Материалы» — прямо у пары, к которой готовишься */
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  grid-row: 1;
-  grid-column: 2;
-  justify-content: flex-end;
-  margin-block: -6px;
+  margin-top: 18px;
 }
 
-/* Предупреждения об изменениях — под карточкой; на стекле — с полями панели (--note-out в TodayPage.module.css) */
-.block > :global(.ice-note) {
-  margin: var(--note-out, 0);
-}
-
-/* Весь день: отрезок на пару, цвет — тип пары, внутри — предмет */
-.rail {
-  grid-column: 1 / -1;
-  margin-top: 8px;
-}
-
-.railDay {
-  margin-bottom: 8px;
-  font-size: var(--ice-small);
-  font-weight: 500;
-  color: var(--faint);
-}
-
-.track {
-  position: relative;
-  height: 32px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-
-.segment {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 7px;
-  background: var(--type-color, var(--mark));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    0 2px 6px -2px color-mix(in srgb, var(--type-color, var(--mark)) 60%, transparent);
-  color: var(--color-on-accent);
-  font-size: var(--ice-small);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.past {
-  opacity: 0.5;
-}
-
-/* Сколько идущей пары уже прошло */
-.segment > i {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  background: currentcolor;
-  opacity: 0.75;
-}
-
-/* «Сейчас» — засечки над полоской и под ней: подпись пары между ними остаётся целой */
-.nowLine {
-  position: absolute;
-  inset-block: -5px;
-  width: 2px;
-  margin-left: -1px;
-}
-
-.nowLine::before,
-.nowLine::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 2px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--ink);
-}
-
-.nowLine::after {
-  top: auto;
-  bottom: 0;
-}
-
-.ticks {
-  position: relative;
-  height: 16px;
-  margin-top: 6px;
-  font-size: var(--text-2xs);
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.ticks span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-
-/* Крайние часы — по краям полоски, а не наполовину за ней */
-.ticks span:first-child {
-  transform: none;
-}
-
-/* Узкая карточка: действия — под названием */
-@container (max-width: 640px) {
-  .window {
-    grid-template-rows: auto;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .main {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .info {
-    flex: none;
-    min-width: 0;
-  }
-
+/* На телефоне обе кнопки — в одной строке: у второй остаётся папка, как у «Материалов» в нижнем меню (имя слышит скринридер) */
+@media (min-width: 360px) and (max-width: 479px) {
   .actions {
-    grid-row: 3;
-    grid-column: 1;
-    justify-content: flex-start;
-    margin-block: 4px 0;
+    flex-wrap: nowrap;
+  }
+
+  .actions a + a {
+    flex: none;
+    aspect-ratio: 1;
+    padding: 0;
+  }
+
+  .actions a + a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
-@container (max-width: 480px) {
-  .window {
-    padding: 16px 16px 14px;
+/* Изменения в расписании — на своей плашке: на небе их цвета не прочитать */
+.block > :global(.ice-note) {
+  max-width: 560px;
+  margin-top: 12px;
+}
+
+/* Слова выходят из-под своей строки один раз — вместе с тем, как день на картинке доходит до нынешней минуты */
+.lead,
+.title,
+.more,
+.actions {
+  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.title {
+  animation-delay: 0.22s;
+}
+
+.more {
+  animation-delay: 0.3s;
+}
+
+.actions {
+  animation-delay: 0.38s;
+}
+
+@keyframes rise {
+  from {
+    clip-path: inset(0 -20px 100%);
+    translate: 0 0.9em;
   }
 
-  .segment {
-    font-size: 0.6875rem;
+  to {
+    clip-path: inset(-8px -20px);
   }
 }
 
-:global(:root[data-style='minimal']) .liveDot {
+:global(:root:is([data-motion='minimal'], [data-motion='off'])) :is(.lead, .title, .more, .actions) {
   animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead,
+  .title,
+  .more,
+  .actions {
+    animation: none;
+  }
 }

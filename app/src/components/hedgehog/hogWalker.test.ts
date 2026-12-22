@@ -134,3 +134,59 @@ it('вещи ложатся только на ровные места, а не �
     expect(Math.abs(world.height(item.x + half) - world.height(item.x - half)) / (half * 2)).toBeLessThanOrEqual(0.28);
   }
 });
+
+it('у столба фонаря вещи не появляются', () => {
+  const random = seeded(23);
+  const w = startWalker(WIDTH, random);
+  const world = { height: () => 0, pointer: null, lamp: { x: 450, lit: false } };
+  for (let i = 0; i < 60 * 120; i++) {
+    stepWalker(w, DT, WIDTH, random, world);
+    for (const item of w.things) expect(Math.abs(item.x - 450)).toBeGreaterThan(THING_HALF[item.kind] + 60);
+  }
+});
+
+it('под горящим фонарём садится погреться, не доходя до столба, отряхивается и идёт дальше', () => {
+  const random = seeded(5);
+  const w = startWalker(WIDTH, random);
+  Object.assign(w, { x: 150, dir: 1, spawnIn: 99, paceIn: 99, baskIn: 0 });
+  const world = { height: () => 0, pointer: null, lamp: { x: 450, lit: true } };
+  const seen = new Set<string>();
+  let closed = false;
+  for (let i = 0; i < 60 * 12; i++) {
+    const pose = stepWalker(w, DT, WIDTH, random, world);
+    seen.add(w.mode);
+    if (w.mode === 'bask') {
+      expect(w.x + HOG_W / 2).toBeLessThan(450);
+      closed ||= pose.eyes === 1;
+    }
+  }
+  expect(seen).toContain('bask');
+  expect(seen).toContain('shake');
+  expect(closed).toBe(true);
+  expect(w.x).toBeGreaterThan(450);
+});
+
+it('зимой ловит снежинку и съезжает с горки на пузе, а потом снова идёт', () => {
+  const random = seeded(8);
+  const w = startWalker(WIDTH, random);
+  const world = { height: (x: number) => 60 + Math.sin(x / 105) * 34, pointer: null, snow: true };
+  const seen = new Set<string>();
+  for (let i = 0; i < 60 * 240; i++) {
+    stepWalker(w, DT, WIDTH, random, world);
+    for (const item of w.things) expect(['rock', 'log', 'apple', 'berry']).toContain(item.kind);
+    seen.add(w.mode);
+    expect(w.x).toBeGreaterThanOrEqual(0);
+    expect(w.x).toBeLessThanOrEqual(WIDTH - HOG_W);
+  }
+  for (const mode of ['slide', 'roll', 'catch', 'shake', 'walk']) expect(seen).toContain(mode);
+});
+
+it('лапы не скользят: за шаг он проходит примерно столько, сколько лапа отмеряет', () => {
+  const w = startWalker(WIDTH, seeded(2));
+  Object.assign(w, { x: 100, dir: 1, speed: 120, target: 120, spawnIn: 99, paceIn: 99 });
+  const from = { x: w.x, gait: w.gait };
+  for (let i = 0; i < 60; i++) stepWalker(w, DT, WIDTH, seeded(2));
+  const step = (w.x - from.x) / ((w.gait - from.gait) / Math.PI);
+  expect(step).toBeGreaterThan(8);
+  expect(step).toBeLessThan(26);
+});

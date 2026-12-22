@@ -1,22 +1,26 @@
 .page {
+  /* цвета страницы — для плашек на картинке (TodayHeader.module.css) */
+  --page-ink: var(--ink);
+  --page-faint: var(--faint);
   /* между колонками; между блоками по высоте — больше: заголовок стоит над листом и держится за него, а не за соседа сверху */
   --home-gap: var(--space-6);
   --home-row: var(--space-8);
 }
 
-/* Верх страницы на листе в клетку (RoadAhead.module.css): приветствие, блоки, дорога */
+/* Верх страницы: слова на небе, а под ними — место для холмов. Рисунок (HomeScene) выше на полосу сайта и идёт до края листа */
 .top {
   position: relative;
   isolation: isolate;
-  margin-bottom: var(--home-row);
+  padding-bottom: 268px;
+  margin-bottom: var(--space-3);
 }
 
-/* Дорожка ёжика — вдоль дороги, от края до края листа. Земля дорожки — на 6px ниже оси: там его тень */
+/* Дорожка ёжика — от края до края листа; где земля, он снимает с самого рисунка */
 .lane {
   --lane-side: 0px;
 
   position: absolute;
-  bottom: 40px;
+  bottom: 0;
   left: 50%;
   z-index: 1;
   width: calc(100vw - var(--lane-side));
@@ -35,168 +39,81 @@
   }
 }
 
-/* «День» и «Дневник»: ёжик ходит по линии под листом */
-.walk {
-  position: relative;
-  height: 56px;
+/* Узкий планшет: табличка смотрит к словам — кнопки должны остаться выше неё */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .top {
+    padding-bottom: 336px;
+  }
 }
 
-.walk .lane {
-  bottom: -6px;
+@media (max-width: 767px) {
+  .top {
+    padding-bottom: 254px;
+  }
 }
 
-.walk::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  height: 1px;
-  background: var(--line);
-  translate: -50%;
+/* Откуда расписание и когда обновлено — последней строкой */
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: var(--home-row);
+  font-size: var(--ice-small);
+  color: var(--faint);
 }
 
-/* …и остальные блоки под ними — без карточек: заголовок с линейкой и строки на самой странице */
-.plain .groups :global([data-sheet-card]) {
-  --sheet-bg: transparent;
-  --sheet-ring: 0 0 #0000;
-  --sheet-filter: none;
-  --row-in: 0px;
-
-  border-top: 1px solid var(--line);
-  border-radius: 0;
+.source.source p {
+  margin: 0;
+  font-size: inherit;
 }
 
-/* В стекле у листов ещё и своя рамка */
-.plain .groups :global(.glass-edge)::after {
-  content: none;
-}
-
-/* Панель на листе в клетку; листы блоков внутри неё свой фон убирают. В Liquid Glass — стекло набора */
-.pane {
-  --sheet-bg: transparent;
-  --sheet-ring: 0 0 #0000;
-  --sheet-filter: none;
-  --sheet-head: 14px 18px 0;
-  --note-out: 0 12px 12px;
-  /* светлое стекло плотнее обычного: на нём мелкий текст, а за ним бывает и ночь */
-  --ice-glass-text: 80%;
-
-  height: 100%;
-  border-radius: calc(var(--ice-r-pane) + 4px);
-}
-
-.pane > section {
-  height: 100%;
-}
-
-:global(:root[data-theme='dark']) .pane {
-  --ice-glass-text: 70%;
-}
-
-/* Сплошной лист, как остальные на странице */
-:global(:root:not([data-style='glass'])) .pane.pane {
-  border: 0;
-  border-radius: var(--ice-r-pane);
-  background: var(--ice-pane-bg);
-  box-shadow: var(--sheet-edge);
-}
-
-/* Край у панели свой, второй — у листа внутри — не нужен */
-:global(:root[data-style='glass']) .pane :global(.glass-edge)::after {
-  content: none;
-}
-
-/* Крупные блоки («Сейчас», дедлайны, повторение) — сетка из 12 колонок; остальные — в две колонки,
-   которые сами выравниваются по высоте: у блоков с разным содержимым нет пустых «хвостов» */
+/* Группы блоков друг под другом; внутри группы — две колонки, которые растут сами по себе: рядом с длинным соседом нет дыры */
 .groups {
+  /* поверх рисунка: его нижний край заходит под первые блоки */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--home-row);
 }
 
-.features {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--home-row) var(--home-gap);
-}
-
-.tiles {
-  columns: 2;
-  column-gap: var(--home-gap);
-  /* у последних плиток в колонках свой нижний отступ — он не нужен, его даёт зазор между группами */
-  margin-bottom: calc(-1 * var(--home-row));
+.columns,
+.columns > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-row);
 }
 
 .item {
   min-width: 0;
 }
 
-/* Один блок — во всю ширину, а не в пол-страницы */
-.tiles:not(:has(> .item:not(:empty) ~ .item:not(:empty))) {
-  columns: 1;
-}
-
-/* Плитки в колонках: целиком в одной колонке, с отступом снизу вместо зазора сетки */
-.tiles > .item {
-  /* отступ — внутренний: внешний колонки съедают на своём краю, и следующий блок наезжал бы */
-  padding-bottom: var(--home-row);
-  break-inside: avoid;
-}
-
-/* Рядом стоящие крупные блоки одной высоты: лист дедлайнов тянется до низа карточки «Сейчас» */
-.features > .item > * {
-  height: 100%;
-}
-
-.features > .item > section > :last-child {
-  flex: 1;
-}
-
-/* Раскрыли выполненные дедлайны — растёт только их панель: соседняя осталась бы наполовину пустой */
-.features:has(details[open]) {
-  align-items: start;
-}
-
-/* Блок сам решил не показываться (пар нет, повторять нечего) — без пустой ячейки; группа из одних таких блоков — тоже */
+/* Блок сам решил не показываться (пар нет, повторять нечего) — без пустой ячейки; группа и колонка из одних таких блоков — тоже */
 .item:empty,
-.groups > :not(:has(> .item:not(:empty))) {
+.columns > div:not(:has(> .item:not(:empty))),
+.groups > :not(:has(.item:not(:empty))) {
   display: none;
 }
 
-.span4 {
-  grid-column: span 4;
-}
-
-.span8 {
-  grid-column: span 8;
-}
-
-.span12 {
-  grid-column: 1 / -1;
-}
-
-/* Небольшой экран рядом с меню: дедлайнам треть — уже не строка, а столбик слов */
-@media (max-width: 1199px) {
-  .span4 {
-    grid-column: span 5;
-  }
-
-  .span8 {
-    grid-column: span 7;
+@media (min-width: 1024px) {
+  .columns:has(> div:nth-child(2) > .item:not(:empty)):has(> div:first-child > .item:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--home-gap);
   }
 }
 
+/* Одна колонка — порядок из настроек целиком, а не «сначала левая, потом правая» */
 @media (max-width: 1023px) {
   .page {
     --home-row: var(--space-6);
   }
 
-  .features > .item {
-    grid-column: 1 / -1;
+  .columns > div {
+    display: contents;
   }
 
-  .tiles {
-    columns: 1;
+  .item {
+    order: var(--order);
   }
 }

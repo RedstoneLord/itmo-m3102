@@ -51,29 +51,11 @@ const LINKS = [
 export function SiteDemo() {
   return (
     <Section title="Элементы сайта группы">
-      <Demo label="Следующая пара · главная; таблетка слева — цвет типа пары">
+      <Demo label="Ближайшая пара · главная, прямо на картинке: идёт, впереди, завтра">
         <div className={styles.blocks}>
-          <NextClassBlock
-            status={{ kind: 'now', occurrence: DAY[1]!, minutesLeft: 42 }}
-            occurrences={DAY}
-            date="2026-10-01"
-            today="2026-10-01"
-            time="12:18"
-          />
-          <NextClassBlock
-            status={{ kind: 'next', occurrence: DAY[2]!, minutesUntil: 25 }}
-            occurrences={DAY}
-            date="2026-10-01"
-            today="2026-10-01"
-            time="13:05"
-          />
-          <NextClassBlock
-            status={{ kind: 'finished', next: { occurrence: DAY[0]!, dayLabel: 'завтра' } }}
-            occurrences={DAY}
-            date="2026-10-02"
-            today="2026-10-01"
-            time="16:00"
-          />
+          <NextClassBlock status={{ kind: 'now', occurrence: DAY[1]!, minutesLeft: 42 }} />
+          <NextClassBlock status={{ kind: 'next', occurrence: DAY[2]!, minutesUntil: 25 }} />
+          <NextClassBlock status={{ kind: 'finished', next: { occurrence: DAY[0]!, dayLabel: 'завтра' } }} />
         </div>
       </Demo>
       <Demo label="Типы пар · полоска-таблетка у карточек расписания, календаря и главной">

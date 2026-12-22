@@ -1,4 +1,3 @@
-import type { HomeView } from '../today/homeViews';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { localStore, storageKey } from '../../lib/storage';
@@ -34,8 +33,6 @@ interface LocalSettings {
   /** Главная: порядок блоков и скрытые (features/today/homeLayout.ts) */
   homeOrder: string[];
   homeHidden: string[];
-  /** Вид главной (features/today/homeViews.ts) */
-  homeView: HomeView;
   /** Что открывается при заходе на сайт */
   startPage: string;
   /** Плотность интерфейса: compact — меньше отступов везде */
@@ -82,7 +79,6 @@ interface SettingsStore extends LocalSettings {
         | 'pdfDark'
         | 'homeOrder'
         | 'homeHidden'
-        | 'homeView'
         | 'startPage'
         | 'density'
         | 'onboarded'
@@ -107,7 +103,6 @@ const DEFAULT_SETTINGS: LocalSettings = {
   pdfDark: null,
   homeOrder: [],
   homeHidden: [],
-  homeView: 'road',
   startPage: '/today',
   density: 'comfortable',
   sidebarCollapsed: false,

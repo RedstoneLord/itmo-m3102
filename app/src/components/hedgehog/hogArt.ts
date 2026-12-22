@@ -19,15 +19,15 @@ export function useGameArt(): GameArt | null {
   return art;
 }
 
-/** Реплика над ёжиком: держится две секунды */
-export function usePhrase(): [string, (phrase: string) => void] {
-  const [phrase, setPhrase] = useState('');
+/** Реплика над ёжиком: держится две секунды, если не сказано иначе */
+export function usePhrase(): [string, (phrase: string, ms?: number) => void] {
+  const [{ phrase, ms }, setPhrase] = useState({ phrase: '', ms: 0 });
   useEffect(() => {
     if (!phrase) return undefined;
-    const timer = window.setTimeout(() => setPhrase(''), 2000);
+    const timer = window.setTimeout(() => setPhrase({ phrase: '', ms: 0 }), ms);
     return () => clearTimeout(timer);
-  }, [phrase]);
-  return [phrase, useCallback((next: string) => setPhrase(next), [])];
+  }, [phrase, ms]);
+  return [phrase, useCallback((next: string, time = 2000) => setPhrase({ phrase: next, ms: time }), [])];
 }
 
 const SEASON_HATS = { newyear: 'party', halloween: 'wizard', knowledge: 'itmocap' };
@@ -59,9 +59,18 @@ interface HogLook {
   blink: number;
   asleep?: boolean;
   carry?: Walker['carry'];
+  /** Цвет света поверх ёжика */
+  tint?: string;
+  /** Чем он освещён: сторона (−1 — слева), сила 0–1 и цвет «r, g, b». Со стороны, противоположной первому, — тень */
+  lights?: { side: 1 | -1; power: number; color: string }[];
 }
 
-export function paintHog(g: CanvasRenderingContext2D, scale: number, art: GameArt, { pose, dir, slope = 0, hat, blink, asleep, carry }: HogLook) {
+export function paintHog(
+  g: CanvasRenderingContext2D,
+  scale: number,
+  art: GameArt,
+  { pose, dir, slope = 0, hat, blink, asleep, carry, tint, lights = [] }: HogLook,
+) {
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.clearRect(0, 0, BOX, BOX);
   g.translate(BOX / 2, FOOT);
@@ -78,4 +87,21 @@ export function paintHog(g: CanvasRenderingContext2D, scale: number, art: GameAr
     g.scale(size, size);
     art.drawPickup(g, { kind: carry.kind as 'apple' | 'mush', x: 0, y: 0, ph: 0 }, 0, false);
   }
+  if (!tint && !lights.length) return;
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  if (tint) {
+    g.fillStyle = tint;
+    g.fillRect(0, 0, BOX, BOX);
+  }
+  const wash = (side: number, from: number, to: number, color: string, alpha: number) => {
+    const shade = g.createLinearGradient(BOX / 2 + side * R * from, 0, BOX / 2 + side * R * to, 0);
+    shade.addColorStop(0, `rgba(${color}, ${alpha.toFixed(3)})`);
+    shade.addColorStop(1, `rgba(${color}, 0)`);
+    g.fillStyle = shade;
+    g.fillRect(0, 0, BOX, BOX);
+  };
+  if (lights[0]) wash(-lights[0].side, 1.8, -0.5, '14, 16, 52', 0.4 * lights[0].power);
+  for (const { side, power, color } of lights) wash(side, 1.7, -0.9, color, 0.6 * power);
+  g.globalCompositeOperation = 'source-over';
 }

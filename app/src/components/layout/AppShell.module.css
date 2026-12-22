@@ -15,7 +15,7 @@
 
 .column {
   min-width: 0;
-  /* clip, а не hidden: лист в клетку на главной шире страницы, а sticky не ломается */
+  /* clip, а не hidden: картинка главной шире страницы, а sticky не ломается */
   overflow-x: clip;
 }
 
@@ -69,8 +69,14 @@
   border-left: 1px solid var(--line);
 }
 
+/* Главная в стекле: картинка уходит под боковую панель (HomeScene) — обрезает её уже край окна */
 .shell {
   overflow-x: clip;
+}
+
+:global(:root[data-style='glass']) .column.column:has([data-scene]) {
+  overflow-x: visible;
+  border-left-color: transparent;
 }
 
 /* Контент не растягивается на широких мониторах. position: relative — точка отсчёта
