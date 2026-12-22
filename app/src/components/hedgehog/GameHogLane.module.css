@@ -1,4 +1,4 @@
-/* Дорожка вдоль низа шапки главной (место под неё оставляет TodayHeader.module.css); холст выше дорожки — запас на сальто */
+/* Дорожка вдоль дороги к сдачам (её место — .lane в TodayPage.module.css); холст выше дорожки — запас на сальто */
 .lane {
   position: absolute;
   right: 0;
@@ -7,10 +7,6 @@
   height: 44px;
   color: var(--color-text-muted);
   pointer-events: none;
-}
-
-[data-stage] .lane {
-  color: #fff;
 }
 
 .canvas {

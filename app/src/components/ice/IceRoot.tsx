@@ -24,7 +24,7 @@ export function IceRoot({ className, children }: { className?: string; children:
     const unmount = mountIce(root, { style: 'soft', watch: true, surface: look.surface, ...colors(look) });
     const unwatch = watchLook(root, (current) => {
       setTheme(root, colors(current));
-      keepSiteColors(root, current);
+      keepSiteColors(root);
       setSurface(root, current.surface);
       root.classList.toggle('still', current.still);
     });

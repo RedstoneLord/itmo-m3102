@@ -30,13 +30,10 @@ export function siteLook(root: HTMLElement) {
   const { dataset, style } = document.documentElement;
   // Из атрибута, а не вычисленный: у переменной плавный переход, и сразу после смены в ней ещё старый цвет
   const accent = toHex(root, style.getPropertyValue('--accent-base').trim() || 'var(--accent-base)');
-  const second = style.getPropertyValue('--accent-base-2').trim();
   return {
     // Цвет карточки, а не страницы: почти весь текст лежит на карточках, контраст считается от них
     panel: toHex(root, 'var(--color-bg-elevated)'),
     accent,
-    // «Нет» — тот же цвет; «Авто» — первый, повёрнутый по оттенку, как в tokens.css
-    accent2: second.startsWith('var(') ? accent : toHex(root, second || `oklch(from ${accent} l c calc(h + 45))`),
     theme: dataset.theme === 'dark' ? ('dark' as const) : ('light' as const),
     surface: SURFACES[dataset.style as keyof typeof SURFACES] ?? SURFACES.aurora,
     still: /^(minimal|off)$/.test(dataset.motion ?? ''),
@@ -62,13 +59,7 @@ export function watchLook(root: HTMLElement, dress: (look: SiteLook) => void): (
 }
 
 /** Цвета, которых у набора нет или которые у сайта свои. Вызывать после applyTokens и setTheme: они пишут все цвета заново */
-export function keepSiteColors(root: HTMLElement, { panel, accent, accent2 }: SiteLook) {
-  // Второй акцент — рядом с --solid: набор приводит его к яркости, на которой читается тот же текст. Текст на них разный
-  // (жёлтый с фиолетовым) — перелива на кнопке нет, остаётся первый
-  const page = parseHex(panel ?? '#fff')!;
-  const fill = (color = '#3366E6') => themeTokens(page, parseHex(color)!);
-  const [first, second] = [fill(accent), fill(accent2 ?? accent)];
-  root.style.setProperty('--solid-2', (first.on === second.on ? second.solid : first.solid) ?? null);
+export function keepSiteColors(root: HTMLElement) {
   // На тёмной теме набор поднимает окна и меню светлее страницы. У нас --panel — уже цвет карточки: второй шаг дал бы серое
   if (root.dataset.tone === 'dark') root.style.setProperty('--pop', 'var(--panel)');
 }
@@ -84,7 +75,7 @@ export function startIce() {
   watchLook(body, (look) => {
     const { panel, accent, theme, surface, still } = look;
     applyTokens(body, themeTokens(parseHex(panel ?? (theme === 'dark' ? '#000' : '#fff'))!, parseHex(accent ?? '#3366E6')!));
-    keepSiteColors(body, look);
+    keepSiteColors(body);
     setSurface(body, surface);
     body.classList.toggle('still', still);
     if (!still) loadLiveIcons(body);

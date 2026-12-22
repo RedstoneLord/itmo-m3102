@@ -158,7 +158,10 @@ test('холодный старт: пока GitHub не ответил, нет �
   await expect(page.getByLabel('Загружаем дедлайны')).toBeAttached();
   await expect(page.getByLabel('Загружаем задания')).toBeAttached();
   await expect(page.getByLabel('Загружаем конспекты')).toBeAttached();
-  await expect(page.getByRole('link', { name: /^—\s*конспектов/ })).toBeVisible();
+  // Полка конспектов на главной: места предметов уже есть, вместо числа — прочерк
+  const shelf = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Конспекты', exact: true }) });
+  await expect(shelf.getByText('—', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^0 конспектов$/)).toHaveCount(0);
   for (const text of ['Сроков пока нет', 'Актуальных заданий пока нет', 'Пока нет конспектов']) await expect(page.getByText(text)).toHaveCount(0);
 
   await go('#/deadlines');
@@ -182,7 +185,7 @@ test('холодный старт: пока GitHub не ответил, нет �
   await go('#/today');
   await expect(page.getByText('Сроков пока нет.')).toBeVisible();
   await expect(page.getByText('Актуальных заданий пока нет.')).toBeVisible();
-  await expect(page.getByRole('link', { name: /^2\s*конспекта/ })).toBeVisible();
+  await expect(shelf.getByText('2 конспекта', { exact: true })).toBeVisible();
 });
 
 test('со старыми данными видна дата последнего обновления, пока идёт новая синхронизация', async ({ page }) => {

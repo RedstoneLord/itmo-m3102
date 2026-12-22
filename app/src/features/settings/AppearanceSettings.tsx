@@ -155,7 +155,7 @@ export function AppearanceSettings() {
 
         <SettingsRow
           label="Второй акцент"
-          description="Вместе с первым даёт градиент на кнопках, выделениях и в сиянии. «Авто» — соседний по кругу оттенок, «Нет» — один сплошной цвет."
+          description="Второе перо: поля тетради, отметки сдач и рисунки предметов, а ещё сияние за страницей. «Авто» — соседний по кругу оттенок, «Нет» — тот же цвет."
           lockedNote={lockedNote}
         >
           <div className={styles.swatches} role="radiogroup" aria-label="Второй акцент">

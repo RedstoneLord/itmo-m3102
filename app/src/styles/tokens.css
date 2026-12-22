@@ -308,33 +308,31 @@
 }
 
 /*
- * Окно: то, на чём лежат боковая панель и лист страницы. --window — его фон, --side-far и --side-near — дальние и ближние холмы
- * внизу панели (Sidebar.tsx), --side-bg — один цвет там, где перелив не нужен. Внизу окно — цвета ближнего холма: панель и поле
- * под листом сливаются в одну землю.
+ * Окно: то, на чём лежат боковая панель и лист страницы. Ровный цвет — оттенок первого акцента.
+ *
+ * Перья: --pen — первый акцент, --pen-2 — второй. Им рисуют, а не заливают: дорога к сдачам, поля тетради, рисунки предметов.
+ * --grid-* — лист в клетку: линии, ось и сама бумага.
  */
 :root {
-  --side-bg: oklch(from var(--accent-base) 0.925 calc(min(c, 0.15) * 0.2) h);
-  --side-far: oklch(from var(--accent-base) 0.9 calc(min(c, 0.15) * 0.36) h);
-  --side-near: oklch(from var(--accent-base) 0.83 calc(min(c, 0.15) * 0.5) h);
-  --window: linear-gradient(
-    oklch(from var(--accent-base) 0.905 calc(min(c, 0.15) * 0.36) h),
-    var(--side-bg) 34%,
-    oklch(from var(--accent-base-2) 0.945 calc(min(c, 0.15) * 0.2) h) 72%,
-    var(--side-near) 97%
-  );
+  --side-bg: oklch(from var(--accent-base) 0.94 calc(min(c, 0.15) * 0.14) h);
+  --window: var(--side-bg);
+
+  --pen: oklch(from var(--accent-base) 0.52 min(c, 0.17) h);
+  --pen-2: oklch(from var(--accent-base-2) 0.6 min(c, 0.17) h);
+  --grid-line: oklch(from var(--accent-base) 0.62 min(c, 0.12) h / 0.17);
+  --grid-axis: oklch(from var(--accent-base) 0.62 min(c, 0.12) h / 0.5);
+  --grid-paper: transparent;
+  --grid-paper-solid: var(--color-bg);
 }
 
 @media screen {
   :root[data-theme='dark'] {
-    --side-bg: oklch(from var(--accent-base) 0.175 calc(min(c, 0.15) * 0.16) h);
-    --side-far: oklch(from var(--accent-base) 0.235 calc(min(c, 0.15) * 0.34) h);
-    --side-near: oklch(from var(--accent-base) 0.135 calc(min(c, 0.15) * 0.22) h);
-    --window: linear-gradient(
-      oklch(from var(--accent-base) 0.245 calc(min(c, 0.15) * 0.36) h),
-      var(--side-bg) 36%,
-      oklch(from var(--accent-base) 0.19 calc(min(c, 0.15) * 0.24) h) 74%,
-      var(--side-near) 97%
-    );
+    --side-bg: oklch(from var(--accent-base) 0.165 calc(min(c, 0.15) * 0.1) h);
+
+    --pen: oklch(from var(--accent-base) 0.76 min(c, 0.14) h);
+    --pen-2: oklch(from var(--accent-base-2) 0.76 min(c, 0.14) h);
+    --grid-line: oklch(from var(--accent-base) 0.8 min(c, 0.08) h / 0.1);
+    --grid-axis: oklch(from var(--accent-base) 0.8 min(c, 0.08) h / 0.42);
   }
 }
 

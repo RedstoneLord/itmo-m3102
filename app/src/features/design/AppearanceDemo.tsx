@@ -29,7 +29,7 @@ export function AppearanceDemo() {
           ))}
         </div>
       </Demo>
-      <Demo label="Второй акцент · --accent-base-2: вместе с первым даёт градиент (--accent-gradient — кнопки primary, полосы прогресса, отметки; --accent-soft-gradient — выбранный пункт меню). «Авто» — первый цвет, повёрнутый по оттенку; «Нет» — сплошной цвет">
+      <Demo label="Второй акцент · --accent-base-2: второе перо (--pen-2 — поля тетради, отметки сдач, рисунки предметов); на ещё не переехавших страницах — градиент --accent-gradient. «Авто» — первый цвет, повёрнутый по оттенку; «Нет» — сплошной цвет">
         <div className={styles.accentRow}>
           <button
             type="button"
@@ -68,7 +68,7 @@ export function AppearanceDemo() {
         <div className={styles.gradientStrip} />
         <div className={styles.gradientSoft} />
         <div className={styles.glowRow}>
-          <Button variant="primary">Кнопка с градиентом</Button>
+          <Button variant="primary">Главная кнопка</Button>
         </div>
       </Demo>
       <Demo label="Динамическая тема · settings/appearance.ts: новая пара акцентов (OKLCH, оттенки на 35–90° друг от друга) при запуске, раз в 15 минут или раз в час; переход плавный (@property). Пока включена, выбор акцентов в настройках не действует (строки тускнеют — SettingsRow lockedNote)">
@@ -100,7 +100,7 @@ export function AppearanceDemo() {
           ))}
         </div>
       </Demo>
-      <Demo label="Кнопки · главная — объёмный градиент с бликом и свечением">
+      <Demo label="Кнопки · главная — первым акцентом">
         <Button variant="primary">Главное действие</Button>
         <Button variant="secondary">Обычное</Button>
         <Button variant="ghost">Тихое</Button>

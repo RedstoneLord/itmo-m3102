@@ -8,7 +8,7 @@ import { addDays, formatDayLabel, formatDuration, formatShortDate, formatWeekday
 import { classTypeColorVar, CLASS_TYPE_LABELS } from '../schedule/labels';
 import { takesPlace, type ClassOccurrence } from '../schedule/occurrences';
 import type { ClassDetails, ClassType, ISODate } from '../../types/models';
-import { SUBJECT_FOLDERS } from '../../data/m3102';
+import { SUBJECT_SHORT_NAMES } from '../../data/m3102';
 import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { compareLessons } from '../materials/noteOrder';
 import { labelMatches, lessonNumber, parseLessonLabel } from '../schedule/lessons';
@@ -33,7 +33,7 @@ interface NextClassBlockProps {
 
 /**
  * Главная карточка страницы: что идёт сейчас или что будет дальше. Крупное время (или сколько осталось до конца пары)
- * и полоска дня с метками всех пар — наверху страницы они лежат на стеклянной панели над пейзажем дня (TodayPage, DayScene).
+ * и полоска дня с метками всех пар.
  */
 export function NextClassBlock({ status, occurrences, todayOccurrences = occurrences, date, today, time }: NextClassBlockProps) {
   const isNow = status.kind === 'now';
@@ -143,9 +143,6 @@ function Remaining({ minutes }: { minutes: number }) {
   );
 }
 
-/** Короткие имена предметов — как называются папки группы: «Матан», «ДМ» */
-const SHORT_NAMES: Record<string, string> = Object.fromEntries(Object.entries(SUBJECT_FOLDERS).map(([name, id]) => [id, name]));
-
 const minutesOf = (hhmm: string) => minutesBetween('00:00', hhmm);
 
 /**
@@ -182,7 +179,7 @@ function DayRail({ occurrences, date, today, time }: { occurrences: ClassOccurre
               className={cn(styles.segment, now >= end && styles.past)}
               style={{ left: at(start), width: `calc(${at(end)} - ${at(start)})`, ...typeColor(item.details.type) }}
             >
-              <span>{SHORT_NAMES[item.details.subjectId]}</span>
+              <span>{SUBJECT_SHORT_NAMES[item.details.subjectId]}</span>
               {passed && <i style={{ width: passed }} />}
             </span>
           );

@@ -59,16 +59,9 @@ interface HogLook {
   blink: number;
   asleep?: boolean;
   carry?: Walker['carry'];
-  /** Цвет света поверх ёжика */
-  tint?: string;
 }
 
-export function paintHog(
-  g: CanvasRenderingContext2D,
-  scale: number,
-  art: GameArt,
-  { pose, dir, slope = 0, hat, blink, asleep, carry, tint }: HogLook,
-) {
+export function paintHog(g: CanvasRenderingContext2D, scale: number, art: GameArt, { pose, dir, slope = 0, hat, blink, asleep, carry }: HogLook) {
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.clearRect(0, 0, BOX, BOX);
   g.translate(BOX / 2, FOOT);
@@ -85,10 +78,4 @@ export function paintHog(
     g.scale(size, size);
     art.drawPickup(g, { kind: carry.kind as 'apple' | 'mush', x: 0, y: 0, ph: 0 }, 0, false);
   }
-  if (!tint) return;
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'source-atop';
-  g.fillStyle = tint;
-  g.fillRect(0, 0, g.canvas.width, g.canvas.height);
-  g.globalCompositeOperation = 'source-over';
 }

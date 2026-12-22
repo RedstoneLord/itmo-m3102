@@ -26,26 +26,6 @@
   --ice-pane-bg: var(--panel);
 }
 
-/*
- * Главная кнопка, флажки, переключатели — пара акцентов из настроек. Первый — главный, второй приходит к краю; оба приведены к одной
- * яркости (--solid и --solid-2, look.ts), поэтому переход чистый и белый текст читается на всей кнопке. Блик — материала набора.
- */
-.ice-ui {
-  --accent-pair: linear-gradient(105deg in oklab, var(--solid) 20%, var(--solid-2, var(--solid)) 112%);
-}
-
-:is(.ice-ui, .ice-ui *)[data-ice-surface] {
-  --ice-accent-fill: var(--accent-pair);
-}
-
-:is(.ice-ui, .ice-ui *)[data-ice-surface='gloss'] {
-  --ice-accent-fill: linear-gradient(180deg, #ffffff2e, #fff0 60%), var(--accent-pair);
-}
-
-:is(.ice-ui, .ice-ui *)[data-ice-surface='glass'] {
-  --ice-accent-fill: linear-gradient(180deg, #ffffff38, #fff0 55%), var(--accent-pair);
-}
-
 /* Размеры, которые в наборе заданы числом, а не переменной */
 .ice-tabs.ice-tabs > :is([role='tab'], [role='radio']) {
   font-size: 0.8125rem;
@@ -139,7 +119,7 @@
  * Набор сбрасывает оформление всех кнопок внутри своего корня. Сайт на него ещё не переехал: кнопкам, которые к набору не
  * относятся, возвращаем обычный вид браузера — их рисуют собственные стили. Вес нулевой, как у самого сброса.
  */
-:where(.ice-ui button:not(.ice-button, .ice-quiet, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)) {
+:where(.ice-ui button:not(.ice-button, .ice-quiet, .ice-open, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)) {
   display: revert;
   align-items: revert;
   justify-content: revert;
@@ -148,7 +128,9 @@
   background: revert;
 }
 
-:where(.ice-ui button:not(.ice-button, .ice-quiet, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)):disabled {
+:where(
+  .ice-ui button:not(.ice-button, .ice-quiet, .ice-open, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)
+):disabled {
   opacity: revert;
   cursor: pointer;
 }

@@ -18,7 +18,7 @@ it('навигация: меню → предметы → предмет, «На
   window.location.hash = '#/today';
   render(<App />);
   // Сеть в тестах отключена — главная всё равно открывается на сохранённых данных
-  expect(await screen.findByText(/Всё важное для группы/, {}, { timeout: 10_000 })).toBeTruthy();
+  expect(await screen.findByRole('img', { name: /сдавать/i }, { timeout: 10_000 })).toBeTruthy();
 
   const menu = screen.getAllByRole('navigation')[0]!;
   await userEvent.click(within(menu).getByRole('link', { name: /Предметы/ }));
@@ -31,7 +31,7 @@ it('навигация: меню → предметы → предмет, «На
   window.history.back();
   expect(await heading('Предметы')).toBeTruthy();
   window.history.back();
-  expect(await screen.findByText(/Всё важное для группы/, {}, { timeout: 10_000 })).toBeTruthy();
+  expect(await screen.findByRole('img', { name: /сдавать/i }, { timeout: 10_000 })).toBeTruthy();
   // Ленивые страницы в первый раз компилируются — под нагрузкой всего набора это дольше 5 с
 }, 45_000);
 

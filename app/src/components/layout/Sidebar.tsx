@@ -1,10 +1,9 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { SECTIONS, SIDEBAR_GAMES, SIDEBAR_GROUP, SIDEBAR_PRIMARY, type Section } from '../../app/navigation';
 import { useChangelogUnseen } from '../../features/changelog/changelogStore';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { cn } from '../../lib/cn';
-import { ridges } from '../../lib/landscape';
 import { useIceHighlight } from '../ice/useIceHighlight';
 import { IconButton } from '../ui/IconButton';
 import { Tooltip } from '../ui/Tooltip';
@@ -15,9 +14,6 @@ import styles from './Sidebar.module.css';
 
 /** Плашка набора стоит под открытым разделом и переезжает к следующему */
 const CURRENT = { items: 'a', selected: '[aria-current]' };
-
-const LAND = { width: 300, height: 220, layers: 4, from: 0.3, to: 0.82, relief: 15 };
-const HILLS = ridges('М3102', LAND);
 
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
@@ -35,12 +31,6 @@ export function Sidebar() {
   return (
     <aside id="sidebar" className={styles.sidebar}>
       <div className={cn('ice-side', styles.inner, 'glass-edge')}>
-        {/* Холмы на дне панели — той же рисовки, что пейзаж главной и обложки материалов */}
-        <svg className={styles.land} viewBox={`0 0 ${LAND.width} ${LAND.height}`} preserveAspectRatio="xMidYMax slice" aria-hidden>
-          {HILLS.map((path, layer) => (
-            <path key={path} d={path} style={{ '--near': `${(layer / (LAND.layers - 1)) * 100}%` } as CSSProperties} />
-          ))}
-        </svg>
         <div className={styles.brand}>
           <Brand />
           <SidebarToggle action="close" />

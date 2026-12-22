@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../lib/motion';
 import { CLEARED_EVENT, CLEARED_PHRASES } from '../../lib/celebrate';
-import type { Sky } from '../../lib/landscape';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { BOX, FOOT, hatOf, paintHog, STILL, useGameArt, usePhrase } from './hogArt';
 import {
@@ -29,26 +28,17 @@ const IDLE_MS = 60_000;
 const PHRASES = ['Фыр!', 'Сальто!', 'Почитай конспекты.', 'Тестик на пять минут?', 'Доо, доо.'];
 /** Рельеф для drawObstacle игры: место и наклон вещи уже заданы холстом */
 const FLAT = { y: () => 0, angle: () => 0 };
-/** Свет неба на ёжике */
-const TINT: Record<Sky, string> = {
-  morning: 'rgba(255, 176, 140, 0.14)',
-  day: 'rgba(255, 255, 255, 0)',
-  evening: 'rgba(96, 32, 84, 0.26)',
-  night: 'rgba(22, 18, 66, 0.3)',
-};
-/** Насколько камень и бревно вечером и ночью темнее (сама игра красит их так же) */
-const DUSK: Record<Sky, number> = { morning: 0.15, day: 0, evening: 0.6, night: 1 };
 /** Насколько вещь врыта в землю, px */
 const SUNK: Partial<Record<ThingKind, number>> = { rock: 5, log: 5, snail: 1 };
-/** Земля под дорожкой: ближняя гряда пейзажа ([data-ground] в DayScene), снятая с самой картинки; без пейзажа — ровная */
+/** Земля под дорожкой: линия дороги ([data-ground] в RoadAhead), снятая с самого рисунка; за её краями — ровная ось */
 function groundUnder(lane: HTMLElement): { height: World['height']; ridge: World['height'] } {
-  const hill = lane.closest('[data-stage]')?.querySelector<SVGPathElement>('[data-ground]');
+  const hill = lane.parentElement!.parentElement!.querySelector<SVGPathElement>('[data-ground]');
   const view = hill?.getScreenCTM();
   if (!hill || !view) return { height: () => 0, ridge: () => 0 };
   const box = lane.getBoundingClientRect();
   const points = [...hill.getAttribute('d')!.matchAll(/([\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [
     Number(x) * view.a + view.e - box.left,
-    Math.max(4, box.bottom - (Number(y) * view.d + view.f)),
+    Math.max(0, box.bottom - (Number(y) * view.d + view.f)),
   ]) as [number, number][];
   const [first] = points[0]!;
   const step = points[1]![0] - first;
@@ -73,20 +63,20 @@ interface Puff {
 }
 
 interface GameHogLaneProps {
-  /** Небо пейзажа, по холмам которого он бежит; без пейзажа — ровная дорожка */
-  sky?: Sky;
+  /** Ночь — его время: не спит, а в тёмной теме ещё и ловит светлячков */
+  night: boolean;
 }
 
 /**
  * Ёжик на главной — тот же, что в игре «Ёжик-кувырок» (как на главной классической версии): его и вещи на дорожке рисует сам
  * код игры (drawHog, drawObstacle, drawPickup). Модуль игры грузится лениво, после отрисовки страницы (страница игры и так
- * докачивается в простое). Поведение — hogWalker.ts: бежит по холмам пейзажа, под длинный склон катится клубком, через камни,
+ * докачивается в простое). Поведение — hogWalker.ts: бежит по дороге к сдачам, под длинный склон катится клубком, через камни,
  * брёвна и улитку перепрыгивает, яблоки, ягоды и грибы ест или уносит на колючках, цветы нюхает, у края разворачивается, к
  * курсору рядом поворачивается. Днём, если минуту ничего не трогают, ложится спать до первого клика, клавиши или прокрутки;
  * ночью — его время: не спит и ловит светлячков. Нажатие — сальто с репликой. Пауза вне экрана и в скрытой вкладке;
  * «Анимации: Спокойные» и меньше — стоит на месте.
  */
-export function GameHogLane({ sky }: GameHogLaneProps) {
+export function GameHogLane({ night }: GameHogLaneProps) {
   const calm = useSettingsStore((state) => state.motion === 'calm');
   const still = usePrefersReducedMotion() || calm;
   const laneRef = useRef<HTMLDivElement>(null);
@@ -120,7 +110,7 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
     const walker: Walker = startWalker(width);
     const hat = hatOf(art);
     const { color: ink, fontFamily: font } = getComputedStyle(lane);
-    const palette = { night: sky ? DUSK[sky] : 0 };
+    const palette = { night: 0 };
     let blinkIn = 2 + Math.random() * 3;
     let blink = 0;
     let idleSince = performance.now();
@@ -133,7 +123,7 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
     let puffs: Puff[] = [];
     let puffIn = 0;
     let leapIn = 3;
-    const flies = Array.from({ length: sky === 'night' ? 8 : 0 }, (_, at) => ({
+    const flies = Array.from({ length: night && document.documentElement.dataset.theme === 'dark' ? 8 : 0 }, (_, at) => ({
       home: (at + 0.2 + Math.random() * 0.6) / 8,
       phase: at * 2.4 + Math.random() * 7,
       scare: 0,
@@ -143,13 +133,8 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
     /** Наклон земли, рад: вправо в гору — против часовой */
     const tilt = (x: number) => -Math.atan((world.height(x + 16) - world.height(x - 16)) / 32);
 
-    const resize = () => {
-      width = lane.clientWidth;
-      scale = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(CANVAS_H * scale);
-      context.setTransform(scale, 0, 0, scale, 0, 0);
-      hogCanvas.width = hogCanvas.height = BOX * scale;
+    /** Снять дорогу заново: она меняется, когда срок отметили или данные загрузились */
+    const survey = () => {
       ground = groundUnder(lane);
       world.height = ground.height;
       air = new Path2D();
@@ -162,6 +147,15 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
       }
       air.lineTo(width + 4, -CANVAS_H);
       soil.lineTo(width + 4, CANVAS_H * 2);
+    };
+    const resize = () => {
+      width = lane.clientWidth;
+      scale = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(CANVAS_H * scale);
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      hogCanvas.width = hogCanvas.height = BOX * scale;
+      survey();
       walker.x = Math.min(walker.x, Math.max(0, width - HOG_W));
     };
     resize();
@@ -176,8 +170,8 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
         const base = Math.min(ground.ridge(thing.x - half), ground.ridge(thing.x), ground.ridge(thing.x + half));
         const lean = OBSTACLES.includes(thing.kind) ? Math.max(-0.2, Math.min(0.2, tilt(thing.x))) : 0;
         context.save();
-        if (sky) context.clip(air);
-        context.translate(thing.x, CANVAS_H - base + (sky ? (SUNK[thing.kind] ?? 1) : 1));
+        context.clip(air);
+        context.translate(thing.x, CANVAS_H - base + (SUNK[thing.kind] ?? 1));
         context.rotate(lean);
         context.scale(THING_SCALE * pop, THING_SCALE * pop);
         context.globalAlpha = Math.min(1, thing.grow * 1.5);
@@ -206,7 +200,7 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
     const flyAt = (fly: (typeof flies)[number]) => {
       const x = fly.home * width + Math.sin(clock * 0.35 + fly.phase) * 46;
       const height = world.height(x) + 40 + Math.sin(clock * 0.9 + fly.phase * 2) * 13;
-      // Над холмами, но под панелями: на светлом стекле огоньков не видно
+      // Над дорогой, но под панелями
       return { x, y: CANVAS_H - Math.min(height, 80) - fly.scare * 46 };
     };
     const drawFlies = () => {
@@ -236,16 +230,16 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
       // Тень остаётся на земле и в прыжке становится меньше
       const near = Math.max(0.35, 1 - pose.lift / 70);
       context.save();
-      if (sky) context.clip(soil);
+      context.clip(soil);
       context.translate(x, floor);
       context.rotate(tilt(x));
-      context.fillStyle = `rgba(0, 0, 0, ${(sky ? 0.42 : 0.14) * near})`;
+      context.fillStyle = `rgba(0, 0, 0, ${0.2 * near})`;
       context.beginPath();
       context.ellipse(0, 0, 25 * near, 3.6 * near, 0, 0, Math.PI * 2);
       context.fill();
       context.restore();
       drawPuffs();
-      paintHog(hogContext, scale, art, { pose, dir: walker.dir, slope, hat, blink, asleep, carry: walker.carry, tint: sky && TINT[sky] });
+      paintHog(hogContext, scale, art, { pose, dir: walker.dir, slope, hat, blink, asleep, carry: walker.carry });
       context.drawImage(hogCanvas, x - BOX / 2, floor - FOOT - pose.lift, BOX, BOX);
       drawFlies();
       if (asleep) {
@@ -300,7 +294,7 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       clock += dt;
-      if (!sleepy && sky !== 'night' && now - idleSince > IDLE_MS) sleepy = true;
+      if (!sleepy && !night && now - idleSince > IDLE_MS) sleepy = true;
 
       // Моргание раз в 2–5 секунд
       blinkIn -= dt;
@@ -421,9 +415,13 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
       if (still || !frame) start();
     });
     observer.observe(lane);
-    // Страница догрузилась и стала выше — холмы картинки сдвинулись
-    const land = lane.closest('[data-stage]')?.querySelector('[data-ground]')?.closest('svg');
-    if (land) observer.observe(land);
+    // Холм растёт или опускается — ёжик едет вместе с ним
+    const road = lane.parentElement!.parentElement!.querySelector('[data-ground]');
+    const digging = new MutationObserver(() => {
+      survey();
+      if (still) start();
+    });
+    if (road) digging.observe(road, { attributeFilter: ['d'] });
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
       start();
@@ -439,6 +437,7 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      digging.disconnect();
       seen.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       button.removeEventListener('click', onPoke);
@@ -446,7 +445,7 @@ export function GameHogLane({ sky }: GameHogLaneProps) {
       removeEventListener('pointermove', onPointer);
       for (const name of rousing) removeEventListener(name, wake, { capture: true });
     };
-  }, [art, still, sky, say, mutter]);
+  }, [art, still, night, say, mutter]);
 
   return (
     <div ref={laneRef} className={styles.lane}>

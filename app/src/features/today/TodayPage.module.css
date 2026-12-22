@@ -4,22 +4,38 @@
   --home-row: var(--space-8);
 }
 
-/* Верх без пейзажа («Минимализм»): приветствие, а под ним блоки */
+/* Верх страницы на листе в клетку (RoadAhead.module.css): приветствие, блоки, дорога */
 .top {
   position: relative;
-  margin-bottom: var(--home-row);
-}
-
-/* Пейзаж начинается от самого верха листа, за полосой сайта: поле содержимого и высота полосы — обратно вверх */
-.stage {
   isolation: isolate;
-  margin-top: calc(-1 * (var(--page-top) + var(--topbar-height)));
-  /* снизу — земля: по ней бежит ёжик (TodayHeader.module.css) */
-  padding: calc(var(--topbar-height) + var(--space-10)) 0 88px;
   margin-bottom: var(--home-row);
 }
 
-/* Панель над пейзажем — стекло набора; листы блоков внутри неё свой фон убирают */
+/* Дорожка ёжика — вдоль дороги, от края до края листа. Земля дорожки — на 6px ниже оси: там его тень */
+.lane {
+  --lane-side: 0px;
+
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  z-index: 1;
+  width: calc(100vw - var(--lane-side));
+  height: 44px;
+  translate: -50%;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .lane {
+    --lane-side: calc(var(--sidebar-width) + var(--pane-gap));
+  }
+
+  :global(:root[data-sidebar='collapsed']) .lane {
+    --lane-side: calc(2 * var(--pane-gap));
+  }
+}
+
+/* Панель на листе в клетку; листы блоков внутри неё свой фон убирают. В Liquid Glass — стекло набора */
 .pane {
   --sheet-bg: transparent;
   --sheet-ring: 0 0 #0000;
@@ -41,8 +57,8 @@
   --ice-glass-text: 70%;
 }
 
-/* «Минимализм»: лист как остальные — линия по краю, без тени и стекла */
-:global(:root[data-style='minimal']) .pane.pane {
+/* Сплошной лист, как остальные на странице */
+:global(:root:not([data-style='glass'])) .pane.pane {
   border: 0;
   border-radius: var(--ice-r-pane);
   background: var(--ice-pane-bg);

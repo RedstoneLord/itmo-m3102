@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { pickGreeting, RUNAWAY_GREETING } from '../../data/greetings';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
 import { cn } from '../../lib/cn';
 import { useMeStore } from '../group/meStore';
@@ -15,15 +16,17 @@ import { useScheduleData } from '../schedule/scheduleStore';
 import { useScheduleDialogs } from '../schedule/useScheduleDialogs';
 import { getClassStatus } from './classStatus';
 import { BookmarksPanel, DeadlinesPanel, HomeworkPanel, MaterialsPanel, RecentNotesPanel, StudyPlanPanel } from './HomePanels';
-import { skyAt } from '../../lib/landscape';
-import { DayScene } from './DayScene';
 import { NextClassBlock } from './NextClassBlock';
 import { QueuesPanel } from './QueuesPanel';
+import { RoadAhead } from './RoadAhead';
 import { ReviewBanner, SubjectsPanel } from './SubjectsPanel';
 import { TodayHeader } from './TodayHeader';
 import { TodaySchedule } from './TodaySchedule';
 import styles from './TodayPage.module.css';
 import { ScheduleSource } from '../schedule/ScheduleSource';
+
+// Ёжик из игры — отдельным куском: ему всё равно ждать модуль игры, а главный кусок без запаса
+const GameHogLane = lazy(() => import('../../components/hedgehog/GameHogLane').then((module) => ({ default: module.GameHogLane })));
 
 /** «Сейчас» и дедлайны стоят рядом (8 + 4 колонки из 12), если идут подряд; остальные крупные блоки — во всю ширину */
 function featureSpan(ids: HomeBlockId[], at: number) {
@@ -41,6 +44,7 @@ export function TodayPage() {
   const homeHidden = useSettingsStore((state) => state.homeHidden);
   const style = useSettingsStore((state) => state.style);
   const [customizing, setCustomizing] = useState(false);
+  const [greeting] = useState(pickGreeting);
   const { today, time } = useClock();
   const scheduleData = useScheduleData();
   const scheduleDialogs = useScheduleDialogs();
@@ -92,10 +96,8 @@ export function TodayPage() {
     }
   };
 
-  // Верх страницы — пейзаж дня; «Сейчас» и дедлайны, если они стоят первыми, парят над ним стеклянными панелями.
-  // В «Минимализме» картинки нет, а те же панели — простые листы.
-  // Первым поставили другой блок — на пейзаже только приветствие, а блоки идут под ним как обычно
-  const scenic = style !== 'minimal';
+  // Верх страницы — лист в клетку: приветствие, «Сейчас» и дедлайны, если они стоят первыми, и дорога к сдачам с ёжиком.
+  // Первым поставили другой блок — на листе только приветствие и дорога, а блоки идут под ним как обычно
   const onStage = visible[0] !== 'next' ? 0 : visible[1] === 'deadlines' ? 2 : 1;
 
   const renderGroup = (group: ReturnType<typeof groupBlocks>[number], onScene = false) => (
@@ -105,7 +107,7 @@ export function TodayPage() {
           // Каскад только у первых блоков: дальше всё появляется разом, длинная страница не «ползёт»
           <Reveal key={id} index={Math.min(visible.indexOf(id), 3)} className={cn(styles.item, group.feature && featureSpan(group.ids, at))}>
             {onScene ? (
-              <div className={cn('ice-material', styles.pane)} data-ice-surface={scenic ? 'glass' : 'solid'}>
+              <div className={cn('ice-material', styles.pane)} data-ice-surface={style === 'glass' ? 'glass' : 'solid'}>
                 {renderBlock(id)}
               </div>
             ) : (
@@ -119,12 +121,21 @@ export function TodayPage() {
 
   return (
     <div className={styles.page}>
-      <div className={cn(styles.top, scenic && styles.stage)} data-stage={scenic || undefined}>
-        {scenic && <DayScene date={today} time={time} />}
-        <TodayHeader date={today} week={week} sky={scenic ? skyAt(time) : undefined} onCustomize={() => setCustomizing(true)}>
+      <div className={styles.top}>
+        <TodayHeader date={today} week={week} greeting={greeting} onCustomize={() => setCustomizing(true)}>
           <ScheduleSource date={today} />
         </TodayHeader>
         {groupBlocks(visible.slice(0, onStage)).map((group) => renderGroup(group, true))}
+        <RoadAhead today={today}>
+          {/* «Вырвался на свободу» — бегает по всему экрану (TodayHeader), а не по дороге */}
+          {greeting !== RUNAWAY_GREETING && (
+            <div className={styles.lane}>
+              <Suspense fallback={null}>
+                <GameHogLane key={today} night={time < '06:00' || time >= '22:00'} />
+              </Suspense>
+            </div>
+          )}
+        </RoadAhead>
       </div>
 
       <div className={styles.groups}>{groupBlocks(visible.slice(onStage)).map((group) => renderGroup(group))}</div>

@@ -1,5 +1,5 @@
-import { BookOpen, ChevronDown, FlaskConical, Mic, NotebookText, Trash2, type LucideIcon } from 'lucide-react';
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { BookOpen, ChevronDown, FlaskConical, Mic, Trash2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { LiveIcon } from '../../components/ice/LiveIcon';
@@ -25,8 +25,9 @@ import { HomeworkCard } from '../homework/HomeworkCard';
 import { useHomeworkStore } from '../homework/homeworkStore';
 import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { useMarksStore } from '../materials/marksStore';
-import { resolveSubjectFolder } from '../../data/m3102';
+import { resolveSubjectFolder, SUBJECT_SHORT_NAMES } from '../../data/m3102';
 import { deadlineSubjectId } from '../subjects/subjectStats';
+import { SubjectDrawing } from '../subjects/SubjectDrawing';
 import { useSubjectsStore } from '../subjects/subjectsStore';
 import { useTasksStore } from '../tasks/tasksStore';
 import styles from './HomePanels.module.css';
@@ -136,63 +137,56 @@ export function HomeworkPanel({ today, subjectId }: { today: ISODate; subjectId?
 }
 
 const FOLDERS = [
-  { name: 'Записи лекций', desc: 'Аудио прошедших занятий', icon: Mic },
-  { name: 'Лабораторные', desc: 'Задания и отчёты', icon: FlaskConical },
-  { name: 'Материалы', desc: 'Учебники и полезные файлы', icon: BookOpen },
+  { name: 'Записи лекций', icon: Mic },
+  { name: 'Лабораторные', icon: FlaskConical },
+  { name: 'Материалы', icon: BookOpen },
 ];
 
-/** Плитка набора .ice-tile: нажимается вся. Обложки соседних плиток — куски одного перелива от первого акцента ко второму */
-function Folder({ to, icon, at, desc, count, children }: FolderProps) {
-  return (
-    <li className={cn('ice-tile', styles.tile)} style={{ '--at': at } as CSSProperties}>
-      <div className={cn('ice-cover', styles.cover)}>
-        <LiveIcon icon={icon} size={30} />
-      </div>
-      <Link to={to} className="ice-open">
-        {children}
-      </Link>
-      <small>{desc}</small>
-      {count !== undefined && count > 0 && <small className={styles.count}>{count}</small>}
-    </li>
-  );
-}
-
-interface FolderProps {
-  to: string;
-  icon: LucideIcon;
-  /** Место в ряду, с нуля */
-  at: number;
-  desc: string;
-  count?: number;
-  children: ReactNode;
-}
-
-/** Конспекты и папки группы — рядом плиток во всю ширину; у конспектов число прямо в названии */
+/** Тетради предметов — сразу к конспектам нужного, без лишнего экрана; под ними остальные папки группы */
 export function MaterialsPanel() {
-  const notes = useLectureNotesStore((state) => state.lectureNotes.filter((note) => !note.archived).length);
+  const notes = useLectureNotesStore((state) => state.lectureNotes);
+  const subjects = useSubjectsStore((state) => state.subjects);
   const files = useGroupStore((state) => state.files);
   const ready = useSyncReady();
+  const total = notes.filter((note) => !note.archived).length;
+  const shelf = subjects
+    .map((subject) => ({ subject, count: notes.filter((note) => !note.archived && note.subjectId === subject.id).length }))
+    // Пока конспекты не загрузились, места на полке те же — страница не прыгает
+    .filter(({ subject, count }) => count > 0 || (!ready && SUBJECT_SHORT_NAMES[subject.id]));
 
   return (
-    <Section bare title="Материалы" action={<SectionLink to="/materials?tab=materials">Все материалы</SectionLink>}>
-      <ul className={cn('ice-tiles', styles.shelf)}>
-        <Folder to={SECTIONS.materials.path} icon={NotebookText} at={0} desc="Лекции и практики по предметам">
-          {/* Пока конспекты не загрузились, «0» было бы враньём — прочерк */}
-          {ready ? <AnimatedNumber value={notes} /> : <span>—</span>} {pluralize(notes, ['конспект', 'конспекта', 'конспектов']).split(' ')[1]}
-        </Folder>
-        {FOLDERS.map(({ name, desc, icon }, index) => (
-          <Folder
-            key={name}
-            to={filePath(name)}
-            icon={icon}
-            at={index + 1}
-            desc={desc}
-            count={files.filter((file) => file.path.startsWith(`${name}/`)).length}
-          >
-            {name}
-          </Folder>
-        ))}
-      </ul>
+    <Section
+      bare
+      title="Конспекты"
+      // Пока не загрузились, «0» было бы враньём — прочерк
+      meta={ready ? <AnimatedNumber value={total} /> : '—'}
+      action={<SectionLink to={SECTIONS.materials.path}>Все материалы</SectionLink>}
+    >
+      {shelf.length > 0 && (
+        <ul className={cn('ice-tiles', styles.shelf)}>
+          {shelf.map(({ subject, count }) => (
+            <li key={subject.id} className="ice-tile">
+              <SubjectDrawing subjectId={subject.id} name={subject.name} />
+              <Link to={`${SECTIONS.materials.path}?s=${subject.id}`} className="ice-open" title={subject.name}>
+                {SUBJECT_SHORT_NAMES[subject.id] ?? subject.name}
+              </Link>
+              {ready && <small>{pluralize(count, ['конспект', 'конспекта', 'конспектов'])}</small>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <nav className={styles.folders} aria-label="Папки группы">
+        {FOLDERS.map(({ name, icon }) => {
+          const count = files.filter((file) => file.path.startsWith(`${name}/`)).length;
+          return (
+            <Link key={name} to={filePath(name)} className={buttonClass('secondary', 'md')}>
+              <LiveIcon icon={icon} size={16} />
+              {name}
+              {count > 0 && <span className={styles.count}>{count}</span>}
+            </Link>
+          );
+        })}
+      </nav>
     </Section>
   );
 }
