@@ -61,7 +61,7 @@ export function NextClassBlock({ status, todayOccurrences = [] }: NextClassBlock
       {details && words ? (
         <>
           <p className={styles.lead}>{words.lead}</p>
-          <p className={styles.big}>
+          <p className={styles.big} data-ledge="time">
             <Reel text={words.big} />
           </p>
           <p className={styles.title}>{name}</p>

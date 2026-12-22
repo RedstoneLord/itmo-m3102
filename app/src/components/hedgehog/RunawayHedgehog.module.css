@@ -1,5 +1,6 @@
 /* Ёжик поверх страницы: холст нажатия пропускает, ловит их только кнопка по самому ёжику. Место обоих ставит RunawayHedgehog */
 .hog,
+.dust,
 .button {
   position: fixed;
   top: 0;
@@ -7,7 +8,8 @@
   z-index: var(--z-dropdown);
 }
 
-.hog {
+.hog,
+.dust {
   pointer-events: none;
 }
 

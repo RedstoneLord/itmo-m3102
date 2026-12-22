@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toISODate } from '../../lib/dates';
+import type { Sky } from '../../lib/landscape';
 import { CARRY_SECONDS, HOG_R as R, type Pose, type Walker } from './hogWalker';
 import { seasonOf } from './season';
 
@@ -50,6 +51,36 @@ export const STILL: Pose = { lift: 0, turn: 0, curl: 0, roll: 0, run: 0, leg: 0,
 export const BOX = 170;
 export const FOOT = 140;
 
+/** Свет неба на ёжике */
+export const TINT: Record<Sky, string> = {
+  morning: 'rgba(255, 176, 140, 0.12)',
+  day: 'rgba(255, 255, 255, 0)',
+  evening: 'rgba(96, 32, 84, 0.2)',
+  night: 'rgba(22, 18, 66, 0.22)',
+};
+
+export interface HogLight {
+  side: 1 | -1;
+  power: number;
+  /** «r, g, b» */
+  color: string;
+}
+
+/** Чем сцена главной освещает ёжика: до фонаря — lamp px, до солнца или луны — body px (плюс — справа) */
+export function lightsOf(scene: HTMLElement | null, lamp: number, body: (skyX: number) => number): HogLight[] {
+  const read = (name: string) => Number(scene?.style.getPropertyValue(name) || 0);
+  const lights: HogLight[] = [];
+  const warm = read('--lit') * Math.max(0, 1 - Math.abs(lamp) / 190);
+  if (warm > 0.04) lights.push({ side: lamp > 0 ? 1 : -1, power: warm, color: '255, 184, 92' });
+  const sky = read('--sky-lit');
+  if (Math.abs(sky) > 0.04) {
+    const from = body(read('--sky-x'));
+    const power = Math.abs(sky) * Math.min(1, Math.abs(from) / 90) * (1 - warm);
+    lights.push({ side: from > 0 ? 1 : -1, power: power * 0.6, color: sky > 0 ? '255, 226, 178' : '176, 196, 255' });
+  }
+  return lights;
+}
+
 interface HogLook {
   pose: Pose;
   dir: 1 | -1;
@@ -61,8 +92,8 @@ interface HogLook {
   carry?: Walker['carry'];
   /** Цвет света поверх ёжика */
   tint?: string;
-  /** Чем он освещён: сторона (−1 — слева), сила 0–1 и цвет «r, g, b». Со стороны, противоположной первому, — тень */
-  lights?: { side: 1 | -1; power: number; color: string }[];
+  /** Со стороны, противоположной первому, — тень */
+  lights?: HogLight[];
 }
 
 export function paintHog(

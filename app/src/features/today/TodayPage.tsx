@@ -94,7 +94,7 @@ export function TodayPage() {
         <TodayHeader date={today} week={weekNote} greeting={greeting} onCustomize={() => setCustomizing(true)}>
           {visible.includes('next') && <NextClassBlock status={classStatus} todayOccurrences={getOccurrencesForDate(today, scheduleData)} />}
         </TodayHeader>
-        {/* «Вырвался на свободу» — бегает по всему экрану (шапка), а не по холмам */}
+        {/* «Вырвался на свободу» — носится по всей странице (шапка), а не гуляет по холму */}
         {greeting !== RUNAWAY_GREETING && (
           <div className={styles.lane}>
             <Suspense fallback={null}>

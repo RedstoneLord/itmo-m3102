@@ -5,10 +5,10 @@ import type { ISODate } from '../../types/models';
  * красный — горящие окна и огни, зелёный — подсветка фасадов, синий — освещённость (от проёма до золота), прозрачность — сама форма.
  * Красит и освещает её уже видеокарта (sceneShader.ts) — по времени суток.
  */
-export const CITY = { width: 970, height: 150 };
+export const CITY = { width: 986, height: 150 };
 const SCALE = 3;
 /** Где в панораме Исаакий: от него она и ставится — слева от фонаря */
-export const CATHEDRAL = 371;
+export const CATHEDRAL = 387;
 export const SIGN_FONT = '800 7px Unbounded';
 
 /** Дворцовый мост разведён: в навигацию (10 апреля — 30 ноября), с 01:10 до 04:55 — как в жизни */
@@ -73,6 +73,8 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   const spire = (x: number, y: number, w: number, h: number) => {
     shape(GOLD, [x - w, y], [x, y + h], [x, y]);
     shape(GOLD_SHADE, [x + w, y], [x, y + h], [x, y]);
+    // Остриё тоньше пикселя пропадает, и то, что на нём, повисло бы в воздухе
+    box(x - 0.36, y + h * 0.4, 0.72, h * 0.6 + 1, GOLD);
   };
   /** Окна рядами; share — в скольких горит свет. Тёмные тоже видны — едва */
   const windows = (x: number, y: number, w: number, h: number, stepX: number, stepY: number, share = 0.42) => {
@@ -144,7 +146,8 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
 
   // Дальний ряд — светлее и ниже: за набережной есть ещё город
   pen.globalAlpha = 0.55;
-  street(100, 880, 15, 24);
+  street(100, 313, 15, 24);
+  street(350, 900, 15, 24);
   pen.globalAlpha = 1;
 
   // ---------- Лахта Центр: далеко, поэтому полупрозрачный
@@ -154,11 +157,16 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   pen.globalAlpha = 1;
   pen.fillStyle = 'rgb(255 0 80)';
   for (const y of [146, 104, 62]) pen.fillRect(892.4, y - 1, 1.3, 1.5);
+  // Ночью подсвечен снизу и сверху: без этого башня терялась, а её огни висели в небе
+  flood(885, 0, 16, 148, 0.5);
+  flood(885, 148, 16, -148, 0.55);
 
   // ---------- Петропавловская крепость: стена с бастионом, собор, колокольня со шпилем и ангелом
-  shape(SHADE, [0, 0], [3, 10], [123, 10], [128, 0]);
-  box(2, 10, 122, 1, LIGHT);
-  for (let x = 12; x < 122; x += 17) box(x, 2, 0.6, 7, GAP);
+  pen.save();
+  pen.translate(12, 0);
+  shape(SHADE, [-12, 0], [-10, 10], [123, 10], [128, 0]);
+  box(-11, 10, 135, 1, LIGHT);
+  for (let x = -5; x < 122; x += 17) box(x, 2, 0.6, 7, GAP);
   shape(LIGHT, [22, 0], [24, 13], [34, 13], [36, 0]);
   box(42, 10, 44, 15, WALL);
   shape(ROOF, [41, 25], [47, 31], [84, 31], [87, 25]);
@@ -178,7 +186,8 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   shape(GOLD, [89.6, 130], [92.5, 127], [95.4, 130], [92.9, 129.4], [92.9, 134], [92.1, 134], [92.1, 129.4]);
   flood(40, 10, 48, 24, 0.55);
   flood(82, 10, 21, 74, 1);
-  flood(0, 0, 128, 10, 0.4);
+  flood(-12, 0, 140, 10, 0.4);
+  pen.restore();
 
   // ---------- Корпус ИТМО на Кронверкском, 49: аркада, башня с проездом, лоджия с колоннами и круглый барабан
   // Крылья: рустованный первый этаж с арочными окнами, над ним два этажа и крыша со слуховыми окнами
@@ -290,31 +299,43 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   box(242, 17, 12, 14, LIGHT);
   box(244, 31, 8, 8, WALL);
   dome(248, 39, 4.4, 6, SHADE);
-  box(247.5, 45, 1, 5, ROOF);
+  box(247.4, 44, 1.2, 6.5, GOLD);
   tone(GOLD);
   pen.beginPath();
   pen.arc(248, 51.5, 2, 0, 7);
   pen.fill();
-  flood(241, 0, 14, 46, 0.7);
+  flood(227, 0, 42, 22, 0.6);
+  flood(241, 16, 14, 34, 0.8);
   box(274, 0, 7, 5, SHADE);
   box(275.8, 5, 3.4, 30, WALL);
   for (const y of [11, 18, 25]) shape(SHADE, [273.6, y + 1.6], [277.5, y], [281.4, y + 1.6], [277.5, y + 1.2]);
   box(275, 35, 5, 2, ROOF);
   flood(273, 0, 9, 40, 0.65);
 
+  // Между стрелкой и Исаакием — Дворцовый мост (ниже): за ним только дальний берег
+  pen.globalAlpha = 0.45;
+  box(283, 0, 36, 2.6, SHADE);
+  pen.globalAlpha = 1;
+  pen.translate(16, 0);
+
   // ---------- Исаакиевский собор: портик, звонницы, барабан с колоннадой, золотой купол
-  street(284, 306, 12, 16);
   box(304, 0, 74, 25, WALL);
   box(303, 25, 76, 2, LIGHT);
   columns(322, 3, 38, 19, 9);
+  // Основание барабана стоит на крыше собора, а не за фронтоном
+  box(322, 27, 38, 9, 0.52);
   shape(LIGHT, [320, 27], [341, 35.5], [362, 27]);
   shape(SHADE, [325, 28], [341, 34], [357, 28]);
   for (const x of [311, 371]) {
-    box(x - 4, 27, 8, 9, WALL);
-    dome(x, 36, 4, 6.4, GOLD);
+    box(x - 4, 27, 8, 9, 0.54);
+    box(x - 1.2, 28.4, 2.4, 5, GAP);
+    box(x - 4.6, 35.2, 9.2, 1, LIGHT);
+    dome(x, 36.2, 4, 6.4, GOLD);
     cross(x, 42, 3);
+    flood(x - 5, 24, 10, 22, 1);
   }
-  box(325, 34, 32, 5, SHADE);
+  box(321.4, 35.6, 39.2, 1.2, LIGHT);
+  box(324.6, 36.8, 32.8, 2.4, 0.54);
   columns(327, 39, 28, 13, 11);
   box(325.6, 52, 30.8, 1.8, LIGHT);
   box(328.6, 53.8, 24.8, 5, WALL);
@@ -323,14 +344,16 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   dome(341, 83, 3.2, 4, GOLD);
   cross(341, 87, 7);
   flood(303, 0, 76, 34, 0.85);
-  flood(324, 36, 34, 46, 0.9);
+  flood(321, 27, 40, 56, 0.95);
 
   // ---------- Адмиралтейство: арка, колоннада, шпиль с корабликом
   box(384, 0, 74, 16, WALL);
   box(383, 16, 76, 1.2, LIGHT);
   windows(386, 3, 26, 12, 3.6, 5.4, 0.5);
   windows(434, 3, 24, 12, 3.6, 5.4, 0.5);
-  box(410, 0, 24, 26, LIGHT);
+  box(410, 0, 24, 26, 0.54);
+  for (const x of [410, 413.4, 429.4, 432.8]) box(x, 0, 1.2, 25, LIGHT);
+  box(409, 25, 26, 1.2, LIGHT);
   tone(GAP);
   pen.beginPath();
   pen.arc(422, 9, 5, 0, Math.PI);
@@ -340,11 +363,13 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   box(411.6, 38, 20.8, 1.6, LIGHT);
   box(415, 39.6, 14, 4.4, WALL);
   dome(422, 44, 6.4, 7, GOLD);
-  box(420.4, 50, 3.2, 4, WALL);
-  spire(422, 53, 1.7, 38);
+  box(420.2, 50, 3.6, 4, 0.54);
+  spire(422, 53, 2, 38);
   shape(GOLD, [418.8, 91.6], [424.6, 91.6], [425.6, 93.4], [418.2, 93]);
   shape(GOLD, [421, 93], [421, 97.6], [424, 93.6]);
-  flood(409, 0, 26, 62, 1);
+  flood(383, 0, 76, 18, 0.7);
+  flood(409, 0, 26, 62, 0.75);
+  flood(411, 38, 22, 24, 0.8);
 
   // ---------- Зимний дворец: колонны в два яруса, статуи на крыше
   box(466, 0, 116, 20, WALL);
@@ -360,6 +385,7 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   street(588, 646, 14, 21);
   box(648, 0, 22, 24, WALL);
   windows(650, 3, 19, 20, 3.4, 4.6, 0.7);
+  flood(647, 0, 24, 40, 0.6);
   dome(659, 24, 5, 12, SHADE);
   pen.fillStyle = 'rgb(150 90 255)';
   pen.beginPath();
@@ -391,27 +417,45 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
 
   shine();
 
-  // ---------- Дворцовый мост — на переднем плане, между стрелкой и Исаакием
-  const deck = 6.6;
-  for (const x of [226, 246, 284, 304]) box(x, 0, 3.4, deck, WALL);
-  box(222, deck, 25.6, 1.5, LIGHT);
-  box(286, deck, 24, 1.5, LIGHT);
+  // ---------- Дворцовый мост: стоит в воде между стрелкой и Исаакием, быки освещены
+  pen.translate(-16, 0);
+  const deck = 7;
+  const stone = (x: number, y: number, w: number, h: number, value: number, light = 110) => {
+    pen.fillStyle = `rgb(0 ${light} ${Math.round(value * 255)})`;
+    pen.fillRect(x, y, w, h);
+  };
+  for (const x of [281, 315]) stone(x, 0, 6, deck, WALL);
+  stone(280, deck, 11, 1.6, LIGHT, 60);
+  stone(311, deck, 11, 1.6, LIGHT, 60);
   const leaf = (x: number, side: 1 | -1) => {
     pen.save();
     pen.translate(x, deck);
-    pen.rotate(raised ? side * 0.86 : 0);
+    pen.rotate(raised ? side * 1.02 : 0);
     if (side < 0) pen.scale(-1, 1);
-    box(0, 0, 19.2, 1.7, LIGHT);
-    for (let at = 2; at < 19; at += 3.4) box(at, -1.6, 0.6, 1.7, SHADE);
-    pen.fillStyle = 'rgb(220 0 90)';
-    for (let at = 1.5; at < 19; at += 4.4) pen.fillRect(at, 1.7, 0.9, 0.9);
+    // Ферма разводного пролёта: у быка выше, к середине сходит на нет
+    stone(0, 0, 11, 1.6, LIGHT, 60);
+    pen.fillStyle = `rgb(0 60 ${Math.round(SHADE * 255)})`;
+    pen.beginPath();
+    for (const [px, py] of [
+      [0, 0],
+      [11, 0],
+      [0, -3.4],
+    ] as const)
+      pen.lineTo(px, py);
+    pen.fill();
+    pen.fillStyle = 'rgb(225 0 90)';
+    for (const at of [2, 5.6, 9.2]) pen.fillRect(at, 1.6, 0.9, 1);
     pen.restore();
   };
-  leaf(247.6, 1);
-  leaf(286, -1);
+  leaf(290, 1);
+  leaf(312, -1);
+  for (const x of [287.6, 310.4]) {
+    stone(x, 0, 4, deck + 3, 0.6, 150);
+    stone(x - 0.5, deck + 3, 5, 0.9, LIGHT, 120);
+  }
   pen.fillStyle = 'rgb(235 0 90)';
-  for (const x of [225, 232, 239, 246, 288, 295, 302, 309]) pen.fillRect(x, deck + 1.5, 0.9, 1);
+  for (const x of [282.4, 286, 315.8, 319.4]) pen.fillRect(x, deck + 1.6, 0.9, 1);
   // Фонари набережной
-  for (let x = -26; x < 880; x += 13) if (x < 220 || x > 312) pen.fillRect(x, 2.2, 1, 1.1);
+  for (let x = -26; x < 890; x += 13) if (x < 276 || x > 324) pen.fillRect(x, 2.2, 1, 1.1);
   return sheet;
 }

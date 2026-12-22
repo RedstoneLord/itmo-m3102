@@ -23,7 +23,7 @@ export function RoomSign({ room }: { room?: string }) {
         {short && (
           <>
             {/* кронштейн с завитком */}
-            <path d="M42,96H164V100H42Z" />
+            <path d="M42,96H164V100H42Z" data-ledge="arm" />
             <path className={styles.scroll} d="M43,132C66,130 78,120 84,100M66,121c-9,-3 -8,-14 0,-13c6,1 6,9 1,9" />
             <circle cx="165" cy="98" r="3.6" />
           </>

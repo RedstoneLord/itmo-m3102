@@ -185,7 +185,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     const post = lamp ? (lamp.left + lamp.width / 2 - middle) / zoom : content * 0.7;
     const west = post - (innerWidth < 1024 ? 210 : 165) - CATHEDRAL * CITY_ZOOM;
     const at = (x: number) => Math.max(0, Math.min(count, Math.round((west + x * CITY_ZOOM + LAND.width / 2) / STEP)));
-    set('uCityBox', west, Math.min(...hills[0]!.slice(at(130), at(490))) + 21, CITY.width, CITY.height);
+    set('uCityBox', west, Math.min(...hills[0]!.slice(at(130), at(500))) + 21, CITY.width, CITY.height);
     set('uCityZoom', CITY_ZOOM);
     const style = getComputedStyle(document.documentElement);
     const dark = document.documentElement.dataset.theme === 'dark';

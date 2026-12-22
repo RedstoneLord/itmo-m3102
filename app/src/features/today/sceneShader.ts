@@ -110,12 +110,15 @@ vec3 paint(vec2 w){
   if(x<128.5)return w.y<10.?vec3(.62,.36,.26):vec3(.96,.74,.36);
   if(x<254.)return vec3(.9,.68,.54);
   x-=30.;
+  if(x>283.&&x<317.)return vec3(.62,.66,.62);
+  if(x>=317.)x-=16.;
   if(x<270.)return vec3(.34,.62,.74);
   if(x<283.)return vec3(.78,.27,.16);
   if(x>303.&&x<380.)return vec3(.74,.64,.6);
   if(x>382.&&x<460.)return vec3(1.,.74,.26);
   if(x>464.&&x<584.)return vec3(.36,.74,.62);
   if(x>705.&&x<757.)return vec3(.78,.28,.18);
+  if(x>868.&&x<886.)return vec3(.5,.74,1.2);
   float h=hash(floor(x/21.));
   return h<.3?vec3(.86,.62,.42):h<.55?vec3(.74,.5,.42):h<.8?vec3(.8,.74,.6):vec3(.5,.62,.64);
 }
@@ -125,9 +128,11 @@ vec3 cityColor(vec4 t,vec2 w,vec3 fog,float dusk){
   vec3 wall=mix(paint(w),vec3(.96,.94,.92),smoothstep(.55,.67,t.b));
   /* в тени воздух голубой, на стене — уже нет: иначе бежевое и жёлтое днём сереют */
   vec3 air=mix(uAir,vec3(dot(uAir,vec3(.3,.5,.2))),.7*uDay);
-  vec3 c=wall*(air*(.12+.98*t.b)+uLight*uSun.z*t.b*(.34+.5*warm));
+  vec3 c=wall*(air*(.12+.98*t.b)*(1.+.7*uNight)+uLight*uSun.z*t.b*(.34+.5*warm));
   c=mix(c,vec3(1.,.6,.13)*(.28+1.1*shine)*(uAir*.8+uLight*(.4+.9*warm)*max(uSun.z,.3)),gold);
   c=mix(c,fog,mix(.2,.22,uDay)*(1.-.4*smoothstep(0.,60.,w.y)));
+  /* фонари набережной: у земли стены тёплые — дома на ней стоят */
+  c+=wall*vec3(1.,.6,.27)*exp(-max(w.y,0.)/7.5)*(.25+t.b)*dusk*.42;
   /* прожекторы */
   c+=mix(wall*vec3(1.25,.8,.42)*(.25+1.25*t.b),vec3(1.5,.86,.2)*(.12+shine),gold)*t.g*dusk*.95;
   c+=vec3(1.,.56,.12)*gold*shine*dusk*.16;
@@ -174,7 +179,7 @@ void main(){
     vec3 fog=mix(uSkyLow,uSkyMid,mix(.34,.16,uDay))*mix(.92,1.02,uDay)+uLight*uSun.z*.2*exp(-abs(p.x-uSun.x)/300.);
     /* город и Нева */
     vec2 w=(p+uDrift*.95+vec2(0.,uRise.x)-uCityBox.xy)/uCityZoom;
-    float dusk=1.-smoothstep(-2.,14.,uSun.y-horizon),shore=smoothstep(-70.,-6.,w.x)*smoothstep(990.,910.,w.x);
+    float dusk=1.-smoothstep(-2.,14.,uSun.y-horizon),shore=smoothstep(-70.,-6.,w.x)*smoothstep(1006.,926.,w.x),span=step(313.,w.x)*step(w.x,349.);
     if(w.y<0.&&w.y>-60.&&shore>0.){
       /* вода: небо в ней темнее, огни тянутся дорожками вниз и дрожат */
       float deep=-w.y;
@@ -189,7 +194,7 @@ void main(){
       water+=streak*(1.-.5*smoothstep(4.,40.,deep));
       water*=.86+.28*noise(vec2(p.x*.05,deep*1.6-uTime*.4));
       /* гранит набережной */
-      water=mix(water,uAir*.4+WARM*.12*dusk,smoothstep(1.5,.9,deep));
+      water=mix(water,uAir*.4+WARM*.12*dusk,smoothstep(1.5,.9,deep)*(1.-span));
       c=mix(c,water,shore);
     }
     if(w.y>=0.){
@@ -198,7 +203,7 @@ void main(){
       c+=mix(WARM,uLight,.2)*.1*dusk*exp(-w.y/42.)*shore;
       c=mix(c,cityColor(t,w,fog,dusk),t.a);
       /* машины по набережной */
-      if(w.y<3.4&&w.x>0.&&w.x<910.){
+      if(w.y<3.4&&w.x>0.&&w.x<926.&&span<.5){
         float lane=step(1.7,w.y),go=mix(1.,-1.,lane),id=floor(w.x/23.-uTime*.32*go);
         float car=smoothstep(.055,.0,abs(fract(w.x/23.-uTime*.32*go)-.5))*smoothstep(.7,.2,abs(w.y-mix(.9,2.5,lane)))*step(.55,hash(id+lane*70.));
         c+=mix(vec3(1.,.8,.5),vec3(1.,.1,.06),lane)*car*dusk*.9;

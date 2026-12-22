@@ -76,8 +76,18 @@
 }
 
 .runaway {
+  width: fit-content;
+  padding: 6px 12px;
   margin-top: 16px;
+  border-radius: var(--radius-md);
+  /* под словами уже не небо, а холмы — днём они светлые */
+  background: rgb(16 18 48 / 0.42);
   font-weight: 550;
+}
+
+:global(:root[data-style='minimal']) .runaway {
+  padding: 0;
+  background: none;
 }
 
 /* Пара скрыта в настройках — крупной становится дата */

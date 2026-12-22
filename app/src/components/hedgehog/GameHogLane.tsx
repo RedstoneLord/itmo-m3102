@@ -4,7 +4,8 @@ import { CLEARED_EVENT, CLEARED_PHRASES } from '../../lib/celebrate';
 import { toISODate } from '../../lib/dates';
 import { isWinter, type Sky } from '../../lib/landscape';
 import { useSettingsStore } from '../../features/settings/settingsStore';
-import { BOX, FOOT, hatOf, paintHog, STILL, useGameArt, usePhrase } from './hogArt';
+import { hillside } from './hillside';
+import { BOX, FOOT, hatOf, lightsOf, paintHog, STILL, TINT, useGameArt, usePhrase } from './hogArt';
 import {
   CATCH_SECONDS,
   HOG_R as R,
@@ -33,13 +34,6 @@ const IDLE_MS = 60_000;
 const PHRASES = ['Фыр!', 'Сальто!', 'Почитай конспекты.', 'Тестик на пять минут?', 'Доо, доо.'];
 /** Рельеф для drawObstacle игры: место и наклон вещи уже заданы холстом */
 const FLAT = { y: () => 0, angle: () => 0 };
-/** Свет неба на ёжике */
-const TINT: Record<Sky, string> = {
-  morning: 'rgba(255, 176, 140, 0.12)',
-  day: 'rgba(255, 255, 255, 0)',
-  evening: 'rgba(96, 32, 84, 0.2)',
-  night: 'rgba(22, 18, 66, 0.22)',
-};
 /** Насколько камень и бревно вечером и ночью темнее (сама игра красит их так же) */
 const DUSK: Record<Sky, number> = { morning: 0.15, day: 0, evening: 0.5, night: 0.8 };
 /** Приветствие дня длиннее реплик — и висит дольше */
@@ -53,23 +47,12 @@ const PRINT_LIFE = 18;
 const SUNK: Partial<Record<ThingKind, number>> = { rock: 5, log: 5, snail: 1 };
 /** Во сколько раз ёжик крупнее, чем в расчётах (hogWalker.ts): холмы большие, и он на них не должен теряться */
 const zoomFor = (width: number) => (width < 768 ? 1.15 : 1.5);
-/** Земля под дорожкой — ближний холм сцены ([data-ground] в HomeScene), снятый с самой картинки */
+/** Земля под дорожкой — ближний холм сцены */
 function groundUnder(lane: HTMLElement, zoom: number): { height: World['height']; ridge: World['height'] } {
-  const hill = lane.parentElement!.parentElement!.querySelector<SVGPathElement>('[data-ground]');
-  const view = hill?.getScreenCTM();
-  if (!hill || !view) return { height: () => 0, ridge: () => 0 };
-  const box = lane.getBoundingClientRect();
-  const points = [...hill.getAttribute('d')!.matchAll(/([\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [
-    (Number(x) * view.a + view.e - box.left) / zoom,
-    Math.max(0, box.bottom - (Number(y) * view.d + view.f)) / zoom,
-  ]) as [number, number][];
-  const [first] = points[0]!;
-  const step = points[1]![0] - first;
-  const at = (x: number) => {
-    const place = Math.max(0, Math.min(points.length - 1.001, (x - first) / step));
-    const left = Math.floor(place);
-    return points[left]![1] + (points[left + 1]![1] - points[left]![1]) * (place - left);
-  };
+  const edge = hillside(lane.parentElement!.parentElement!.querySelector<SVGPathElement>('[data-ground]'));
+  if (!edge) return { height: () => 0, ridge: () => 0 };
+  const { left, bottom } = lane.getBoundingClientRect();
+  const at = (x: number) => Math.max(0, bottom - edge(x * zoom + left)) / zoom;
   // Ёжик стоит четырьмя лапами: мелкие бугорки под ним сглаживаются. ridge — сам край холма, как он нарисован
   return { height: (x) => (at(x - 14) + at(x) + at(x + 14)) / 3, ridge: at };
 }
@@ -329,21 +312,6 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       context.restore();
     };
 
-    /** Чем он освещён: фонарём рядом, солнцем или луной */
-    const lightsAt = (x: number) => {
-      const read = (name: string) => Number(scene?.style.getPropertyValue(name) || 0);
-      const lamp = read('--lit') * Math.max(0, 1 - Math.abs(lampAt - x) / 190);
-      const body = read('--sky-lit');
-      const from = (sceneAt + read('--sky-x')) / zoom - x;
-      const lights: NonNullable<Parameters<typeof paintHog>[3]['lights']> = [];
-      if (lamp > 0.04) lights.push({ side: lampAt > x ? 1 : -1, power: lamp, color: '255, 184, 92' });
-      if (Math.abs(body) > 0.04) {
-        const power = Math.abs(body) * Math.min(1, Math.abs(from) / 90) * (1 - lamp);
-        lights.push({ side: from > 0 ? 1 : -1, power: power * 0.6, color: body > 0 ? '255, 226, 178' : '176, 196, 255' });
-      }
-      return lights;
-    };
-
     const draw = (pose: Pose, dt = 1) => {
       const x = middle();
       const height = world.height(x);
@@ -351,7 +319,7 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       // В прыжке земля его не наклоняет
       leaning += (tilt(x) - leaning) * Math.min(1, dt * 14);
       const slope = leaning * Math.max(0, 1 - pose.lift / 24);
-      const lights = lightsAt(x);
+      const lights = lightsOf(scene, lampAt - x, (skyX) => (sceneAt + skyX) / zoom - x);
       context.clearRect(0, 0, width, CANVAS_H);
       drawThings();
       // Тень остаётся на земле и в прыжке становится меньше
