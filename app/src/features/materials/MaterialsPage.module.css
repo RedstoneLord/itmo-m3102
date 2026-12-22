@@ -14,10 +14,6 @@ ul.shelf {
   white-space: normal;
 }
 
-.shelf .last {
-  margin-bottom: 4px;
-}
-
 :global(:root[data-style='glass']) .shelf > li {
   background: var(--surface-tile);
 }
@@ -83,33 +79,78 @@ ul.shelf {
   grid-column: 1 / -1;
 }
 
-/* Крупные строки: по ним ходят часто, в том числе с тачпада */
+/* По строкам ходят часто, в том числе с тачпада, — не ниже 46px */
 .lessons > li {
-  min-height: 60px;
+  min-height: 46px;
 }
 
-.lessons :global(.ice-open) > span {
+.lessons :global(.ice-open) > span:not(:global(.ice-tag), .progress) {
+  flex: 1;
+  min-width: 0;
   white-space: normal;
 }
 
 .lessons strong {
-  font-weight: 550;
+  font-weight: 500;
+  line-height: 1.35;
   text-wrap: pretty;
 }
 
-.lessons :global(.ice-open) span > small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.lessons :global(.ice-open) > small {
+  flex: none;
+  font-size: var(--ice-small);
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.lessons :global(.ice-open) > * + :is(small, .read, .progress, :global(.ice-tag)) {
+  margin-left: 10px;
+}
+
+.read {
+  flex: none;
+  color: var(--ice-ok);
+}
+
+:global(.ice-list .ice-open) > .progress.progress {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ice-small);
+  font-weight: 400;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Сколько прочитано: отрезок чернил на бледной линии */
+.progress > i {
+  width: 40px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(var(--pen) 0 0) 0 / calc(var(--done) * 100%) 100% no-repeat color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.continue {
+  margin-bottom: 24px;
+}
+
+.search {
+  flex: none;
+  width: 240px;
+}
+
+.fresh {
+  margin-left: 8px;
+  font-weight: 600;
+  color: var(--mark);
 }
 
 .number {
   flex: none;
-  width: 46px;
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
+  width: 38px;
+  font-size: var(--ice-text);
   font-weight: 600;
-  letter-spacing: -0.03em;
   color: var(--type-color);
   font-variant-numeric: tabular-nums;
 }
@@ -147,7 +188,13 @@ ul.shelf {
 
   .controls {
     flex-basis: 100%;
-    margin-left: -12px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .search {
+    flex: 1 1 100%;
+    width: auto;
   }
 }
 

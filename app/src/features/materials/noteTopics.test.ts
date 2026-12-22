@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LectureNote } from '../../types/models';
-import { lessonTitle, noteTopics, plainHeading } from './noteTopics';
+import { headingKey, lessonTitle, noteHeadings, noteTopics, plainHeading, searchLessons } from './noteTopics';
 
 const note = (content: string, contentType: LectureNote['contentType'] = 'markdown') => ({ content, contentType }) as LectureNote;
 
@@ -33,5 +33,38 @@ describe('lessonTitle', () => {
   it('в названии только «Лекция 10» — первая тема из текста, а без неё название как есть', () => {
     expect(lessonTitle([named('Линейная алгебра — Лекция 10', '## Перестановки\n')], 'Линейная алгебра')).toBe('Перестановки');
     expect(lessonTitle([named('Лекция 10')])).toBe('Лекция 10');
+  });
+});
+
+describe('поиск внутри предмета', () => {
+  const lesson = (lectureNumber: string, title: string, content: string) =>
+    ({ id: title, lectureNumber, title, content, contentType: 'markdown' }) as LectureNote;
+  const notes = [
+    lesson('Лекция 5', 'Отношение порядка', '## Частичный порядок\n### Строгий порядок\n```\n## код\n```\n## Счётность $\\mathbb{N}$'),
+    lesson('Лекция 7', 'Счётность', '## Теорема Кантора'),
+  ];
+
+  it('разделы и подразделы без блоков кода', () => {
+    expect(noteHeadings(notes[0]!)).toEqual([
+      { text: 'Частичный порядок', level: 2 },
+      { text: 'Строгий порядок', level: 3 },
+      { text: 'Счётность N', level: 2 },
+    ]);
+  });
+
+  it('находит по названию и по разделу, «ё» и регистр не важны; название — впереди', () => {
+    const hits = searchLessons(notes, 'СЧЕТНОСТЬ');
+    expect(hits.map((hit) => [hit.note.title, hit.headings.map((heading) => heading.text)])).toEqual([
+      ['Счётность', []],
+      ['Отношение порядка', ['Счётность N']],
+    ]);
+    expect(searchLessons(notes, 'кантор теорема')[0]?.headings[0]?.text).toBe('Теорема Кантора');
+    expect(searchLessons(notes, 'лекция 7')).toHaveLength(1);
+    expect(searchLessons(notes, '  ')).toEqual([]);
+    expect(searchLessons(notes, 'интеграл')).toEqual([]);
+  });
+
+  it('один и тот же заголовок в markdown и на странице — одинаковый ключ', () => {
+    expect(headingKey(plainHeading('Поле $\\mathbb{C}$: счётное?'))).toBe(headingKey('Поле C : счетное'));
   });
 });

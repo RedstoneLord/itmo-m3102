@@ -22,7 +22,17 @@ import { useMarksStore } from './marksStore';
 import { MarkButton, useJumpToMark, useMarkHighlights } from './NoteMarks';
 import { useLectureNoteDialog } from './useLectureNoteDialog';
 import { useLectureNotesStore } from './lectureNotesStore';
-import { NotePager, NoteSidebar, ReadingProgress, useSiblingNotes, useToc } from './NoteReader';
+import {
+  ContinueHere,
+  NotePager,
+  NoteSidebar,
+  NoteWhere,
+  ReadingProgress,
+  useJumpToHeading,
+  useReadingMemory,
+  useSiblingNotes,
+  useToc,
+} from './NoteReader';
 import { noteTitle } from './noteOrder';
 import { useReadingRewards } from '../rewards/useReadingRewards';
 import styles from './LectureNoteViewPage.module.css';
@@ -108,6 +118,9 @@ function NoteView({ note }: { note: LectureNote }) {
   const siblings = useSiblingNotes(note);
   // Оглавление — когда текст уже отрисован (см. content ниже)
   const toc = useToc(contentRef, note.id + note.updatedAt + (content ? ':ready' : ''));
+  const [navOpen, setNavOpen] = useState(false);
+  const before = useReadingMemory(contentRef, note, toc);
+  useJumpToHeading(toc.items);
   const bookmarked = useMarksStore((state) => Boolean(state.bookmarks[note.id]));
   const toggleBookmark = useMarksStore((state) => state.toggleBookmark);
   useMarkHighlights(contentRef, note.id);
@@ -197,7 +210,9 @@ function NoteView({ note }: { note: LectureNote }) {
 
           <h1 className={styles.title}>{title}</h1>
           <NoteLessonInfo note={note} subjectName={subjectName} />
+          <ContinueHere before={before} items={toc.items} />
         </header>
+        <NoteWhere toc={toc} open={navOpen} onOpen={() => setNavOpen(true)} />
 
         <div ref={contentRef} className={styles.content}>
           {content || !note.content ? (
@@ -213,7 +228,15 @@ function NoteView({ note }: { note: LectureNote }) {
         <NotePager note={note} siblings={siblings} />
       </article>
 
-      <NoteSidebar note={note} siblings={siblings} toc={toc} contentRef={contentRef} />
+      <NoteSidebar
+        note={note}
+        subjectName={subjectName}
+        siblings={siblings}
+        toc={toc}
+        contentRef={contentRef}
+        open={navOpen}
+        onOpenChange={setNavOpen}
+      />
       {note.contentType === 'markdown' && <MarkButton contentRef={contentRef} noteId={note.id} />}
 
       {dialog.target && (

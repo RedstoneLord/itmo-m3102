@@ -54,76 +54,142 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 1px;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: var(--space-1);
 }
 
-/* Занятие и его конспекты — .ice-nav набора; названия длинные, поэтому переносятся */
+/* Занятия: вид, номер, тема. Названия длинные, поэтому переносятся */
 .lesson {
   gap: 1px;
-  margin-top: 10px;
+}
+
+.lesson + .lesson {
+  margin-top: 16px;
 }
 
 .lesson > h3 {
-  margin: 0 0 2px 8px;
+  margin: 0 0 4px 8px;
   font-size: var(--ice-small);
   font-weight: 500;
   color: var(--faint);
 }
 
 .lesson.lesson > a {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   height: auto;
   min-height: 30px;
-  padding: 5px 8px;
-  white-space: normal;
-  line-height: 1.35;
-}
-
-.lesson > a[aria-current] {
-  background: color-mix(in srgb, var(--accent-base) 12%, transparent);
+  padding: 6px 8px;
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: normal;
 }
 
+.lesson b {
+  flex: none;
+  width: 34px;
+  font-weight: 500;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson.lesson > a[aria-current] {
+  background: color-mix(in srgb, var(--accent-base) 14%, transparent);
+  font-weight: 600;
+}
+
+.lesson a[aria-current] b {
+  color: inherit;
+}
+
+/* ---------- Содержание ---------- */
 .tocItem {
   position: relative;
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  display: block;
+  width: 100%;
+  padding: 5px 8px 5px 14px;
   border: 0;
+  border-radius: var(--ice-r);
   background: none;
   font: inherit;
-  font-size: var(--text-sm);
-  line-height: var(--leading-tight);
-  color: var(--color-text-muted);
+  font-size: var(--ice-text);
+  line-height: 1.35;
+  color: var(--ink);
   text-align: left;
+  text-wrap: pretty;
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease);
 }
 
 @media (hover: hover) {
   .tocItem:hover {
-    color: var(--color-text);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
 }
 
+.tocHead {
+  font-weight: 550;
+}
+
+/* Пройденное — тише, впереди — в полный голос */
+.passed .tocHead {
+  font-weight: 450;
+  color: var(--faint);
+}
+
 .tocSub {
-  padding-left: var(--space-6);
-  font-size: var(--text-xs);
+  padding-left: 28px;
+  font-size: var(--ice-small);
 }
 
-.tocActive {
-  color: var(--color-text);
-  font-weight: var(--weight-medium);
+.tocItem[aria-current] {
+  font-weight: 600;
 }
 
-.tocInk {
+.tocItem[aria-current]::before {
+  content: '';
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  width: 2px;
+  inset-block: 6px;
+  left: 2px;
+  width: 3px;
   border-radius: 2px;
   background: var(--pen);
+}
+
+/* Подразделы раскрываются только у главы, которую читают */
+.subs {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-luxury-out);
+}
+
+.subsOpen {
+  grid-template-rows: 1fr;
+  margin-bottom: 8px;
+}
+
+.subs > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- Продолжить и «где я» ---------- */
+.continue.continue {
+  max-width: 100%;
+  height: auto;
+  min-height: 34px;
+  margin-top: 16px;
+  padding-block: 7px;
+  text-align: left;
+  white-space: normal;
+}
+
+.where {
+  display: none;
 }
 
 .empty {
@@ -132,7 +198,6 @@
   color: var(--color-text-muted);
 }
 
-.fab,
 .backdrop {
   display: none;
 }
@@ -196,21 +261,38 @@
 
 /* ---------- Узкий экран: панель — выезжающая шторка по кнопке ---------- */
 @media (max-width: 1023px) {
-  .fab {
-    position: fixed;
-    right: var(--space-4);
-    bottom: calc(var(--mobile-nav-height) + var(--space-4) + env(safe-area-inset-bottom));
-    z-index: var(--z-dropdown);
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--color-border);
-    border-radius: 50%;
-    background: var(--color-bg-elevated);
-    box-shadow: var(--shadow-popover);
-    color: var(--color-text);
+  /* Липнет под шапкой: в конспекте на сорок разделов видно, где находишься */
+  .where {
+    position: sticky;
+    top: var(--topbar-height);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: calc(100% + 2 * var(--space-4));
+    min-height: 44px;
+    margin: 0 calc(-1 * var(--space-4)) 20px;
+    padding: 8px var(--space-4);
+    border: 0;
+    border-block: 1px solid var(--line);
+    background: var(--color-bg);
+    font: inherit;
+    font-size: var(--ice-text);
+    font-weight: 500;
+    color: var(--ink);
+    text-align: left;
     cursor: pointer;
+  }
+
+  .where > :first-child {
+    flex: none;
+    color: var(--faint);
+  }
+
+  .where > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .backdrop {
@@ -266,7 +348,8 @@
 @media print {
   .progress,
   .side,
-  .fab,
+  .where,
+  .continue,
   .pager {
     display: none !important;
   }

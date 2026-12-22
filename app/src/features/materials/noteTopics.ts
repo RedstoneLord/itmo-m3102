@@ -16,6 +16,8 @@ export function plainHeading(text: string): string {
       .replace(/\\(?:mathbb|mathrm|mathbf|mathcal|text|operatorname|left|right)(?![a-zA-Z])\s*/g, '')
       .replace(/\\([a-zA-Z]+)/g, (_, name: string) => ` ${TEX[name] ?? name} `)
       .replace(/[${}*_`\\]+/g, '')
+      // от «(*)» остались одни скобки
+      .replace(/\(\s*\)/g, '')
       .replace(/\s+/g, ' ')
       .trim()
   );
@@ -54,4 +56,53 @@ export function lessonTitle(notes: LectureNote[], subjectName = ''): string {
     if (topics[0]) return topics[0];
   }
   return notes[0]?.title ?? '';
+}
+
+export interface NoteHeading {
+  text: string;
+  level: 2 | 3;
+}
+
+const headingsOf = new WeakMap<LectureNote, NoteHeading[]>();
+
+/** Все разделы и подразделы конспекта из его markdown — по ним ищут внутри предмета, не открывая конспект */
+export function noteHeadings(note: LectureNote): NoteHeading[] {
+  let headings = headingsOf.get(note);
+  if (!headings) {
+    const text = note.contentType === 'markdown' ? note.content.replace(/^(```|~~~)[\s\S]*?^\1/gm, '') : '';
+    headings = [...text.matchAll(/^(##|###)\s+(.+)$/gm)].map((match) => ({ text: plainHeading(match[2]!), level: match[1] === '##' ? 2 : 3 }));
+    headingsOf.set(note, headings);
+  }
+  return headings;
+}
+
+/** Для сравнения и поиска: без регистра, «ё» и всего, кроме букв и цифр — формула в markdown и на странице записана по-разному */
+export const headingKey = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+
+export interface LessonHit {
+  note: LectureNote;
+  headings: NoteHeading[];
+}
+
+/** Поиск внутри предмета: каждое слово запроса должно найтись в названии конспекта или в его разделе. Названия — впереди */
+export function searchLessons(notes: LectureNote[], query: string): LessonHit[] {
+  const words = query.toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const has = (text: string) => {
+    const plain = text.toLowerCase().replace(/ё/g, 'е');
+    return words.every((word) => plain.includes(word));
+  };
+  const hits = notes.map((note) => ({
+    note,
+    named: has(`${note.lectureNumber} ${note.title}`),
+    headings: noteHeadings(note).filter((heading) => has(heading.text)),
+  }));
+  return hits
+    .filter((hit) => hit.named || hit.headings.length)
+    .sort((a, b) => Number(b.named) - Number(a.named))
+    .map(({ note, headings }) => ({ note, headings }));
 }

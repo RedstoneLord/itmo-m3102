@@ -51,6 +51,11 @@
   .layout {
     grid-template-columns: minmax(0, 720px);
   }
+
+  /* Под шапкой ещё полоска с названием раздела (NoteWhere) — заголовок встаёт под неё */
+  .content.content :is(h2, h3) {
+    scroll-margin-top: calc(var(--topbar-height) + 60px);
+  }
 }
 
 /*

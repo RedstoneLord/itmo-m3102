@@ -1,11 +1,12 @@
-import { ArrowDownUp, ArrowLeft, NotebookText, Plus } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, Check, NotebookText, Plus, Search } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Button } from '../../components/ui/Button';
 import { Swap, useDirection } from '../../components/ui/Swap';
 import { Dropdown, type DropdownOption } from '../../components/ui/Dropdown';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { Input } from '../../components/ui/Input';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
 import { List, rowClass } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
@@ -22,7 +23,9 @@ import { useSubjectsStore } from '../subjects/subjectsStore';
 import { LectureNoteDialog } from './LectureNoteDialog';
 import { LectureNoteRow } from './LectureNoteRow';
 import { compareLessons } from './noteOrder';
-import { lessonTitle, noteTopics } from './noteTopics';
+import { LessonHits, noteLink } from './LessonHits';
+import { lessonTitle, searchLessons } from './noteTopics';
+import { firstSyncOf, isRead, noteNews, unfinished, useReadingStore } from './readingStore';
 import { useLectureNoteDialog } from './useLectureNoteDialog';
 import { useLectureNotesStore } from './lectureNotesStore';
 import styles from './MaterialsPage.module.css';
@@ -54,9 +57,13 @@ export function LectureNotesTab() {
   const subjectId = params.get('s');
   // Папка занятия (Лекция_1, Практика_2, Доп_Материалы) — как в репозитории группы: по ней ищут быстрее, чем по теме
   const folder = subjectId ? params.get('f') : null;
-  const setSubjectId = (value: string | null) => setParams(value ? { s: value } : {});
+  const setSubjectId = (value: string | null) => {
+    setQuery('');
+    setParams(value ? { s: value } : {});
+  };
   const setFolder = (value: string | null) => setParams(value !== null ? { s: subjectId!, f: value } : { s: subjectId! });
   const [sort, setSort] = useState<LectureNoteSort>('number');
+  const [query, setQuery] = useState('');
   // Глубже (предмет → папка) — листаем вправо, назад — влево
   const direction = useDirection(subjectId ? (folder !== null ? 2 : 1) : 0);
 
@@ -68,6 +75,7 @@ export function LectureNotesTab() {
     return (
       <Swap id="" direction={direction}>
         <SyncResult />
+        <ContinueReading notes={activeNotes} />
         <SubjectPicker subjects={subjects} notes={activeNotes} onSelect={setSubjectId} />
         {dialogElement}
       </Swap>
@@ -102,6 +110,17 @@ export function LectureNotesTab() {
           <p>{ready ? pluralize(sorted.length, NOTE_FORMS) : '—'}</p>
         </div>
         <div className={styles.controls}>
+          {!inFolder && (
+            <Input
+              icon={Search}
+              type="search"
+              className={styles.search}
+              placeholder="Найти тему или раздел"
+              aria-label="Найти тему или раздел"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          )}
           <Dropdown
             variant="ghost"
             icon={ArrowDownUp}
@@ -122,8 +141,13 @@ export function LectureNotesTab() {
         <LinesSkeleton label="Загружаем конспекты" />
       ) : sorted.length === 0 ? (
         <EmptyState icon={NotebookText} title="Пока нет конспектов" description="Нажмите «Синхронизировать» или добавьте конспект вручную." />
+      ) : !inFolder && query.trim() ? (
+        <LessonHits hits={searchLessons(sorted, query)} subjectName={subject.name} />
       ) : byFolders && !inFolder ? (
-        <FolderList notes={sorted} subjectName={subject.name} onSelect={setFolder} />
+        <>
+          <ContinueReading notes={sorted} subjectName={subject.name} />
+          <FolderList notes={sorted} subjectName={subject.name} onSelect={setFolder} />
+        </>
       ) : (
         <List sheet>
           {sorted.map((note) => (
@@ -149,45 +173,86 @@ interface FolderListProps {
   onSelect: (folder: string) => void;
 }
 
+/** «Продолжить»: конспект, который начали и не дочитали, и раздел, где остановились. Нажатие ведёт сразу туда */
+function ContinueReading({ notes, subjectName }: { notes: LectureNote[]; subjectName?: string }) {
+  const reads = useReadingStore((state) => state.reads);
+  const subjects = useSubjectsStore((state) => state.subjects);
+  const note = unfinished(notes, reads);
+  if (!note) return null;
+  const { done, section } = reads[note.id]!;
+  const name = subjectName ?? subjects.find((subject) => subject.id === note.subjectId)?.name;
+  return (
+    <List tall sheet className={styles.continue}>
+      <li className={rowClass}>
+        <Link className="ice-open" to={noteLink(note.id, section)}>
+          <span>
+            <strong>Продолжить: {lessonTitle([note], name)}</strong>
+            <small>{[!subjectName && name, note.lectureNumber, section].filter(Boolean).join(' · ')}</small>
+          </span>
+          <Progress done={done} />
+        </Link>
+      </li>
+    </List>
+  );
+}
+
+const percent = (done: number) => `${Math.max(1, Math.round(done * 100))} %`;
+
+const Progress = ({ done }: { done: number }) => (
+  <span className={styles.progress}>
+    <i style={{ '--done': done } as CSSProperties} />
+    {percent(done)}
+  </span>
+);
+
 /**
  * Занятия предмета: лекции и практики по порядку, у каждого — номер и тема, а не слово «Лекция 7». Папки без номера
  * («Доп материалы», «Тесты») — отдельно, под практиками. Цвет номера — цвет вида пары, как в расписании.
+ * Справа — только то, что отличает строку: новое, сколько прочитано, где остановились; у остальных пусто.
  * В папке один конспект — нажатие открывает его сразу: список из одной строки только добавляет лишнее нажатие.
  */
 export function FolderList({ notes, subjectName, onSelect }: FolderListProps) {
   const navigate = useNavigate();
+  const reads = useReadingStore((state) => state.reads);
+  const allNotes = useLectureNotesStore((state) => state.lectureNotes);
+  const firstSync = firstSyncOf(allNotes);
   const folders = [...new Set(notes.map((note) => note.lectureNumber))];
 
   const row = (folder: string) => {
     const inside = notes.filter((note) => note.lectureNumber === folder);
     const lesson = parseLessonLabel(folder);
     const title = lesson ? lessonTitle(inside, subjectName) : folder || 'Без папки';
-    // Темы по заголовкам конспектов; у папок без номера — что в них лежит
-    const topics = lesson ? noteTopics(inside, 4).filter((topic) => topic !== title) : inside.map((note) => note.title);
-    const about = [inside.length > 1 && pluralize(inside.length, NOTE_FORMS), ...topics.slice(0, 3)].filter(Boolean);
+    const texts = inside.filter((note) => note.contentType === 'markdown');
+    const read = texts.length > 0 && texts.every((note) => isRead(reads[note.id]));
+    const current = unfinished(inside, reads);
+    const news = inside.map((note) => noteNews(note, reads[note.id], firstSync));
+    const fresh = news.includes('new') ? 'Новый' : news.includes('updated') ? 'Обновлён' : '';
+    const state = [fresh, read && 'прочитан', current && `прочитано ${percent(reads[current.id]!.done)}`].filter(Boolean).join(', ').toLowerCase();
     return (
       <li key={folder} className={rowClass}>
         <button
           type="button"
           className="ice-open"
-          aria-label={lesson ? `${folder}. ${title}` : title}
+          aria-label={[lesson ? `${folder}. ${title}` : title, state].filter(Boolean).join(', ')}
           onClick={() => (inside.length === 1 && inside[0] ? navigate(`/materials/notes/${inside[0].id}`) : onSelect(folder))}
         >
           {lesson && <b className={styles.number}>{folder.replace(/^\D+/, '').replace('-', '–')}</b>}
           <span>
             <strong>{title}</strong>
-            {about.length > 0 && <small>{about.join(' · ')}</small>}
           </span>
+          {inside.length > 1 && <small>{pluralize(inside.length, NOTE_FORMS)}</small>}
+          {fresh && (
+            <span className="ice-tag" data-ice-tone="info">
+              {fresh}
+            </span>
+          )}
+          {current ? <Progress done={reads[current.id]!.done} /> : read && <LiveIcon icon={Check} size={16} className={styles.read} />}
         </button>
       </li>
     );
   };
 
-  const list = (items: ReactNode) => (
-    <ul className={cn('ice-list', styles.lessons)} data-tall>
-      {items}
-    </ul>
-  );
+  const list = (items: ReactNode) => <ul className={cn('ice-list', styles.lessons)}>{items}</ul>;
   const groups = LESSONS.map((group) => ({ ...group, folders: folders.filter((folder) => parseLessonLabel(folder)?.kind === group.kind) }));
   const other = folders.filter((folder) => !parseLessonLabel(folder));
 
@@ -227,9 +292,11 @@ interface SubjectPickerProps {
   onSelect: (subjectId: string) => void;
 }
 
-/** Полка тетрадей: предмет, сколько в нём конспектов и какое занятие последнее */
+/** Полка тетрадей: предмет, сколько в нём конспектов и сколько из них новых */
 function SubjectPicker({ subjects, notes, onSelect }: SubjectPickerProps) {
   const ready = useSyncReady();
+  const reads = useReadingStore((state) => state.reads);
+  const firstSync = firstSyncOf(notes);
   if (subjects.length === 0) {
     return (
       <EmptyState
@@ -244,22 +311,17 @@ function SubjectPicker({ subjects, notes, onSelect }: SubjectPickerProps) {
     <ul className={cn('ice-tiles', styles.shelf)}>
       {subjects.map((subject) => {
         const inside = notes.filter((note) => note.subjectId === subject.id);
-        const last = inside
-          .filter((note) => parseLessonLabel(note.lectureNumber))
-          .sort(compareLessons)
-          .at(-1);
+        const fresh = inside.filter((note) => noteNews(note, reads[note.id], firstSync)).length;
         return (
           <li key={subject.id} className="ice-tile">
             <SubjectDrawing subjectId={subject.id} name={subject.name} />
             <button type="button" className="ice-open" onClick={() => onSelect(subject.id)}>
               {subject.name}
             </button>
-            <small>{ready ? pluralize(inside.length, NOTE_FORMS) : '—'}</small>
-            {last && (
-              <small className={styles.last}>
-                {last.lectureNumber}. {lessonTitle([last], subject.name)}
-              </small>
-            )}
+            <small>
+              {ready ? pluralize(inside.length, NOTE_FORMS) : '—'}
+              {ready && fresh > 0 && <b className={styles.fresh}>{pluralize(fresh, ['новый', 'новых', 'новых'])}</b>}
+            </small>
           </li>
         );
       })}
