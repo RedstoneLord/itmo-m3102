@@ -69,7 +69,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     // кадра: фокус пересчитывает раскладку окна (~30 мс на ПК), и до первого кадра это задерживало появление
     // Кроме крестика в окне ничего нет («Горячие клавиши») — фокус на само окно, без кольца на крестике
     const found = panel.querySelector<HTMLElement>(FOCUSABLE);
-    const first = styles.close && found?.classList.contains(styles.close) ? null : found;
+    const first = found?.classList.contains('ice-close') ? null : found;
     const focusFirst = () => (first ?? panel).focus({ preventScroll: true });
     const frame = first?.matches('input, textarea') ? (focusFirst(), 0) : requestAnimationFrame(focusFirst);
 
@@ -159,7 +159,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
           {footer && <footer className={styles.footer}>{footer}</footer>}
 
           {/* Кнопка закрытия идёт последней, чтобы при открытии фокус попал на первое поле */}
-          {!bare && dismissible && <IconButton icon={X} label="Закрыть" size="sm" className={styles.close} onClick={onClose} />}
+          {!bare && dismissible && <IconButton icon={X} label="Закрыть" size="sm" className="ice-close" onClick={onClose} />}
         </div>
       </div>
     </div>,

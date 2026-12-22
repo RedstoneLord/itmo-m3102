@@ -144,12 +144,6 @@
   margin-right: auto;
 }
 
-.panel > .close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-}
-
 /* Появление: поднимается на 8px и чуть вырастает, без пружины и перехлёста (перехлёст выглядел «сгенерированно») */
 @keyframes dialog-in {
   from {

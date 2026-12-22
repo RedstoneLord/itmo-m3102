@@ -103,7 +103,7 @@ export function DateInput({
 
   // Фокус — на выбранный или текущий день, и за ним при движении стрелками
   useEffect(() => {
-    if (open) panelRef.current?.querySelector<HTMLElement>(`[data-date="${cursor}"]`)?.focus();
+    if (open) panelRef.current?.querySelector<HTMLElement>(`[data-day="${cursor}"]`)?.focus();
   }, [open, cursor, coords]);
 
   useEffect(() => {
@@ -146,52 +146,69 @@ export function DateInput({
   }
 
   const month = startOfMonth(cursor);
+  const dates = getMonthGridDates(month);
+  const weeks = Array.from({ length: dates.length / 7 }, (_, week) => dates.slice(week * 7, week * 7 + 7));
   const panel = (
     <div
       ref={panelRef}
-      className={isMobile ? styles.inSheet : `ice-popover ${styles.panel}`}
+      className={cn('ice-calendar', isMobile ? styles.inSheet : `ice-popover ${styles.panel}`)}
       role="dialog"
       aria-label="Выбор даты"
       style={isMobile || !coords ? undefined : { position: 'fixed', top: coords.top ?? 'auto', bottom: coords.bottom ?? 'auto', left: coords.left }}
     >
-      <div className={styles.head}>
+      {/* presentation: иначе скринридер назовёт их шапкой и подвалом страницы */}
+      <header role="presentation">
         <IconButton icon={ChevronLeft} label="Предыдущий месяц" onClick={() => setCursor(addMonths(month, -1))} />
-        <span className={styles.month} aria-live="polite">
-          {formatMonthLabel(month)}
-        </span>
+        <strong aria-live="polite">{formatMonthLabel(month)}</strong>
         <IconButton icon={ChevronRight} label="Следующий месяц" onClick={() => setCursor(addMonths(month, 1))} />
-      </div>
+      </header>
 
-      <div className={styles.grid} role="grid" onKeyDown={onGridKey}>
-        {WEEKDAYS.map((day) => (
-          <span key={day} className={styles.weekday} role="columnheader">
-            {day}
-          </span>
-        ))}
-        {getMonthGridDates(month).map((date) => (
-          <button
-            key={date}
-            type="button"
-            role="gridcell"
-            data-date={date}
-            tabIndex={date === cursor ? 0 : -1}
-            aria-selected={date === value}
-            aria-current={date === today ? 'date' : undefined}
-            disabled={!allowed(date)}
-            className={cn(
-              styles.day,
-              date.slice(0, 7) !== month.slice(0, 7) && styles.outside,
-              date === today && styles.today,
-              date === value && styles.selected,
-            )}
-            onClick={() => pick(date)}
-          >
-            {getDayOfMonth(date)}
-          </button>
-        ))}
-      </div>
+      <table role="grid" onKeyDown={onGridKey}>
+        <thead>
+          <tr>
+            {WEEKDAYS.map((day) => (
+              <th key={day} scope="col">
+                {day}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((week) => (
+            <tr key={week[0]}>
+              {week.map((date) => {
+                const selected = date === value;
+                return (
+                  // data-from и data-to — концы периода в наборе: у одной даты они совпадают, и день залит целиком
+                  <td
+                    key={date}
+                    role="gridcell"
+                    aria-selected={selected}
+                    data-out={date.slice(0, 7) !== month.slice(0, 7) ? '' : undefined}
+                    data-from={selected ? '' : undefined}
+                    data-to={selected ? '' : undefined}
+                  >
+                    <button
+                      type="button"
+                      data-day={date}
+                      data-on={selected ? '' : undefined}
+                      tabIndex={date === cursor ? 0 : -1}
+                      aria-current={date === today ? 'date' : undefined}
+                      disabled={!allowed(date)}
+                      aria-disabled={!allowed(date) || undefined}
+                      onClick={() => pick(date)}
+                    >
+                      {getDayOfMonth(date)}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-      <div className={styles.foot}>
+      <footer role="presentation">
         <Button variant="ghost" size="sm" onClick={() => pick(today)} disabled={!allowed(today)}>
           Сегодня
         </Button>
@@ -207,7 +224,7 @@ export function DateInput({
             Очистить
           </Button>
         )}
-      </div>
+      </footer>
     </div>
   );
 
