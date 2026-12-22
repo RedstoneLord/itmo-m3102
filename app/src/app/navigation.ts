@@ -67,8 +67,10 @@ export const SIDEBAR_PRIMARY: Section[] = [
   SECTIONS.notes,
 ];
 
-/** Боковое меню: «Другое», после разделителя. */
-export const SIDEBAR_SECONDARY: Section[] = [SECTIONS.students, SECTIONS.diagrams, SECTIONS.memes, SECTIONS.game, SECTIONS.mahjong, SECTIONS.casino];
+/** Боковое меню: «Группа» и «Игры» — под своими заголовками. */
+export const SIDEBAR_GROUP: Section[] = [SECTIONS.students, SECTIONS.diagrams, SECTIONS.memes];
+export const SIDEBAR_GAMES: Section[] = [SECTIONS.game, SECTIONS.mahjong, SECTIONS.casino];
+export const SIDEBAR_SECONDARY: Section[] = [...SIDEBAR_GROUP, ...SIDEBAR_GAMES];
 
 /** Нижняя панель на телефоне (плюс кнопка «Ещё»). */
 export const MOBILE_TABS: Section[] = [SECTIONS.today, SECTIONS.schedule, SECTIONS.materials, SECTIONS.deadlines];

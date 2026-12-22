@@ -509,7 +509,8 @@ function drawGlyph(ctx,kind,x,y,s,col){
   }
   ctx.restore();
 }
-function drawPickup(ctx,k,clock){
+// Правка поверх оригинала: halo=false — без ореола, для ёжика на главной (там угощение лежит на земле, и ореол срезался бы холмом)
+function drawPickup(ctx,k,clock,halo=true){
   const bob=Math.sin(clock*3+k.ph)*3;
   ctx.save();ctx.translate(k.x,k.y+bob);
   if(POWER_KINDS.includes(k.kind)){
@@ -518,16 +519,16 @@ function drawPickup(ctx,k,clock){
     ctx.fillStyle='#fff';circ(ctx,0,0,17);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,17,0,TAU);ctx.stroke();
     drawGlyph(ctx,k.kind,0,0,10,col);
   }else if(k.kind==='berry'){
-    ctx.fillStyle='rgba(232,70,124,0.25)';circ(ctx,0,0,13);
+    if(halo){ctx.fillStyle='rgba(232,70,124,0.25)';circ(ctx,0,0,13);}
     ctx.fillStyle='#e8467c';circ(ctx,0,0,8.5);ctx.fillStyle='#ff9cc0';circ(ctx,-2.5,-3,2.6);
     ctx.fillStyle='#4caf50';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(-5,-11);ctx.lineTo(0,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();
   }else if(k.kind==='apple'){
-    ctx.fillStyle='rgba(255,90,90,0.25)';circ(ctx,0,0,20);
+    if(halo){ctx.fillStyle='rgba(255,90,90,0.25)';circ(ctx,0,0,20);}
     ctx.fillStyle='#e0393a';circ(ctx,-3.5,0,11);circ(ctx,3.5,0,11);ctx.fillStyle='#ff8a8a';circ(ctx,-6,-4,3);
     ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(1,-15);ctx.stroke();
     ctx.fillStyle='#4caf50';ell(ctx,6,-13,6,3,-0.5);
   }else if(k.kind==='mush'){
-    ctx.fillStyle='rgba(255,210,70,0.3)';circ(ctx,0,0,20);
+    if(halo){ctx.fillStyle='rgba(255,210,70,0.3)';circ(ctx,0,0,20);}
     ctx.fillStyle='#f6e6d0';ctx.fillRect(-4,-2,8,12);ctx.fillStyle='#ffc233';ctx.beginPath();ctx.arc(0,-2,13,Math.PI,0);ctx.closePath();ctx.fill();
     ctx.fillStyle='#fff';circ(ctx,-5,-8,2.5);circ(ctx,3,-10,3);circ(ctx,8,-4,2);
   }else if(k.kind==='flower'){

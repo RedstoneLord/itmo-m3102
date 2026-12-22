@@ -8,12 +8,14 @@ import { addDays, formatDayLabel, formatDuration, formatShortDate, formatWeekday
 import { classTypeColorVar, CLASS_TYPE_LABELS } from '../schedule/labels';
 import { takesPlace, type ClassOccurrence } from '../schedule/occurrences';
 import type { ClassDetails, ClassType, ISODate } from '../../types/models';
+import { SUBJECT_FOLDERS } from '../../data/m3102';
 import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { compareLessons } from '../materials/noteOrder';
 import { labelMatches, lessonNumber, parseLessonLabel } from '../schedule/lessons';
 import { useScheduleData } from '../schedule/scheduleStore';
 import { useSubjectName } from '../subjects/subjectsStore';
 import type { ClassStatus } from './classStatus';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import styles from './NextClassBlock.module.css';
 import { ClassChangeAlert } from '../schedule/ScheduleSource';
 
@@ -31,7 +33,7 @@ interface NextClassBlockProps {
 
 /**
  * Главная карточка страницы: что идёт сейчас или что будет дальше. Крупное время (или сколько осталось до конца пары)
- * и полоска дня с метками всех пар — единственное «громкое» место главной, остальное вокруг спокойное.
+ * и полоска дня с метками всех пар — наверху страницы они лежат на стеклянной панели над пейзажем дня (TodayPage, DayScene).
  */
 export function NextClassBlock({ status, occurrences, todayOccurrences = occurrences, date, today, time }: NextClassBlockProps) {
   const isNow = status.kind === 'now';
@@ -40,28 +42,48 @@ export function NextClassBlock({ status, occurrences, todayOccurrences = occurre
   const found = useClassNote(upcoming);
 
   return (
-    <section className={cn(styles.block, 'glass-edge', isNow && styles.now)} style={typeColor(details?.type)} aria-label="Ближайшая пара">
-      <span className={styles.sheen} aria-hidden />
-      <div className={styles.top}>
-        <p className={styles.status}>
-          {isNow && <span className={styles.liveDot} aria-hidden />}
-          {isNow ? 'Идёт сейчас' : status.kind === 'next' ? 'Следующая пара' : 'Пар сегодня больше нет'}
-        </p>
-        {status.kind === 'next' && (
-          <p className="ice-tag" data-ice-tone="info">
-            через {formatDuration(status.minutesUntil)}
+    <section className={cn(styles.block, isNow && styles.now)} aria-label="Ближайшая пара">
+      <div className={styles.window}>
+        <div className={styles.status}>
+          <p>
+            {isNow && <span className={styles.liveDot} aria-hidden />}
+            {isNow ? 'Идёт сейчас' : status.kind === 'next' ? 'Следующая пара' : 'Пар сегодня больше нет'}
           </p>
+          {status.kind === 'next' && <p className="ice-tag">через {formatDuration(status.minutesUntil)}</p>}
+          {status.kind === 'now' && <p className="ice-tag">до {status.occurrence.details.endTime}</p>}
+          {status.kind === 'finished' && status.next && <p className="ice-tag">{status.next.dayLabel}</p>}
+        </div>
+        <div className={styles.main}>
+          {details ? (
+            <>
+              <p className={styles.big}>{status.kind === 'now' ? <Remaining minutes={status.minutesLeft} /> : <span>{details.startTime}</span>}</p>
+              <div className={styles.info}>
+                <p className={styles.title}>
+                  <SubjectName subjectId={details.subjectId} />
+                </p>
+                <ClassDetailsLine details={details} showTime={status.kind !== 'finished'} />
+              </div>
+            </>
+          ) : (
+            <p className={styles.title}>Нет пар в ближайшие 7 дней</p>
+          )}
+        </div>
+        {details && (
+          <div className={styles.actions}>
+            {found && (
+              <Link to={`/materials/notes/${found.note.id}`} className={buttonClass('secondary', 'md')}>
+                <LiveIcon icon={FileText} size={14} />
+                {found.exact ? 'Конспект' : `Последний конспект · ${found.note.lectureNumber}`}
+              </Link>
+            )}
+            <Link to={`/subjects/${details.subjectId}?tab=materials`} className={buttonClass('secondary', 'md')}>
+              <LiveIcon icon={FolderOpen} size={14} />
+              Материалы
+            </Link>
+          </div>
         )}
-        {status.kind === 'now' && (
-          <p className="ice-tag" data-ice-tone="info">
-            до {status.occurrence.details.endTime}
-          </p>
-        )}
-        {status.kind === 'finished' && status.next && (
-          <p className="ice-tag" data-ice-tone="info">
-            {status.next.dayLabel}
-          </p>
-        )}
+
+        <DayRail occurrences={occurrences} date={date} today={today} time={time} />
       </div>
 
       {todayOccurrences
@@ -70,34 +92,6 @@ export function NextClassBlock({ status, occurrences, todayOccurrences = occurre
           <ClassChangeAlert key={item.key} occurrence={item} subject />
         ))}
       {upcoming?.sourceChange && <ClassChangeAlert occurrence={upcoming} />}
-      {details ? (
-        <div className={styles.main}>
-          <p className={styles.big}>{status.kind === 'now' ? <Remaining minutes={status.minutesLeft} /> : <span>{details.startTime}</span>}</p>
-          <div className={styles.info}>
-            <p className={styles.title}>
-              <SubjectName subjectId={details.subjectId} />
-            </p>
-            <ClassDetailsLine details={details} showTime={status.kind !== 'finished'} />
-            <div className={styles.actions}>
-              {found && (
-                <Link to={`/materials/notes/${found.note.id}`} className={buttonClass('secondary', 'md')}>
-                  <FileText size={14} strokeWidth={1.75} aria-hidden />
-                  {found.exact ? 'Конспект' : `Последний конспект · ${found.note.lectureNumber}`}
-                </Link>
-              )}
-              <Link to={`/subjects/${details.subjectId}?tab=materials`} className={buttonClass('secondary', 'md')}>
-                <FolderOpen size={14} strokeWidth={1.75} aria-hidden />
-                Материалы
-              </Link>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <p className={styles.title}>Нет пар в ближайшие 7 дней</p>
-      )}
-
-      {status.kind === 'now' && <ClassProgress details={status.occurrence.details} time={time} />}
-      <DayRail occurrences={occurrences} date={date} today={today} time={time} />
     </section>
   );
 }
@@ -122,7 +116,7 @@ function useClassNote(occurrence: ClassOccurrence | undefined) {
   }, [notes, schedule, occurrence]);
 }
 
-/** Таблетка слева — цвет типа пары, как в расписании */
+/** Отрезок на полоске дня — цвет типа пары, как в расписании */
 const typeColor = (type?: ClassType) => (type ? ({ '--type-color': classTypeColorVar(type) } as CSSProperties) : undefined);
 
 function SubjectName({ subjectId }: { subjectId: string }) {
@@ -149,22 +143,14 @@ function Remaining({ minutes }: { minutes: number }) {
   );
 }
 
-/** Сколько пары уже прошло — тонкая полоска */
-function ClassProgress({ details, time }: { details: ClassDetails; time: string }) {
-  const total = minutesBetween(details.startTime, details.endTime);
-  const done = Math.min(Math.max(minutesBetween(details.startTime, time), 0), total);
-  return (
-    <div className="ice-progress" aria-hidden>
-      <span className={cn('ice-progress-now', styles.passed)} style={{ translate: `${(done / total) * 100 - 100}% 0` }} />
-    </div>
-  );
-}
+/** Короткие имена предметов — как называются папки группы: «Матан», «ДМ» */
+const SHORT_NAMES: Record<string, string> = Object.fromEntries(Object.entries(SUBJECT_FOLDERS).map(([name, id]) => [id, name]));
 
 const minutesOf = (hhmm: string) => minutesBetween('00:00', hhmm);
 
 /**
- * Весь день одной полоской: пара — отрезок цвета её типа, шире — длиннее. Прошедшие бледнее, текущая — яркая,
- * тонкая линия — «сейчас». Чисто для обзора: те же пары подробно перечислены в блоке «Сегодня», поэтому скрыта от скринридеров.
+ * Весь день одной полоской: пара — отрезок цвета её типа с коротким именем предмета, шире — длиннее. Прошедшие бледнее,
+ * у текущей снизу полоска — сколько уже прошло, тонкая линия — «сейчас». Чисто для обзора: те же пары подробно перечислены в блоке «Сегодня», поэтому скрыта от скринридеров.
  */
 function DayRail({ occurrences, date, today, time }: { occurrences: ClassOccurrence[]; date: ISODate; today: ISODate; time: string }) {
   const classes = occurrences.filter(takesPlace);
@@ -188,13 +174,17 @@ function DayRail({ occurrences, date, today, time }: { occurrences: ClassOccurre
         {classes.map((item, index) => {
           const start = starts[index]!;
           const end = ends[index]!;
-          const state = now >= end ? styles.past : now >= start ? styles.current : '';
+          // Сколько идущей пары уже прошло — её отрезок залит до этого места
+          const passed = now >= start && now < end ? `${((now - start) / (end - start)) * 100}%` : undefined;
           return (
             <span
               key={item.key}
-              className={cn(styles.segment, state)}
+              className={cn(styles.segment, now >= end && styles.past)}
               style={{ left: at(start), width: `calc(${at(end)} - ${at(start)})`, ...typeColor(item.details.type) }}
-            />
+            >
+              <span>{SHORT_NAMES[item.details.subjectId]}</span>
+              {passed && <i style={{ width: passed }} />}
+            </span>
           );
         })}
         {now >= from && now <= to && <span className={styles.nowLine} style={{ left: at(now) }} />}

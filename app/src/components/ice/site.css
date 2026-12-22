@@ -26,17 +26,24 @@
   --ice-pane-bg: var(--panel);
 }
 
-/* Главное действие, флажки и отметки — парой цветов из палитры; блик сверху — как у материала набора */
-.ice-ui[data-ice-surface] {
-  --ice-accent-fill: var(--accent-gradient);
+/*
+ * Главная кнопка, флажки, переключатели — пара акцентов из настроек. Первый — главный, второй приходит к краю; оба приведены к одной
+ * яркости (--solid и --solid-2, look.ts), поэтому переход чистый и белый текст читается на всей кнопке. Блик — материала набора.
+ */
+.ice-ui {
+  --accent-pair: linear-gradient(105deg in oklab, var(--solid) 20%, var(--solid-2, var(--solid)) 112%);
 }
 
-.ice-ui[data-ice-surface='gloss'] {
-  --ice-accent-fill: linear-gradient(180deg, #ffffff38, #fff0 55%), var(--accent-gradient);
+:is(.ice-ui, .ice-ui *)[data-ice-surface] {
+  --ice-accent-fill: var(--accent-pair);
 }
 
-.ice-ui[data-ice-surface='glass'] {
-  --ice-accent-fill: linear-gradient(180deg, #ffffff33, #fff0 50%), var(--accent-gradient);
+:is(.ice-ui, .ice-ui *)[data-ice-surface='gloss'] {
+  --ice-accent-fill: linear-gradient(180deg, #ffffff2e, #fff0 60%), var(--accent-pair);
+}
+
+:is(.ice-ui, .ice-ui *)[data-ice-surface='glass'] {
+  --ice-accent-fill: linear-gradient(180deg, #ffffff38, #fff0 55%), var(--accent-pair);
 }
 
 /* Размеры, которые в наборе заданы числом, а не переменной */
@@ -66,8 +73,8 @@
   text-decoration: none;
 }
 
-/* Иконки сайта — lucide, а не data-ice-icon: в записке им нужны цвет и место, как у иконок набора */
-.ice-note > svg {
+/* Иконка в записке: пока не ожила, она lucide, поэтому цвет и место — обеим */
+.ice-note > :is(svg, [data-ice-icon]) {
   flex: none;
   margin-top: calc((var(--ice-text) * 1.45 - 17px) / 2);
   color: var(--ice-note);

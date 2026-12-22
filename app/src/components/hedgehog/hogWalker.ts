@@ -3,6 +3,10 @@
  * крадётся), на пути изредка появляются вещи из игры — через камень, бревно и улитку он перепрыгивает, яблоко, ягоду и гриб
  * съедает, цветок нюхает. У края — притормозил и развернулся с подскоком. Владелец: «максимально живым, интересным и
  * реалистичным», прежние случайные трюки на постоянной скорости выглядели «пластмассово». Чистые функции — проверяются тестом.
+ *
+ * Земля бывает неровной (World): в гору он идёт медленнее, под гору быстрее, а с длинного склона сворачивается клубком и катится.
+ * Яблоко или гриб иногда уносит на колючках. Курсор рядом — останавливается и смотрит на него: так по нему и попасть проще.
+ * Ночью прыгает за светлячками (leapWalker).
  */
 
 /** Радиус рисунка ёжика, px (как у drawHog в GameHogLane) */
@@ -18,6 +22,8 @@ export const THING_HALF: Record<ThingKind, number> = { rock: 18, log: 28, snail:
 const JUMP_HEIGHT: Partial<Record<ThingKind, number>> = { rock: 30, log: 28, snail: 24 };
 /** Путь за прыжок в долях «скорость × секунда»: присед 0,08×0,5 + полёт 0,45 + приземление 0,1×0,6 */
 const JUMP_TRAVEL = 0.08 * 0.5 + 0.45 + 0.1 * 0.6;
+/** Уклон, на котором вещь ещё лежит, а не съезжает */
+const MAX_SLOPE = 0.28;
 const THING_WEIGHT: Record<ThingKind, number> = { rock: 3, log: 2, snail: 1.5, apple: 2.5, berry: 2, mush: 1.2, flower: 1.5 };
 
 export interface Thing {
@@ -31,9 +37,25 @@ export interface Thing {
   age: number;
   /** Съедена — тает */
   gone: boolean;
+  /** Цветок, который уже понюхал: второй раз к нему не идёт */
+  met?: boolean;
+  /** Наклон цветка, рад: тянется к носу, от чиха отлетает */
+  sway?: number;
 }
 
-type Mode = 'walk' | 'jump' | 'eat' | 'sniff' | 'turn' | 'pause';
+type Mode = 'walk' | 'jump' | 'eat' | 'sniff' | 'turn' | 'pause' | 'sneeze' | 'roll' | 'leap' | 'greet';
+
+/** Что вокруг ёжика; без неё — ровная дорожка */
+export interface World {
+  /** Высота земли над низом дорожки в точке x, px */
+  height(x: number): number;
+  /** Где над дорожкой курсор, px; null — далеко */
+  pointer: number | null;
+}
+export const FLAT_WORLD: World = { height: () => 0, pointer: null };
+
+/** Сколько секунд яблоко едет на колючках */
+export const CARRY_SECONDS = 16;
 
 export interface Walker {
   /** Левый край ёжика, px */
@@ -56,6 +78,14 @@ export interface Walker {
   focus: number | null;
   /** Скорость прыжка: такая, чтобы всем телом перелететь препятствие */
   jumpSpeed: number;
+  /** Насколько свёрнут в клубок (0–1) и на сколько повернулся, рад */
+  curl: number;
+  spin: number;
+  /** Через сколько секунд снова можно скатиться и снова поздороваться */
+  rollIn: number;
+  greetIn: number;
+  /** Что несёт на колючках и сколько секунд уже */
+  carry: { kind: ThingKind; age: number } | null;
 }
 
 export interface Pose {
@@ -101,6 +131,11 @@ export function startWalker(width: number, random = Math.random): Walker {
     nextId: 1,
     focus: null,
     jumpSpeed: 0,
+    curl: 0,
+    spin: 0,
+    rollIn: 1,
+    greetIn: 0,
+    carry: null,
   };
 }
 
@@ -113,45 +148,63 @@ const midX = (w: Walker) => w.x + HOG_W / 2;
 function ahead(w: Walker): Thing | null {
   let best: Thing | null = null;
   for (const thing of w.things) {
-    if (thing.gone || thing.grow < 0.6) continue;
+    if (thing.gone || thing.met || thing.grow < 0.6) continue;
     const gap = (thing.x - midX(w)) * w.dir;
     if (gap > 0 && (!best || gap < (best.x - midX(w)) * w.dir)) best = thing;
   }
   return best;
 }
 
-/** Новая вещь впереди по пути: не у самого ёжика, не у края, не вплотную к другой */
-function spawn(w: Walker, width: number, random: () => number) {
-  if (w.things.filter((thing) => !thing.gone).length >= 3) return;
+/** Новая вещь впереди по пути: не у самого ёжика, не у края, не вплотную к другой. false — попалось крутое место */
+function spawn(w: Walker, width: number, random: () => number, world: World): boolean {
+  if (w.things.filter((thing) => !thing.gone).length >= 3) return true;
   const kind = pick(Object.keys(THING_WEIGHT) as ThingKind[], (item) => THING_WEIGHT[item], random);
   const x = midX(w) + w.dir * (150 + random() * 220);
   const half = THING_HALF[kind];
-  if (x - half < 20 || x + half > width - 20) return;
-  if (w.things.some((thing) => Math.abs(thing.x - x) < THING_HALF[thing.kind] + half + 60)) return;
+  if (x - half < 20 || x + half > width - 20) return true;
+  if (w.things.some((thing) => Math.abs(thing.x - x) < THING_HALF[thing.kind] + half + 60)) return true;
+  // На крутом склоне камень висел бы боком: вещи ложатся там, где земля почти ровная
+  if (Math.abs(world.height(x + half) - world.height(x - half)) > half * MAX_SLOPE * 2) return false;
   w.things.push({ id: w.nextId++, kind, x, grow: 0, age: 0, gone: false });
+  return true;
 }
 
 const STILL: Pose = { lift: 0, turn: 0, curl: 0, roll: 0, run: 0, leg: 0, sx: 1, sy: 1, face: 1 };
 
+/** Подпрыгнуть за светлячком; занятый ёжик не отвлекается */
+export function leapWalker(w: Walker): boolean {
+  if (w.mode !== 'walk') return false;
+  w.mode = 'leap';
+  w.t = 0;
+  return true;
+}
+
 /**
  * Один шаг жизни на dt секунд. Меняет walker на месте и возвращает позу для рисования. width — ширина дорожки, px.
  */
-export function stepWalker(w: Walker, dt: number, width: number, random = Math.random): Pose {
+export function stepWalker(w: Walker, dt: number, width: number, random = Math.random, world: World = FLAT_WORLD): Pose {
   const span = Math.max(0, width - HOG_W);
   w.t += dt;
+  w.rollIn -= dt;
+  w.greetIn -= dt;
+  if (w.mode !== 'roll') w.curl = Math.max(0, w.curl - dt * 6);
+  if (w.carry && (w.carry.age += dt) > CARRY_SECONDS) w.carry = null;
+  /** Насколько земля поднимается по ходу движения на следующих ahead px: >0 — в гору */
+  const climb = (ahead: number) => (world.height(midX(w) + w.dir * ahead) - world.height(midX(w))) / ahead;
 
   // Вещи: появляются, тают съеденные, давно лежащие и оставшиеся позади — тоже
   for (const thing of w.things) {
     thing.age += dt;
     const behind = (thing.x - midX(w)) * w.dir < -HOG_W * 2;
+    if (thing.sway && thing.id !== w.focus) thing.sway *= Math.max(0, 1 - dt * 5);
     const fade = thing.gone || thing.age > 22 || (behind && thing.age > 8);
     thing.grow = fade ? Math.max(0, thing.grow - dt * 2.5) : Math.min(1, thing.grow + dt * 3);
   }
   w.things = w.things.filter((thing) => thing.grow > 0 || !(thing.gone || thing.age > 1));
   w.spawnIn -= dt;
   if (w.spawnIn <= 0) {
-    spawn(w, width, random);
-    w.spawnIn = 2.5 + random() * 3.5;
+    // Место не подошло — пробует снова через миг, а не через несколько секунд
+    w.spawnIn = spawn(w, width, random, world) ? 2.5 + random() * 3.5 : 0.4;
   }
 
   const prev = w.speed;
@@ -180,7 +233,8 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
       const next = ahead(w);
       const gap = next ? Math.abs(next.x - noseX(w)) - THING_HALF[next.kind] : Infinity;
       // Перед краем, едой и цветком — тормозит заранее, у препятствия — держит скорость для прыжка
-      let goal = w.target;
+      const slope = climb(24);
+      let goal = w.target * (1 - Math.max(-0.4, Math.min(0.45, slope * 1.1)));
       if (room < 70) goal = Math.min(goal, 40 + room);
       if (next && !OBSTACLES.includes(next.kind) && gap < 60) goal = Math.min(goal, 30 + gap * 1.5);
       if (next && OBSTACLES.includes(next.kind)) goal = Math.max(goal, gap < 120 ? 150 : goal);
@@ -191,6 +245,14 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
       if (room < 6) {
         w.mode = 'turn';
         w.t = 0;
+      } else if (world.pointer !== null && w.greetIn <= 0 && Math.abs(world.pointer - midX(w)) < 64) {
+        w.mode = 'greet';
+        w.t = 0;
+      } else if (w.rollIn <= 0 && room > 200 && gap > 200 && climb(90) < -0.17) {
+        // Впереди длинный свободный склон — клубком быстрее
+        w.mode = 'roll';
+        w.t = 0;
+        w.spin = 0;
       } else if (next && OBSTACLES.includes(next.kind) && gap < 26) {
         w.mode = 'jump';
         w.t = 0;
@@ -206,6 +268,8 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
       const brisk = Math.min(1, w.speed / 190);
       return {
         ...STILL,
+        curl: w.curl,
+        roll: w.spin,
         run: 0.25 + 0.45 * brisk,
         leg: legs(),
         lift: beat * (0.8 + 1.6 * brisk),
@@ -247,7 +311,11 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
     case 'eat': {
       // Ест 1,4 с: наклонился, жуёт (кивки), угощение тает; потом идёт дальше
       const thing = w.things.find((item) => item.id === w.focus);
-      if (thing && w.t > 0.5) thing.gone = true;
+      if (thing && !thing.gone && w.t > 0.5) {
+        thing.gone = true;
+        // Каждое второе яблоко или гриб — не съел, а наколол на спину и понёс
+        if (!w.carry && (thing.kind === 'apple' || thing.kind === 'mush') && random() < 0.5) w.carry = { kind: thing.kind, age: 0 };
+      }
       w.speed = 0;
       if (w.t > 1.4) {
         w.mode = 'walk';
@@ -261,20 +329,83 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
     }
 
     case 'sniff': {
-      // Нюхает цветок 1 с, цветок остаётся
+      // Нюхает цветок 1,2 с: цветок тянется к носу. Потом идёт дальше мимо него — или чихает
+      const flower = w.things.find((item) => item.id === w.focus);
       w.speed = 0;
-      if (w.t > 1) {
+      const down = Math.min(1, w.t * 5, (1.2 - w.t) * 5);
+      if (flower) flower.sway = -w.dir * 0.3 * Math.max(0, down);
+      if (w.t > 1.2) {
+        if (flower) flower.met = true;
+        w.mode = random() < 0.6 ? 'sneeze' : 'walk';
+        w.t = 0;
+        w.speed = 0;
+        if (w.mode === 'walk') w.focus = null;
+      }
+      return { ...STILL, turn: 0.13 * down + Math.sin(w.t * 26) * 0.03 * down };
+    }
+
+    case 'sneeze': {
+      // Апчхи: набрал воздуха, откинувшись назад (0,4 с), — и клюнул носом так, что цветок отлетел
+      const flower = w.things.find((item) => item.id === w.focus);
+      if (w.t < 0.4) return { ...STILL, turn: -0.24 * Math.sin((w.t / 0.4) * (Math.PI / 2)), sy: 1 + 0.05 * (w.t / 0.4) };
+      const kick = Math.max(0, 1 - (w.t - 0.4) / 0.4);
+      if (flower) flower.sway = w.dir * 0.8 * kick * Math.cos((w.t - 0.4) * 22);
+      if (w.t > 0.85) {
         w.mode = 'walk';
         w.t = 0;
         w.focus = null;
-        w.speed = 40;
-        // Чтобы не нюхать тот же цветок снова — проходит мимо: он ему больше не «впереди»
-        const flower = w.things.find((item) => item.kind === 'flower' && Math.abs(item.x - noseX(w)) < 20);
-        if (flower) flower.age = Math.max(flower.age, 9);
-        move(THING_HALF.flower * 2 + 6);
+        w.speed = 30;
       }
-      const down = Math.min(1, w.t * 5, (1 - w.t) * 5);
-      return { ...STILL, turn: 0.12 * down + Math.sin(w.t * 26) * 0.03 * down };
+      return { ...STILL, turn: 0.26 * kick, lift: 5 * Math.sin(Math.PI * kick), sx: 1 + 0.06 * kick, sy: 1 - 0.1 * kick };
+    }
+
+    case 'roll': {
+      // Свернулся (0,14 с) и катится: чем круче, тем быстрее; на ровном месте, у края и перед вещью разворачивается
+      w.curl = Math.min(1, w.curl + dt / 0.14);
+      const slope = climb(24);
+      const goal = Math.max(130, Math.min(340, 190 - slope * 420));
+      w.speed += (goal - w.speed) * Math.min(1, dt * 4);
+      const from = w.x;
+      move(w.speed * dt);
+      w.spin += Math.abs(w.x - from) / (HOG_R * 1.1);
+      const room = w.dir > 0 ? span - w.x : w.x;
+      const next = ahead(w);
+      const gap = next ? Math.abs(next.x - noseX(w)) - THING_HALF[next.kind] : Infinity;
+      if ((w.t > 0.6 && slope > -0.04) || w.t > 2.6 || room < 80 || gap < 90) {
+        w.mode = 'walk';
+        w.t = 0;
+        w.speed = Math.min(w.speed, 200);
+        w.target = PACES[1]!.speed;
+        w.paceIn = 1.5;
+        w.rollIn = 6 + random() * 8;
+      }
+      return { ...STILL, curl: w.curl, roll: w.spin };
+    }
+
+    case 'leap': {
+      // За светлячком: присел, подпрыгнул носом вверх, приземлился
+      move(w.speed * dt * 0.7);
+      if (w.t > 0.62) {
+        w.mode = 'walk';
+        w.t = 0;
+      }
+      if (w.t < 0.1) return { ...STILL, leg: legs(), sx: 1 + 0.8 * w.t, sy: 1 - 1.2 * w.t };
+      const air = Math.sin(Math.PI * Math.min(1, (w.t - 0.1) / 0.52));
+      return { ...STILL, lift: air * 30, leg: legs(), run: 0.2, turn: -0.32 * air, sx: 1 - 0.04 * air, sy: 1 + 0.07 * air };
+    }
+
+    case 'greet': {
+      // Курсор рядом: остановился, повернулся к нему и принюхивается
+      w.speed *= Math.max(0, 1 - dt * 10);
+      const away = world.pointer === null ? Infinity : world.pointer - midX(w);
+      if (w.t > 3 || Math.abs(away) > 120) {
+        w.mode = 'walk';
+        w.t = 0;
+        w.speed = 40;
+        w.greetIn = 5;
+      } else if (w.t > 0.15 && Math.abs(away) > 10 && Math.sign(away) !== w.dir) w.dir = away > 0 ? 1 : -1;
+      const sniff = Math.max(0, Math.sin(w.t * 9));
+      return { ...STILL, turn: -0.09 * Math.min(1, w.t * 6) - 0.03 * sniff, sy: 1 + 0.015 * sniff };
     }
 
     case 'turn': {

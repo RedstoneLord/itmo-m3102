@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { onRovingKeyDown } from '../../lib/rovingKeys';
 import { revealInRow } from '../../lib/revealInRow';
 import { useIceHighlight } from '../ice/useIceHighlight';
+import { LiveIcon } from '../ice/LiveIcon';
 import styles from './SegmentedControl.module.css';
 
 export interface SegmentedOption<T extends string> {
@@ -44,7 +45,6 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
       }
     >
       {options.map((option) => {
-        const Icon = option.icon;
         const isActive = option.value === value;
 
         return (
@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(option.value)}
           >
-            {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden />}
+            {option.icon && <LiveIcon icon={option.icon} />}
             {option.label}
           </button>
         );

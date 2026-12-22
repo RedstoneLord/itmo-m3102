@@ -15,6 +15,8 @@ import { useScheduleData } from '../schedule/scheduleStore';
 import { useScheduleDialogs } from '../schedule/useScheduleDialogs';
 import { getClassStatus } from './classStatus';
 import { BookmarksPanel, DeadlinesPanel, HomeworkPanel, MaterialsPanel, RecentNotesPanel, StudyPlanPanel } from './HomePanels';
+import { skyAt } from '../../lib/landscape';
+import { DayScene } from './DayScene';
 import { NextClassBlock } from './NextClassBlock';
 import { QueuesPanel } from './QueuesPanel';
 import { ReviewBanner, SubjectsPanel } from './SubjectsPanel';
@@ -37,6 +39,7 @@ function featureSpan(ids: HomeBlockId[], at: number) {
 export function TodayPage() {
   const homeOrder = useSettingsStore((state) => state.homeOrder);
   const homeHidden = useSettingsStore((state) => state.homeHidden);
+  const style = useSettingsStore((state) => state.style);
   const [customizing, setCustomizing] = useState(false);
   const { today, time } = useClock();
   const scheduleData = useScheduleData();
@@ -89,23 +92,42 @@ export function TodayPage() {
     }
   };
 
-  return (
-    <>
-      <TodayHeader date={today} week={week} onCustomize={() => setCustomizing(true)} />
-      <ScheduleSource date={today} />
+  // Верх страницы — пейзаж дня; «Сейчас» и дедлайны, если они стоят первыми, парят над ним стеклянными панелями.
+  // В «Минимализме» картинки нет, а те же панели — простые листы.
+  // Первым поставили другой блок — на пейзаже только приветствие, а блоки идут под ним как обычно
+  const scenic = style !== 'minimal';
+  const onStage = visible[0] !== 'next' ? 0 : visible[1] === 'deadlines' ? 2 : 1;
 
-      <div className={styles.groups}>
-        {groupBlocks(visible).map((group) => (
-          <div key={group.ids[0]} className={group.feature ? styles.features : styles.tiles}>
-            {group.ids.map((id, at) => (
-              // Каскад только у первых блоков: дальше всё появляется разом, длинная страница не «ползёт»
-              <Reveal key={id} index={Math.min(visible.indexOf(id), 3)} className={cn(styles.item, group.feature && featureSpan(group.ids, at))}>
+  const renderGroup = (group: ReturnType<typeof groupBlocks>[number], onScene = false) => (
+    <div key={group.ids[0]} className={group.feature ? styles.features : styles.tiles}>
+      {group.ids.map((id, at) => {
+        return (
+          // Каскад только у первых блоков: дальше всё появляется разом, длинная страница не «ползёт»
+          <Reveal key={id} index={Math.min(visible.indexOf(id), 3)} className={cn(styles.item, group.feature && featureSpan(group.ids, at))}>
+            {onScene ? (
+              <div className={cn('ice-material', styles.pane)} data-ice-surface={scenic ? 'glass' : 'solid'}>
                 {renderBlock(id)}
-              </Reveal>
-            ))}
-          </div>
-        ))}
+              </div>
+            ) : (
+              renderBlock(id)
+            )}
+          </Reveal>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className={styles.page}>
+      <div className={cn(styles.top, scenic && styles.stage)} data-stage={scenic || undefined}>
+        {scenic && <DayScene date={today} time={time} />}
+        <TodayHeader date={today} week={week} sky={scenic ? skyAt(time) : undefined} onCustomize={() => setCustomizing(true)}>
+          <ScheduleSource date={today} />
+        </TodayHeader>
+        {groupBlocks(visible.slice(0, onStage)).map((group) => renderGroup(group, true))}
       </div>
+
+      <div className={styles.groups}>{groupBlocks(visible.slice(onStage)).map((group) => renderGroup(group))}</div>
 
       <HomeCustomizeDialog open={customizing} onClose={() => setCustomizing(false)} />
 
@@ -117,6 +139,6 @@ export function TodayPage() {
         onCancel={scheduleDialogs.cancelDelete}
         onConfirm={scheduleDialogs.confirmDelete}
       />
-    </>
+    </div>
   );
 }

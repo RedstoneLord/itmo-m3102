@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { findSection, MOBILE_TABS, SECTIONS } from '../../app/navigation';
 import { cn } from '../../lib/cn';
 import { useIceHighlight } from '../ice/useIceHighlight';
+import { LiveIcon } from '../ice/LiveIcon';
 import styles from './MobileNav.module.css';
 
 const TABS = [...MOBILE_TABS, SECTIONS.more];
@@ -27,7 +28,6 @@ export function MobileNav() {
       {TABS.map((tab) => {
         const isActive = tab === activeTab;
         const shown = isActive && tab === SECTIONS.more && current ? current : tab;
-        const Icon = shown.icon;
 
         return (
           <Link
@@ -37,7 +37,7 @@ export function MobileNav() {
             aria-current={isActive ? 'page' : undefined}
             aria-label={shown === tab ? undefined : `${tab.label} — сейчас: ${shown.label}`}
           >
-            <Icon size={20} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={shown.icon} size={20} />
             <span className={styles.text}>{shown.label}</span>
           </Link>
         );

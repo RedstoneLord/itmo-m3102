@@ -29,9 +29,10 @@ export function drawObstacle(
   palette: { night: number },
   clock: number,
 ): void;
-/** Угощение или бонус игры в (k.x, k.y) с покачиванием */
+/** Угощение или бонус игры в (k.x, k.y) с покачиванием; halo: false — угощение без ореола */
 export function drawPickup(
   ctx: CanvasRenderingContext2D,
   pickup: { kind: 'apple' | 'berry' | 'mush' | 'flower'; x: number; y: number; ph?: number },
   clock: number,
+  halo?: boolean,
 ): void;

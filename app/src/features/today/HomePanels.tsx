@@ -1,7 +1,8 @@
-import { ChevronDown, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { BookOpen, ChevronDown, FlaskConical, Mic, NotebookText, Trash2, type LucideIcon } from 'lucide-react';
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { AnimatedNumber } from '../../components/ui/AnimatedNumber';
 import { Badge } from '../../components/ui/Badge';
 import { Button, buttonClass } from '../../components/ui/Button';
@@ -124,48 +125,72 @@ export function HomeworkPanel({ today, subjectId }: { today: ISODate; subjectId?
       ) : active.length === 0 ? (
         <p className={styles.empty}>Актуальных заданий пока нет.</p>
       ) : (
-        active.map((item) => <HomeworkCard key={item.id} item={item} today={today} compact />)
+        <div className="ice-list">
+          {active.map((item) => (
+            <HomeworkCard key={item.id} item={item} today={today} compact />
+          ))}
+        </div>
       )}
     </Section>
   );
 }
 
 const FOLDERS = [
-  { name: 'Записи лекций', desc: 'Аудио прошедших занятий' },
-  { name: 'Лабораторные', desc: 'Задания и отчёты' },
-  { name: 'Материалы', desc: 'Учебники и полезные файлы' },
+  { name: 'Записи лекций', desc: 'Аудио прошедших занятий', icon: Mic },
+  { name: 'Лабораторные', desc: 'Задания и отчёты', icon: FlaskConical },
+  { name: 'Материалы', desc: 'Учебники и полезные файлы', icon: BookOpen },
 ];
 
-/**
- * Конспекты — главное, крупно и с числом; папки — строками под ними.
- */
+/** Плитка набора .ice-tile: нажимается вся. Обложки соседних плиток — куски одного перелива от первого акцента ко второму */
+function Folder({ to, icon, at, desc, count, children }: FolderProps) {
+  return (
+    <li className={cn('ice-tile', styles.tile)} style={{ '--at': at } as CSSProperties}>
+      <div className={cn('ice-cover', styles.cover)}>
+        <LiveIcon icon={icon} size={30} />
+      </div>
+      <Link to={to} className="ice-open">
+        {children}
+      </Link>
+      <small>{desc}</small>
+      {count !== undefined && count > 0 && <small className={styles.count}>{count}</small>}
+    </li>
+  );
+}
+
+interface FolderProps {
+  to: string;
+  icon: LucideIcon;
+  /** Место в ряду, с нуля */
+  at: number;
+  desc: string;
+  count?: number;
+  children: ReactNode;
+}
+
+/** Конспекты и папки группы — рядом плиток во всю ширину; у конспектов число прямо в названии */
 export function MaterialsPanel() {
   const notes = useLectureNotesStore((state) => state.lectureNotes.filter((note) => !note.archived).length);
   const files = useGroupStore((state) => state.files);
   const ready = useSyncReady();
-  const count = (folder: string) => files.filter((file) => file.path.startsWith(`${folder}/`)).length;
 
   return (
-    <Section title="Материалы" action={<SectionLink to="/materials?tab=materials">Все материалы</SectionLink>}>
-      <Link to={SECTIONS.materials.path} className={cn('ice-stat', styles.stat)}>
-        <strong>
+    <Section bare title="Материалы" action={<SectionLink to="/materials?tab=materials">Все материалы</SectionLink>}>
+      <ul className={cn('ice-tiles', styles.shelf)}>
+        <Folder to={SECTIONS.materials.path} icon={NotebookText} at={0} desc="Лекции и практики по предметам">
           {/* Пока конспекты не загрузились, «0» было бы враньём — прочерк */}
-          {ready ? <AnimatedNumber value={notes} /> : <span>—</span>}{' '}
-          <small>{pluralize(notes, ['конспект', 'конспекта', 'конспектов']).split(' ')[1]}</small>
-        </strong>
-        <small>Лекции и практики по предметам</small>
-      </Link>
-      <ul className={cn('ice-list', styles.rows)} data-tall>
-        {FOLDERS.map((folder) => (
-          <li key={folder.name} className={rowClass}>
-            <Link to={filePath(folder.name)} className="ice-open">
-              <span>
-                <strong>{folder.name}</strong>
-                <small>{folder.desc}</small>
-              </span>
-              {count(folder.name) > 0 && <small>{count(folder.name)}</small>}
-            </Link>
-          </li>
+          {ready ? <AnimatedNumber value={notes} /> : <span>—</span>} {pluralize(notes, ['конспект', 'конспекта', 'конспектов']).split(' ')[1]}
+        </Folder>
+        {FOLDERS.map(({ name, desc, icon }, index) => (
+          <Folder
+            key={name}
+            to={filePath(name)}
+            icon={icon}
+            at={index + 1}
+            desc={desc}
+            count={files.filter((file) => file.path.startsWith(`${name}/`)).length}
+          >
+            {name}
+          </Folder>
         ))}
       </ul>
     </Section>
@@ -229,7 +254,7 @@ export function StudyPlanPanel({ today }: { today: ISODate }) {
           })}
         </ul>
       )}
-      <p className={styles.hint}>Личные задачи и отметки хранятся в этом браузере.</p>
+      <p className={styles.foot}>Личные задачи и отметки хранятся в этом браузере.</p>
     </Section>
   );
 }
@@ -245,23 +270,23 @@ export function RecentNotesPanel() {
     .slice(0, 6);
 
   return (
-    <Section title="Недавние конспекты" action={<SectionLink to={SECTIONS.materials.path}>Все конспекты</SectionLink>}>
+    <Section quiet title="Недавние конспекты" action={<SectionLink to={SECTIONS.materials.path}>Все конспекты</SectionLink>}>
       {!ready ? (
         <LinesSkeleton label="Загружаем конспекты" />
       ) : recent.length === 0 ? (
         <p className={styles.empty}>Пока нет конспектов.</p>
       ) : (
-        <ul className={cn('ice-list', styles.rows, styles.notes)} data-tall>
+        <ul className={cn('ice-list', styles.rows)} data-tall>
           {recent.map((note) => (
             <li key={note.id} className={rowClass}>
               <Link to={`/materials/notes/${note.id}`} className="ice-open">
                 <span>
                   <strong>{note.title}</strong>
                   <small>
-                    {subjects.find((subject) => subject.id === note.subjectId)?.name ?? 'Прочее'} · {note.lectureNumber} ·{' '}
-                    {new Date(note.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' })}
+                    {subjects.find((subject) => subject.id === note.subjectId)?.name ?? 'Прочее'} · {note.lectureNumber}
                   </small>
                 </span>
+                <small>{new Date(note.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' })}</small>
               </Link>
             </li>
           ))}
@@ -282,8 +307,8 @@ export function BookmarksPanel() {
   if (!marked.length) return null;
 
   return (
-    <Section title="Закладки и пометки" action={<SectionLink to="/materials?tab=bookmarks">Все закладки</SectionLink>}>
-      <ul className={cn('ice-list', styles.rows, styles.notes)} data-tall>
+    <Section quiet title="Закладки и пометки" action={<SectionLink to="/materials?tab=bookmarks">Все закладки</SectionLink>}>
+      <ul className={cn('ice-list', styles.rows)} data-tall>
         {marked.map((note) => {
           const count = marks.filter((mark) => mark.noteId === note.id).length;
           return (

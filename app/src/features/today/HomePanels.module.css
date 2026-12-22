@@ -24,20 +24,48 @@
   text-decoration: line-through;
 }
 
-.empty,
-.hint {
-  margin: var(--space-2) 0;
+.empty {
+  margin: 0;
   font-size: var(--ice-text);
   color: var(--faint);
 }
 
+/* Последняя строка листа: пояснение под списком */
+.foot {
+  margin: 0 -16px -12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+/* Под списком на листе: своя линия сверху, а внутри — ещё один список от края до края */
 .completed {
-  margin-top: var(--space-2);
+  margin: 0 -16px -12px;
+  border-top: 1px solid var(--line);
+}
+
+.completed > :global(.ice-list) {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+
+  /* Их бывает десятки: список листается внутри, страница не вытягивается. Видно четыре с половиной строки — ясно, что есть ещё */
+  max-height: 272px;
+  padding-bottom: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
+  border-top: 1px solid var(--line);
+}
+
+.empty + .completed {
+  margin-top: 12px;
 }
 
 /* Текст тихой кнопки — по краю плитки */
 .completed > summary {
-  margin-left: -9px;
+  margin: 6px 7px;
   list-style: none;
 }
 
@@ -53,46 +81,114 @@
   rotate: 180deg;
 }
 
-/* Вид — .ice-stat набора; здесь она ссылка */
-.stat {
-  margin-bottom: var(--space-2);
-  color: var(--ink);
-  text-decoration: none;
+/* Полка: четыре плитки в ряд, на планшете и телефоне — две на две */
+ul.shelf {
+  --ice-cover: 5 / 2;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.stat strong > small {
-  font-size: var(--ice-small);
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--faint);
+/* ice-own: обложки — цвета двух акцентов. Каждая плитка берёт свою четверть перелива, поэтому ряд читается одной полосой.
+   Яркость задана числом: белая иконка видна при любом выборе цветов. Смешиваются по кругу оттенков (oklch): у далёких цветов,
+   вроде синего и кораллового, середина выходит сиреневой, а не серой */
+.cover {
+  --from: calc(var(--at) * 25%);
+  --to: calc((var(--at) + 1) * 25%);
+
+  background:
+    linear-gradient(180deg, #ffffff2e, #fff0 60%),
+    linear-gradient(
+      100deg in oklch,
+      color-mix(in oklch, var(--cover-1), var(--cover-2) var(--from)),
+      color-mix(in oklch, var(--cover-1), var(--cover-2) var(--to))
+    );
+  color: #fff;
 }
 
-@media (hover: hover) {
-  .stat:hover {
-    background: color-mix(in srgb, var(--ink) 4%, var(--ice-pane-bg));
+.shelf {
+  --cover-1: oklch(from var(--accent-base) 0.58 min(c, 0.15) h);
+  --cover-2: oklch(from var(--accent-base-2) 0.63 min(c, 0.13) h);
+}
+
+/* Название и число — в одной строке, описание — под ними */
+li.tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: baseline;
+}
+
+.tile > .cover,
+.tile > small:not(.count) {
+  grid-column: 1 / -1;
+}
+
+/* Не помещается — переносится, а не обрывается: плитки в ряду всё равно одной высоты */
+li.tile > small:not(.count) {
+  white-space: normal;
+}
+
+.tile > .count {
+  grid-area: 2 / 2;
+  font-variant-numeric: tabular-nums;
+}
+
+:global(:root[data-style='glass']) li.tile {
+  background: var(--surface-tile);
+  -webkit-backdrop-filter: var(--surface-filter);
+  backdrop-filter: var(--surface-filter);
+}
+
+/* «Минимализм»: без перелива — тихая обложка набора */
+:global(:root[data-style='minimal']) .cover {
+  background: color-mix(in srgb, var(--accent-base) 13%, var(--panel));
+  color: var(--label);
+}
+
+@media (max-width: 899px) {
+  ul.shelf {
+    --ice-cover: 5 / 2;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 }
 
-.stat:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+@media (max-width: 479px) {
+  ul.shelf {
+    --ice-cover: 2 / 1;
+  }
+}
+
+/* Самые узкие экраны: в два столбца названия уже не помещаются */
+@media (max-width: 359px) {
+  ul.shelf {
+    --ice-cover: 4 / 1;
+
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .planForm {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: var(--space-2);
+  margin-bottom: 12px;
 }
 
-/* Поле — во всю ширину, иначе подсказка «Добавить свою задачу…» обрезается; дата и кнопка — под ним */
+/* В одну строку, а где не помещается — дата и кнопка под полем */
 .planForm > :first-child {
-  flex: 1 1 100%;
+  flex: 10 1 210px;
   min-width: 0;
 }
 
 .planForm > :nth-child(2) {
   flex: 1 1 140px;
+}
+
+/* Список с линиями начинается под формой, а не у края листа */
+.planForm + :global(.ice-list) {
+  border-top: 1px solid var(--line);
 }
 
 .task.task {
@@ -113,34 +209,4 @@
 
 .task > .overdue {
   color: var(--ice-danger-ink);
-}
-
-/* Конспекты — в две колонки, поэтому без линий между строками */
-.notes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* строка на 8px шире текста с каждой стороны (List.module.css) — между колонками остаётся ещё 8 */
-  column-gap: var(--space-6);
-}
-
-.notes > li {
-  align-items: flex-start;
-}
-
-.notes.notes > li::before {
-  content: none;
-}
-
-/* Название — до двух строк: «Тест — Асимптот…» в одну строку ничего не говорит */
-.notes strong {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-@media (max-width: 767px) {
-  .notes {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

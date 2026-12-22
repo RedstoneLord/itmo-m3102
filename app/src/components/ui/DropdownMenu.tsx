@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import { useFloatingPosition } from '../../lib/useFloatingPosition';
 import { useIceHighlight } from '../ice/useIceHighlight';
+import { LiveIcon } from '../ice/LiveIcon';
 import styles from './DropdownMenu.module.css';
 
 /** Props, которые нужно передать кнопке, открывающей меню */
@@ -139,7 +140,7 @@ interface DropdownItemProps {
   children: ReactNode;
 }
 
-export function DropdownItem({ icon: Icon, onSelect, checked, keepOpen = false, children }: DropdownItemProps) {
+export function DropdownItem({ icon, onSelect, checked, keepOpen = false, children }: DropdownItemProps) {
   const closeMenu = useContext(CloseMenuContext);
   const isOption = checked !== undefined;
 
@@ -155,7 +156,7 @@ export function DropdownItem({ icon: Icon, onSelect, checked, keepOpen = false, 
         if (!keepOpen) closeMenu();
       }}
     >
-      {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden />}
+      {icon && <LiveIcon icon={icon} />}
       <span>{children}</span>
     </button>
   );

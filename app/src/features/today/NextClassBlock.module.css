@@ -1,65 +1,54 @@
-/* Единственная «громкая» карточка главной: свет акцента из двух углов, крупное время, весь день одной полоской */
+/* Крупное время, предмет и весь день одной полоской. Сам по себе — на листе набора; на пейзаже лист убирает панель (TodayPage.module.css) */
 .block {
-  position: relative;
+  /* раскладка зависит от ширины самой карточки: она бывает и в 8 колонок, и во всю страницу, и на телефоне */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  min-height: 260px;
-  padding: var(--space-6) var(--space-8) var(--space-5);
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 26%, var(--surface-border));
+  gap: 8px;
+}
+
+.window {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px 16px;
+  padding: 22px 26px 18px;
   border-radius: var(--ice-r-pane);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-accent) var(--hero-wash-a, 17%), transparent), transparent 62%),
-    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--color-accent-2) var(--hero-wash-b, 11%), transparent), transparent 62%),
-    var(--surface-panel);
-  -webkit-backdrop-filter: var(--surface-filter-panel);
-  backdrop-filter: var(--surface-filter-panel);
-  box-shadow: var(--surface-shadow);
+  background: var(--sheet-bg, var(--ice-pane-bg));
+  box-shadow: var(--sheet-ring, inset 0 0 0 1px var(--line));
+  color: var(--ink);
 }
 
-.now {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
-}
-
-/* Полоска типа пары у левого края, как у карточек расписания */
-.block::before {
-  content: '';
-  position: absolute;
-  top: var(--space-6);
-  bottom: var(--space-6);
-  left: var(--space-4);
-  width: 4px;
-  border-radius: 4px;
-  background: var(--type-color, transparent);
-  transform-origin: top;
-  animation: pill-in 600ms var(--ease-luxury-out) 150ms both;
-}
-
-@keyframes pill-in {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-.top {
+.main {
   display: flex;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: 8px 32px;
+  min-width: 0;
+}
+
+.info {
+  flex: 1 1 15rem;
+  /* крупный текст: не помещается рядом со временем — уходит под него, а не за край карточки */
+  min-width: min-content;
 }
 
 .status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px 10px;
   font-size: var(--ice-text);
   font-weight: 500;
-  color: var(--faint);
 }
 
-.now .status {
-  color: var(--label);
+.status > p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .liveDot {
@@ -82,26 +71,14 @@
   }
 }
 
-/* Предупреждения об изменениях: расстояние даёт сама карточка */
-.block > :global(.ice-note) {
-  margin: 0;
-}
-
-.main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3) var(--space-8);
-}
-
 .big {
   display: flex;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: 8px;
   font-family: var(--font-display);
   font-size: var(--text-display);
   font-weight: 650;
-  line-height: 0.95;
+  line-height: 1;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -115,32 +92,18 @@
   color: var(--faint);
 }
 
-.info {
-  flex: 1 1 14rem;
-  /* Крупный текст: не помещается рядом со временем — уходит под него, а не за край карточки */
-  min-width: min-content;
-}
-
 .title {
-  font-family: var(--font-display);
-  font-size: clamp(1.125rem, 0.9rem + 1vw, 1.5rem);
+  font-size: clamp(1.125rem, 0.9rem + 0.9vw, 1.5rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.02em;
-}
-
-/* «Конспект» и «Материалы» — прямо у пары, к которой готовишься */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  text-wrap: balance;
 }
 
 .details {
   display: flex;
   flex-wrap: wrap;
-  margin-top: var(--space-2);
+  margin-top: 6px;
   font-size: var(--ice-text);
   color: var(--faint);
   font-variant-numeric: tabular-nums;
@@ -152,22 +115,33 @@
 
 .details span + span::before {
   content: '·';
-  margin: 0 var(--space-2);
-  color: var(--faint);
+  margin: 0 8px;
 }
 
-/* Сколько пары уже прошло — .ice-progress набора */
-.passed {
-  transition: translate 600ms var(--ease-luxury-out);
+/* «Конспект» и «Материалы» — прямо у пары, к которой готовишься */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-row: 1;
+  grid-column: 2;
+  justify-content: flex-end;
+  margin-block: -6px;
 }
 
-/* Весь день: отрезок на пару, цвет — тип пары */
+/* Предупреждения об изменениях — под карточкой; на стекле — с полями панели (--note-out в TodayPage.module.css) */
+.block > :global(.ice-note) {
+  margin: var(--note-out, 0);
+}
+
+/* Весь день: отрезок на пару, цвет — тип пары, внутри — предмет */
 .rail {
-  margin-top: auto;
+  grid-column: 1 / -1;
+  margin-top: 8px;
 }
 
 .railDay {
-  margin-bottom: var(--space-2);
+  margin-bottom: 8px;
   font-size: var(--ice-small);
   font-weight: 500;
   color: var(--faint);
@@ -175,43 +149,71 @@
 
 .track {
   position: relative;
-  height: 14px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .segment {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 999px;
-  background: var(--type-color, var(--color-accent));
-  box-shadow: 0 0 0 1px var(--color-bg-elevated);
-  opacity: 0.55;
+  top: 3px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--type-color, var(--mark));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 2px 6px -2px color-mix(in srgb, var(--type-color, var(--mark)) 60%, transparent);
+  color: var(--color-on-accent);
+  font-size: var(--ice-small);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .past {
-  opacity: 0.22;
+  opacity: 0.5;
 }
 
-.current {
-  opacity: 1;
+/* Сколько идущей пары уже прошло */
+.segment > i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: currentcolor;
+  opacity: 0.75;
 }
 
+/* «Сейчас» — засечки над полоской и под ней: подпись пары между ними остаётся целой */
 .nowLine {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
+  inset-block: -5px;
   width: 2px;
   margin-left: -1px;
+}
+
+.nowLine::before,
+.nowLine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 7px;
   border-radius: 2px;
   background: var(--ink);
+}
+
+.nowLine::after {
+  top: auto;
+  bottom: 0;
 }
 
 .ticks {
   position: relative;
   height: 16px;
-  margin-top: var(--space-1-5);
+  margin-top: 6px;
   font-size: var(--text-2xs);
   color: var(--faint);
   font-variant-numeric: tabular-nums;
@@ -222,17 +224,16 @@
   transform: translateX(-50%);
 }
 
-@media (max-width: 767px) {
-  .block {
-    min-height: 0;
-    padding: var(--space-5) var(--space-5) var(--space-4) var(--space-6);
-  }
+/* Крайние часы — по краям полоски, а не наполовину за ней */
+.ticks span:first-child {
+  transform: none;
+}
 
-  /* Полоска на телефоне ближе к краю: отступ слева у карточки меньше, при 16px она упиралась в текст и шкалу дня */
-  .block::before {
-    top: var(--space-5);
-    bottom: var(--space-5);
-    left: var(--space-2-5);
+/* Узкая карточка: действия — под названием */
+@container (max-width: 640px) {
+  .window {
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .main {
@@ -240,73 +241,27 @@
     align-items: flex-start;
   }
 
-  /* в колонке flex-basis работает как высота: без этого блок с названием растягивался на 14rem */
   .info {
     flex: none;
     min-width: 0;
   }
-}
 
-/* ---------- Liquid Glass ---------- */
-/* Блик-«проход» по стеклу: один раз при открытии страницы, больше не повторяется (одно движение, а не фон из эффектов) */
-.sheen {
-  display: none;
-}
-
-:global(:root[data-style='glass']) .sheen {
-  position: absolute;
-  inset: -20% -30%;
-  display: block;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    color-mix(in srgb, white var(--glass-sheen, 38%), transparent) 48.5%,
-    color-mix(in srgb, white calc(var(--glass-sheen, 38%) / 4), transparent) 53%,
-    transparent 60%
-  );
-  transform: translateX(-75%);
-  animation: sheen-sweep 2s var(--ease-luxury-out) 0.5s both;
-  pointer-events: none;
-}
-
-@keyframes sheen-sweep {
-  to {
-    transform: translateX(75%);
-    opacity: 0;
+  .actions {
+    grid-row: 3;
+    grid-column: 1;
+    justify-content: flex-start;
+    margin-block: 4px 0;
   }
 }
 
-:global(:root[data-style='glass']) .block {
-  /* свет акцента в стекле заметнее, а кромка — радужная, как у линзы */
-  --hero-wash-a: var(--glass-hero-wash-a, 30%);
-  --hero-wash-b: var(--glass-hero-wash-b, 20%);
-  --glass-rim: var(--glass-rim-hero);
-}
+@container (max-width: 480px) {
+  .window {
+    padding: 16px 16px 14px;
+  }
 
-:global(:root[data-style='glass']) .big {
-  text-shadow:
-    0 1px 0 color-mix(in srgb, white var(--glass-gloss, 38%), transparent),
-    0 12px 44px color-mix(in srgb, var(--color-accent) 28%, transparent);
-}
-
-:global(:root[data-style='glass']) .segment {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, white var(--glass-gloss, 38%), transparent), rgb(255 255 255 / 0) 60%),
-    var(--type-color, var(--color-accent));
-  box-shadow:
-    0 0 0 1px var(--glass-segment-gap),
-    inset 0 1px 0 color-mix(in srgb, white var(--glass-gloss, 38%), transparent),
-    0 6px 12px -6px var(--type-color, var(--color-accent));
-}
-
-/* Minimalism: главная карточка без цветных пятен света в углах и без акцентной рамки в покое; точка «идёт сейчас» не мигает */
-:global(:root[data-style='minimal']) .block {
-  --hero-wash-a: 0%;
-  --hero-wash-b: 0%;
-}
-
-:global(:root[data-style='minimal']) .block:not(.now) {
-  border-color: var(--color-border);
+  .segment {
+    font-size: 0.6875rem;
+  }
 }
 
 :global(:root[data-style='minimal']) .liveDot {

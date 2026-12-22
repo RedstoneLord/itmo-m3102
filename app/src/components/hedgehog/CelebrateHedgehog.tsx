@@ -1,10 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { CLEARED_EVENT } from '../../lib/celebrate';
+import { CLEARED_EVENT, CLEARED_PHRASES } from '../../lib/celebrate';
 import { HedgehogSvg } from './Hedgehog';
 import styles from './CelebrateHedgehog.module.css';
-
-const PHRASES = ['Всё сделано!', 'Чисто!', 'Фыр, красота.', 'Список пуст — можно чай.'];
 
 /**
  * Ёжик выглядывает из угла, когда человек закрыл последний пункт списка (вместе с конфетти), и через пару секунд
@@ -16,13 +14,15 @@ export function CelebrateHedgehog() {
   useEffect(() => {
     let timer = 0;
     const show = () => {
-      setPhrase(PHRASES[Math.floor(Math.random() * PHRASES.length)]!);
+      setPhrase(CLEARED_PHRASES[Math.floor(Math.random() * CLEARED_PHRASES.length)]!);
       clearTimeout(timer);
       timer = window.setTimeout(() => setPhrase(''), 2600);
     };
-    window.addEventListener(CLEARED_EVENT, show);
+    // Порядок слушателей не важен: решает после всех, не взял ли праздник на себя ёжик главной
+    const onCleared = (event: Event) => queueMicrotask(() => !event.defaultPrevented && show());
+    window.addEventListener(CLEARED_EVENT, onCleared);
     return () => {
-      window.removeEventListener(CLEARED_EVENT, show);
+      window.removeEventListener(CLEARED_EVENT, onCleared);
       clearTimeout(timer);
     };
   }, []);

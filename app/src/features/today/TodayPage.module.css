@@ -1,37 +1,108 @@
-/* Крупные блоки («Сейчас», дедлайны, повторение) — сетка из 12 колонок; остальные — плитки в две колонки,
-   которые сами выравниваются по высоте: у плиток с разным содержимым нет пустых «хвостов» */
+.page {
+  /* между колонками; между блоками по высоте — больше: заголовок стоит над листом и держится за него, а не за соседа сверху */
+  --home-gap: var(--space-6);
+  --home-row: var(--space-8);
+}
+
+/* Верх без пейзажа («Минимализм»): приветствие, а под ним блоки */
+.top {
+  position: relative;
+  margin-bottom: var(--home-row);
+}
+
+/* Пейзаж начинается от самого верха листа, за полосой сайта: поле содержимого и высота полосы — обратно вверх */
+.stage {
+  isolation: isolate;
+  margin-top: calc(-1 * (var(--page-top) + var(--topbar-height)));
+  /* снизу — земля: по ней бежит ёжик (TodayHeader.module.css) */
+  padding: calc(var(--topbar-height) + var(--space-10)) 0 88px;
+  margin-bottom: var(--home-row);
+}
+
+/* Панель над пейзажем — стекло набора; листы блоков внутри неё свой фон убирают */
+.pane {
+  --sheet-bg: transparent;
+  --sheet-ring: 0 0 #0000;
+  --sheet-filter: none;
+  --sheet-head: 14px 18px 0;
+  --note-out: 0 12px 12px;
+  /* светлое стекло плотнее обычного: на нём мелкий текст, а за ним бывает и ночь */
+  --ice-glass-text: 80%;
+
+  height: 100%;
+  border-radius: calc(var(--ice-r-pane) + 4px);
+}
+
+.pane > section {
+  height: 100%;
+}
+
+:global(:root[data-theme='dark']) .pane {
+  --ice-glass-text: 70%;
+}
+
+/* «Минимализм»: лист как остальные — линия по краю, без тени и стекла */
+:global(:root[data-style='minimal']) .pane.pane {
+  border: 0;
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
+}
+
+/* Край у панели свой, второй — у листа внутри — не нужен */
+:global(:root[data-style='glass']) .pane :global(.glass-edge)::after {
+  content: none;
+}
+
+/* Крупные блоки («Сейчас», дедлайны, повторение) — сетка из 12 колонок; остальные — в две колонки,
+   которые сами выравниваются по высоте: у блоков с разным содержимым нет пустых «хвостов» */
 .groups {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--home-row);
 }
 
 .features {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--home-row) var(--home-gap);
 }
 
 .tiles {
   columns: 2;
-  column-gap: var(--space-4);
+  column-gap: var(--home-gap);
   /* у последних плиток в колонках свой нижний отступ — он не нужен, его даёт зазор между группами */
-  margin-bottom: calc(-1 * var(--space-4));
+  margin-bottom: calc(-1 * var(--home-row));
 }
 
 .item {
   min-width: 0;
 }
 
+/* Один блок — во всю ширину, а не в пол-страницы */
+.tiles:not(:has(> .item:not(:empty) ~ .item:not(:empty))) {
+  columns: 1;
+}
+
 /* Плитки в колонках: целиком в одной колонке, с отступом снизу вместо зазора сетки */
 .tiles > .item {
-  margin-bottom: var(--space-4);
+  /* отступ — внутренний: внешний колонки съедают на своём краю, и следующий блок наезжал бы */
+  padding-bottom: var(--home-row);
   break-inside: avoid;
 }
 
-/* Рядом стоящие крупные блоки одной высоты */
+/* Рядом стоящие крупные блоки одной высоты: лист дедлайнов тянется до низа карточки «Сейчас» */
 .features > .item > * {
   height: 100%;
+}
+
+.features > .item > section > :last-child {
+  flex: 1;
+}
+
+/* Раскрыли выполненные дедлайны — растёт только их панель: соседняя осталась бы наполовину пустой */
+.features:has(details[open]) {
+  align-items: start;
 }
 
 /* Блок сам решил не показываться (пар нет, повторять нечего) — без пустой ячейки; группа из одних таких блоков — тоже */
@@ -52,10 +123,20 @@
   grid-column: 1 / -1;
 }
 
+/* Небольшой экран рядом с меню: дедлайнам треть — уже не строка, а столбик слов */
+@media (max-width: 1199px) {
+  .span4 {
+    grid-column: span 5;
+  }
+
+  .span8 {
+    grid-column: span 7;
+  }
+}
+
 @media (max-width: 1023px) {
-  .groups,
-  .features {
-    gap: var(--space-3);
+  .page {
+    --home-row: var(--space-6);
   }
 
   .features > .item {
@@ -64,10 +145,5 @@
 
   .tiles {
     columns: 1;
-    margin-bottom: calc(-1 * var(--space-3));
-  }
-
-  .tiles > .item {
-    margin-bottom: var(--space-3);
   }
 }

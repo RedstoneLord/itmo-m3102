@@ -15,6 +15,7 @@ import { nextOccurrence, type ScheduleData } from '../schedule/occurrences';
 import { useScheduleData } from '../schedule/scheduleStore';
 import { useSubjectsStore } from '../subjects/subjectsStore';
 import { SectionLink } from './HomePanels';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import styles from './SubjectsPanel.module.css';
 
 function SubjectLine({ subject, today, time, schedule }: { subject: Subject; today: ISODate; time: string; schedule: ScheduleData }) {
@@ -47,8 +48,8 @@ export function SubjectsPanel({ today, time }: { today: ISODate; time: string })
   const schedule = useScheduleData();
 
   return (
-    <Section title="Предметы" action={<SectionLink to={SECTIONS.subjects.path}>Все предметы</SectionLink>}>
-      <ul className="ice-list">
+    <Section quiet title="Предметы" action={<SectionLink to={SECTIONS.subjects.path}>Все предметы</SectionLink>}>
+      <ul className={cn('ice-list', styles.list)}>
         {subjects.map((subject) => (
           <SubjectLine key={subject.id} subject={subject} today={today} time={time} schedule={schedule} />
         ))}
@@ -63,7 +64,7 @@ export function ReviewBanner({ today }: { today: ISODate }) {
   if (!due) return null;
   return (
     <Link to={SECTIONS.review.path} className={cn('ice-note', styles.banner)}>
-      <Repeat2 size={17} strokeWidth={1.75} aria-hidden />
+      <LiveIcon icon={Repeat2} size={17} />
       <div>
         <strong>Повторение</strong>
         {pluralize(due, ['вопрос', 'вопроса', 'вопросов'])} из тестов, где вы ошиблись

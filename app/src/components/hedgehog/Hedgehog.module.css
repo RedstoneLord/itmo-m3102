@@ -185,14 +185,9 @@
   }
 }
 
-/* Бег: лапки ходят вперёд-назад поочерёдно, на каждый шаг — мягкий подскок, тело чуть сплющивается */
-.running .hog {
-  animation: hog-bob 0.27s ease-in-out infinite alternate;
-}
-
-/* Скачки по дорожке (период HOP = 0,42 с в moves.ts): присел на приземлении, вытянулся в прыжке, к вершине расправился.
+/* Бег скачками: лапки ходят вперёд-назад поочерёдно; присел на приземлении, вытянулся в прыжке, к вершине расправился.
    Низ ёжика на месте (transform-origin), поэтому он сжимается «в землю», а не к центру */
-.running:not(.gallop) .hog {
+.running .hog {
   transform-origin: 50% 100%;
   animation: hog-hop 0.42s ease-in-out infinite;
 }
@@ -223,15 +218,6 @@
   }
   95% {
     transform: scaleY(0.1);
-  }
-}
-
-@keyframes hog-bob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-3px);
   }
 }
 
@@ -266,64 +252,6 @@
   }
   to {
     transform: translate(3px, -1.5px);
-  }
-}
-
-/* Беглец по всему экрану — галоп: лапки молотят по кругу (вперёд-вверх, вниз, назад), передние и задние
-   в противофазе; тело подпрыгивает и сплющивается на каждый мах. Период — STRIDE из moves.ts (0,2 с) */
-.running.gallop .hog {
-  transform-origin: 50% 100%;
-  animation: hog-gallop-squash 0.2s ease-in-out infinite;
-}
-
-.running.gallop .body {
-  animation: hog-squash-fast 0.2s ease-in-out infinite alternate;
-}
-
-.running.gallop .legFront,
-.running.gallop .legBack {
-  animation: hog-gallop-step 0.2s linear infinite;
-}
-
-.running.gallop .legBack {
-  animation-delay: -0.1s;
-}
-
-@keyframes hog-gallop-squash {
-  0%,
-  100% {
-    transform: scale(1.05, 0.94);
-  }
-  45% {
-    transform: scale(0.97, 1.05);
-  }
-}
-
-@keyframes hog-bob-fast {
-  to {
-    transform: translateY(-2px);
-  }
-}
-
-@keyframes hog-squash-fast {
-  to {
-    transform: scale(1.03, 0.97);
-  }
-}
-
-@keyframes hog-gallop-step {
-  0%,
-  100% {
-    transform: translate(-6px, 0);
-  }
-  30% {
-    transform: translate(1px, -3.5px);
-  }
-  55% {
-    transform: translate(6px, -0.5px);
-  }
-  75% {
-    transform: translate(2px, 0);
   }
 }
 

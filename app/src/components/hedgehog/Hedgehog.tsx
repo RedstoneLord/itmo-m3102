@@ -14,7 +14,7 @@ interface HedgehogProps {
   /** Без реакции на клик — просто дышит и моргает */
   still?: boolean;
   /** Перебирает лапками — когда бежит (шапка главной) */
-  running?: boolean | 'gallop';
+  running?: boolean;
   facing?: 'left' | 'right';
   /** Спит: глаза закрыты, над ним плывут «z»; клик будит (onWake) */
   sleeping?: boolean;
@@ -98,7 +98,7 @@ export function HedgehogSvg({
   sleeping = false,
 }: {
   size?: number;
-  running?: boolean | 'gallop';
+  running?: boolean;
   facing?: 'left' | 'right';
   sleeping?: boolean;
   /** Сезонная деталь; по умолчанию — по сегодняшней дате (обычно её нет) */
@@ -106,13 +106,7 @@ export function HedgehogSvg({
 }) {
   return (
     <svg
-      className={cn(
-        styles.svg,
-        running && styles.running,
-        running === 'gallop' && styles.gallop,
-        sleeping && styles.sleeping,
-        facing === 'left' && styles.left,
-      )}
+      className={cn(styles.svg, running && styles.running, sleeping && styles.sleeping, facing === 'left' && styles.left)}
       width={size}
       height={size * HEDGEHOG_RATIO}
       viewBox="0 0 120 86"

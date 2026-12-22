@@ -100,6 +100,8 @@
   --sidebar-duration: 260ms;
   --content-max-width: 1280px;
   --topbar-height: 52px;
+  /* Зазор вокруг листа страницы (AppShell.module.css); на телефоне и в стекле листа нет */
+  --pane-gap: 0px;
   --mobile-nav-height: 56px;
 
   /* Высота полей ввода и кнопок */
@@ -145,7 +147,7 @@
 
   /* Поверхности. Серые чуть подкрашены акцентом — палитра из одного цвета выглядит выбранной, а не дефолтной */
   /* Графит и лаванда: страница — светлая лаванда, карточки — белые, серые слегка подкрашены акцентом */
-  --color-bg: color-mix(in oklab, #f5f3f7 96%, var(--accent-base));
+  --color-bg: color-mix(in oklab, #fbfafc 98%, var(--accent-base)); /* лист страницы: почти белый — белые листы блоков на нём видны */
   --color-bg-subtle: color-mix(in oklab, #eeebf2 94%, var(--accent-base));
   --color-bg-hover: color-mix(in oklab, #ece9f1 94%, var(--accent-base));
   --color-bg-active: color-mix(in oklab, #e3dfea 93%, var(--accent-base));
@@ -211,6 +213,8 @@
 
   /* Тени — только для всплывающих слоёв */
   --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.06);
+  /* Край и тень листа (Section): тонкая линия и мягкая тень под ним */
+  --sheet-edge: inset 0 0 0 1px var(--color-border), 0 1px 2px rgba(24, 24, 27, 0.04), 0 16px 32px -24px rgba(40, 24, 80, 0.28);
   --shadow-popover: 0 8px 24px -8px rgba(24, 24, 27, 0.14), 0 2px 6px -2px rgba(24, 24, 27, 0.06);
   --shadow-modal: 0 24px 56px -16px rgba(24, 24, 27, 0.22);
   /* Карточка-элемент (пара в расписании, задание): слой тени и блик по верхней кромке; радиус фиксированный — не зависит от настройки скруглений, иначе цветная палочка слева подходит к самому углу */
@@ -288,9 +292,62 @@
     --color-focus-ring: color-mix(in srgb, var(--color-accent) 22%, transparent);
 
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sheet-edge: inset 0 0 0 1px var(--color-border), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 32px -24px rgba(0, 0, 0, 0.7);
     --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
     --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.7);
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Лист страницы с полями, как .ice-pane набора. Полоса наверху выше на это поле: всё, что липнет под ней, встаёт верно само */
+@media screen and (min-width: 768px) {
+  :root:not([data-style='glass']) {
+    --pane-gap: 8px;
+    --topbar-height: 60px;
+  }
+}
+
+/*
+ * Окно: то, на чём лежат боковая панель и лист страницы. --window — его фон, --side-far и --side-near — дальние и ближние холмы
+ * внизу панели (Sidebar.tsx), --side-bg — один цвет там, где перелив не нужен. Внизу окно — цвета ближнего холма: панель и поле
+ * под листом сливаются в одну землю.
+ */
+:root {
+  --side-bg: oklch(from var(--accent-base) 0.925 calc(min(c, 0.15) * 0.2) h);
+  --side-far: oklch(from var(--accent-base) 0.9 calc(min(c, 0.15) * 0.36) h);
+  --side-near: oklch(from var(--accent-base) 0.83 calc(min(c, 0.15) * 0.5) h);
+  --window: linear-gradient(
+    oklch(from var(--accent-base) 0.905 calc(min(c, 0.15) * 0.36) h),
+    var(--side-bg) 34%,
+    oklch(from var(--accent-base-2) 0.945 calc(min(c, 0.15) * 0.2) h) 72%,
+    var(--side-near) 97%
+  );
+}
+
+@media screen {
+  :root[data-theme='dark'] {
+    --side-bg: oklch(from var(--accent-base) 0.175 calc(min(c, 0.15) * 0.16) h);
+    --side-far: oklch(from var(--accent-base) 0.235 calc(min(c, 0.15) * 0.34) h);
+    --side-near: oklch(from var(--accent-base) 0.135 calc(min(c, 0.15) * 0.22) h);
+    --window: linear-gradient(
+      oklch(from var(--accent-base) 0.245 calc(min(c, 0.15) * 0.36) h),
+      var(--side-bg) 36%,
+      oklch(from var(--accent-base) 0.19 calc(min(c, 0.15) * 0.24) h) 74%,
+      var(--side-near) 97%
+    );
+  }
+}
+
+/* «Минимализм»: окно ровное, почти без цвета, листы без теней */
+:root[data-style='minimal'] {
+  --side-bg: color-mix(in oklab, #f4f4f6 97%, var(--accent-base));
+  --window: var(--side-bg);
+  --sheet-edge: inset 0 0 0 1px var(--color-border);
+}
+
+@media screen {
+  :root[data-style='minimal'][data-theme='dark'] {
+    --side-bg: color-mix(in oklab, #111113 98%, var(--accent-base));
   }
 }
 

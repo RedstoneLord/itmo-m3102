@@ -3,13 +3,14 @@
 /*
  * Строка шире колонки на 8px с каждой стороны: фон при наведении
  * не прилипает к тексту, а сам текст стоит ровно по краю контента.
+ * На листе (Section.module.css) — от края до края: --row-out, --row-in, --row-r.
  */
 .item {
   gap: var(--space-3);
   min-height: calc(var(--ice-row) + 10px);
-  margin: 0 calc(-1 * var(--space-2));
-  padding: var(--space-2);
-  border-radius: var(--ice-r);
+  margin: 0 calc(-1 * var(--row-out, 8px));
+  padding: var(--space-2) var(--row-in, 8px);
+  border-radius: var(--row-r, var(--ice-r));
 }
 
 /* Разделитель между строками — ровно по ширине контента */
@@ -17,8 +18,8 @@
   content: '';
   position: absolute;
   top: 0;
-  right: var(--space-2);
-  left: var(--space-2);
+  right: var(--row-out, 8px);
+  left: var(--row-out, 8px);
   height: 1px;
   background: var(--line);
 }

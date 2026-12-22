@@ -105,7 +105,7 @@ export function QueuesPanel() {
             })}
           </ul>
           {mine.length > SHOWN && (
-            <p className={styles.empty}>И ещё {pluralize(mine.length - SHOWN, ['очередь', 'очереди', 'очередей'])} — на странице «Дедлайны».</p>
+            <p className={styles.foot}>И ещё {pluralize(mine.length - SHOWN, ['очередь', 'очереди', 'очередей'])} — на странице «Дедлайны».</p>
           )}
         </>
       )}

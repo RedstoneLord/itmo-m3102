@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { HOG_W, startWalker, stepWalker, THING_HALF, type Thing, type ThingKind } from './hogWalker';
+import { HOG_W, leapWalker, startWalker, stepWalker, THING_HALF, type Thing, type ThingKind } from './hogWalker';
 
 /** Повторяемый «случай» для теста */
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -66,4 +66,71 @@ it('живёт долго: не выходит за дорожку, развор
   }
   expect(turns).toBeGreaterThan(3);
   expect(moving / frames).toBeGreaterThan(0.75);
+});
+
+it('цветок нюхает один раз и уходит плавно, без рывка', () => {
+  for (const seed of [2, 5, 9, 13]) {
+    const random = seeded(seed);
+    const w = startWalker(WIDTH, random);
+    Object.assign(w, { x: 100, dir: 1, speed: 120, target: 120, spawnIn: 99, paceIn: 99 });
+    w.things = [thing(1, 'flower', 300)];
+    let sniffs = 0;
+    let mode: string = w.mode;
+    for (let i = 0; i < 500; i++) {
+      const x = w.x;
+      stepWalker(w, DT, WIDTH, random);
+      expect(Math.abs(w.x - x), `рывок на ${i}-м кадре`).toBeLessThan(5);
+      if (w.mode === 'sniff' && mode !== 'sniff') sniffs++;
+      mode = w.mode;
+    }
+    expect(sniffs).toBe(1);
+    expect(w.x).toBeGreaterThan(300);
+  }
+});
+
+it('с длинного склона катится клубком и внизу снова бежит', () => {
+  const random = seeded(4);
+  const w = startWalker(WIDTH, random);
+  Object.assign(w, { x: 60, dir: 1, speed: 120, target: 120, spawnIn: 99, paceIn: 99, rollIn: 0 });
+  // Склон с 200 до 500 px, дальше ровно
+  const world = { height: (x: number) => 90 * Math.min(1, Math.max(0, (500 - x) / 300)), pointer: null };
+  let curl = 0;
+  for (let i = 0; i < 260; i++) curl = Math.max(curl, stepWalker(w, DT, WIDTH, random, world).curl);
+  expect(curl).toBe(1);
+  expect(w.mode).not.toBe('roll');
+  expect(w.curl).toBe(0);
+});
+
+it('рядом с курсором останавливается и поворачивается к нему, потом идёт дальше', () => {
+  const random = seeded(6);
+  const w = startWalker(WIDTH, random);
+  Object.assign(w, { x: 300, dir: 1, speed: 120, target: 120, spawnIn: 99, paceIn: 99 });
+  const world = { height: () => 0, pointer: 300 };
+  for (let i = 0; i < 40; i++) stepWalker(w, DT, WIDTH, random, world);
+  expect(w.mode).toBe('greet');
+  expect(w.dir).toBe(-1);
+  for (let i = 0; i < 200; i++) stepWalker(w, DT, WIDTH, random, world);
+  expect(w.mode).toBe('walk');
+});
+
+it('за светлячком прыгает, только когда ничем не занят', () => {
+  const w = startWalker(WIDTH, seeded(1));
+  expect(leapWalker(w)).toBe(true);
+  expect(leapWalker(w)).toBe(false);
+});
+
+it('вещи ложатся только на ровные места, а не висят на крутом склоне', () => {
+  const random = seeded(19);
+  const world = { height: (x: number) => 40 + Math.sin(x / 45) * 22, pointer: null };
+  const w = startWalker(WIDTH, random);
+  const seen = new Map<number, Thing>();
+  for (let i = 0; i < 60 * 90; i++) {
+    stepWalker(w, DT, WIDTH, random, world);
+    for (const item of w.things) seen.set(item.id, item);
+  }
+  expect(seen.size).toBeGreaterThan(5);
+  for (const item of seen.values()) {
+    const half = THING_HALF[item.kind];
+    expect(Math.abs(world.height(item.x + half) - world.height(item.x - half)) / (half * 2)).toBeLessThanOrEqual(0.28);
+  }
 });

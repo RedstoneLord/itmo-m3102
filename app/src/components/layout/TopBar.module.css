@@ -7,7 +7,7 @@
   top: 0;
   z-index: var(--z-sticky);
   gap: 12px;
-  padding: 0 24px;
+  padding: var(--pane-gap) 24px 0;
   background: var(--color-bg);
 }
 
@@ -77,7 +77,7 @@
 
 /* Под сиянием шапка сливается с фоном: вверху страницы без подложки и линии, при прокрутке (data-scrolled) — полупрозрачная
    подложка и тонкая линия. Без backdrop-filter: он дорог на прокрутке (и в «Стекле» тоже — там просто плотнее заливка) */
-:global(:root[data-aurora='on']) .bar {
+:global(:root[data-aurora='on']) .bar:not(.floating) {
   border-bottom-color: transparent;
   background: transparent;
   transition:
@@ -85,12 +85,12 @@
     border-color var(--duration-base) var(--ease);
 }
 
-:global(:root[data-style='glass'][data-scrolled]) .bar {
+:global(:root[data-style='glass'][data-scrolled]) .bar:not(.floating) {
   border-bottom-color: var(--glass-bar-line);
   background: var(--glass-bar);
 }
 
-:global(:root[data-aurora='on'][data-scrolled]) .bar {
+:global(:root[data-aurora='on'][data-scrolled]) .bar:not(.floating) {
   border-bottom-color: var(--line);
   background: color-mix(in srgb, var(--color-bg) 86%, transparent);
 }
@@ -98,4 +98,38 @@
 /* Liquid Glass: хлебная крошка лежит прямо на ярком фоне — вторичным цветом, а не приглушённым */
 :global(:root[data-style='glass']) .section {
   color: var(--color-text-secondary);
+}
+
+/* Главная с пейзажем: полоса парит над ним стеклянной панелью набора, как в витрине Ice */
+.floating {
+  isolation: isolate;
+  top: calc(var(--pane-gap) + 6px);
+  height: 52px;
+  margin: calc(var(--pane-gap) + 6px) 12px -6px;
+  padding: 0 10px 0 16px;
+  border: 0;
+  background: none;
+}
+
+.glass {
+  /* полоса спокойнее неба за ней: без этого голубое небо красит её ядовито-сиреневым */
+  --ice-glass-text: 74%;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(var(--ice-r-pane) + 4px);
+}
+
+@media (max-width: 767px) {
+  .floating {
+    top: 0;
+    margin: 0;
+    padding: 0 12px 0 16px;
+  }
+
+  .glass {
+    border-width: 0;
+    border-radius: 0;
+  }
 }

@@ -169,6 +169,7 @@
 /* ---------- слой под стеклом ---------- */
 :root[data-style='glass'] .aurora {
   --aurora-strength: 1;
+  mask-image: none;
 }
 
 :root[data-style='glass'] .aurora i {

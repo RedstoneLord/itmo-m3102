@@ -48,3 +48,12 @@ declare module '*/ice/highlight.js' {
     options?: { items?: string; mode?: 'hover' | 'value'; selected?: string },
   ): { sync: () => void; destroy: () => void };
 }
+
+declare module '*/ice/icons.js' {
+  /** Имя → [контуры, движение частей]; список открыт: сайт добавляет в него свои (components/ice/liveIcons.ts) */
+  export const icons: Record<string, unknown[]>;
+  export function icon(name: string): string;
+  export function mountIcons(root: HTMLElement): (() => void) & { scan(): void };
+  export function playIcon(el: Element, atOnce?: boolean): void;
+  export function restIcon(el: Element): void;
+}

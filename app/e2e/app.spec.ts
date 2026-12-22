@@ -204,15 +204,16 @@ test('со старыми данными видна дата последнег�
 test('стиль «Liquid Glass» включается из меню «Оформление», переживает перезагрузку, Minimalism его выключает', async ({ page }) => {
   await openSynced(page);
   const root = page.locator('html');
-  const hero = page.locator('main section').first();
+  // Боковая панель: обычные карточки не размывают фон ни в одном стиле, а панели на пейзаже — стекло почти везде
+  const side = page.locator('.ice-side');
   await expect(root).toHaveAttribute('data-style', 'aurora');
-  await expect(hero).toHaveCSS('backdrop-filter', 'none');
+  await expect(side).toHaveCSS('backdrop-filter', 'none');
 
   await page.getByRole('button', { name: 'Оформление' }).click();
   await page.getByRole('menuitemradio', { name: 'Liquid Glass' }).click();
   await expect(root).toHaveAttribute('data-style', 'glass');
-  // Стекло — это размытие под карточкой и слой света за страницей
-  await expect(hero).toHaveCSS('backdrop-filter', /blur/);
+  // Стекло — это размытие под панелью и слой света за страницей
+  await expect(side).toHaveCSS('backdrop-filter', /blur/);
   await expect(page.locator('.aurora')).toBeVisible();
 
   await page.reload();
@@ -221,7 +222,7 @@ test('стиль «Liquid Glass» включается из меню «Офор�
   await page.getByRole('button', { name: 'Оформление' }).click();
   await page.getByRole('menuitemradio', { name: 'Minimalism' }).click();
   await expect(root).toHaveAttribute('data-aurora', 'off');
-  await expect(hero).toHaveCSS('backdrop-filter', 'none');
+  await expect(side).toHaveCSS('backdrop-filter', 'none');
 });
 
 test('PDF: страницы под тему сайта, тёмные по кнопке, «Продолжить» с прошлого места', async ({ page }) => {

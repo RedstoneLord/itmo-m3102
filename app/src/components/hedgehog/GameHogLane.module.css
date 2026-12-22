@@ -9,6 +9,10 @@
   pointer-events: none;
 }
 
+[data-stage] .lane {
+  color: #fff;
+}
+
 .canvas {
   position: absolute;
   bottom: 0;
@@ -19,9 +23,8 @@
 /* Невидимая кнопка ровно по ёжику — едет вместе с ним (transform ставит GameHogLane) */
 .hog {
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 0;
-  margin-top: -60px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);

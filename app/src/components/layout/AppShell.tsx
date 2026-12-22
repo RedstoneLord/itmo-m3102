@@ -96,6 +96,7 @@ export function AppShell() {
           </motion.div>
         </main>
       </div>
+      <div className={styles.frame} aria-hidden />
 
       <MobileNav />
       <Suspense fallback={null}>

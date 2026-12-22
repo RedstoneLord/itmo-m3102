@@ -1,5 +1,6 @@
 import { applyTokens, parseHex, themeTokens } from '../../ice/theme.js';
 import { mountGlare, setSurface } from '../../ice/surface.js';
+import { loadLiveIcons } from './LiveIcon';
 
 /** Стиль сайта (Настройки → Оформление) → материал набора */
 const SURFACES = { minimal: 'solid', aurora: 'gloss', glass: 'glass' } as const;
@@ -27,11 +28,15 @@ function toHex(root: HTMLElement, color: string): string | undefined {
 /** Что выбрано в настройках сайта: их применяют к <html> хуки useApplyTheme и useApplyAppearance */
 export function siteLook(root: HTMLElement) {
   const { dataset, style } = document.documentElement;
+  // Из атрибута, а не вычисленный: у переменной плавный переход, и сразу после смены в ней ещё старый цвет
+  const accent = toHex(root, style.getPropertyValue('--accent-base').trim() || 'var(--accent-base)');
+  const second = style.getPropertyValue('--accent-base-2').trim();
   return {
     // Цвет карточки, а не страницы: почти весь текст лежит на карточках, контраст считается от них
     panel: toHex(root, 'var(--color-bg-elevated)'),
-    // Из атрибута, а не вычисленный: у переменной плавный переход, и сразу после смены в ней ещё старый цвет
-    accent: toHex(root, style.getPropertyValue('--accent-base').trim() || 'var(--accent-base)'),
+    accent,
+    // «Нет» — тот же цвет; «Авто» — первый, повёрнутый по оттенку, как в tokens.css
+    accent2: second.startsWith('var(') ? accent : toHex(root, second || `oklch(from ${accent} l c calc(h + 45))`),
     theme: dataset.theme === 'dark' ? ('dark' as const) : ('light' as const),
     surface: SURFACES[dataset.style as keyof typeof SURFACES] ?? SURFACES.aurora,
     still: /^(minimal|off)$/.test(dataset.motion ?? ''),
@@ -56,10 +61,14 @@ export function watchLook(root: HTMLElement, dress: (look: SiteLook) => void): (
   return () => observer.disconnect();
 }
 
-/** Два цвета набора — от сайта. Вызывать после applyTokens и setTheme: они пишут все цвета заново */
-export function keepSiteColors(root: HTMLElement) {
-  // Главная кнопка залита парой цветов из палитры (site.css), и текст на ней — тот, что сайт подобрал к паре
-  root.style.setProperty('--on', 'var(--color-on-accent)');
+/** Цвета, которых у набора нет или которые у сайта свои. Вызывать после applyTokens и setTheme: они пишут все цвета заново */
+export function keepSiteColors(root: HTMLElement, { panel, accent, accent2 }: SiteLook) {
+  // Второй акцент — рядом с --solid: набор приводит его к яркости, на которой читается тот же текст. Текст на них разный
+  // (жёлтый с фиолетовым) — перелива на кнопке нет, остаётся первый
+  const page = parseHex(panel ?? '#fff')!;
+  const fill = (color = '#3366E6') => themeTokens(page, parseHex(color)!);
+  const [first, second] = [fill(accent), fill(accent2 ?? accent)];
+  root.style.setProperty('--solid-2', (first.on === second.on ? second.solid : first.solid) ?? null);
   // На тёмной теме набор поднимает окна и меню светлее страницы. У нас --panel — уже цвет карточки: второй шаг дал бы серое
   if (root.dataset.tone === 'dark') root.style.setProperty('--pop', 'var(--panel)');
 }
@@ -72,11 +81,15 @@ export function startIce() {
   const { body } = document;
   body.classList.add('ice-ui');
   body.dataset.iceStyle = 'soft';
-  watchLook(body, ({ panel, accent, theme, surface, still }) => {
+  // Скорость движения — явно, как это делает mountIce: сборка сжимает 320ms из ice.css в .32s, а набор читает число как миллисекунды
+  body.style.setProperty('--time', '320ms');
+  watchLook(body, (look) => {
+    const { panel, accent, theme, surface, still } = look;
     applyTokens(body, themeTokens(parseHex(panel ?? (theme === 'dark' ? '#000' : '#fff'))!, parseHex(accent ?? '#3366E6')!));
-    keepSiteColors(body);
+    keepSiteColors(body, look);
     setSurface(body, surface);
     body.classList.toggle('still', still);
+    if (!still) loadLiveIcons(body);
   });
   mountGlare(body);
 }

@@ -1,7 +1,7 @@
 .lines {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4) 0;
+  padding: 8px 0;
   /* Пауза 250 мс: если файл открылся быстрее, заглушку никто не увидит */
   animation: lines-in 200ms var(--ease) 250ms both;
 }

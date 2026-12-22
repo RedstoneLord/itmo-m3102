@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn';
 import { useSyncStore } from '../../services/syncStore';
 import { HedgehogSvg } from '../hedgehog/Hedgehog';
 import { buttonClass } from '../ui/Button';
+import { LiveIcon } from '../ice/LiveIcon';
 import styles from './SyncButton.module.css';
 
 /** Синхронизация с репозиторием группы (и описаниями курсов потока) — из любой страницы. Пока идёт, катится ёжик. */
@@ -53,7 +54,7 @@ export function SyncButton() {
           <Check size={16} strokeWidth={2} aria-hidden />
         </motion.span>
       ) : (
-        <RefreshCw size={15} strokeWidth={1.75} aria-hidden />
+        <LiveIcon icon={RefreshCw} size={15} />
       )}
       <span className={styles.text}>{status === 'syncing' ? 'Синхронизация…' : 'Синхронизировать'}</span>
     </button>

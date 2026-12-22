@@ -79,8 +79,12 @@ export function confetti() {
   }
 }
 
-/** Событие «закрыт весь список» — его ловит выглядывающий ёжик (components/hedgehog/CelebrateHedgehog.tsx) */
+/**
+ * Событие «закрыт весь список» — его ловит выглядывающий ёжик (components/hedgehog/CelebrateHedgehog.tsx). На главной радуется
+ * тот, что уже бежит по холмам (GameHogLane): он отменяет событие, и второй ёжик не выходит
+ */
 export const CLEARED_EVENT = 'm3102:cleared';
+export const CLEARED_PHRASES = ['Всё сделано!', 'Чисто!', 'Фыр, красота.', 'Список пуст — можно чай.'];
 
 /**
  * Конфетти и ёжик, когда в списке не осталось открытых пунктов — и только если их только что закрыл человек
@@ -91,7 +95,7 @@ export function useConfettiWhenCleared(open: number) {
   useEffect(() => {
     if (previous.current > 0 && open === 0 && performance.now() - lastCheck.at < 1500) {
       confetti();
-      dispatchEvent(new Event(CLEARED_EVENT));
+      dispatchEvent(new Event(CLEARED_EVENT, { cancelable: true }));
     }
     previous.current = open;
   }, [open]);

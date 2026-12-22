@@ -1,18 +1,63 @@
-/* Плитка — лист набора: --ice-pane-bg, скругление и линия по краю. Заголовок — обычным регистром, без линии под ним */
+/* Заголовок стоит на странице, а содержимое лежит на листе набора: --ice-pane-bg, скругление и линия по краю */
 .section {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  border-radius: var(--ice-r-pane);
-  background: var(--ice-pane-bg);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* Liquid Glass: плитка — стекло сайта, как у соседних карточек */
-:global(:root[data-style='glass']) .section {
-  background: var(--surface-tile);
-  -webkit-backdrop-filter: var(--surface-filter);
-  backdrop-filter: var(--surface-filter);
-  box-shadow: var(--surface-shadow);
+.sheet {
+  min-width: 0;
+  padding: 12px 16px;
+  overflow: clip;
+  border-radius: var(--ice-r-pane);
+  background: var(--sheet-bg, var(--ice-pane-bg));
+  box-shadow: var(--sheet-ring, var(--sheet-edge));
+}
+
+/* Строки — от края до края листа, линии между ними во всю ширину (List.module.css, Homework.module.css) */
+.sheet > :global(.ice-list) {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+
+  margin-inline: -16px;
+}
+
+.sheet > :global(.ice-list):first-child {
+  margin-top: -12px;
+}
+
+.sheet > :global(.ice-list):last-child {
+  margin-bottom: -12px;
+}
+
+/* Без листа: строки — по краям колонки, как у обычного списка */
+:global(:root:not([data-style='glass'])) .quiet {
+  --sheet-head: 0;
+  --sheet-bg: none;
+  --sheet-ring: none;
+}
+
+:global(:root:not([data-style='glass'])) .quiet > .sheet {
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+}
+
+:global(:root:not([data-style='glass'])) .quiet > .sheet > :global(.ice-list) {
+  --row-out: 8px;
+  --row-in: 8px;
+  --row-r: var(--ice-r);
+
+  margin: 0;
+}
+
+/* Liquid Glass: лист — стекло сайта, как у соседних карточек */
+:global(:root[data-style='glass']) .sheet {
+  background: var(--sheet-bg, var(--surface-tile));
+  -webkit-backdrop-filter: var(--sheet-filter, var(--surface-filter));
+  backdrop-filter: var(--sheet-filter, var(--surface-filter));
+  box-shadow: var(--sheet-ring, var(--surface-shadow));
 }
 
 .header {
@@ -20,7 +65,9 @@
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  margin-bottom: var(--space-2);
+  margin-bottom: 8px;
+  /* название — по скруглению листа, а не по самому его углу; на панели, где лист без края, — с её полями */
+  padding: var(--sheet-head, 0 4px);
 }
 
 .title {
@@ -44,7 +91,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  /* текст тихой кнопки встаёт ровно по правому краю контента */
+  /* текст тихой кнопки встаёт ровно по правому краю */
   margin-right: -12px;
   margin-left: auto;
 }
@@ -54,8 +101,9 @@
   margin-right: 0;
 }
 
-@media (max-width: 767px) {
-  .section {
-    padding: var(--space-3) var(--space-4) var(--space-4);
+/* Самые узкие экраны: действие не помещается рядом с заголовком — встаёт под ним, а не вылезает за край */
+@media (max-width: 359px) {
+  .header {
+    flex-wrap: wrap;
   }
 }

@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
 import { SlidersHorizontal } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { RunawayHedgehog } from '../../components/hedgehog/RunawayHedgehog';
 import { IconButton } from '../../components/ui/IconButton';
 import { pickGreeting, RUNAWAY_GREETING, splitAccentPeriod } from '../../data/greetings';
 import { cn } from '../../lib/cn';
 import { formatFullDate, getWeekdayName } from '../../lib/dates';
 import { SPRING_SMOOTH, usePrefersReducedMotion } from '../../lib/motion';
+import type { Sky } from '../../lib/landscape';
 import { WEEK_PARITY_LABELS, type StudyWeek } from '../../lib/studyWeek';
 import { useSyncStamp } from '../../services/syncStore';
 import type { ISODate } from '../../types/models';
@@ -19,12 +20,16 @@ const GameHogLane = lazy(() => import('../../components/hedgehog/GameHogLane').t
 interface TodayHeaderProps {
   date: ISODate;
   week: StudyWeek;
+  /** Небо пейзажа за шапкой, если он есть */
+  sky?: Sky;
   /** Открыть «Настроить главную» — кнопка стоит в шапке, чтобы её было видно без прокрутки */
   onCustomize: () => void;
+  /** Откуда расписание — строкой под датой */
+  children?: ReactNode;
 }
 
 /** Шапка главной, как на сайте группы: случайное приветствие, дата, чётность недели — и ёжик. */
-export function TodayHeader({ date, week, onCustomize }: TodayHeaderProps) {
+export function TodayHeader({ date, week, sky, onCustomize, children }: TodayHeaderProps) {
   const [greeting] = useState(pickGreeting);
   const [text, period] = splitAccentPeriod(greeting);
   const reduceMotion = usePrefersReducedMotion();
@@ -32,7 +37,7 @@ export function TodayHeader({ date, week, onCustomize }: TodayHeaderProps) {
   const stamp = useSyncStamp();
 
   return (
-    <header className={cn('ice-head', styles.header, runaway && styles.free, 'hero')} data-ice-title="wide">
+    <header className={cn('ice-head', styles.header)} data-ice-title="wide">
       <div>
         <motion.h1
           key={greeting}
@@ -43,7 +48,6 @@ export function TodayHeader({ date, week, onCustomize }: TodayHeaderProps) {
           {text}
           {period && <span className={styles.period}>{period}</span>}
         </motion.h1>
-        <p>{['Всё важное для группы М3102 — в одном месте.', stamp].filter(Boolean).join(' ')}</p>
         <div className={styles.date}>
           <div>
             <strong>
@@ -60,12 +64,18 @@ export function TodayHeader({ date, week, onCustomize }: TodayHeaderProps) {
           </div>
           <IconButton className={styles.customize} icon={SlidersHorizontal} label="Настроить главную" size="sm" onClick={onCustomize} />
         </div>
+        <div className={styles.about}>
+          <p>{['Всё важное для группы М3102 — в одном месте.', stamp].filter(Boolean).join(' ')}</p>
+          {children}
+        </div>
       </div>
-      {/* Ёжик бегает по низу шапки, как на сайте группы; «вырвался на свободу» — бегает по всему экрану */}
+      {/* Ёжик бегает по ближним холмам пейзажа; «вырвался на свободу» — бегает по всему экрану */}
       {!runaway && (
-        <Suspense fallback={null}>
-          <GameHogLane />
-        </Suspense>
+        <div className={styles.lane}>
+          <Suspense fallback={null}>
+            <GameHogLane key={date} sky={sky} />
+          </Suspense>
+        </div>
       )}
       {runaway && <RunawayHedgehog />}
     </header>

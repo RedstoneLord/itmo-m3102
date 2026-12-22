@@ -2,10 +2,15 @@
   min-height: var(--ice-row);
 }
 
+/* Узкая колонка (телефон, небольшой экран рядом с меню): прогресс — под названием, а название не обрывается */
+.list {
+  container-type: inline-size;
+}
+
 /* Строка: название | когда пара | прогресс тестов — колонки выровнены по всему списку */
 .line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 84px;
+  grid-template-columns: minmax(0, 1fr) auto 92px;
 }
 
 .line small {
@@ -15,9 +20,14 @@
   white-space: nowrap;
 }
 
+.progress > small {
+  text-align: right;
+}
+
 .progress {
   display: grid;
-  grid-template-columns: 1fr auto;
+  /* полоски одной длины, какими бы ни были числа */
+  grid-template-columns: 1fr 2.6rem;
   align-items: center;
   gap: 6px;
   grid-column: 3;
@@ -40,7 +50,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 479px) {
+@container (max-width: 480px) {
   .line {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 4px;
@@ -48,5 +58,9 @@
 
   .progress {
     grid-column: 1 / -1;
+  }
+
+  .line > span[data-morph-title] {
+    white-space: normal;
   }
 }

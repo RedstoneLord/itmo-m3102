@@ -1,16 +1,24 @@
+/* Вид — .ice-side набора: фон, поля, заголовки групп. Здесь — место в сетке страницы и сворачивание */
 .sidebar {
   position: sticky;
   top: 0;
+  /* над рамкой листа (AppShell.module.css) */
+  z-index: calc(var(--z-sticky) + 2);
   height: 100dvh;
   min-width: 0;
 }
 
-.inner {
-  display: flex;
-  flex-direction: column;
+.inner.inner {
+  /* На узком экране набор превращает панель в выдвижную; у нас на телефоне вместо неё нижняя полоса */
+  position: relative;
+  isolation: isolate;
+  visibility: visible;
+  translate: none;
+  gap: 12px;
   width: var(--sidebar-width);
   height: 100%;
-  padding: var(--space-2-5) var(--space-3) var(--space-3);
+  overflow: visible;
+  background: var(--window) 0 0 / 100% 100dvh;
   /* Сворачивание: колонка сужается до 0 (AppShell), а меню той же длительности уезжает влево — край меню идёт
      ровно по краю колонки, ничего не мнётся и не наезжает на страницу. Не overflow: hidden — обрезал бы подсказки */
   transition:
@@ -19,18 +27,20 @@
 }
 
 /* Liquid Glass: меню — отдельная стеклянная панель с отступом от края окна, а не колонка во всю высоту */
-:global(:root[data-style='glass']) .inner {
+:global(:root[data-style='glass']) .inner.inner {
   width: calc(var(--sidebar-width) - var(--space-5));
   height: calc(100% - var(--space-6));
   margin: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+  padding-block: 4px 12px;
   border-radius: var(--radius-xl);
-  background: var(--surface-panel);
+  /* плотнее остального стекла: под панелью на главной и небо, и конец пейзажа, а в ней — мелкий текст */
+  background: linear-gradient(var(--side-veil) 0 0), var(--surface-panel);
   -webkit-backdrop-filter: var(--surface-filter-panel);
   backdrop-filter: var(--surface-filter-panel);
   box-shadow: var(--surface-shadow);
 }
 
-:global(:root[data-sidebar='collapsed']) .inner {
+:global(:root[data-sidebar='collapsed']) .inner.inner {
   visibility: hidden;
   transform: translateX(-100%);
   transition:
@@ -38,17 +48,24 @@
     visibility 0s var(--sidebar-duration);
 }
 
+/* Чем приглушено то, что под стеклом */
+.inner {
+  --side-veil: rgb(255 255 255 / 0.62);
+}
+
 .brand {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: calc(var(--topbar-height) - var(--space-2-5));
-  margin-bottom: var(--space-3);
+  flex: none;
+  /* по одной линии с полосой наверху: поле листа + полоса 52px, минус поле самой панели */
+  height: 44px;
 }
 
 /* Пункты и плашка под выбранным — .ice-nav набора */
 .nav {
   flex: 1;
+  gap: 18px;
   /* Прокручиваемый список обрезает всё за своим краем — место для кольца фокуса */
   margin: -4px;
   padding: 4px;
@@ -64,18 +81,10 @@
   list-style: none;
 }
 
-.divider {
-  margin: 12px 8px;
-  border: 0;
-  border-top: 1px solid var(--line);
-}
-
 .footer {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 
 .footerLink {
@@ -87,4 +96,68 @@
   .sidebar {
     display: none;
   }
+}
+
+/* Открытый раздел — поднятая плашка (те же переменные, что у бегунка вкладок набора), иконка — цветом акцента: издалека видно, где ты */
+.inner :global(.ice-highlight) {
+  background: var(--ice-raised-fill);
+  box-shadow: var(--ice-raised-shadow);
+}
+
+.inner a {
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+
+.inner a > :is(svg, [data-ice-icon]) {
+  opacity: 0.82;
+}
+
+.inner a[aria-current] {
+  color: var(--ink);
+}
+
+.inner a[aria-current] > :is(svg, [data-ice-icon]) {
+  color: var(--label);
+  opacity: 1;
+}
+
+.inner h2 {
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+}
+
+/* На тёмном окне поднятое — не светлая плита, а чуть подсвеченная сверху */
+:global(:root[data-theme='dark']) .inner {
+  --side-veil: rgb(16 14 22 / 0.46);
+  --ice-raised-fill: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 70%), color-mix(in srgb, var(--ink) 11%, transparent);
+  --ice-raised-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.05), 0 4px 12px -4px rgb(0 0 0 / 0.5);
+}
+
+/* «Минимализм»: плашка набора как есть — ровная, без тени */
+:global(:root[data-style='minimal']) .inner :global(.ice-highlight) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: none;
+}
+
+/* ice-own: картинка внизу панели — холмы в цвет окна; у «Минимализма» её нет */
+.land {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: 220px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.land path {
+  fill: color-mix(in oklab, var(--side-near) var(--near), var(--side-far));
+}
+
+:global(:root[data-style='minimal']) .land {
+  display: none;
+}
+
+/* Стекло: холмы просвечивают сквозь панель */
+:global(:root[data-style='glass']) .land {
+  opacity: 0.5;
 }

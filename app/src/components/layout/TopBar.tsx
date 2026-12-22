@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
-import { findSection } from '../../app/navigation';
+import { findSection, SECTIONS } from '../../app/navigation';
 import { cn } from '../../lib/cn';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { Brand } from './Brand';
@@ -10,6 +10,7 @@ import { SearchTrigger } from './SearchTrigger';
 import { SidebarToggle } from './Sidebar';
 import { SiteSwitch } from './SiteSwitch';
 import { SyncButton } from './SyncButton';
+import { useSettingsStore } from '../../features/settings/settingsStore';
 import { UserMenu } from './UserMenu';
 import styles from './TopBar.module.css';
 
@@ -25,6 +26,9 @@ export function TopBar({ onOpenSearch }: TopBarProps) {
   const { pathname } = useLocation();
   const section = findSection(pathname);
   const SectionIcon = section?.icon;
+  // Наверху главной — пейзаж дня (TodayPage): полоса парит над ним стеклянной панелью. В «Минимализме» картинок нет
+  const scenic = useSettingsStore((state) => state.style !== 'minimal');
+  const floating = scenic && section === SECTIONS.today;
   // Название вкладки — раздел; конспект и предмет уточняют своим (см. useDocumentTitle)
   useDocumentTitle(section?.label, pathname);
 
@@ -44,7 +48,9 @@ export function TopBar({ onOpenSearch }: TopBarProps) {
   }, []);
 
   return (
-    <header className={cn('ice-bar', styles.bar)}>
+    <header className={cn('ice-bar', styles.bar, floating && styles.floating)}>
+      {/* Материал — отдельным слоем: будь он у самой полосы, окно радио внутри неё не размывало бы страницу под собой */}
+      {floating && <span className={cn('ice-material', styles.glass)} data-ice-surface="glass" aria-hidden />}
       <div className={styles.mobileBrand}>
         <Brand />
       </div>

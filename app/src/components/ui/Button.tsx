@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { cn } from '../../lib/cn';
+import { LiveIcon } from '../ice/LiveIcon';
 import styles from './Button.module.css';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -32,12 +33,12 @@ export function buttonClass(variant: 'secondary' | 'ghost' = 'secondary', size: 
 }
 
 /** Кнопка набора Ice: вид, наведение и нажатие — в src/ice/button.css. */
-export function Button({ variant = 'secondary', size = 'md', icon: Icon, type = 'button', className, children, ...rest }: ButtonProps) {
+export function Button({ variant = 'secondary', size = 'md', icon, type = 'button', className, children, ...rest }: ButtonProps) {
   const look = buttonLook(variant, size);
 
   return (
     <button type={type} {...look} className={cn(look.className, className)} {...rest}>
-      {Icon && <Icon size={size === 'sm' ? 14 : 16} strokeWidth={1.75} aria-hidden />}
+      {icon && <LiveIcon icon={icon} size={size === 'sm' ? 14 : 16} />}
       {children}
     </button>
   );
