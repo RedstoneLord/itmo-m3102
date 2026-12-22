@@ -1,0 +1,203 @@
+/* ice-own-file: разворот школьного дневника — рисунок этого сайта. Линейки, графа времени и графа задания, как в бумажном */
+.spread {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--diary-edge);
+  border-radius: 4px;
+  background: var(--ice-pane-bg);
+}
+
+.spread {
+  --diary-line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --diary-edge: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+
+/* Дни отделены линией потолще, страницы — сгибом */
+.day {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-bottom: 1px solid var(--diary-edge);
+}
+
+.day:nth-child(3n) {
+  border-bottom: 0;
+}
+
+.day:nth-child(n + 4) {
+  border-left: 1px solid var(--diary-edge);
+}
+
+.day h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 14px 8px;
+  border-bottom: 1px solid var(--diary-edge);
+  font-size: var(--ice-text);
+  font-weight: 650;
+}
+
+.day h2 span {
+  font-variant-numeric: tabular-nums;
+}
+
+.today h2 {
+  background: var(--ink);
+  color: var(--ice-pane-bg, var(--panel));
+}
+
+.past :is(h2, .subject, time) {
+  color: var(--faint);
+}
+
+/* Дни одного ряда — одной высоты: лишнее поровну достаётся строкам, линейки доходят до низа */
+.day ol {
+  display: grid;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 37px;
+}
+
+.day li + li {
+  border-top: 1px solid var(--diary-line);
+}
+
+/* Графы расчерчены и в пустых строках */
+.day li:not(.free) {
+  background:
+    linear-gradient(var(--diary-line) 0 0) 57px 0 / 1px 100% no-repeat,
+    linear-gradient(var(--pen-2) 0 0) calc(58px + (100% - 58px) * 5 / 11) 0 / 1px 100% no-repeat;
+}
+
+.day time {
+  padding: 8px 0 8px 14px;
+  font-size: var(--ice-small);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.subject {
+  overflow: hidden;
+  padding: 8px 10px;
+  font-weight: 550;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject small {
+  margin-left: 7px;
+  font-size: var(--ice-small);
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.day a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .day a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}
+
+.tasks {
+  min-width: 0;
+  padding: 8px 12px 8px 11px;
+  line-height: 20px;
+}
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.task + .task {
+  margin-top: 4px;
+}
+
+.task a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Срок группы — вторым пером */
+.deadline a {
+  font-weight: 600;
+  color: var(--pen-2);
+}
+
+.done a {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.current time,
+.current .subject {
+  font-weight: 700;
+}
+
+.current time {
+  color: var(--pen);
+}
+
+.off .subject {
+  text-decoration: line-through;
+}
+
+.day .free {
+  display: block;
+  padding: 8px 14px;
+  color: var(--faint);
+}
+
+@media (max-width: 767px) {
+  .spread {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .day,
+  .day:nth-child(3n) {
+    border-bottom: 1px solid var(--diary-edge);
+  }
+
+  .day:last-child {
+    border-bottom: 0;
+  }
+
+  .day:nth-child(n + 4) {
+    border-left: 0;
+  }
+
+  .task a {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .day time {
+    padding-left: 10px;
+  }
+
+  .subject small {
+    display: block;
+    margin-left: 0;
+    line-height: 16px;
+  }
+}

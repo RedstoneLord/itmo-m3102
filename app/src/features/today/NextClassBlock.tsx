@@ -100,7 +100,7 @@ export function NextClassBlock({ status, occurrences, todayOccurrences = occurre
  * Конспект к этой паре — тот же поиск, что в карточке занятия в расписании (номер пары → папка «Лекция N»).
  * Такого ещё нет — последний конспект предмета, но с честной подписью: это не материал именно этой пары.
  */
-function useClassNote(occurrence: ClassOccurrence | undefined) {
+export function useClassNote(occurrence: ClassOccurrence | undefined) {
   const notes = useLectureNotesStore((state) => state.lectureNotes);
   const schedule = useScheduleData();
   return useMemo(() => {

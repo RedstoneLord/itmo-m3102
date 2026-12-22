@@ -5,7 +5,21 @@ const GENERIC =
   /^((лекци[яи]|практик[аи]|семинар|содержание|оглавление|план|разминка|организационн\S*)(\s|$)|(литература|определени[ея]|введение|итоговый тест|тест|вопросы|ответы|задачи)$)/i;
 
 /** Частые TeX-команды в заголовках — знаками; остальные — просто именем (\lim → lim) */
-const TEX: Record<string, string> = { to: '→', infty: '∞', in: '∈', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', cdot: '·', sum: 'Σ', int: '∫' };
+const TEX: Record<string, string> = {
+  to: '→',
+  infty: '∞',
+  in: '∈',
+  le: '≤',
+  leq: '≤',
+  ge: '≥',
+  geq: '≥',
+  ne: '≠',
+  neq: '≠',
+  times: '×',
+  cdot: '·',
+  sum: 'Σ',
+  int: '∫',
+};
 
 /** Заголовок markdown → читаемый текст: формулы без TeX-разметки, без ** и ` (\mathbb{C} → C, \to → →) */
 export function plainHeading(text: string): string {

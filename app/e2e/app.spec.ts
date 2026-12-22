@@ -284,6 +284,27 @@ test('переключатель стиля: на классический са�
   await expect(page.locator('[data-site-veil]')).toHaveCount(0, { timeout: 5000 });
 });
 
+test('главная: вид выбирается в «Настроить главную» и запоминается', async ({ page }) => {
+  await openSynced(page);
+  await page.getByRole('button', { name: 'Настроить главную' }).click();
+  await page.getByRole('radio', { name: 'Дневник' }).click();
+  // Пары и задания дневник показывает сам — в списке блоков их больше нет
+  await expect(page.getByRole('list', { name: 'Блоки главной' })).not.toContainText('Пары на сегодня');
+  await page.getByRole('button', { name: 'Готово' }).click();
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Понедельник' })).toBeVisible();
+  const week = await page.getByRole('heading', { level: 1 }).textContent();
+  await page.getByRole('button', { name: 'Следующая неделя' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(week!);
+  await page.getByRole('button', { name: 'Эта неделя' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(week!);
+
+  await page.getByRole('button', { name: 'Настроить главную' }).click();
+  await page.getByRole('radio', { name: 'День' }).click();
+  await page.getByRole('button', { name: 'Готово' }).click();
+  await expect(page.getByRole('region', { name: 'Сдать' })).toBeVisible();
+});
+
 test('телефон: свайп листает дни, страницы не шире экрана @phone', async ({ page }) => {
   await page.goto('./#/schedule?date=2026-10-01');
   const selected = page.getByRole('tab', { selected: true });

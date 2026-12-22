@@ -24,12 +24,13 @@
   --aurora-strength: 0.26;
 }
 
-/* Чтение конспекта: сияние гаснет — не отвлекает от текста (отзыв группы). Ставит LectureNoteViewPage */
+/* Чтение конспекта: сияние гаснет — не отвлекает от текста (отзыв группы). Ставит LectureNoteViewPage.
+   То же у главной «День» и «Дневник» (data-plain, TodayPage): порядок там держат линейки, а не свет */
 .aurora {
   transition: opacity 400ms var(--ease);
 }
 
-:root[data-reading] .aurora {
+:root:is([data-reading], [data-plain]) .aurora {
   opacity: 0;
 }
 

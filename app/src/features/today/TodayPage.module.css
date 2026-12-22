@@ -35,6 +35,43 @@
   }
 }
 
+/* «День» и «Дневник»: ёжик ходит по линии под листом */
+.walk {
+  position: relative;
+  height: 56px;
+}
+
+.walk .lane {
+  bottom: -6px;
+}
+
+.walk::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  height: 1px;
+  background: var(--line);
+  translate: -50%;
+}
+
+/* …и остальные блоки под ними — без карточек: заголовок с линейкой и строки на самой странице */
+.plain .groups :global([data-sheet-card]) {
+  --sheet-bg: transparent;
+  --sheet-ring: 0 0 #0000;
+  --sheet-filter: none;
+  --row-in: 0px;
+
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+/* В стекле у листов ещё и своя рамка */
+.plain .groups :global(.glass-edge)::after {
+  content: none;
+}
+
 /* Панель на листе в клетку; листы блоков внутри неё свой фон убирают. В Liquid Glass — стекло набора */
 .pane {
   --sheet-bg: transparent;

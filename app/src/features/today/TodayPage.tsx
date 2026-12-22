@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { pickGreeting, RUNAWAY_GREETING } from '../../data/greetings';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
 import { cn } from '../../lib/cn';
@@ -7,11 +8,14 @@ import { useSettingsStore } from '../settings/settingsStore';
 import { HomeCustomizeDialog } from './HomeCustomizeDialog';
 import { arrangeBlocks, groupBlocks, type HomeBlockId } from './homeLayout';
 import { Reveal } from '../../components/ui/Reveal';
-import { getStudyWeek } from '../../lib/studyWeek';
+import { Button } from '../../components/ui/Button';
+import { IconButton } from '../../components/ui/IconButton';
+import { addDays, formatShortDate, formatWeekRange, getWeekDates, getWeekdayName, startOfWeek } from '../../lib/dates';
+import { getStudyWeek, WEEK_PARITY_LABELS } from '../../lib/studyWeek';
 import { useClock } from '../../lib/useClock';
 import { ClassDialog } from '../schedule/ClassDialog';
 import { ExceptionDialog } from '../schedule/ExceptionDialog';
-import { getOccurrencesForDate } from '../schedule/occurrences';
+import { getOccurrencesForDate, isVacation } from '../schedule/occurrences';
 import { useScheduleData } from '../schedule/scheduleStore';
 import { useScheduleDialogs } from '../schedule/useScheduleDialogs';
 import { getClassStatus } from './classStatus';
@@ -21,6 +25,10 @@ import { QueuesPanel } from './QueuesPanel';
 import { RoadAhead } from './RoadAhead';
 import { ReviewBanner, SubjectsPanel } from './SubjectsPanel';
 import { TodayHeader } from './TodayHeader';
+import { ViewHeader } from './ViewHeader';
+import { DayView } from './DayView';
+import { diaryDates, DiaryView } from './DiaryView';
+import { VIEW_BLOCKS } from './homeViews';
 import { TodaySchedule } from './TodaySchedule';
 import styles from './TodayPage.module.css';
 import { ScheduleSource } from '../schedule/ScheduleSource';
@@ -43,6 +51,14 @@ export function TodayPage() {
   const homeOrder = useSettingsStore((state) => state.homeOrder);
   const homeHidden = useSettingsStore((state) => state.homeHidden);
   const style = useSettingsStore((state) => state.style);
+  const view = useSettingsStore((state) => state.homeView);
+  // «Дневник»: на сколько недель перелистали от текущей
+  const [turned, setTurned] = useState(0);
+  const plain = view !== 'road';
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-plain', plain);
+    return () => document.documentElement.removeAttribute('data-plain');
+  }, [plain]);
   const [customizing, setCustomizing] = useState(false);
   const [greeting] = useState(pickGreeting);
   const { today, time } = useClock();
@@ -58,7 +74,9 @@ export function TodayPage() {
 
   // Гостю очереди не нужны: блока у него нет
   const hasStudent = useMeStore((state) => state.login !== null);
-  const visible = arrangeBlocks(homeOrder).filter((id) => !homeHidden.includes(id) && !(id === 'queues' && !hasStudent));
+  const visible = arrangeBlocks(homeOrder).filter(
+    (id) => !homeHidden.includes(id) && !(id === 'queues' && !hasStudent) && !VIEW_BLOCKS[view].includes(id),
+  );
 
   const renderBlock = (id: HomeBlockId) => {
     switch (id) {
@@ -98,7 +116,7 @@ export function TodayPage() {
 
   // Верх страницы — лист в клетку: приветствие, «Сейчас» и дедлайны, если они стоят первыми, и дорога к сдачам с ёжиком.
   // Первым поставили другой блок — на листе только приветствие и дорога, а блоки идут под ним как обычно
-  const onStage = visible[0] !== 'next' ? 0 : visible[1] === 'deadlines' ? 2 : 1;
+  const onStage = view !== 'road' || visible[0] !== 'next' ? 0 : visible[1] === 'deadlines' ? 2 : 1;
 
   const renderGroup = (group: ReturnType<typeof groupBlocks>[number], onScene = false) => (
     <div key={group.ids[0]} className={group.feature ? styles.features : styles.tiles}>
@@ -119,24 +137,68 @@ export function TodayPage() {
     </div>
   );
 
-  return (
-    <div className={styles.page}>
+  // «Вырвался на свободу» — бегает по всему экрану (шапка), а не по дорожке
+  const hedgehog = greeting !== RUNAWAY_GREETING && (
+    <div className={styles.lane}>
+      <Suspense fallback={null}>
+        <GameHogLane key={today + view} night={time < '06:00' || time >= '22:00'} />
+      </Suspense>
+    </div>
+  );
+  const parity = WEEK_PARITY_LABELS[week.weekInCycle].split(' ')[0]!.toLowerCase();
+  const weekNote = isVacation(today) ? 'каникулы' : week.number >= 1 ? `${week.number}-я неделя, ${parity}` : `${parity} неделя`;
+
+  // Пары этой недели кончились (или воскресенье) — дневник открыт уже на следующей
+  const nextDate = classStatus.kind === 'finished' ? classStatus.next?.occurrence.date : today;
+  const monday = addDays(startOfWeek(nextDate ?? today), turned * 7);
+  const dates = view === 'diary' ? diaryDates(getWeekDates(monday), scheduleData) : [];
+
+  const top =
+    view === 'day' ? (
       <div className={styles.top}>
-        <TodayHeader date={today} week={week} greeting={greeting} onCustomize={() => setCustomizing(true)}>
-          <ScheduleSource date={today} />
-        </TodayHeader>
-        {groupBlocks(visible.slice(0, onStage)).map((group) => renderGroup(group, true))}
-        <RoadAhead today={today}>
-          {/* «Вырвался на свободу» — бегает по всему экрану (TodayHeader), а не по дороге */}
-          {greeting !== RUNAWAY_GREETING && (
-            <div className={styles.lane}>
-              <Suspense fallback={null}>
-                <GameHogLane key={today} night={time < '06:00' || time >= '22:00'} />
-              </Suspense>
-            </div>
-          )}
-        </RoadAhead>
+        <ViewHeader
+          title={`${getWeekdayName(today)}, ${formatShortDate(today, 'long')}`}
+          note={weekNote}
+          greeting={greeting}
+          onCustomize={() => setCustomizing(true)}
+        />
+        <DayView status={classStatus} occurrences={railOccurrences} date={railDate} today={today} time={time} schedule={scheduleData}>
+          <div className={styles.walk}>{hedgehog}</div>
+        </DayView>
       </div>
+    ) : view === 'diary' ? (
+      <div className={styles.top}>
+        <ViewHeader
+          title={formatWeekRange(monday)}
+          note={`${getStudyWeek(monday, scheduleData.semesterStart, scheduleData.weekOneStart).number}-я неделя`}
+          greeting={greeting}
+          onCustomize={() => setCustomizing(true)}
+        >
+          {turned !== 0 && (
+            <Button variant="ghost" onClick={() => setTurned(0)}>
+              Эта неделя
+            </Button>
+          )}
+          <IconButton icon={ChevronLeft} label="Предыдущая неделя" onClick={() => setTurned(turned - 1)} />
+          <IconButton icon={ChevronRight} label="Следующая неделя" onClick={() => setTurned(turned + 1)} />
+        </ViewHeader>
+        <DiaryView dates={dates} today={today} time={time} schedule={scheduleData}>
+          <div className={styles.walk}>{hedgehog}</div>
+        </DiaryView>
+      </div>
+    ) : null;
+
+  return (
+    <div className={cn(styles.page, plain && styles.plain)}>
+      {top ?? (
+        <div className={styles.top}>
+          <TodayHeader date={today} week={week} greeting={greeting} onCustomize={() => setCustomizing(true)}>
+            <ScheduleSource date={today} />
+          </TodayHeader>
+          {groupBlocks(visible.slice(0, onStage)).map((group) => renderGroup(group, true))}
+          <RoadAhead today={today}>{hedgehog}</RoadAhead>
+        </div>
+      )}
 
       <div className={styles.groups}>{groupBlocks(visible.slice(onStage)).map((group) => renderGroup(group))}</div>
 
