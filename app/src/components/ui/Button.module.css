@@ -2,8 +2,6 @@
 .sm.sm {
   --control: 32px;
   --ice-text: 0.8125rem;
-
-  gap: 6px;
 }
 
 @media (pointer: coarse) {
@@ -23,7 +21,7 @@
 }
 
 /* Занята: крутится иконка внутри, гаснуть ей незачем */
-.button.button[aria-busy='true'] {
+.button.button.button[aria-busy='true'] {
   opacity: 1;
 }
 

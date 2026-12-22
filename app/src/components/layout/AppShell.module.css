@@ -16,7 +16,7 @@
 .column {
   min-width: 0;
   background: var(--color-bg);
-  border-left: 1px solid var(--color-border);
+  border-left: 1px solid var(--line);
 }
 
 /* Контент не растягивается на широких мониторах. position: relative — точка отсчёта

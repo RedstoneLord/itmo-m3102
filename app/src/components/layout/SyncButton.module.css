@@ -1,48 +1,31 @@
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--control-height-sm);
-  padding: 0 var(--space-2-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--control-bg);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
+/* Отступ слева у кнопки с иконкой: у набора он только для svg, а здесь вместо неё бывает ёжик или галочка */
+.button.button.button {
+  padding-inline-start: 11px;
 }
 
-@media (hover: hover) {
-  .button:hover:not(:disabled) {
-    border-color: var(--color-border-hover);
-    color: var(--color-text);
-  }
-}
-
-.button:disabled {
-  cursor: progress;
-}
-
+/* Ёжик шире иконки на 7px — кнопка от него не раздвигается */
 .rolling {
   display: grid;
   place-items: center;
   width: 22px;
   height: 16px;
+  margin-inline: -3.5px;
 }
 
 .ok {
   display: grid;
-  color: var(--color-success);
+  color: var(--ice-ok);
 }
 
 .error {
-  color: var(--color-danger);
+  color: var(--ice-danger-ink);
 }
 
 @media (max-width: 1023px) {
+  .button.button.button {
+    padding-inline-end: 11px;
+  }
+
   .text {
     display: none;
   }

@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion';
 import { Check, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { cn } from '../../lib/cn';
 import { useSyncStore } from '../../services/syncStore';
 import { HedgehogSvg } from '../hedgehog/Hedgehog';
+import { buttonClass } from '../ui/Button';
 import styles from './SyncButton.module.css';
 
 /** Синхронизация с репозиторием группы (и описаниями курсов потока) — из любой страницы. Пока идёт, катится ёжик. */
@@ -30,12 +32,13 @@ export function SyncButton() {
   return (
     <button
       type="button"
-      className={styles.button}
+      className={cn(buttonClass('secondary', 'sm'), styles.button)}
       onClick={() => {
         void import('../../services/liveTimetable').then(({ refreshLiveTimetable }) => refreshLiveTimetable());
         void run();
       }}
       disabled={status === 'syncing'}
+      aria-busy={status === 'syncing' || undefined}
       aria-label={label}
       title={label}
     >

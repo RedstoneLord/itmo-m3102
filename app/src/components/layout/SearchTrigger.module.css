@@ -1,36 +1,32 @@
-.field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 240px;
-  height: var(--control-height-md);
-  padding: 0 var(--space-1-5) 0 var(--space-2-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  text-align: left;
-  transition: border-color var(--duration-fast) var(--ease);
-}
+/* Поле — .ice-field набора, высотой с соседние кнопки */
+.field.field {
+  --control: 32px;
 
-@media (hover: hover) {
-  .field:hover {
-    border-color: var(--color-border-strong);
-  }
+  width: 240px;
+  padding-inline-end: 7px;
+  font-size: 0.8125rem;
+  cursor: pointer;
 }
 
 .placeholder {
   flex: 1;
+  text-align: left;
 }
 
 .mobile {
   display: none;
 }
 
+/* Планшет: место нужно названию раздела */
+@media (max-width: 1023px) {
+  .field.field {
+    width: 160px;
+  }
+}
+
 /* До 899px: при открытой боковой панели ширины на поле поиска не хватает — кнопка меню справа уходила за экран (планшет 768–850px) */
 @media (max-width: 899px) {
-  .field {
+  .field.field {
     display: none;
   }
 

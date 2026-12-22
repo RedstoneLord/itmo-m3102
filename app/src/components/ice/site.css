@@ -111,7 +111,7 @@
  * Набор сбрасывает оформление всех кнопок внутри своего корня. Сайт на него ещё не переехал: кнопкам, которые к набору не
  * относятся, возвращаем обычный вид браузера — их рисуют собственные стили. Вес нулевой, как у самого сброса.
  */
-:where(.ice-ui button:not(.ice-button, .ice-quiet, :is(.ice-tabs, .ice-popover, .ice-field, .ice-ui .ice-ui) *)) {
+:where(.ice-ui button:not(.ice-button, .ice-quiet, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)) {
   display: revert;
   align-items: revert;
   justify-content: revert;
@@ -120,7 +120,7 @@
   background: revert;
 }
 
-:where(.ice-ui button:not(.ice-button, .ice-quiet, :is(.ice-tabs, .ice-popover, .ice-field, .ice-ui .ice-ui) *)):disabled {
+:where(.ice-ui button:not(.ice-button, .ice-quiet, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)):disabled {
   opacity: revert;
   cursor: pointer;
 }

@@ -1,15 +1,19 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { SECTIONS, SIDEBAR_PRIMARY, SIDEBAR_SECONDARY, type Section } from '../../app/navigation';
 import { useChangelogUnseen } from '../../features/changelog/changelogStore';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { cn } from '../../lib/cn';
+import { useIceHighlight } from '../ice/useIceHighlight';
 import { IconButton } from '../ui/IconButton';
 import { Tooltip } from '../ui/Tooltip';
 import { Brand } from './Brand';
 import { NavItem } from './NavItem';
 import { AppearanceMenu } from './AppearanceMenu';
 import styles from './Sidebar.module.css';
+
+/** Плашка набора стоит под открытым разделом и переезжает к следующему */
+const CURRENT = { items: 'a', selected: '[aria-current]' };
 
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
@@ -19,6 +23,10 @@ const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
  */
 export function Sidebar() {
   const changelogUnseen = useChangelogUnseen();
+  const navRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  useIceHighlight(navRef, CURRENT);
+  useIceHighlight(footerRef, CURRENT);
   // inert и видимость кнопок ставит useSidebarAttribute без React — см. там же
   return (
     <aside id="sidebar" className={styles.sidebar}>
@@ -28,14 +36,14 @@ export function Sidebar() {
           <SidebarToggle action="close" />
         </div>
 
-        <nav className={styles.nav} aria-label="Основное меню">
+        <nav ref={navRef} className={cn('ice-nav', styles.nav)} aria-label="Основное меню">
           <NavGroup sections={SIDEBAR_PRIMARY} />
           <hr className={styles.divider} />
           <NavGroup sections={SIDEBAR_SECONDARY} />
         </nav>
 
         <div className={styles.footer}>
-          <div className={styles.footerLink}>
+          <div ref={footerRef} className={cn('ice-nav', styles.footerLink)}>
             <NavItem section={SECTIONS.settings} dot={changelogUnseen} />
           </div>
           <AppearanceMenu />

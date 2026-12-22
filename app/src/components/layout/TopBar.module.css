@@ -1,30 +1,25 @@
+/* Полоса — .ice-bar набора, но во всю ширину колонки, а не по центральной колонке страницы: название раздела — сразу у боковой
+   панели, кнопки — у правого края (на широком экране иначе между панелью и названием большая пустота) */
 .bar {
+  --ice-bar: var(--topbar-height);
+
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+  gap: 12px;
+  padding: 0 24px;
   background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
-}
-
-/* На всю ширину колонки, а не по центральной колонке страницы: название раздела — сразу у боковой панели,
-   кнопки — у правого края (на широком экране иначе между панелью и названием большая пустота) */
-.inner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--topbar-height);
-  padding: 0 var(--space-6);
 }
 
 .mobileBrand {
   display: none;
-  margin-left: calc(-1 * var(--space-2));
+  margin-left: -8px;
 }
 
 /* «Открыть боковую панель»: иконка по левому краю содержимого, как текст под ней */
 .sidebarToggle {
   display: none;
-  margin-left: calc(-1 * var(--space-2));
+  margin-left: -8px;
 }
 
 /* Только когда меню свёрнуто (атрибут — useSidebarAttribute в Sidebar.tsx) */
@@ -32,24 +27,41 @@
   display: inline-flex;
 }
 
+/* Не хватает места (планшет) — сжимается название, а не кнопки */
 .section {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--ice-small);
+  white-space: nowrap;
+  color: var(--faint);
+}
+
+.section > svg {
+  flex: none;
+}
+
+.section > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .actions {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
+  gap: 8px;
 }
 
 @media (max-width: 767px) {
-  .inner {
-    padding: 0 var(--space-4);
+  .bar {
+    gap: 4px;
+    padding: 0 12px 0 16px;
+  }
+
+  .actions {
+    gap: 4px;
   }
 
   .mobileBrand {
@@ -79,7 +91,7 @@
 }
 
 :global(:root[data-aurora='on'][data-scrolled]) .bar {
-  border-bottom-color: color-mix(in srgb, var(--color-border) 70%, transparent);
+  border-bottom-color: var(--line);
   background: color-mix(in srgb, var(--color-bg) 86%, transparent);
 }
 

@@ -42,7 +42,7 @@ export function ScrollExtras({ smoothWheel, endOnly, smooth }: { smoothWheel: bo
   return (
     <button
       type="button"
-      className={styles.top}
+      className={`ice-button ${styles.top}`}
       data-shown={shown || undefined}
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}

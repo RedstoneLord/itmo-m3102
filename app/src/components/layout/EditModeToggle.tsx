@@ -1,6 +1,7 @@
 import { Eye, Pencil } from 'lucide-react';
 import { useEditMode } from '../../features/settings/EditModeContext';
 import { cn } from '../../lib/cn';
+import { buttonClass } from '../ui/Button';
 import styles from './EditModeToggle.module.css';
 
 /** Переключатель режима просмотра/редактирования. Показывает текущий режим. Скрыт у student — переключать нечего. */
@@ -15,7 +16,7 @@ export function EditModeToggle() {
   return (
     <button
       type="button"
-      className={cn(styles.toggle, isEditMode && styles.active)}
+      className={cn(buttonClass('ghost', 'sm'), styles.toggle)}
       aria-pressed={isEditMode}
       aria-label={label}
       title={label}
