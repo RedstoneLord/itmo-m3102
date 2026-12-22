@@ -1,44 +1,6 @@
 /* Экран собран из частей набора Ice (src/ice/CATALOG.md). Здесь — только расстановка; цвета и размеры — токены набора */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.head > div {
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-
-.head h1 {
-  font-size: 1.625rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.head p {
-  margin-top: 4px;
-  font-size: var(--ice-text);
-  color: var(--faint);
-}
-
 .tabs {
   margin: 20px 0 16px;
-}
-
-/* Число рядом с названием — тише самого названия */
-.page small,
-.tabs small {
-  font-size: inherit;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.page [role='tab'],
-.tabs [role='tab'] {
-  gap: 6px;
 }
 
 .tools {
@@ -69,13 +31,6 @@
   .filters > :global(.ice-field) {
     flex: 1 1 130px;
   }
-}
-
-/* Длинное имя — в одну строку с многоточием */
-.tools select {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Имена с ником длиннее поля: список шире него, но не шире экрана */
@@ -120,7 +75,11 @@
   font-weight: 600;
 }
 
+/* Число рядом с названием — тише самого названия */
 .groupHead small {
+  font-size: inherit;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: var(--faint);
 }
 
@@ -130,15 +89,6 @@
 }
 
 /* ---------- вид «Список» ---------- */
-.sheet {
-  overflow: clip;
-}
-
-/* Листы лежат на странице, а не всплывают над ней: заливка листа. В Liquid Glass — само стекло */
-:global(:root:not([data-style='glass'])) :is(.sheet, .card) {
-  --ice-mat-bg: var(--ice-pane-bg);
-}
-
 .item {
   overflow: clip;
 }
@@ -151,40 +101,16 @@
   opacity: 0.55;
 }
 
-.row {
-  gap: 14px;
-  min-height: 64px;
-  padding: 10px 16px;
-}
-
 /* Стрелка — внутри кнопки: набор поворачивает её по aria-expanded. На экране она последняя в строке */
-.row :global(.ice-open) {
-  position: static;
-  gap: 14px;
-}
-
 .row :global(.ice-open) > i {
   position: absolute;
   right: 16px;
   color: var(--faint);
 }
 
-.name {
-  display: grid;
-  gap: 3px;
-}
-
-.name strong {
-  font-size: 0.9375rem;
-  font-weight: 600;
+/* Название — целиком, на узком экране и строка под ним: больше их нигде не прочесть */
+.row :global(.ice-open) strong {
   white-space: normal;
-}
-
-.name small {
-  overflow: hidden;
-  font-size: var(--ice-small);
-  color: var(--faint);
-  text-overflow: ellipsis;
 }
 
 .meta {
@@ -204,36 +130,12 @@
   color: var(--faint);
 }
 
-.accent {
-  color: var(--label);
-}
-
-:is(.name, .card) .accent {
-  margin-right: 8px;
-  vertical-align: 2px;
-}
-
-/* Цвет срока — смысл, а не украшение: красный, оранжевый, зелёный */
-.due {
-  --ice-tint: var(--ice-ok);
-
-  color: var(--ice-tint);
-}
-
-.due[data-state='soon'] {
-  --ice-tint: var(--color-warning);
-}
-
-.due:is([data-state='late'], [data-state='urgent']) {
-  --ice-tint: var(--ice-danger-ink);
-}
-
 /* ---------- раскрытая строка и карточка ---------- */
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding: 0 16px 16px 48px;
+  padding: 0 16px 16px 44px;
 }
 
 .links {
@@ -295,6 +197,12 @@
   border-radius: var(--ice-r);
 }
 
+/* data-tall — про сами сроки; очередь внутри строки остаётся обычным списком, как в карточке */
+.item .queue li.person {
+  min-height: var(--ice-row);
+  padding-block: 0;
+}
+
 /* Приписка из заголовка записи — второй строкой под именем и целиком */
 .who {
   display: grid;
@@ -348,6 +256,11 @@
   gap: 16px;
 }
 
+/* Карточки лежат на странице, а не всплывают над ней: заливка листа. В Liquid Glass — само стекло */
+:global(:root:not([data-style='glass'])) .card {
+  --ice-mat-bg: var(--ice-pane-bg);
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -357,8 +270,7 @@
   padding: 18px;
 }
 
-.card > .due,
-.card > :global(.ice-choice) {
+.card > :global(:is(.ice-tag, .ice-choice)) {
   align-self: flex-start;
 }
 
@@ -367,13 +279,13 @@
   font-weight: 600;
 }
 
+.card h3 > :global(.ice-tag) {
+  margin-inline-end: 4px;
+}
+
 @media (max-width: 767px) {
   /* Два фильтра рядом: место — словам, а не значкам */
-  .tools > :global(.ice-field) {
-    flex-basis: 130px;
-  }
-
-  .tools > :global(.ice-field) > i {
+  .filters > :global(.ice-field) > i {
     display: none;
   }
 
@@ -387,7 +299,7 @@
     padding-right: 30px;
   }
 
-  .name small {
+  .row :global(.ice-open) small {
     white-space: normal;
   }
 

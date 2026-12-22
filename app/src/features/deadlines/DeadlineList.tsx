@@ -64,7 +64,11 @@ function Group({ title, items, render, tone, collapsedByDefault }: GroupProps) {
         {title}
         <small>{items.length}</small>
       </button>
-      {open && <ul className={cn('ice-list ice-material', styles.sheet)}>{items.map(render)}</ul>}
+      {open && (
+        <ul className="ice-list" data-sheet="" data-tall="">
+          {items.map(render)}
+        </ul>
+      )}
     </section>
   );
 }
@@ -81,7 +85,7 @@ function DeadlineRow(props: DeadlineViewProps) {
       <div className={cn('ice-row', styles.row)}>
         <DoneCheck item={item} done={done} className="ice-above" label={`Выполнено для меня: ${item.name}`} />
         <button type="button" className="ice-open" aria-expanded={open} onClick={() => easeUpdate(box.current, () => setOpen(!open))}>
-          <span className={styles.name}>
+          <span>
             <strong>
               <DeadlineName name={item.name} />
             </strong>
@@ -93,7 +97,11 @@ function DeadlineRow(props: DeadlineViewProps) {
           <i data-ice-icon="chevron" />
         </button>
         <span className={styles.meta}>
-          {myPlace && <span className={cn('ice-tag', styles.accent)}>Вы №{myPlace}</span>}
+          {myPlace && (
+            <span className="ice-tag" data-ice-tone="info">
+              Вы №{myPlace}
+            </span>
+          )}
           <span className={styles.people}>
             <i data-ice-icon="users" />
             {queueKnown ? `${queue.length} в очереди` : '—'}

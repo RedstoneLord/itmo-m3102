@@ -26,6 +26,7 @@ export function DeadlinesTabs({ tab }: { tab: DeadlinesTab }) {
 
   return (
     <IceTabs
+      line
       label="Дедлайны и домашние задания"
       items={items}
       value={tab}

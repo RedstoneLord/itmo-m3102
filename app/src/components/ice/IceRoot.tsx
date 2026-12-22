@@ -40,6 +40,9 @@ function siteLook(root: HTMLElement) {
   };
 }
 
+/** Пустые ключи набор принял бы за неверный цвет — передаём только известное */
+const colors = ({ theme, panel, accent }: ReturnType<typeof siteLook>) => ({ theme, ...(panel && { panel }), ...(accent && { accent }) });
+
 /**
  * Часть страницы, переведённая на набор Ice (src/ice, разметка — src/ice/CATALOG.md). Остальное набор не трогает.
  * Тема, акцент, стиль и «Анимации» берутся из настроек сайта и меняются вместе с ними.
@@ -49,17 +52,21 @@ export function IceRoot({ className, children }: { className?: string; children:
 
   useLayoutEffect(() => {
     const root = ref.current!;
-    const unmount = mountIce(root, { style: 'soft', watch: true });
+    // Цвета сайта — сразу, а не вслед за цветами набора: иначе на тёмной теме поля мигали бы светлым. Замер их — на скрытом
+    // блоке: переходам не от чего начаться
+    root.style.display = 'none';
+    const look = siteLook(root);
+    root.style.display = '';
+    const unmount = mountIce(root, { style: 'soft', watch: true, surface: look.surface, ...colors(look) });
     let applied = '';
     const dress = () => {
-      const { surface, still, theme, panel, accent } = siteLook(root);
-      const next = JSON.stringify([surface, still, theme, panel, accent]);
+      const current = siteLook(root);
+      const next = JSON.stringify(current);
       if (next === applied) return;
       applied = next;
-      // Пустые ключи набор принял бы за неверный цвет — передаём только известное
-      setTheme(root, { theme, ...(panel && { panel }), ...(accent && { accent }) });
-      setSurface(root, surface);
-      root.classList.toggle('still', still);
+      setTheme(root, colors(current));
+      setSurface(root, current.surface);
+      root.classList.toggle('still', current.still);
     };
     dress();
     const observer = new MutationObserver(dress);

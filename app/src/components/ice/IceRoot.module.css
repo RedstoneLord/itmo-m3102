@@ -6,6 +6,18 @@
   /* В rem, а не в px: «Размер текста» из настроек действует и здесь */
   --ice-text: 0.875rem;
   --ice-small: 0.78125rem;
+  --ice-title: 1.75rem;
+}
+
+@media (max-width: 560px) {
+  .root {
+    --ice-title: 1.5rem;
+  }
+}
+
+/* Unbounded у сайта уже загружен — свой файл набора не нужен */
+.root [data-ice-title='wide'] {
+  --ice-title-font: var(--font-display);
 }
 
 /* Эти размеры в наборе заданы числом, без переменной */

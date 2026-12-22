@@ -51,12 +51,13 @@ function DeadlineLinks({ name }: { name: string }) {
   );
 }
 
+const DUE_TONES = { late: 'error', urgent: 'error', soon: 'warning', ok: 'success' } as const;
+
 /** Срок на метке: красный — просрочен или меньше суток, оранжевый — до трёх дней, зелёный — время есть */
 export function DueTag({ iso }: { iso: string }) {
   const { label, state } = deadlineInfo(iso);
   return (
-    <span className={cn('ice-tag', styles.due)} data-state={state}>
-      <i />
+    <span className="ice-tag" data-ice-tone={DUE_TONES[state]}>
       {label}
     </span>
   );
@@ -67,7 +68,11 @@ export function DeadlineName({ name }: { name: string }) {
   const { tag, title } = splitDeadlineName(name);
   return (
     <>
-      {tag && <span className={cn('ice-tag', styles.accent)}>{tag}</span>}
+      {tag && (
+        <span className="ice-tag" data-ice-tone="info">
+          {tag}
+        </span>
+      )}{' '}
       {title}
     </>
   );

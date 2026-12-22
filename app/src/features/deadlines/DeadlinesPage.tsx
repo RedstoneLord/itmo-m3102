@@ -110,7 +110,7 @@ function DeadlinesList({ tabs }: { tabs: ReactNode }) {
 
   return (
     <IceRoot className={styles.page}>
-      <header className={styles.head}>
+      <header className="ice-head" data-ice-title="wide">
         <div>
           {/* data-morph-target — сюда перетекает заголовок карточки (lib/morph.ts) */}
           <h1 data-morph-target>Дедлайны</h1>
