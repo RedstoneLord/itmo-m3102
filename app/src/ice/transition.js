@@ -1,5 +1,6 @@
 // Magic UI Animated Theme Toggler, circle variant (MIT, 1b6ac353).
 // See SOURCES.md for the original component, registry CSS and MAGIC-LICENSE.txt.
+import { pace } from './time.js'
 
 /** @type {WeakMap<Document, () => void>} */
 const active = new WeakMap()
@@ -36,9 +37,7 @@ export async function transitionTheme(trigger, apply, shape = 'circle') {
     return
   }
 
-  const time = view.getComputedStyle(trigger).getPropertyValue('--time').trim()
-  const ms = time.endsWith('ms') ? parseFloat(time) : parseFloat(time) * 1000
-  const duration = (shape === 'fade' ? 260 : 560) * (Number.isFinite(ms) ? ms : 320) / 320
+  const duration = (shape === 'fade' ? 260 : 560) * pace(trigger)
   if (duration <= 0) {
     apply()
     return

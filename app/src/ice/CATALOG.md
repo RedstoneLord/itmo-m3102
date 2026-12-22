@@ -289,15 +289,15 @@ icon.dataset.iceIcon = playing ? 'pause' : 'play'
 
 These are all of them; another name draws nothing.
 
-- signs and arrows: `plus minus x check chevron chevron-up chevron-left chevron-right arrow arrow-left arrow-up arrow-down arrow-out external undo redo refresh menu ellipsis search`;
-- dashboards and lists: `home dashboard settings sliders grid rows sidebar sidebar-open expand collapse sort sort-up filter table calendar clock`;
+- signs and arrows: `plus minus x check chevron chevron-up chevron-left chevron-right arrow arrow-left arrow-up arrow-down arrow-out external undo redo refresh reset menu ellipsis search`;
+- dashboards and lists: `home dashboard settings sliders grid rows sidebar sidebar-open expand collapse sort sort-up filter table calendar calendar-days clock`;
 - numbers: `chart chart-line pie trend trend-down activity gauge database`;
 - states: `loader circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help alert lock unlock shield shield-check shield-off eye eye-off bell bell-off`;
-- system and games: `server cpu disk terminal code bug branch package puzzle rocket gamepad trophy power key globe wifi wifi-off cloud cloud-off monitor window keyboard layers history timer wrench bot`;
-- files and tasks: `file folder folder-open archive save edit copy trash download upload downloaded share link link-off tag bookmark pin pin-off mail inbox card cart wallet receipt printer tape place image`;
-- people and messages: `user users user-plus user-check user-x message typing send smile clip mic mic-off phone phone-off video video-off checks reply thumb logout`;
+- system and games: `server cpu disk terminal code bug branch package puzzle rocket flask gamepad dice trophy power key globe wifi wifi-off cloud cloud-off monitor window keyboard layers history timer wrench bot`;
+- files and tasks: `file note notebook book task folder folder-open archive save edit copy trash download upload downloaded share link link-off link-horizontal tag bookmark pin pin-off mail inbox card cart wallet receipt printer tape place image`;
+- people and messages: `user users user-plus user-check user-x message typing send smile clip mic mic-off phone phone-off video video-off checks reply repost thumb logout`;
 - player: `play pause stop prev next shuffle repeat queue wave disc volume mute heart star`;
-- appearance: `sun moon zap sparkles palette language`.
+- appearance: `sun moon zap sparkles palette shapes language`.
 
 A new icon is one more line in `icon-set.js`, see [AGENTS.md](./AGENTS.md).
 
@@ -575,7 +575,7 @@ toast(`${rows.length} removed`, {action:{label:'Undo', onClick:() => table.put(r
 <div id="game-menu" role="menu" aria-label="Game"><button role="menuitem" data-value="play">Play</button><button role="menuitem" data-value="remove" data-ice-danger>Remove</button></div>
 ```
 
-`.ice-open` stretches over the tile, buttons in `<footer>` and `.ice-above` stay separate. A tile that opens nothing takes `<strong>` for its name. `--ice-tile` on the list is the smallest width (190 px), `--ice-cover` the proportions of the picture (`16 / 10`; a box of a game is `3 / 4`). `aria-busy="true"` pales the picture. Without a picture the cover takes the color `--ice-tint` and an icon.
+`.ice-open` stretches over the tile, buttons in `<footer>` and `.ice-above` stay separate. A tile that opens nothing takes `<strong>` for its name. `--ice-tile` on the list is the smallest width (190 px), `--ice-cover` the proportions of the picture (`16 / 10`; a box of a game is `3 / 4`). `aria-busy="true"` pales the picture. Without a picture the cover takes the color `--ice-tint` and an icon; the icon moves when `.ice-open` is hovered or focused.
 
 ## Charts
 

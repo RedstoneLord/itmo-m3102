@@ -2,6 +2,7 @@
 // data-ice-dock="magnify" brings Magic UI's growing icons back, MIT. See MAGIC-LICENSE.txt.
 // https://github.com/magicuidesign/magicui/blob/1b6ac353c02eaff318a263b5a1a8dedd2f2c4b40/apps/www/registry/magicui/dock.tsx
 import { mountHighlight } from './highlight.js'
+import { speed } from './time.js'
 
 export const dockMotion = {
   size: 40, magnification: 60, distance: 140,
@@ -72,8 +73,7 @@ export function mountDock(dock, {tips = false, ...tuning} = {}) {
   function tick(now) {
     frame = 0
     if (!dock.isConnected || reduced.matches || dock.closest('.still')) return reset()
-    const rate = 320 / (parseFloat(view.getComputedStyle(dock).getPropertyValue('--time')) || 320)
-    const seconds = Math.max(0, now - last) * rate / 1000
+    const seconds = Math.max(0, now - last) / speed(dock) / 1000
     last = now
     let moving = false
     for (const item of items) {

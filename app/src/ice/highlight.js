@@ -2,6 +2,7 @@
 // https://github.com/imskyleen/animate-ui/blob/38b917762e3b6059c06a7af703071ba11a89091e/apps/www/registry/primitives/effects/highlight/index.tsx
 // The original moves a shared layout element with Motion. Here one absolutely positioned layer
 // follows the target with a unit-mass spring per edge, so an interrupted move keeps its velocity.
+import { speed } from './time.js'
 
 export const highlightMotion = {
   /** Dropdown and menu items follow the pointer. */
@@ -53,7 +54,6 @@ export function mountHighlight(container, options = {}) {
 
   const still = () => reduced.matches || !!container.closest('.still')
   const list = () => /** @type {HTMLElement[]} */ ([...container.querySelectorAll(items)]).filter(el => el !== layer)
-  const rate = () => 320 / (parseFloat(view.getComputedStyle(container).getPropertyValue('--time')) || 320)
 
   function paint() {
     const {x, y, w, h} = state
@@ -68,7 +68,7 @@ export function mountHighlight(container, options = {}) {
   function tick(now) {
     frame = 0
     if (!container.isConnected) return
-    const seconds = Math.min(.064, Math.max(0, now - last) / 1000) * rate()
+    const seconds = Math.min(.064, Math.max(0, now - last) / 1000) / speed(container)
     last = now
     let moving = false
     for (const key of keys) {
@@ -108,7 +108,7 @@ export function mountHighlight(container, options = {}) {
       current = null
       delete layer.dataset.visible
     }
-    if (delay && !still()) hideTimer = view.setTimeout(run, delay / rate())
+    if (delay && !still()) hideTimer = view.setTimeout(run, delay * speed(container))
     else run()
   }
   function sync() {

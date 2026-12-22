@@ -10,6 +10,7 @@
 |---|---|
 | Colors, contrast | `theme.js`; light and dark come from one page color and one accent |
 | Springs | `spring.js`: `springTo` between two states, `follow` behind a moving target |
+| Speed | `time.js`: the only place that reads `--time`, in ms or in s |
 | Icons: shapes and motion, morphing | `icon-set.js`, `flow.js`; the engine is `icons.js` |
 | Buttons; fields, shell, lists, dialog, palette | `button.*`; `parts.*` |
 | Table, progress; tooltip, digits, sparks | `data.*`; `live.*` |

@@ -2,6 +2,19 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.5.0
+
+What a site built with Vite from single parts of the kit ran into.
+
+**New**
+
+- Eleven icons: `book`, `notebook`, `note`, `task`, `calendar-days`, `shapes`, `dice`, `flask`, `reset`, `repost`, `link-horizontal`.
+
+**Fixed**
+
+- After a build step everything mounted without `mountIce` (`mountIcons`, `mountHighlight`, `mountDock`, `springTo`) moved a thousand times too fast. Vite and Lightning CSS write `--time:320ms` as `.32s`, and the number was read without its unit. Now both read the same.
+- The icon on the cover of a tile stood still: `.ice-open` lies over it, so the pointer never reached it. It moves with the tile now, under the pointer, on focus and under a finger. Buttons on the cover and in the footer keep their own motion.
+
 ## 2.4.0
 
 No lists of the system on a page any more, and never two lists at once.

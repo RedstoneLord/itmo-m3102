@@ -1,15 +1,12 @@
 // The motion core: springs that can be interrupted. Constants come from the ported components, see SOURCES.md.
 import { highlightStep } from './highlight.js'
+import { speed } from './time.js'
+export { speed } from './time.js'
 
 /** Reduced motion, `.still` on an ancestor or a hidden document turn motion off. @param {Element} el */
 export function motionAllowed(el) {
   const view = el.ownerDocument.defaultView
   return !view.matchMedia('(prefers-reduced-motion: reduce)').matches && !el.closest('.still') && !el.ownerDocument.hidden
-}
-/** Durations follow the Ice speed token: 320 ms at 1×. @param {Element} el */
-export function speed(el) {
-  const time = parseFloat(el.ownerDocument.defaultView.getComputedStyle(el).getPropertyValue('--time'))
-  return Number.isFinite(time) && time > 0 ? time / 320 : 1
 }
 
 /** @typedef {{stiffness?:number, damping?:number, mass?:number}} Spring */

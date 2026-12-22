@@ -195,7 +195,9 @@ export function mountIcons(root) {
     for (const el of root.querySelectorAll('[data-ice-icon][data-ice-live]')) playIcon(el)
   }
   const host = target => /** @type {Element|null} */ (target?.closest?.('[data-ice-icon]')?.closest(hosts) ?? target?.closest?.(hosts) ?? target?.closest?.('[data-ice-icon]'))
-  const each = (el, run) => { for (const item of el.matches('[data-ice-icon]') ? [el] : el.querySelectorAll('[data-ice-icon]')) run(item) }
+  // .ice-open covers its tile, so the pointer never reaches the icon on the cover. Buttons there keep their own.
+  const cover = el => el.matches('.ice-tile > .ice-open') ? [...el.parentElement.querySelectorAll(':scope > .ice-cover [data-ice-icon]')].filter(item => !item.closest(hosts)?.parentElement.closest('.ice-cover')) : []
+  const each = (el, run) => { for (const item of el.matches('[data-ice-icon]') ? [el] : [...el.querySelectorAll('[data-ice-icon]'), ...cover(el)]) run(item) }
   const cross = (event, run) => {
     const el = host(event.target)
     if (el && root.contains(el) && !(event.relatedTarget && el.contains(event.relatedTarget))) each(el, item => { if (!byState(item)) run(item) })

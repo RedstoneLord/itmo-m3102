@@ -21,6 +21,8 @@ const ring = '<circle cx="12" cy="12" r="10"/>'
 /* A mark that draws itself, stroke after stroke. */
 const mark = (...lines) => lines.map((d, i) => `<path d="${d}" data-m="mark${i || ''}"/>`).join('')
 const marked = {mark:{draw:[0, 1], opacity:[0, 1], time:.5}, mark1:{draw:[0, 1], opacity:[0, 1], time:.4, delay:.2}}
+/* The holes of a notebook. */
+const rings = [6, 10, 14, 18].map(y => `<path d="M2 ${y}h4"/>`).join('')
 const pop = {group:{scale:[1, .92, 1.06, 1], time:.6}}
 
 /** `loop` repeats while the pointer stays; data-ice-live on the element repeats any motion until it is removed.
@@ -280,6 +282,28 @@ export const icons = {
   wallet:['<path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4"/><path d="M21 12h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" data-m="clasp"/>', {clasp:{x:[0, -1.6, 0], time:.5}}],
   receipt:['<g data-m="group"><path d="M12 17V7"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" data-m="sign"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></g>', {group:{y:[0, -2, 0], time:.6}, sign:{draw:[0, 1], time:.7}}],
   printer:['<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1" data-m="sheet"/>', {sheet:{height:[8, 4, 4, 8], at:[0, .3, .4, 1], time:.9}}],
+
+  /* Study, notes and games, two more arrows and a link. Motion written for the kit. */
+  book:['<g data-m="group"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></g>',
+    {group:{scale:['1 1', '.8 1.06', '1.05 .98', '1 1'], time:.6}}],
+  notebook:['<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/>' + rings + '<path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" data-m="pen"/>',
+    {pen:{x:[0, -1.2, 1.4, 0], y:[0, 1.2, -.8, 0], rotate:[0, -6, 4, 0], origin:'bottom left', time:.8}}],
+  note:[rings + '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5" data-m="a"/><path d="M9.5 12H16" data-m="b"/><path d="M9.5 16H14" data-m="c"/>',
+    {a:{draw:[0, 1], time:.4}, b:{draw:[0, 1], time:.4, delay:.12}, c:{draw:[0, 1], time:.4, delay:.24}}],
+  task:['<rect width="18" height="18" x="3" y="3" rx="2"/>' + mark('M8 12 10.5 14.5 16 9'), marked],
+  'calendar-days':['<path d="M8 2v3" data-m="a"/><path d="M16 2v3" data-m="b"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>' + [[8, 13], [12, 13], [16, 13], [8, 17], [12, 17], [16, 17]].map(([x, y], i) => `<path d="M${x} ${y}h.01" data-m="d${i}"/>`).join(''),
+    {a:{y:[0, -1.6, 0], time:.4}, b:{y:[0, -1.6, 0], time:.4, delay:.12}, ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['d' + i, {opacity:[1, .1, 1], time:.4, delay:.07 + i * .07}]))}],
+  shapes:['<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" data-m="a"/><rect x="3" y="14" width="7" height="7" rx="1" data-m="b"/><circle cx="17.5" cy="17.5" r="3.5" data-m="c"/>',
+    {a:{y:[0, -1.6, .6, 0], time:.6}, b:{rotate:[0, 90], time:.5, ease:'cubic-bezier(.22, 1, .36, 1)'}, c:{scale:[1, .78, 1.1, 1], time:.6, delay:.1}}],
+  dice:['<g data-m="a"><rect width="12" height="12" x="2" y="10" rx="2"/><path d="M6 18h.01"/><path d="M10 14h.01"/></g><g data-m="b"><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M15 6h.01"/><path d="M18 9h.01"/></g>',
+    {a:{rotate:[0, -12, 6, 0], y:[0, -1, .4, 0], time:.7}, b:{rotate:[0, 14, -7, 0], y:[0, -1.4, .4, 0], time:.7, delay:.08}}],
+  // The liquid stays level, and its line slides along so that its ends keep to the glass.
+  flask:['<g data-m="group"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094" data-m="liquid"/><path d="M8.5 2h7"/></g>',
+    {group:{rotate:[0, -12, 9, -4, 0], origin:'top center', time:.9}, liquid:{rotate:[0, 12, -9, 4, 0], x:[0, .65, -.48, .21, 0], y:[0, .14, .08, 0, 0], time:.9}}],
+  reset:['<g data-m="group"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></g>', {group:{rotate:-45, spring:[180, 15]}}],
+  repost:['<g data-m="group"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></g>', {group:{rotate:180, spring:[90, 13]}}],
+  'link-horizontal':['<path d="M9 17H7A5 5 0 0 1 7 7h2" data-m="a"/><path d="M15 7h2a5 5 0 1 1 0 10h-2" data-m="b"/><path d="M8 12h8"/>', {a:{x:[0, 1.4, -.6, 0], time:.5}, b:{x:[0, -1.4, .6, 0], time:.5}}],
+
   // Drawn for the kit. The reels turn.
   tape:['<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 16h10"/><g data-m="left"><circle cx="8" cy="10" r="2"/><path d="M8 8.5v3"/></g><g data-m="right"><circle cx="16" cy="10" r="2"/><path d="M16 8.5v3"/></g>', {left:{rotate:[0, 360], time:1.2, ease:'linear'}, right:{rotate:[0, 360], time:1.2, ease:'linear'}}]
 }
