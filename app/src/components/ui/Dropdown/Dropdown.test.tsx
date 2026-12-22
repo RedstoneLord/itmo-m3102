@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { Modal } from '../Modal';
 import { Dropdown } from './Dropdown';
 
 const OPTIONS = Array.from({ length: 30 }, (_, index) => ({ value: `v${index}`, label: `Вариант ${index}` }));
@@ -15,5 +16,23 @@ describe('Dropdown', () => {
     expect(screen.queryByRole('option', { name: 'Вариант 0' })).not.toBeNull();
     fireEvent.scroll(document);
     await waitFor(() => expect(screen.queryByRole('option', { name: 'Вариант 0' })).toBeNull());
+  });
+
+  it('Esc в окне закрывает сначала список, и только потом окно', async () => {
+    const onClose = vi.fn();
+    render(
+      <Modal open onClose={onClose} title="Окно">
+        <Dropdown options={OPTIONS} value="" onChange={() => {}} placeholder="Выбрать" />
+      </Modal>,
+    );
+    const trigger = screen.getByRole('button', { name: /Выбрать/ });
+    fireEvent.click(trigger);
+    fireEvent.keyDown(screen.getByRole('option', { name: 'Вариант 0' }), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('option', { name: 'Вариант 0' })).toBeNull());
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
