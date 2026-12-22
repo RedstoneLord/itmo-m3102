@@ -5,6 +5,9 @@ import { SPRING_SNAPPY } from '../../lib/motion';
 import { useCursorGlow } from '../../lib/useCursorGlow';
 import styles from './List.module.css';
 
+/** Строка .ice-row с полями и разделителем этого списка — там, где строки не ListItem, а своя разметка в <ul className="ice-list"> */
+export const rowClass = cn('ice-row', styles.item);
+
 interface ListProps {
   children: ReactNode;
   className?: string;
@@ -73,7 +76,7 @@ export function ListItem({
         transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
       }}
       transition={SPRING_SNAPPY}
-      className={cn('ice-row', styles.item, muted && styles.muted, highlighted && styles.highlighted, wrapOnPhone && styles.wrapPhone, className)}
+      className={cn(rowClass, muted && styles.muted, highlighted && styles.highlighted, wrapOnPhone && styles.wrapPhone, className)}
       style={{ overflow: 'hidden', ...style }}
       // data-lit: подсветка под курсором (aurora.css); координаты пишет useCursorGlow
       data-lit=""

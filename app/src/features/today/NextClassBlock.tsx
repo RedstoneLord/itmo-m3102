@@ -47,9 +47,21 @@ export function NextClassBlock({ status, occurrences, todayOccurrences = occurre
           {isNow && <span className={styles.liveDot} aria-hidden />}
           {isNow ? 'Идёт сейчас' : status.kind === 'next' ? 'Следующая пара' : 'Пар сегодня больше нет'}
         </p>
-        {status.kind === 'next' && <p className={styles.chip}>через {formatDuration(status.minutesUntil)}</p>}
-        {status.kind === 'now' && <p className={styles.chip}>до {status.occurrence.details.endTime}</p>}
-        {status.kind === 'finished' && status.next && <p className={styles.chip}>{status.next.dayLabel}</p>}
+        {status.kind === 'next' && (
+          <p className="ice-tag" data-ice-tone="info">
+            через {formatDuration(status.minutesUntil)}
+          </p>
+        )}
+        {status.kind === 'now' && (
+          <p className="ice-tag" data-ice-tone="info">
+            до {status.occurrence.details.endTime}
+          </p>
+        )}
+        {status.kind === 'finished' && status.next && (
+          <p className="ice-tag" data-ice-tone="info">
+            {status.next.dayLabel}
+          </p>
+        )}
       </div>
 
       {todayOccurrences
@@ -142,8 +154,8 @@ function ClassProgress({ details, time }: { details: ClassDetails; time: string 
   const total = minutesBetween(details.startTime, details.endTime);
   const done = Math.min(Math.max(minutesBetween(details.startTime, time), 0), total);
   return (
-    <div className={styles.progress} aria-hidden>
-      <span style={{ width: `${(done / total) * 100}%` }} />
+    <div className="ice-progress" aria-hidden>
+      <span className={cn('ice-progress-now', styles.passed)} style={{ translate: `${(done / total) * 100 - 100}% 0` }} />
     </div>
   );
 }

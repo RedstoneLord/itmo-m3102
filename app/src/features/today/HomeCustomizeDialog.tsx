@@ -1,8 +1,12 @@
 import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { Checkbox } from '../../components/ui/Checkbox';
 import { Field } from '../../components/ui/Field';
+import { IconButton } from '../../components/ui/IconButton';
+import { rowClass } from '../../components/ui/List';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
+import { Select } from '../../components/ui/Select';
 import { cn } from '../../lib/cn';
 import { useSettingsStore, type Density } from '../settings/settingsStore';
 import { arrangeBlocks, HOME_BLOCKS, moveBlock, START_PAGES, type HomeBlockId } from './homeLayout';
@@ -42,31 +46,22 @@ export function HomeCustomizeDialog({ open, onClose }: { open: boolean; onClose:
       }
     >
       <div className={styles.body}>
-        <ol className={styles.blocks} aria-label="Блоки главной">
+        <ol className="ice-list" aria-label="Блоки главной">
           {order.map((id, index) => (
-            <li key={id} className={cn(styles.block, hidden.has(id) && styles.off)}>
-              <label className={styles.check}>
-                <input type="checkbox" checked={!hidden.has(id)} onChange={() => toggle(id)} />
-                {label(id)}
-              </label>
-              <button
-                type="button"
-                className={styles.move}
-                aria-label={`${label(id)} — выше`}
+            <li key={id} className={cn(rowClass, styles.block, hidden.has(id) && styles.off)}>
+              <Checkbox className={styles.check} label={label(id)} checked={!hidden.has(id)} onChange={() => toggle(id)} />
+              <IconButton
+                icon={ArrowUp}
+                label={`${label(id)} — выше`}
                 disabled={index === 0}
                 onClick={() => setAppearance({ homeOrder: moveBlock(order, id, -1) })}
-              >
-                <ArrowUp size={15} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={styles.move}
-                aria-label={`${label(id)} — ниже`}
+              />
+              <IconButton
+                icon={ArrowDown}
+                label={`${label(id)} — ниже`}
                 disabled={index === order.length - 1}
                 onClick={() => setAppearance({ homeOrder: moveBlock(order, id, 1) })}
-              >
-                <ArrowDown size={15} aria-hidden />
-              </button>
+              />
             </li>
           ))}
         </ol>
@@ -84,13 +79,18 @@ export function HomeCustomizeDialog({ open, onClose }: { open: boolean; onClose:
         </Field>
 
         <Field label="Открывать при запуске" htmlFor="start-page">
-          <select id="start-page" className={styles.select} value={startPage} onChange={(event) => setAppearance({ startPage: event.target.value })}>
+          <Select
+            id="start-page"
+            aria-label="Открывать при запуске"
+            value={startPage}
+            onChange={(event) => setAppearance({ startPage: event.target.value })}
+          >
             {START_PAGES.map((page) => (
               <option key={page.value} value={page.value}>
                 {page.label}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
     </Modal>

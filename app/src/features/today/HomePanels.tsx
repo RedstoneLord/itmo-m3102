@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { ChevronDown, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
@@ -9,6 +9,7 @@ import { Checkbox } from '../../components/ui/Checkbox';
 import { IconButton } from '../../components/ui/IconButton';
 import { Input } from '../../components/ui/Input';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
+import { rowClass } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
 import { DateInput } from '../../components/ui/DateInput';
 import { useConfettiWhenCleared } from '../../lib/celebrate';
@@ -44,16 +45,16 @@ function DeadlineRow({ item, done }: { item: GroupDeadline; done: boolean }) {
   const toggle = useGroupStore((state) => state.toggleDeadlineDone);
   const info = deadlineInfo(item.deadline);
   return (
-    <div className={cn(styles.linkRow, done && styles.done)}>
+    <li className={cn(rowClass, done && styles.done)}>
       <Checkbox
         celebrate
-        className={styles.rowCheck}
+        className="ice-above"
         aria-label={`Отметить «${item.name}» выполненным`}
         checked={done}
         onChange={(event) => toggle(item.id, event.target.checked)}
       />
-      <Link to={SECTIONS.deadlines.path} className={styles.rowLink}>
-        <span className={styles.detail}>
+      <Link to={SECTIONS.deadlines.path} className="ice-open">
+        <span>
           <strong>{item.name}</strong>
           <small>{item.note || 'Общий дедлайн'}</small>
         </span>
@@ -63,7 +64,7 @@ function DeadlineRow({ item, done }: { item: GroupDeadline; done: boolean }) {
           {!done && (info.state !== 'ok' ? <Badge tone={info.tone}>{info.label}</Badge> : <small>{info.label}</small>)}
         </span>
       </Link>
-    </div>
+    </li>
   );
 }
 
@@ -84,14 +85,23 @@ export function DeadlinesPanel({ subjectId }: { subjectId?: string }) {
       ) : active.length === 0 ? (
         <p className={styles.empty}>{deadlines.length ? 'Все ближайшие дедлайны отмечены как выполненные.' : 'Сроков пока нет.'}</p>
       ) : (
-        active.slice(0, 3).map((item) => <DeadlineRow key={item.id} item={item} done={false} />)
+        <ul className={cn('ice-list', styles.rows)} data-tall>
+          {active.slice(0, 3).map((item) => (
+            <DeadlineRow key={item.id} item={item} done={false} />
+          ))}
+        </ul>
       )}
       {completed.length > 0 && (
         <details className={styles.completed}>
-          <summary>Выполненные дедлайны · {completed.length}</summary>
-          {completed.map((item) => (
-            <DeadlineRow key={item.id} item={item} done />
-          ))}
+          <summary className={buttonClass('ghost', 'sm')}>
+            Выполненные дедлайны · {completed.length}
+            <ChevronDown size={14} strokeWidth={1.75} aria-hidden />
+          </summary>
+          <ul className={cn('ice-list', styles.rows)} data-tall>
+            {completed.map((item) => (
+              <DeadlineRow key={item.id} item={item} done />
+            ))}
+          </ul>
         </details>
       )}
     </Section>
@@ -127,8 +137,7 @@ const FOLDERS = [
 ];
 
 /**
- * Конспекты — главное, крупно и с числом; папки — компактными строками под ними.
- * Равные плитки одной высоты читаются как шаблон, неравные — как решение.
+ * Конспекты — главное, крупно и с числом; папки — строками под ними.
  */
 export function MaterialsPanel() {
   const notes = useLectureNotesStore((state) => state.lectureNotes.filter((note) => !note.archived).length);
@@ -138,25 +147,27 @@ export function MaterialsPanel() {
 
   return (
     <Section title="Материалы" action={<SectionLink to="/materials?tab=materials">Все материалы</SectionLink>}>
-      <Link to={SECTIONS.materials.path} className={styles.tileMain} data-spot>
-        <span className={styles.tileCount}>
+      <Link to={SECTIONS.materials.path} className={cn('ice-stat', styles.stat)}>
+        <strong>
           {/* Пока конспекты не загрузились, «0» было бы враньём — прочерк */}
-          {ready ? <AnimatedNumber value={notes} /> : <span>—</span>}
+          {ready ? <AnimatedNumber value={notes} /> : <span>—</span>}{' '}
           <small>{pluralize(notes, ['конспект', 'конспекта', 'конспектов']).split(' ')[1]}</small>
-        </span>
+        </strong>
         <small>Лекции и практики по предметам</small>
       </Link>
-      <div className={styles.folders}>
+      <ul className={cn('ice-list', styles.rows)} data-tall>
         {FOLDERS.map((folder) => (
-          <Link key={folder.name} to={filePath(folder.name)} className={styles.folder}>
-            <span>
-              <strong>{folder.name}</strong>
-              <small>{folder.desc}</small>
-            </span>
-            {count(folder.name) > 0 && <span className={styles.folderCount}>{count(folder.name)}</span>}
-          </Link>
+          <li key={folder.name} className={rowClass}>
+            <Link to={filePath(folder.name)} className="ice-open">
+              <span>
+                <strong>{folder.name}</strong>
+                <small>{folder.desc}</small>
+              </span>
+              {count(folder.name) > 0 && <small>{count(folder.name)}</small>}
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </Section>
   );
 }
@@ -204,17 +215,19 @@ export function StudyPlanPanel({ today }: { today: ISODate }) {
       {sorted.length === 0 ? (
         <p className={styles.empty}>Пока задач нет. Добавьте первую задачу.</p>
       ) : (
-        sorted.map((task) => {
-          const done = task.status === 'done';
-          const overdue = !done && task.deadline !== undefined && daysBetween(today, task.deadline) < 0;
-          return (
-            <div key={task.id} className={cn(styles.row, done && styles.done)}>
-              <Checkbox celebrate label={task.title} checked={done} onChange={() => toggleDone(task.id)} />
-              {task.deadline && <span className={cn(styles.planDate, overdue && styles.overdue)}>{formatShortDate(task.deadline)}</span>}
-              <IconButton icon={Trash2} label={`Удалить задачу «${task.title}»`} size="sm" onClick={() => deleteTask(task.id)} />
-            </div>
-          );
-        })
+        <ul className="ice-list">
+          {sorted.map((task) => {
+            const done = task.status === 'done';
+            const overdue = !done && task.deadline !== undefined && daysBetween(today, task.deadline) < 0;
+            return (
+              <li key={task.id} className={cn(rowClass, styles.task, done && styles.done)}>
+                <Checkbox celebrate label={task.title} checked={done} onChange={() => toggleDone(task.id)} />
+                {task.deadline && <small className={cn(overdue && styles.overdue)}>{formatShortDate(task.deadline)}</small>}
+                <IconButton icon={Trash2} label={`Удалить задачу «${task.title}»`} size="sm" onClick={() => deleteTask(task.id)} />
+              </li>
+            );
+          })}
+        </ul>
       )}
       <p className={styles.hint}>Личные задачи и отметки хранятся в этом браузере.</p>
     </Section>
@@ -238,17 +251,21 @@ export function RecentNotesPanel() {
       ) : recent.length === 0 ? (
         <p className={styles.empty}>Пока нет конспектов.</p>
       ) : (
-        <div className={styles.notes}>
+        <ul className={cn('ice-list', styles.rows, styles.notes)} data-tall>
           {recent.map((note) => (
-            <Link key={note.id} to={`/materials/notes/${note.id}`} className={styles.note} data-spot>
-              <strong>{note.title}</strong>
-              <small>
-                {subjects.find((subject) => subject.id === note.subjectId)?.name ?? 'Прочее'} · {note.lectureNumber} ·{' '}
-                {new Date(note.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' })}
-              </small>
-            </Link>
+            <li key={note.id} className={rowClass}>
+              <Link to={`/materials/notes/${note.id}`} className="ice-open">
+                <span>
+                  <strong>{note.title}</strong>
+                  <small>
+                    {subjects.find((subject) => subject.id === note.subjectId)?.name ?? 'Прочее'} · {note.lectureNumber} ·{' '}
+                    {new Date(note.createdAt).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' })}
+                  </small>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </Section>
   );
@@ -266,20 +283,24 @@ export function BookmarksPanel() {
 
   return (
     <Section title="Закладки и пометки" action={<SectionLink to="/materials?tab=bookmarks">Все закладки</SectionLink>}>
-      <div className={styles.notes}>
+      <ul className={cn('ice-list', styles.rows, styles.notes)} data-tall>
         {marked.map((note) => {
           const count = marks.filter((mark) => mark.noteId === note.id).length;
           return (
-            <Link key={note.id} to={`/materials/notes/${note.id}`} className={styles.note} data-spot>
-              <strong>{note.title}</strong>
-              <small>
-                {bookmarks[note.id] ? 'В закладках' : 'Пометки'}
-                {count > 0 && ` · ${pluralize(count, ['пометка', 'пометки', 'пометок'])}`}
-              </small>
-            </Link>
+            <li key={note.id} className={rowClass}>
+              <Link to={`/materials/notes/${note.id}`} className="ice-open">
+                <span>
+                  <strong>{note.title}</strong>
+                  <small>
+                    {bookmarks[note.id] ? 'В закладках' : 'Пометки'}
+                    {count > 0 && ` · ${pluralize(count, ['пометка', 'пометки', 'пометок'])}`}
+                  </small>
+                </span>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </Section>
   );
 }

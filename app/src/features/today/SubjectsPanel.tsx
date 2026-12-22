@@ -2,7 +2,9 @@ import { Repeat2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { buttonLook } from '../../components/ui/Button';
+import { rowClass } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
+import { cn } from '../../lib/cn';
 import { addDays, formatDayLabel, getShortWeekdayName } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
 import { useSyncReady } from '../../services/syncStore';
@@ -22,12 +24,10 @@ function SubjectLine({ subject, today, time, schedule }: { subject: Subject; tod
   const day = next && (next.date <= addDays(today, 1) ? formatDayLabel(next.date, today) : getShortWeekdayName(next.date));
 
   return (
-    <li>
-      <Link to={`/subjects/${subject.id}`} className={styles.line} data-spot data-morph>
-        <span className={styles.name} data-morph-title>
-          {subject.name}
-        </span>
-        <span className={styles.next}>{next ? `${day}, ${next.details.startTime}` : '—'}</span>
+    <li className={cn(rowClass, styles.row)}>
+      <Link to={`/subjects/${subject.id}`} className={cn('ice-open', styles.line)} data-morph>
+        <span data-morph-title>{subject.name}</span>
+        <small>{next ? `${day}, ${next.details.startTime}` : '—'}</small>
         {ready && progress.total > 0 && (
           <span className={styles.progress} title={`Тесты: пройдено ${progress.passed} из ${progress.total}`}>
             <QuizProgressBar passed={progress.passed} total={progress.total} />
@@ -48,7 +48,7 @@ export function SubjectsPanel({ today, time }: { today: ISODate; time: string })
 
   return (
     <Section title="Предметы" action={<SectionLink to={SECTIONS.subjects.path}>Все предметы</SectionLink>}>
-      <ul className={styles.list}>
+      <ul className="ice-list">
         {subjects.map((subject) => (
           <SubjectLine key={subject.id} subject={subject} today={today} time={time} schedule={schedule} />
         ))}
@@ -62,11 +62,12 @@ export function ReviewBanner({ today }: { today: ISODate }) {
   const due = useQuizStore((state) => dueCards(state.review, today).length);
   if (!due) return null;
   return (
-    <Link to={SECTIONS.review.path} className={styles.banner} data-spot>
-      <Repeat2 size={18} strokeWidth={1.75} aria-hidden />
-      <span>
-        <strong>Повторение</strong> · {pluralize(due, ['вопрос', 'вопроса', 'вопросов'])} из тестов, где вы ошиблись
-      </span>
+    <Link to={SECTIONS.review.path} className={cn('ice-note', styles.banner)}>
+      <Repeat2 size={17} strokeWidth={1.75} aria-hidden />
+      <div>
+        <strong>Повторение</strong>
+        {pluralize(due, ['вопрос', 'вопроса', 'вопросов'])} из тестов, где вы ошиблись
+      </div>
       <span {...buttonLook('primary', 'sm')}>Повторить</span>
     </Link>
   );

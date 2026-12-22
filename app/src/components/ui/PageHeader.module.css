@@ -24,8 +24,3 @@
   align-items: center;
   gap: 8px;
 }
-
-/* Liquid Glass: подзаголовок страницы — на ярком фоне, без плитки под ним */
-:global(:root[data-style='glass']) .header p {
-  color: var(--color-text-secondary);
-}

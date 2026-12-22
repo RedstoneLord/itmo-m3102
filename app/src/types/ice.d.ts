@@ -37,6 +37,11 @@ declare module '*/ice/surface.js' {
   export function mountGlare(root: HTMLElement): () => void;
 }
 
+declare module '*/ice/select.js' {
+  /** Список обычного <select> рисует набор; сам select, его value и события остаются. На телефоне — системный список */
+  export function mountSelect(select: HTMLSelectElement): { destroy(): void };
+}
+
 declare module '*/ice/highlight.js' {
   export function mountHighlight(
     container: HTMLElement,

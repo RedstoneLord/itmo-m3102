@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from 'react';
 import { RunawayHedgehog } from '../../components/hedgehog/RunawayHedgehog';
 import { IconButton } from '../../components/ui/IconButton';
 import { pickGreeting, RUNAWAY_GREETING, splitAccentPeriod } from '../../data/greetings';
+import { cn } from '../../lib/cn';
 import { formatFullDate, getWeekdayName } from '../../lib/dates';
 import { SPRING_SMOOTH, usePrefersReducedMotion } from '../../lib/motion';
 import { WEEK_PARITY_LABELS, type StudyWeek } from '../../lib/studyWeek';
@@ -31,30 +32,32 @@ export function TodayHeader({ date, week, onCustomize }: TodayHeaderProps) {
   const stamp = useSyncStamp();
 
   return (
-    <header className={`${styles.header} ${runaway ? styles.free : ''} hero`}>
-      <div className={styles.copy}>
+    <header className={cn('ice-head', styles.header, runaway && styles.free, 'hero')} data-ice-title="wide">
+      <div>
         <motion.h1
           key={greeting}
-          className={`${styles.title} hero-title`}
+          className="hero-title"
           initial={reduceMotion ? false : { opacity: 0, y: 12, filter: 'blur(6px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: SPRING_SMOOTH }}
         >
           {text}
           {period && <span className={styles.period}>{period}</span>}
         </motion.h1>
-        <p className={styles.sub}>{['Всё важное для группы М3102 — в одном месте.', stamp].filter(Boolean).join(' ')}</p>
+        <p>{['Всё важное для группы М3102 — в одном месте.', stamp].filter(Boolean).join(' ')}</p>
         <div className={styles.date}>
-          <strong>
-            {getWeekdayName(date)}, {formatFullDate(date)}
-          </strong>
-          {/* «12-я неделя · нечётная»; до начала семестра номера нет — только чётность */}
-          <span className={styles.chip}>
-            {isVacation(date)
-              ? 'Каникулы'
-              : week.number >= 1
-                ? `${week.number}-я неделя · ${WEEK_PARITY_LABELS[week.weekInCycle].split(' ')[0]!.toLowerCase()}`
-                : WEEK_PARITY_LABELS[week.weekInCycle]}
-          </span>
+          <div>
+            <strong>
+              {getWeekdayName(date)}, {formatFullDate(date)}
+            </strong>
+            {/* «12-я неделя · нечётная»; до начала семестра номера нет — только чётность */}
+            <span className="ice-tag" data-ice-tone="info">
+              {isVacation(date)
+                ? 'Каникулы'
+                : week.number >= 1
+                  ? `${week.number}-я неделя · ${WEEK_PARITY_LABELS[week.weekInCycle].split(' ')[0]!.toLowerCase()}`
+                  : WEEK_PARITY_LABELS[week.weekInCycle]}
+            </span>
+          </div>
           <IconButton className={styles.customize} icon={SlidersHorizontal} label="Настроить главную" size="sm" onClick={onCustomize} />
         </div>
       </div>
