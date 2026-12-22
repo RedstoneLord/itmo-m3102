@@ -1,0 +1,31 @@
+/* Фон и шрифт у страницы свои: набор берёт их, а не рисует и не качает второй раз */
+.root {
+  background: transparent;
+
+  --ice-font: var(--font-sans);
+  /* В rem, а не в px: «Размер текста» из настроек действует и здесь */
+  --ice-text: 0.875rem;
+  --ice-small: 0.78125rem;
+}
+
+/* Эти размеры в наборе заданы числом, без переменной */
+.root [role='tab'] {
+  font-size: 0.8125rem;
+}
+
+.root :global(.ice-tag) {
+  height: 1.375rem;
+  font-size: 0.75rem;
+}
+
+/* «Анимации: Выкл» и «уменьшить движение» дают каждому свойству переход в 0,01 мс (global.css). Набор меряет вкладки сразу
+   после вставки и застал бы ещё не доехавшие отступы — здесь переходов нет совсем */
+:global(:root[data-motion='off']) .root * {
+  transition-property: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    transition-property: none !important;
+  }
+}

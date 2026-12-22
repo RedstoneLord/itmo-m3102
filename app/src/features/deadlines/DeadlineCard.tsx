@@ -1,10 +1,7 @@
-import { ChevronDown, CircleAlert, ExternalLink } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
-import { Checkbox } from '../../components/ui/Checkbox';
-import { Input } from '../../components/ui/Input';
+import { easeUpdate, useIceChange } from '../../components/ice/events';
+import { sparkFrom } from '../../lib/celebrate';
 import { cn } from '../../lib/cn';
 import { GROUP_REPO } from '../../services/github';
 import { resolveSubjectFolder } from '../../data/m3102';
@@ -54,6 +51,38 @@ function DeadlineLinks({ name }: { name: string }) {
   );
 }
 
+/** Срок на метке: красный — просрочен или меньше суток, оранжевый — до трёх дней, зелёный — время есть */
+export function DueTag({ iso }: { iso: string }) {
+  const { label, state } = deadlineInfo(iso);
+  return (
+    <span className={cn('ice-tag', styles.due)} data-state={state}>
+      <i />
+      {label}
+    </span>
+  );
+}
+
+/** Название: предмет — отдельной меткой */
+export function DeadlineName({ name }: { name: string }) {
+  const { tag, title } = splitDeadlineName(name);
+  return (
+    <>
+      {tag && <span className={cn('ice-tag', styles.accent)}>{tag}</span>}
+      {title}
+    </>
+  );
+}
+
+/** Личная отметка «выполнено»; при включении — искры от галочки (lib/celebrate.ts) */
+export function DoneCheck({ item, done, label, className }: { item: GroupDeadline; done: boolean; label: string; className?: string }) {
+  const toggleDone = useGroupStore((state) => state.toggleDeadlineDone);
+  const ref = useIceChange<HTMLButtonElement>(({ checked }, target) => {
+    if (checked) sparkFrom(target);
+    toggleDone(item.id, checked);
+  });
+  return <button ref={ref} type="button" role="checkbox" aria-checked={done} aria-label={label} className={className} />;
+}
+
 export interface DeadlineViewProps {
   item: GroupDeadline;
   done: boolean;
@@ -64,12 +93,12 @@ export interface DeadlineViewProps {
 }
 
 /** Всё, что делают со сроком: связи, запись в очередь, «выполнено», сама очередь. Общее для карточки и раскрытой строки списка */
-export function DeadlineDetails({ item, done, queue, queueKnown, onJoined }: DeadlineViewProps) {
-  const toggleDone = useGroupStore((state) => state.toggleDeadlineDone);
+export function DeadlineDetails({ item, done, queue, queueKnown, onJoined, main }: DeadlineViewProps & { main?: boolean }) {
   const openProfile = useProfileStore((state) => state.open);
   const me = useMeStore((state) => state.login);
   const [name, setName] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
   const myPlace = queuePlace(queue, me);
   const shown = expanded ? queue : queue.slice(0, QUEUE_PREVIEW);
   // Моя запись глубоко в очереди: без раскрытия она не видна — показываем её отдельно, с настоящим номером
@@ -92,24 +121,31 @@ export function DeadlineDetails({ item, done, queue, queueKnown, onJoined }: Dea
           join();
         }}
       >
-        <Input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Имя (необязательно)"
-          aria-label={`Имя для очереди «${item.name}»: можно оставить пустым`}
-        />
-        <Button type="submit" variant="primary">
-          В очередь ↗
-        </Button>
+        <span className="ice-field">
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Имя (необязательно)"
+            aria-label={`Имя для очереди «${item.name}»: можно оставить пустым`}
+          />
+        </span>
+        {/* Главное действие на экране одно — у раскрытой строки; среди восьми карточек кнопка обычная */}
+        <button type="submit" className="ice-button" data-main={main ? '' : undefined}>
+          <span>В очередь</span>
+          <i data-ice-icon="arrow-out" />
+        </button>
       </form>
-      <Checkbox celebrate label="Выполнено для меня" checked={done} onChange={(event) => toggleDone(item.id, event.target.checked)} />
+      <label className="ice-choice">
+        <DoneCheck item={item} done={done} label="Выполнено для меня" />
+        Выполнено для меня
+      </label>
 
       <div className={styles.queueHead}>
         Очередь <span>{queueKnown ? (myPlace ? `Вы №${myPlace} из ${queue.length}` : `${queue.length} чел.`) : 'не загрузилась'}</span>
       </div>
-      <ol className={styles.queue}>
+      <ol ref={list} className={cn('ice-list', styles.queue)}>
         {queue.length === 0 ? (
-          <li className={styles.queueEmpty}>{queueKnown ? 'Очередь пока пуста' : 'Появится, когда GitHub ответит'}</li>
+          <li className={styles.quiet}>{queueKnown ? 'Очередь пока пуста' : 'Появится, когда GitHub ответит'}</li>
         ) : (
           <>
             {shown.map((entry, index) => (
@@ -117,7 +153,7 @@ export function DeadlineDetails({ item, done, queue, queueKnown, onJoined }: Dea
             ))}
             {pinMine && (
               <>
-                <li className={styles.queueGap} aria-hidden>
+                <li className={styles.quiet} aria-hidden>
                   …
                 </li>
                 <QueueRow entry={queue[myPlace - 1]!} place={myPlace} mine onOpenProfile={openProfile} />
@@ -127,8 +163,13 @@ export function DeadlineDetails({ item, done, queue, queueKnown, onJoined }: Dea
         )}
       </ol>
       {queue.length > QUEUE_PREVIEW && (
-        <button type="button" className={styles.queueToggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          <ChevronDown size={14} strokeWidth={2} className={cn(styles.chevron, expanded && styles.chevronOpen)} aria-hidden />
+        <button
+          type="button"
+          className={cn('ice-quiet', styles.toggle)}
+          onClick={() => easeUpdate(list.current, () => setExpanded(!expanded))}
+          aria-expanded={expanded}
+        >
+          <i data-ice-icon="chevron" />
           {expanded ? 'Свернуть' : `Показать всех · ещё ${queue.length - QUEUE_PREVIEW}`}
         </button>
       )}
@@ -138,18 +179,13 @@ export function DeadlineDetails({ item, done, queue, queueKnown, onJoined }: Dea
 
 export function DeadlineCard(props: DeadlineViewProps) {
   const { item, done } = props;
-  const badge = deadlineInfo(item.deadline);
-  const { tag, title } = splitDeadlineName(item.name);
   return (
-    <article className={cn(styles.card, done && styles.done)} data-spot>
-      <div className={styles.cardTop}>
-        <Badge tone={badge.tone}>{badge.label}</Badge>
-      </div>
-      <h3 className={styles.title}>
-        {tag && <span className={styles.tag}>{tag}</span>}
-        {title}
+    <article className={cn('ice-material', styles.card, done && styles.done)}>
+      <DueTag iso={item.deadline} />
+      <h3>
+        <DeadlineName name={item.name} />
       </h3>
-      <p className={styles.note}>
+      <p className={styles.quiet}>
         до {formatFull(item.deadline)}
         {item.note && ` · ${item.note}`}
       </p>
@@ -169,41 +205,38 @@ interface QueueRowProps {
 
 function QueueRow({ entry, place, mine, onOpenProfile }: QueueRowProps) {
   return (
-    <li className={cn(styles.queueRow, mine && styles.mine)}>
+    <li className={cn('ice-row', styles.person)} data-current={mine ? '' : undefined}>
       <span className={styles.place}>{place}</span>
-      {/* Студент группы — чип с фото: видно, что это человек и его можно открыть; чужой — запись на GitHub */}
-      {entry.login ? (
-        <button
-          type="button"
-          className={styles.queuePerson}
-          onClick={() => onOpenProfile(entry.login!)}
-          aria-label={`${entry.name} — открыть профиль`}
-        >
-          <img src={`https://github.com/${encodeURIComponent(entry.login)}.png?size=40`} alt="" loading="lazy" />
-          {entry.name}
-        </button>
-      ) : (
-        <a href={entry.url} target="_blank" rel="noopener noreferrer">
-          {entry.name}
-        </a>
-      )}
+      {/* Студент группы — с фото, нажатие открывает профиль; чужой — его запись на GitHub */}
+      {entry.login && <img className="ice-avatar" src={`https://github.com/${encodeURIComponent(entry.login)}.png?size=40`} alt="" loading="lazy" />}
+      <span className={styles.who}>
+        {entry.login ? (
+          <button type="button" className="ice-open" onClick={() => onOpenProfile(entry.login!)} aria-label={`${entry.name} — открыть профиль`}>
+            <span>{entry.name}</span>
+          </button>
+        ) : (
+          <a className="ice-open" href={entry.url} target="_blank" rel="noopener noreferrer">
+            <span>{entry.name}</span>
+          </a>
+        )}
+        {entry.note && <small>{entry.note}</small>}
+      </span>
       {entry.outside && (
-        <span className={styles.outside} role="img" aria-label="GitHub-аккаунт не из списка группы" title="GitHub-аккаунт не из списка группы">
-          <CircleAlert size={14} strokeWidth={1.75} aria-hidden />
+        <span className={cn('ice-above', styles.outside)} role="img" aria-label="GitHub-аккаунт не из списка группы" data-ice-tip="">
+          <i data-ice-icon="circle-alert" />
         </span>
       )}
-      {entry.note && <span className={styles.queueNote}>{entry.note}</span>}
       {/* Заявка студента группы — ссылка на её issue (у чужого запись и есть ссылка с именем) */}
       {entry.login && (
         <a
-          className={styles.requestLink}
+          className="ice-quiet ice-square ice-above"
           href={entry.url}
           target="_blank"
           rel="noopener noreferrer"
-          title="Заявка на GitHub"
+          data-ice-tip="Заявка на GitHub"
           aria-label={`Заявка: ${entry.name}, на GitHub`}
         >
-          <ExternalLink size={12} strokeWidth={1.75} aria-hidden />
+          <i data-ice-icon="external" />
         </a>
       )}
     </li>

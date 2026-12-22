@@ -1,0 +1,728 @@
+# Ice catalog
+
+Every part of the kit: what it is for, its markup, attributes, events and calls. Find the need in the index, open that section, copy the block, change the words. The `html` blocks are complete fragments and are mounted by `tests/ice-catalog.html`; the names in this file are compared with the code by `tests/ice-catalog.test.mjs`.
+
+## Index
+
+| You need | Take | Section |
+|---|---|---|
+| The two lines, theme, accent, density | `ice.css`, `auto.js`, `data-ice-*` on `<body>` | [Setup](#setup) |
+| React, Vue, Svelte, a router | `mountIce(root, {watch:true})` | [Frameworks](#frameworks) |
+| A page with a sidebar, a header, a side panel | `.ice-app` | [App shell](#app-shell) |
+| Any button; saving, sending, deleting | `.ice-button`, `.ice-quiet`, `busy()`, `data-ice-hold` | [Buttons](#buttons) |
+| An icon, two icons that turn into each other | `data-ice-icon` | [Icons](#icons) |
+| A hint for an icon button | `data-ice-tip` | [Tooltip](#tooltip) |
+| Actions behind a button, a sort choice, a small form | `data-ice-popover` | [Menu and popover](#menu-and-popover) |
+| Actions on a right click | `data-ice-context` | [Menu and popover](#menu-and-popover) |
+| Text, search, select, textarea, validation | `.ice-field`, `.ice-label` | [Fields](#fields) |
+| A long list to choose from: region, branch, person | `<select data-ice-search>` | [Select with search](#select-with-search) |
+| Files to upload | `.ice-drop` | [File drop](#file-drop) |
+| On/off, one of several, a tick | `role="switch"`, `role="radio"`, `role="checkbox"` | [Switches](#switches) |
+| One of a few colors | `.ice-swatches` | [Switches](#switches) |
+| A value on a line: volume, zoom | `input.ice-range` | [Slider](#slider) |
+| A range on a line, “from” and “to”: price, hours, dates | `.ice-range-pair` | [Slider](#slider) |
+| Rows that open, move, appear and leave | `.ice-list`, `moveList()` | [List](#list) |
+| Things with a picture: games, projects, files | `.ice-tiles`, `.ice-tile` | [Tiles](#tiles) |
+| Data with columns, sorting, bulk actions | `.ice-table` | [Table](#table) |
+| A search and filters over a table or a list | `.ice-tools` | [Table](#table) |
+| Values over time or by group: requests, load, sales | `.ice-chart`, `setChart()` | [Charts](#charts) |
+| One figure with its change and trend | `.ice-stat`, `.ice-spark` | [Figures](#figures) |
+| Switching a view in place; one of a few on screen: grid or list, day or week | `data-ice-tabs` | [Tabs](#tabs) |
+| A setting: words on the left, a control on the right; a sheet of them | `.ice-setting`, `.ice-settings` | [Switches](#switches) |
+| Hidden details, FAQ | `data-ice-disclosure` | [Disclosure](#disclosure) |
+| A form or a decision over the page | `dialog.ice-dialog`, `openDialog()` | [Dialog](#dialog) |
+| ⌘K: find and run anything | `mountPalette()` | [Command palette](#command-palette) |
+| “Saved”, “Could not send”, undo | `toast()`, `data-ice-toast` | [Toast](#toast) |
+| A message that stays in the page: a warning, a failed setup | `.ice-note` | [Note](#note) |
+| Download, upload, load, quota | `.ice-progress`, `.ice-ring`, `.ice-load` | [Progress](#progress) |
+| Content or an answer is on its way | `.ice-skeleton`, `.ice-shine`, `data-ice-beam` | [Waiting](#waiting) |
+| A number that changes | `data-ice-number`, `countTo()` | [Numbers](#numbers) |
+| A floating strip of tools or choices | `.ice-dock` | [Dock](#dock) |
+| Tags, counters, avatars, empty state, copy | `.ice-tag`, `.ice-count`, `.ice-avatar`, `.ice-empty`, `data-ice-copy` | [Small pieces](#small-pieces) |
+| Something of yours should appear, leave or move | `enter()`, `exit()`, `springTo()` | [Motion](#motion) |
+| A light/dark button | `data-ice-theme-toggle` | [Setup](#setup) |
+| Glass, acrylic, plain | `data-ice-surface` | [Materials](#materials) |
+| Colors and sizes for your own CSS | `var(--ink)`, `var(--ice-r)` | [Tokens](#tokens) |
+| A color picker | `mountSpectrum()` | [Color picker](#color-picker) |
+
+## Setup
+
+```text
+<link rel="stylesheet" href="ice/ice.css">
+<script type="module" src="ice/auto.js"></script>
+
+<body data-ice-style="strict" data-ice-surface="acrylic" data-ice-accent="#3366E6">
+```
+
+`auto.js` mounts everything inside `<body>` and whatever appears there later. To limit it to a part of the page, put `data-ice-root` on that element. Settings are live: change an attribute and the page follows. Use HTTP; modules do not load from `file://`, and `python3 -m http.server` drops some of these many small files: take `npx serve` or the server of the project.
+
+| Attribute | Values |
+|---|---|
+| `data-ice-style` | `soft` (default): 14 px text, 46 px rows, large radii, accent in controls. `strict`: 13 px, 36 px rows, small radii, accent only on the main action. Tools and dashboards read best in `strict` |
+| `data-ice-surface` | `solid`, `gloss`, `clear`, `acrylic`, `glass`. Without it: opaque, no material |
+| `data-ice-theme` | `system` (default), `light`, `dark` |
+| `data-ice-accent` | HEX of the brand, or `ink`, the color of the text. Default: `#3366E6`, in strict `ink`. A pale color is deepened where it fills a button |
+| `data-ice-light`, `data-ice-dark` | Page color of each theme, default `#FFFFFF` and `#000000` |
+
+A button that switches the theme needs one attribute with `auto.js`:
+
+```html
+<button class="ice-quiet ice-square" data-ice-theme-toggle data-ice-tip="Theme"><i data-ice-icon="moon"></i></button>
+```
+
+The kit swaps the sign itself; text next to the icon is fine. It sends `ice-theme` with `detail.theme`. To remember the choice, store it and set `data-ice-theme` on `<body>` before the page is drawn. A `<body>` with any of these attributes stays unseen until it is dressed; `<meta name="color-scheme" content="light dark">` keeps the moment before it dark in a dark system. With `mountIce` the attribute only keeps the sign right; switch the theme with `transitionTheme`, see [Motion](#motion).
+
+Set `lang` on `<html>`. It picks the few words the kit says itself (English and Russian are built in, see `words.js`) and the format of numbers.
+
+Calls come from the module, `import { toast, busy } from './ice/index.js'`, or from the global `Ice` that `auto.js` creates.
+
+## Frameworks
+
+Mount once on an element that wraps the whole app. `watch:true` picks up everything rendered later and releases what left. React in full; Vue and Svelte do the same in their mounted hooks:
+
+```jsx
+import './ice/ice.css'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { busy, mountIce, moveList, openDialog, setTheme, toast } from './ice/index.js'
+
+export default function App() {
+  const root = useRef(null), list = useRef(null), dialog = useRef(null)
+  const [theme, setMode] = useState('system'), [games, setGames] = useState([{id:'a', name:'Star Courier'}, {id:'b', name:'Night Relay'}])
+  useLayoutEffect(() => mountIce(root.current, {style:'strict', surface:'acrylic', watch:true}), [])
+  useLayoutEffect(() => { setTheme(root.current, {theme, accent:'#8FB3FF'}) }, [theme])
+
+  // Rows are React's: it changes them, moveList animates the difference.
+  const move = update => moveList(list.current, ':scope > li', row => row.dataset.id, () => flushSync(update))
+  function remove(id) {
+    move(() => setGames(all => all.filter(game => game.id !== id)))
+    toast('Game removed', {action:{label:'Undo', onClick:() => move(() => setGames(games))}})
+  }
+  // ice-* events bubble and are not React events: one listener on the root, data-key says who sent it.
+  useEffect(() => {
+    const onChange = ({target, detail}) => { if (target.dataset.key === 'theme') setMode(detail.value) }
+    const onSelect = ({target, detail}) => { if (detail.value === 'remove') remove(target.closest('[data-game]').dataset.game) }
+    const el = root.current
+    el.addEventListener('ice-change', onChange)
+    el.addEventListener('ice-select', onSelect)
+    return () => { el.removeEventListener('ice-change', onChange); el.removeEventListener('ice-select', onSelect) }
+  })
+  async function add(event) {
+    event.preventDefault()
+    const form = event.currentTarget, name = new FormData(form).get('name')
+    await busy(form.querySelector('[data-main]'), () => new Promise(done => setTimeout(done, 800)))
+    dialog.current.close()
+    form.reset()
+    move(() => setGames(all => [...all, {id:crypto.randomUUID(), name}]))
+  }
+  return <div ref={root}>
+    <div role="tablist" aria-label="Theme" data-ice-tabs="" data-key="theme">
+      {['light', 'dark', 'system'].map(value => <button key={value} role="tab" data-value={value} aria-selected={theme === value}>{value}</button>)}</div>
+    <button className="ice-button" data-main="" onClick={() => openDialog(dialog.current)}><i data-ice-icon="plus" />Add game</button>
+    <ul className="ice-list" ref={list}>{games.map(game => <li className="ice-row" key={game.id} data-id={game.id}>{game.name}
+      <span className="ice-push">
+        <button className="ice-quiet ice-square" data-ice-popover="" aria-controls={'menu-' + game.id} aria-label={'Actions for ' + game.name}><i data-ice-icon="ellipsis" /></button>
+        <div id={'menu-' + game.id} data-game={game.id} role="menu" aria-label="Actions" hidden><button role="menuitem" data-value="remove" data-ice-danger="">Remove</button></div>
+      </span></li>)}</ul>
+    <dialog ref={dialog} className="ice-dialog ice-material" aria-labelledby="add-title"><form className="ice-form" onSubmit={add}>
+      <h2 id="add-title">Add a game</h2>
+      <label className="ice-label"><span>Name</span><span className="ice-field"><input name="name" required /></span></label>
+      <footer><button type="button" className="ice-quiet" data-ice-close="">Cancel</button><button className="ice-button" data-main="">Add</button></footer>
+    </form></dialog>
+  </div>
+}
+```
+
+`mountIce` returns the function that undoes it, which is what an effect wants. Options of both calls: `theme` (`light`, `dark`, `system`), `accent`, page colors `light` and `dark` as HEX. Of `mountIce` alone: `style`, `surface`, `watch`, `rate` (speed, 1 by default), `enabled:false` for no motion. Later: `setStyle(root, 'soft')`, `setSurface(root, 'glass')`.
+
+The kit owns three things in the DOM; leave them to it:
+
+1. **The inside of a mounted element.** Render `<i data-ice-icon="send" />`, `<button role="switch" />`, `<span data-ice-number={n} />`, `.ice-ring`, `.ice-progress` empty and change only their attributes.
+2. **`aria-checked`, `aria-selected`, `aria-expanded`.** The kit flips them on a press and then sends the event. Copy the new value into state from the event. To drive them yourself, pass `controlled:true`; then colors are yours too.
+3. **The place of an open menu.** On the first open the panel moves to the mounted root. Wrap a trigger and its panel in an element of their own, as above, and render nothing conditional beside them.
+
+Rows of a sorted table: `ice-sort` with `event.preventDefault()`, then `moveList` around `flushSync(() => setSort(event.detail))`.
+
+## App shell
+
+A sidebar and one pane; an optional panel on the right. Below 820 px the sidebar becomes a drawer that follows the finger.
+
+```html
+<div class="ice-app">
+  <aside class="ice-side" id="side">
+    <nav class="ice-nav" aria-label="Sections">
+      <a href="#home" aria-current="page"><i data-ice-icon="home"></i>Overview</a>
+      <a href="#deploys"><i data-ice-icon="rocket"></i>Deploys<b>12</b></a>
+    </nav>
+    <section><h2>Projects</h2><nav class="ice-nav" aria-label="Projects"><a href="#site">Website</a></nav></section>
+    <footer><button class="ice-quiet"><i data-ice-icon="settings"></i>Settings</button></footer>
+  </aside>
+  <main class="ice-pane">
+    <div class="ice-main">
+      <header class="ice-bar">
+        <button class="ice-quiet ice-square ice-side-button" data-ice-side="side" aria-label="Menu"><i data-ice-icon="sidebar"></i></button>
+        <h1>Overview</h1>
+        <button class="ice-button ice-push" data-main><i data-ice-icon="plus"></i>New project</button>
+      </header>
+      <div class="ice-scroll">Content</div>
+    </div>
+    <aside class="ice-aside" id="details" hidden>Details</aside>
+  </main>
+</div>
+```
+
+- `.ice-app` fills the window; `.ice-scroll` is the part that scrolls. `.ice-push` sends an item and everything after it to the right end of a bar. An `.ice-field` in a bar is 240 px wide; `data-wrap` on the bar moves it to a line of its own below 560 px.
+- `.ice-nav` moves its mark to the item with `aria-current`. Change the attribute, the mark glides. A trailing `<b>` or `<small>` is a counter. `data-tall` on the nav gives two-line items: `.ice-avatar` or `<img>`, then `<span><strong>…</strong><small>…</small></span>`.
+- `data-ice-side="id"` opens the drawer. Esc, a press outside, a choice in `.ice-nav` or `data-ice-side-close` close it.
+- `togglePanel(aside)` opens and closes `.ice-aside`, pushing the content.
+- Variables: `--ice-side-w` (248px).
+
+## Buttons
+
+```html
+<button class="ice-button" data-main><i data-ice-icon="send"></i>Publish</button>
+<button class="ice-button">Save <kbd>⌘S</kbd></button>
+<button class="ice-button" data-danger data-ice-hold>Delete project</button>
+<button class="ice-quiet">Cancel</button>
+<button class="ice-quiet ice-square" data-ice-tip="Refresh"><i data-ice-icon="refresh"></i></button>
+<div class="ice-group"><button class="ice-button">Download</button><button class="ice-button ice-square" aria-label="Other format"><i data-ice-icon="chevron"></i></button></div>
+```
+
+| Markup | Meaning |
+|---|---|
+| `.ice-button` | A button with a surface |
+| `data-main` | The main action. One per screen or dialog |
+| `data-danger` | Destructive |
+| `.ice-quiet` | No surface: toolbars, cancel |
+| `.ice-square`, `.ice-round` | Icon only; `.ice-round` with `.ice-square` makes a circle. Needs `aria-label` or `data-ice-tip` |
+| `.ice-group` | Several `.ice-button` joined into one |
+
+- An icon after the text needs the text in a `<span>`.
+- **Work.** `busy(button, () => promise)` shows progress in the button, then a tick or a cross. Width and focus stay, presses are ignored while it works (a second `busy()` returns the first promise), and after an error it can be pressed again at once. It returns the result and throws the error on, so report it: `busy(save, send).catch(() => toast('Could not save', {tone:'error'}))`.
+- **Hold.** `data-ice-hold` replaces “Are you sure?”. Holding for 700 ms (or `data-ice-hold="1200"`) sends `ice-hold`; a short press shows the hint (`data-ice-hint`). Listen to `ice-hold`, not to `click`.
+- `.ice-hover` is a call to action for a landing page: under the pointer its fill grows from the start of the button. Plain text only. In an app the main action is `data-main`.
+
+## Icons
+
+```html
+<button class="ice-quiet ice-square" aria-label="Play"><i data-ice-icon="play"></i></button>
+<i data-ice-icon="loader" data-ice-live></i>
+```
+
+The icon moves when its button is hovered or focused. **To change an icon, change the attribute**: icons of one family flow into each other and can turn back half-way, others swap through a dot.
+
+```js
+icon.dataset.iceIcon = playing ? 'pause' : 'play'
+```
+
+- `data-ice-live` repeats the motion while it is present: `loader`, `wave`, `typing`, `terminal`, `disc`. Remove it and the icon finishes its turn.
+- `menu` and `chevron` follow `aria-expanded` of their button by themselves, from the first frame and without motion too: do not turn them in your CSS.
+- `data-ice-burst` on a button adds sparks when it is pressed (with `aria-pressed`, only when switched on). `heart`, `star`, `bookmark`, `thumb` fill with color in a pressed button.
+- Size follows `font-size`, color follows `color`. From code: `playIcon(el)`, `swapIcon(el, name)`, `flows('play', 'pause')`.
+
+### Families
+
+| For | Icons that flow into each other |
+|---|---|
+| Playback | `play pause stop` |
+| Signs, arrows, menu | `arrow arrow-left arrow-up arrow-down arrow-out chevron chevron-up chevron-left chevron-right plus minus x check checks menu search ellipsis` |
+| Waiting and the answer | `loader circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help` |
+| A file | `download upload downloaded` |
+| Pairs | `volume mute`, `sun moon`, `lock unlock`, `shield shield-check`, `expand collapse`, `sidebar sidebar-open`, `grid rows`, `sort sort-up`, `folder folder-open`, `trend trend-down` |
+| Access | `user-plus user-check user-x` |
+| Crossed out | `bell cloud eye link mic phone pin shield video wifi`, each has an `-off` |
+
+### Icon names
+
+These are all of them; another name draws nothing.
+
+- signs and arrows: `plus minus x check chevron chevron-up chevron-left chevron-right arrow arrow-left arrow-up arrow-down arrow-out external undo redo refresh menu ellipsis search`;
+- dashboards and lists: `home dashboard settings sliders grid rows sidebar sidebar-open expand collapse sort sort-up filter table calendar clock`;
+- numbers: `chart chart-line pie trend trend-down activity gauge database`;
+- states: `loader circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help alert lock unlock shield shield-check shield-off eye eye-off bell bell-off`;
+- system and games: `server cpu disk terminal code bug branch package puzzle rocket gamepad trophy power key globe wifi wifi-off cloud cloud-off monitor window keyboard layers history timer wrench bot`;
+- files and tasks: `file folder folder-open archive save edit copy trash download upload downloaded share link link-off tag bookmark pin pin-off mail inbox card cart wallet receipt printer tape place image`;
+- people and messages: `user users user-plus user-check user-x message typing send smile clip mic mic-off phone phone-off video video-off checks reply thumb logout`;
+- player: `play pause stop prev next shuffle repeat queue wave disc volume mute heart star`;
+- appearance: `sun moon zap sparkles palette language`.
+
+A new icon is one more line in `icon-set.js`, see [AGENTS.md](./AGENTS.md).
+
+## Tooltip
+
+```html
+<button class="ice-quiet ice-square" data-ice-tip="Pin" data-ice-key="P"><i data-ice-icon="pin"></i></button>
+```
+
+One tooltip travels along a toolbar instead of blinking. It also names a button without text. `data-ice-key` adds a key, `data-ice-tip-side="bottom"` puts it below. An empty `data-ice-tip` takes the text from `aria-label`.
+
+## Menu and popover
+
+```html
+<button class="ice-button" data-ice-popover aria-controls="sort"><span>Newest first</span><i data-ice-icon="chevron"></i></button>
+<div id="sort" role="menu" aria-label="Sorting">
+  <button role="menuitemradio" data-value="new" aria-checked="true">Newest first</button>
+  <button role="menuitemradio" data-value="name" aria-checked="false">By name</button>
+  <hr role="separator">
+  <button role="menuitemcheckbox" data-value="archive" aria-checked="false">Show archive</button>
+  <button role="menuitem" data-value="trash" data-ice-danger>Delete <kbd>⌫</kbd></button>
+</div>
+```
+
+- `role="menu"` gives arrows, Home, End, Esc and the gliding highlight. With `role="dialog"` the panel holds any content.
+- `ice-select` arrives from the item with `detail.value` (`data-value` or the text) and `detail.source`, the element the menu was opened from. Radio and checkbox items flip `aria-checked` themselves.
+- `data-ice-hold` on an item (“Delete all”): it is chosen only when held; a short press shows the hint and keeps the menu open.
+- `[data-ice-close]` inside a panel closes it. From code press the trigger: `trigger.click()`.
+- `data-ice-placement`: `bottom-start` (default), `bottom-end`, `top-start`, `top-end`. The panel flips when there is no room. `data-ice-anchor` on a bar lines the panel up with the bar.
+- `data-ice-context="id"` on a row, a tile or a whole list opens that menu at the pointer on a right click, the menu key or a long press (not on iPhone, where the browser does not report it). One menu serves many rows: `detail.source` is the row. Text fields and Shift keep the browser's own menu. The actions must also be reachable another way, for example from a “More” button with `data-ice-popover` and the same `aria-controls`.
+- On the first open the panel moves to the mounted root, so style it by its own class, not through a parent. Listen for `ice-select` on the panel or on the root.
+
+## Fields
+
+```html
+<label class="ice-label"><span>Email</span>
+  <span class="ice-field"><i data-ice-icon="mail"></i><input type="email" placeholder="nika@example.com"></span>
+  <small>We only write about deploys</small></label>
+<label class="ice-label"><span>Region</span><span class="ice-field"><select><option>Europe</option><option>Asia</option></select></span></label>
+<label class="ice-field"><i data-ice-icon="search"></i><input type="search" aria-label="Search" placeholder="Search"><kbd>/</kbd></label>
+<label class="ice-label"><span>Note</span><span class="ice-field"><textarea placeholder="Grows with the text"></textarea></span></label>
+```
+
+The border belongs to `.ice-field`, so icons, keys and buttons go inside. For an error set `aria-invalid="true"` on the control and put the reason into `<small>`: both turn red. `disabled` works as usual.
+
+## Select with search
+
+```html
+<label class="ice-label"><span>Region</span><span class="ice-field"><i data-ice-icon="globe"></i>
+  <select data-ice-search="Find a region" name="region">
+    <optgroup label="Europe"><option value="fra" data-note="18 ms">Frankfurt</option><option value="ams">Amsterdam</option></optgroup>
+    <optgroup label="Asia"><option value="sin">Singapore</option><option value="bom" disabled>Mumbai</option></optgroup>
+  </select></span></label>
+```
+
+For lists of about eight options and more; a short list is a plain `<select>`. It stays a real one: read `select.value`, listen for `change`, use it in a form, change its options at any time. Only its list is drawn by the kit, with groups, a `data-note` on the right and a search that ignores case and accents. The value of `data-ice-search` is the hint of the search field and may be empty. An `<option value="">` is left out of the results. Works inside dialogs. `multiple` is not supported.
+
+## File drop
+
+```html
+<label class="ice-drop"><i data-ice-icon="upload"></i><strong>Drop files here or choose them</strong>
+  <small>Archives up to 200 MB</small><input type="file" multiple accept=".zip"></label>
+```
+
+A file field that fills the block. `change` on the `<input>` comes for both ways, the files are in `input.files`. A dropped file is not checked against `accept`: check it yourself. Show the way of the upload with [Progress](#progress).
+
+## Switches
+
+```html
+<button role="switch" aria-label="Notifications" aria-checked="true"></button>
+<button role="checkbox" aria-label="Show hints" aria-checked="false"></button>
+<div role="radiogroup" aria-label="Density">
+  <button role="radio" value="compact" aria-label="Compact" aria-checked="true"></button>
+  <button role="radio" value="regular" aria-label="Regular" aria-checked="false"></button>
+</div>
+```
+
+No `type` is needed, inside a form neither. With words next to them:
+
+```html
+<label class="ice-setting"><span><strong>Email alerts</strong><small>When a deploy fails</small></span><button role="switch" aria-checked="true"></button></label>
+<div class="ice-label"><span id="env">Environment</span>
+  <div role="radiogroup" aria-labelledby="env">
+    <label class="ice-choice"><button role="radio" name="env" value="staging" aria-checked="true"></button>Staging</label>
+    <label class="ice-choice"><button role="radio" name="env" value="production" aria-checked="false"></button>Production</label></div></div>
+```
+
+They are buttons: leave them empty and name them with `aria-label` or a `<label>` around or `for` them. `ice-change` carries `detail.checked` and `detail.value`. In a form they behave like native ones: with a `name` they are in `new FormData(form)` while checked, and `form.reset()` brings the first state back. Arrows move between radios. A checkbox may be `aria-checked="mixed"`.
+
+A settings page is sheets of such rows, each with its heading. A control that does not fit goes under its words; any other block may be a row too, for example `.ice-load`:
+
+```html
+<section><h2>Downloads</h2>
+  <div class="ice-settings">
+    <label class="ice-setting"><span><strong>Update games</strong><small>While they are closed</small></span><button role="switch" aria-checked="true"></button></label>
+    <div class="ice-setting"><span><strong>Folder</strong><small>/games</small></span><button class="ice-button"><i data-ice-icon="folder"></i>Change</button></div>
+    <label class="ice-setting"><span>Language</span><span class="ice-field"><select><option>English</option><option>Русский</option></select></span></label></div></section>
+```
+
+Setting `aria-checked` from code is enough to change the look, for example to show what was saved; it sends no event.
+
+One of a few colors, the same radios:
+
+```html
+<div class="ice-swatches" role="radiogroup" aria-label="Label color">
+  <button role="radio" value="violet" aria-label="Violet" aria-checked="true" style="--ice-tint:#7C6CF0"></button>
+  <button role="radio" value="mint" aria-label="Mint" aria-checked="false" style="--ice-tint:#35B58A"></button>
+</div>
+```
+
+## Slider
+
+```html
+<input type="range" class="ice-range" min="0" max="100" value="40" aria-label="Volume">
+```
+
+A native range input with native events. After changing it from code call `setRange(input, 70)`. `disabled` works as on any input. `data-quiet` hides the thumb until the pointer comes, for playback lines.
+
+Two thumbs on one line, “from” and “to”:
+
+```html
+<div class="ice-range-pair" role="group" aria-label="Price" data-ice-gap="10">
+  <input type="range" class="ice-range" name="from" min="0" max="200" step="5" value="40" aria-label="From">
+  <input type="range" class="ice-range" name="to" min="0" max="200" step="5" value="120" aria-label="To">
+</div>
+```
+
+- Both inputs have the same `min`, `max` and `step`. A press on the line moves the nearest thumb, neither passes the other.
+- `data-ice-gap` is the least distance between them in units of the value, a multiple of `step`; without it they may meet.
+- `input` and `change` come from the thumb that moved and bubble: listen on the box and read both. A value is already corrected when the event arrives.
+- From code set both at once, `setRange(pair, [40, 120])`. `setRange(input, 40)` moves one and stops at the other.
+- The kit does not show the values: put an `<output>` next to it. When a number is not what a person reads (a time, a date), set `aria-valuetext` on each input as well.
+- `form.reset()` moves the thumbs of both kinds back.
+
+## List
+
+```html
+<ul class="ice-list" data-lines>
+  <li class="ice-row" data-id="1"><button role="checkbox" class="ice-above" aria-label="Done" aria-checked="false"></button>
+    <button class="ice-open"><span>Reply to Nika</span></button><span class="ice-tag"><i></i>Today</span></li>
+  <li class="ice-row" data-id="2" data-current><button class="ice-open"><span>Check the report</span></button></li>
+</ul>
+```
+
+`.ice-open` stretches over the row, so the whole line opens it; other buttons in the row need `.ice-above`. `data-lines` draws separators, `data-current` marks the opened row.
+
+`moveList(container, selector, key, update)` animates any re-render, even a full `innerHTML`: rows that stay travel to their new places, new ones grow in, removed ones shrink away.
+
+```js
+moveList(list, '.ice-row', row => row.dataset.id, () => { tasks.sort(byDate); draw() })
+```
+
+## Table
+
+```html
+<div class="ice-table" id="services">
+  <div class="ice-scroll"><table>
+    <thead><tr>
+      <th class="ice-pick"><button role="checkbox" aria-label="Select all"></button></th>
+      <th data-ice-sort="text" data-key="name" class="ice-grow">Service</th>
+      <th data-ice-sort="text" data-key="state" class="ice-mid">Status</th>
+      <th data-ice-sort="number" data-key="load" class="ice-num">Load</th>
+      <th data-ice-sort="date" data-key="date" class="ice-num ice-wide">Updated</th>
+    </tr></thead>
+    <tbody>
+      <tr data-id="mail"><td class="ice-pick"><button role="checkbox" aria-label="Email"></button></td><td class="ice-grow"><span class="ice-cell"><i data-ice-icon="mail"></i><span>Email</span></span></td><td class="ice-mid"><span class="ice-tag"><i style="--ice-tint:#35B36B"></i>Running</span></td><td class="ice-num" data-value="88">88%</td><td class="ice-num ice-wide" data-value="2026-12-22">today</td></tr>
+      <tr data-id="search"><td class="ice-pick"><button role="checkbox" aria-label="Search"></button></td><td class="ice-grow"><span class="ice-cell"><i data-ice-icon="search"></i><span>Search</span></span></td><td class="ice-mid"><span class="ice-tag"><i style="--ice-tint:#E5636A"></i>Down</span></td><td class="ice-num" data-value="3">3%</td><td class="ice-num ice-wide" data-value="2026-11-30">Nov 30</td></tr>
+    </tbody>
+  </table></div>
+  <div class="ice-picked" hidden><span>Selected <span data-ice-number="0"></span></span>
+    <button class="ice-quiet" data-danger><i data-ice-icon="trash"></i>Remove</button>
+    <button class="ice-quiet ice-square" data-ice-unpick data-ice-tip="Clear selection"><i data-ice-icon="x"></i></button></div>
+</div>
+```
+
+| Markup | Meaning |
+|---|---|
+| `data-ice-sort="text\|number\|date"` on `<th>` | A sortable column. Words start from A, numbers and dates from the largest, the third press restores the first order. Empty cells stay last |
+| `data-value` on `<td>` | What to sort by when the text is for people: `2026-12-22` under “today” |
+| `data-key` on `<th>` | The column's name in `ice-sort`; its number without it |
+| `.ice-pick` | The column of checkboxes: Shift takes a range, the head takes all, Esc clears. A row whose checkbox is `disabled` is skipped |
+| `.ice-picked` | Actions for the chosen rows. Appears over the headings; `data-ice-number` inside shows how many |
+| `.ice-grow` | The column that takes the free space and is cut with “…” first. Give it to one |
+| `.ice-num` | Numbers: right-aligned, even digits |
+| `.ice-mid`, `.ice-wide` | Hidden when the table is narrower than 480 and 640 px. Put on both `<th>` and `<td>` |
+| `.ice-no-mid`, `.ice-no-wide` | The opposite: text shown only while those columns are hidden, for the second line: `<small>Production<span class="ice-no-mid"> · Running</span></small>` |
+
+A search and filters go over the table in `.ice-tools`. They have no labels above them: name each with `aria-label`. `ice-push` starts the actions at the far end.
+
+```html
+<div class="ice-tools">
+  <span class="ice-field"><i data-ice-icon="search"></i><input type="search" aria-label="Search services" placeholder="Search services"></span>
+  <span class="ice-field"><select aria-label="Status"><option value="">Any status</option><option>Running</option></select></span>
+  <button class="ice-button ice-push"><i data-ice-icon="download"></i>Export</button>
+</div>
+```
+
+- Inside a cell: `.ice-cell` holds an icon and a `<span>` with the name, `<small>` in that span is a second line, `.ice-progress` becomes a small bar.
+- `ice-select` bubbles from the table with `detail.rows`. `tableOf(box)` returns `{picked(), pick(rows), put(rows), sort(column, order)}`: `pick` chooses exactly these rows, `pick([])` none; `put` adds rows, each at its place in the current order; `sort()` without arguments repeats the order after values changed.
+- A search hides rows with the `hidden` attribute: hidden rows are not chosen by “Select all” and are not counted.
+- `ice-sort` carries `detail.key` and `detail.order` (`ascending`, `descending`, `none`). `preventDefault()` leaves the rows to you or to the server.
+- Other changes of the rows go into `moveList(tbody, ':scope > tr', row => row.dataset.id, update)`; the count follows. To remove with an undo:
+
+```js
+const table = tableOf(box), rows = table.picked()
+table.pick([])
+moveList(tbody, ':scope > tr', row => row.dataset.id, () => rows.forEach(row => row.remove()))
+toast(`${rows.length} removed`, {action:{label:'Undo', onClick:() => table.put(rows)}})   // back to their places
+```
+
+- `--ice-table-height` limits the height; the headings stay in view.
+
+## Tiles
+
+```html
+<ul class="ice-tiles">
+  <li class="ice-tile" data-ice-context="game-menu"><div class="ice-cover" style="--ice-tint:#6E5FD8"><i data-ice-icon="rocket"></i></div>
+    <button class="ice-open">Orbit</button><small>Played yesterday</small></li>
+  <li class="ice-tile"><div class="ice-cover"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt=""></div>
+    <button class="ice-open">Tangram</button><small>Update ready, 84 MB</small>
+    <footer><button class="ice-button">Update</button><button class="ice-quiet ice-square" data-ice-tip="More" data-ice-popover aria-controls="game-menu"><i data-ice-icon="ellipsis"></i></button></footer></li>
+</ul>
+<div id="game-menu" role="menu" aria-label="Game"><button role="menuitem" data-value="play">Play</button><button role="menuitem" data-value="remove" data-ice-danger>Remove</button></div>
+```
+
+`.ice-open` stretches over the tile, buttons in `<footer>` and `.ice-above` stay separate. A tile that opens nothing takes `<strong>` for its name. `--ice-tile` on the list is the smallest width (190 px), `--ice-cover` the proportions of the picture (`16 / 10`; a box of a game is `3 / 4`). `aria-busy="true"` pales the picture. Without a picture the cover takes the color `--ice-tint` and an icon.
+
+## Charts
+
+```html
+<div class="ice-chart" data-ice-chart="area">
+  <table><caption>Requests this week</caption>
+    <thead><tr><th></th><th>This week</th><th data-quiet>Last week</th></tr></thead>
+    <tbody><tr><td>Mon</td><td>4,210</td><td>3,980</td></tr>
+      <tr><td>Tue</td><td>5,180</td><td>4,420</td></tr>
+      <tr><td>Wed</td><td>4,890</td><td>4,710</td></tr></tbody></table>
+</div>
+<div class="ice-chart" data-ice-chart="bars" style="--ice-chart-height:160px">
+  <table><caption>Builds by month</caption><thead><tr><th></th><th>Passed</th><th>Failed</th></tr></thead>
+    <tbody><tr><td>Nov</td><td>231</td><td>16</td></tr><tr><td>Dec</td><td>219</td><td>9</td></tr></tbody></table>
+</div>
+```
+
+The table is the data: the first column names the points, every other column is a series. It stays for screen readers; `data-table` on the chart shows it under the picture. Change the cells and the picture travels to the new values, or write them from code:
+
+```js
+setChart(chart, {labels:['Mon', 'Tue'], series:[{name:'Load', values:[42, 58]}], format:value => value + '%'})
+```
+
+- `data-ice-chart`: `area` (default), `line`, `bars`. Areas and bars start at zero. A line starts near its lowest value when that is far from zero.
+- One series wears the accent. Several take six fixed colors in the order of the columns; more than six belong in several charts. `data-quiet` on a `<th>` (or `quiet:true`) makes a gray series to compare with. `style="--ice-tint:#…"` on a `<th>` (or `tint`) sets a color of your own.
+- Text such as `$1,240` or `38 ms` is read by the page's `lang` and lends its signs to the axis; `data-value` on a cell gives the exact number. An empty cell breaks the line.
+- Live data: call `setChart` with the window moved by a few points, the same labels kept. The line slides, new points come in from the right. Up to about 200 points draw smoothly.
+- The readout follows the pointer, a finger and the arrow keys. A click or Enter sends `ice-point` with `detail.index` and `detail.label`.
+- `--ice-chart-height` is the height of the picture, 220 px. `aria-busy="true"` pales it while new data loads. Two measures with different units are two charts, not two axes.
+
+## Figures
+
+```html
+<div class="ice-stats">
+  <div class="ice-stat"><span>Requests</span><strong data-ice-number="39280"></strong>
+    <small data-good><i data-ice-icon="trend"></i>12% to last week</small><span class="ice-spark" data-ice-values="21 24 23 28 26 31 30 34"></span></div>
+  <div class="ice-stat"><span>Response time</span><strong>184 ms</strong><small data-bad><i data-ice-icon="trend"></i>9 ms slower</small></div>
+</div>
+```
+
+`data-good` and `data-bad` say whether the change is good news, not where it went. `--ice-stat` on the group is the smallest width of one, 190 px. `.ice-spark` works alone too, in a row or a table cell: numbers with a point, separated by spaces, in `data-ice-values`; change the attribute and it moves. It is decoration next to a number; where it stands alone give it an `aria-label`.
+
+## Tabs
+
+```html
+<div role="tablist" aria-label="Period" data-ice-tabs>
+  <button role="tab" aria-controls="day" aria-selected="true" data-value="day">Day</button>
+  <button role="tab" aria-controls="week" data-value="week">Week</button>
+</div>
+<div id="day" role="tabpanel">12 tasks</div>
+<div id="week" role="tabpanel" hidden>48 tasks</div>
+```
+
+The panel slides in from the side of travel. `ice-change` carries `detail.value`. Without `aria-controls` it is a segmented choice: act on the event. Icons alone work too, each with `aria-label`.
+
+## Disclosure
+
+```html
+<button class="ice-quiet" data-ice-disclosure aria-controls="answer" aria-expanded="false"><span>Do I need a build step?</span><i data-ice-icon="chevron"></i></button>
+<div id="answer">No. Copy the folder and add two lines.</div>
+```
+
+## Dialog
+
+```html
+<dialog class="ice-dialog ice-material" id="project" aria-labelledby="project-title">
+  <form method="dialog" class="ice-form">
+    <h2 id="project-title">New project</h2>
+    <label class="ice-label"><span>Name</span><span class="ice-field"><input name="name"></span><small></small></label>
+    <footer><button type="button" class="ice-quiet" data-ice-close>Cancel</button><button class="ice-button" data-main>Create</button></footer>
+  </form>
+</dialog>
+```
+
+```js
+const dialog = document.querySelector('#project'), form = dialog.querySelector('form')
+openDialog(dialog)
+form.addEventListener('submit', async event => {
+  event.preventDefault()                      // without it method="dialog" closes at once
+  const {name} = form.elements, empty = !name.value.trim()
+  name.setAttribute('aria-invalid', String(empty))
+  form.querySelector('small').textContent = empty ? 'Enter a name' : ''
+  if (empty) return name.focus()
+  try { await busy(form.querySelector('[data-main]'), () => send(new FormData(form))); dialog.close(); form.reset() }
+  catch { toast('Check the connection and try again', {title:'Could not create', tone:'error'}) }
+})
+```
+
+Open with `openDialog(dialog)`. Esc, a press outside, `[data-ice-close]` and `dialog.close()` close it, all with the same motion. Give Cancel `type="button"`: Enter in a field presses the first submit button of the form. Menus, tooltips and toasts work over an open dialog. `.ice-form` lays out a heading, fields and a `<footer>` with the actions; it works outside a dialog too. Variables: `--ice-dialog-fill`, `--ice-scrim`.
+
+## Command palette
+
+```html
+<dialog id="commands"></dialog>
+```
+
+```js
+mountPalette(document.querySelector('#commands'), {
+  items: query => commands.filter(({name}) => name.toLowerCase().includes(query.toLowerCase()))
+})
+```
+
+`items` returns `{name, run, group?, hint?, icon?}`. `icon` is inserted as markup (`icon('rocket')` from the module makes it), the rest as text. ⌘K and Ctrl+K open it in any keyboard layout; `hotkey:false` turns that off. Returns `{open, close, destroy}`.
+
+## Toast
+
+```html
+<button class="ice-button" data-ice-toast="Changes saved" data-ice-tone="success">Save</button>
+```
+
+```js
+toast('Deploy cancelled', {action:{label:'Undo', onClick:restore}})
+toast('Check the connection and try again', {title:'Could not save', tone:'error'})
+```
+
+`toast()` returns `{dismiss()}`: call it when the undo makes no sense any more. Options: `title`, `tone` (`info`, `success`, `error`), `duration` in ms, `action`, `theme` (whose colors to take, only when a page has several mounted elements). `--ice-toast-bottom` lifts the stack above a Dock.
+
+## Note
+
+```html
+<div class="ice-note" data-ice-tone="warning"><i data-ice-icon="alert"></i>
+  <div><strong>The disk is 91% full</strong>Backups stop at 95%. Remove old ones or add space.</div>
+  <button class="ice-button">Clean up</button></div>
+```
+
+It stays until the cause is gone; what passes by is a [toast](#toast). `data-ice-tone`: none for news, `success`, `warning`, `error`. Say what happened, why and what to do. Add `role="alert"` when it appears after an action.
+
+## Progress
+
+```html
+<div class="ice-load"><b>Build 2.4</b><span><span data-ice-number="42"></span>%</span>
+  <div class="ice-progress" data-ice-value="42" data-ice-live aria-label="Download"></div><small>148 of 352 MB</small></div>
+<div class="ice-ring" data-ice-value="64" aria-label="Disk"></div>
+<div class="ice-ring" data-ice-value="42" aria-label="Download"><button class="ice-quiet ice-square ice-round" aria-label="Pause"><i data-ice-icon="pause"></i></button></div>
+<span class="ice-tag"><span class="ice-ring" data-small aria-label="Syncing"></span>Syncing</span>
+```
+
+```js
+bar.dataset.iceValue = 80      // travels there on a spring, so rare updates do not jerk
+ring.dataset.iceState = 'done' // green, and the number in a ring becomes a tick; 'error' is red. Same for a bar
+```
+
+- No `data-ice-value`: the end is unknown. `data-ice-max` when the value is not a percent. `data-ice-live` runs a light along the bar while work goes on; take it off on a pause.
+- `data-ice-state` is the result of work; remove the attribute to start again. A high load is not an error: `style="--ice-progress:var(--ice-danger-ink)"` only changes the color.
+- A ring shows the percent, or your own content, for example a button. `data-small` is a 20 px ring for a line of text, in a tag it takes 12; `--ice-ring-size` sets any size, `--ice-ring-line` its line in percent of it. `--ice-progress-height` is the bar's.
+- `.ice-load` lays out a name, a number, a bar and a note.
+
+## Waiting
+
+```html
+<p class="ice-shine">Building the weekly report</p>
+<div class="ice-skeleton" style="width:240px;height:14px"></div>
+<div class="ice-material" data-ice-beam style="padding:16px">This block is busy</div>
+```
+
+Text that is being prepared, a placeholder for content, a light running along the edge of a busy block. Remove the class or the attribute when done. For a known share of work take [Progress](#progress), for one button [`busy()`](#buttons).
+
+## Numbers
+
+```html
+<span data-ice-number="1280"></span>
+```
+
+Change the attribute: only the digits that changed roll. The format follows `lang`. `rollTo(el, value, {style:'currency', currency:'EUR'})` takes Intl options. `countTo(el, 2280)` counts up once, for a figure that appears.
+
+## Dock
+
+```html
+<nav class="ice-dock" aria-label="View">
+  <button aria-label="Grid" aria-pressed="true"><i data-ice-icon="grid"></i></button>
+  <button aria-label="Rows" aria-pressed="false"><i data-ice-icon="rows"></i></button>
+</nav>
+```
+
+A floating strip that keeps its size; the highlight and the tooltip glide between the buttons. If two or more buttons have `aria-pressed`, or one has `aria-current`, they are one choice and its mark glides too. The page sets `aria-pressed` itself on `click`. `data-ice-dock="magnify"` makes icons grow towards the pointer, for an app launcher.
+
+## Small pieces
+
+```html
+<span class="ice-tag"><i style="--ice-tint:#35B36B"></i>Running</span> <span class="ice-count">3</span>
+<span class="ice-avatars"><span class="ice-avatar">AK</span><span class="ice-avatar" data-online style="--ice-tint:#6E5FD8">MR</span></span>
+<div class="ice-empty"><strong>Nothing here yet</strong>Create a task or choose another section.</div>
+<button class="ice-button" data-ice-copy="npm test"><i data-ice-icon="copy"></i>Copy</button>
+<button class="ice-button" data-ice-magnetic>Pulls towards the pointer</button>
+<span class="ice-sr">Only for screen readers</span>
+```
+
+`.ice-avatar` also goes on an `<img>`; `--ice-avatar-size:72px` makes a large one. `data-ice-copy` takes text or `#id` of an element and sends `ice-copy`. `data-ice-ripple` adds a wave to any button; `data-main` has it already. `.ice-magic` lights the edge of a card under the pointer.
+
+## Motion
+
+Everything moves on interruptible springs: pressed again half-way, it turns around from where it is. Use these for elements of your own instead of CSS keyframes.
+
+```js
+await enter(card, 'fade-up')          // fade, fade-up, fade-down, slide-left, slide-right, scale, surface, pop, blur
+await exit(card, 'scale'); card.remove()
+springTo(card, open ? 1 : 0, p => ({translate:`0 ${(1 - p) * 24}px`, opacity:p}), {stiffness:300, damping:25})
+const dot = follow(root, {x:0, y:0}, ({x, y}) => { el.style.translate = `${x}px ${y}px` }, {stiffness:200, damping:20})
+dot.to({x:120, y:40})                 // chases a moving target and keeps its speed
+transitionTheme(button, () => setTheme(root, {theme:'dark', accent}))   // opens as a circle from the button
+```
+
+- `data-ice-reveal="blur"` on a container shows its children one after another when it scrolls into view. Use it once per page at most.
+- `reveal(list)`, `easeHeight(box, update)`, `mountHighlight(container, {mode:'hover'})` do the same for your own markup.
+- Presses in your CSS: `transition: scale var(--ice-release)` and, on `:active`, `scale: var(--ice-press); transition: scale var(--ice-press-in)`.
+- `prefers-reduced-motion` and the class `still` on any ancestor switch motion off; states then change at once. `motionAllowed(el)` tells which it is.
+
+## Materials
+
+`data-ice-surface` on the page changes menus, dialogs, the Dock, toasts, buttons and `.ice-material` at once. On one element it changes only that element.
+
+| Value | Look | Cost |
+|---|---|---|
+| `solid` | Flat, a hairline edge | None |
+| `gloss` | Light of glass on an opaque surface | None |
+| `clear` | Thin transparency, light blur | One blur per layer |
+| `acrylic` | Strong blur and grain. A safe choice for tools | One blur per layer |
+| `glass` | Nearly transparent, bright edge. Needs color behind it | One blur per layer |
+
+- A panel of your own: `<div class="ice-material">`. Do not write `backdrop-filter` or a translucent background by hand. `ice-thin` keeps a sample as thin as the Dock.
+- `data-ice-refract` bends the background at the edge like a thick lens. Chromium only, others show plain glass; use it on one or two elements.
+- `--ice-blur` and `--ice-glass`, `--ice-acrylic`, `--ice-clear` tune the materials; text layers have their own, `--ice-blur-text`, `--ice-glass-text`, `--ice-acrylic-text`, `--ice-clear-text`.
+- Reduced transparency in the system turns every material into `solid`.
+
+## Tokens
+
+Use these in your own CSS instead of literal colors; they follow the theme, the accent and the style, and text tokens keep a contrast of at least 4.5.
+
+| Token | For |
+|---|---|
+| `--panel`, `--ice-pane-bg`, `--pop`, `--wash` | Page, sheet over it, floating layer, soft fill |
+| `--ink`, `--faint` | Text, secondary text |
+| `--line`, `--edge` | Separator, border of a control |
+| `--solid`, `--on` | The fill of an action, made from the accent, and the text on it |
+| `--accent` | The accent as it was given: a tint, a picture. Not under text |
+| `--label`, `--mark` | Accent as text, accent as a thin line or a sign |
+| `--ice-ok`, `--ice-danger-ink` | Success, danger |
+| `--ice-text`, `--ice-small`, `--ice-font` | Text sizes, font |
+| `--control`, `--ice-row`, `--ice-bar` | Heights of a control, a row, a bar |
+| `--ice-r`, `--ice-r-pane` | Radius of a control and of a sheet |
+| `--ice-ease-out`, `--ice-release` | Curves |
+
+`data-tone="light\|dark"` appears on the mounted root, for the rare rule that needs the theme.
+
+## Color picker
+
+```html
+<div id="picker"></div>
+```
+
+```js
+const picker = mountSpectrum(document.querySelector('#picker'), '#3366E6', hex => setTheme(root, {panel, accent:hex}))
+```
+
+A field of saturation and brightness and a line of hue, both with keyboard. Returns `{set(hex), destroy()}`.

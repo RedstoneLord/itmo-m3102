@@ -1,0 +1,64 @@
+# Changelog
+
+The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
+
+## 2.0.0
+
+The look has grown up: denser, one typeface, real colors on buttons. Markup, events and calls are the same, so most pages only need a look after the update.
+
+**What to replace**
+
+- `background: var(--accent)` under `color: var(--on)` becomes `background: var(--solid)`. `--on` is now the text on `--solid`, not on `--accent`.
+- The default accent is `#3366E6` in soft and the color of the text in strict; it was lavender in both. `data-ice-accent="#B8AEF6"` brings it back.
+- Layouts that counted on the sizes of soft: a button is 36 px high instead of 44, a row 42 instead of 46, the bar 54 instead of 60, corners 10 and 14 px instead of 25 and 20. On touch screens a button is 44 px, as before.
+- `.ice-hover` is for landing pages and has no dot. The main action of an app is `.ice-button` with `data-main`.
+
+**New**
+
+- `--solid`: the fill of an action. An accent that carries white text stays as it is; a pale one gets the depth of its own hue; yellow keeps dark text.
+- `data-ice-accent="ink"`: the accent is the color of the text.
+- `.ice-tools`: a search, filters and actions over a table or a list; the search takes a line of its own on a phone.
+- `.ice-range-pair` and `setRange(pair, [from, to])`: two thumbs on one line, `data-ice-gap` keeps them apart. Sliders follow a form's `reset`.
+- Icons `printer` and `tape`.
+- A guide for moving an existing interface: `MOVE.md` next to the skill. Whole screens to copy from in `examples/`.
+
+**Calmer**
+
+- Both styles use Onest, three weights: 400, 500, 600. Marks, figures and avatars pass their place by a hint instead of a jump. A dialog rises instead of tilting.
+- Fields are white with a visible edge, a grey one looked disabled. Areas of charts fade towards the axis. The layers of dark strict are told apart.
+- `.ice-stat` stands two in a row on a phone, its note goes under the figure.
+
+## 1.4.0
+
+- `.ice-settings`, a sheet of `.ice-setting` rows: lines between them, a control without room goes under its words.
+- `.ice-avatar` on an `<img>`, and `--ice-avatar-size`.
+- A `.ice-field` in a setting keeps its layout: only a bare `<span>` stacks its lines now.
+- A `<body>` with settings of the kit stays unseen until `auto.js` has dressed it, 1.5 seconds at most.
+- A disabled slider looks disabled. `--ice-font` works in both styles.
+
+## 1.3.0
+
+- `check` also finds what a project made or brought although Ice has it: `<svg>` icons, literal colors and Tailwind ones, libraries of icons, parts, charts and motion. A comment `ice-own: why` lets through what belongs to the product, `ice-own-file: why` a whole file.
+- The skill says what to do when a part is missing: it is added to led-ui and comes with an update, the project makes none of its own.
+- For the AGENTS.md of a project: "Icons, controls and colors come only from Ice; what it lacks is added to github.com/LazerProOk1/led-ui, not made here."
+
+## 1.2.0
+
+- The main button keeps its fill under the pointer. It lost it on every surface with a plain accent, in the strict style on all of them.
+- Progress is calmer: thinner bars and rings, a whole track instead of two arcs, an answer on a soft disc. A ring in a tag fits it. A bar without a value never looks empty.
+- `data-ice-theme-toggle` keeps the sun and the moon right with `mountIce` and `setTheme` as well, not only with `auto.js`.
+- `chevron` and `menu` show an open section from the first frame, and when motion is off.
+- An icon renamed before it was mounted is drawn by its new name.
+
+## 1.1.0
+
+- Charts: `.ice-chart` draws a line, an area or bars from a plain table, `setChart()` feeds it from code, `.ice-spark` is the small one, `.ice-stat` a figure with its change.
+- A select with a search, `<select data-ice-search>`. It stays a native select for the form and the code.
+- A menu on a right click, `data-ice-context`; `ice-select` now carries `detail.source`.
+- `.ice-tiles`, `.ice-note`, `.ice-drop`, `.ice-swatches`.
+- Dialogs fade out in Safari as they do in Chrome.
+- A field with a disabled option in its select no longer looks disabled.
+
+## 1.0.0
+
+First release: the parts listed in CATALOG.md, 155 icons, two styles, five materials.

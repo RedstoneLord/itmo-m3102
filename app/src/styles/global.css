@@ -473,7 +473,8 @@ html {
       [data-spot],
       [data-row-action],
       [data-lit] *,
-      [data-spot] *
+      [data-spot] *,
+      .ice-ui *
     ):active {
     scale: 0.96;
   }
@@ -483,7 +484,7 @@ html {
   }
 
   /* Широкие нажимаемые (варианты ответа в тесте, пункты меню): 4% от их ширины — слишком глубокий «провал», им — как карточкам */
-  :root:root :is([role='radio'], [role='menuitem'], [role='option']):not([class*='_button_'], [data-spot], [data-row-action]):active {
+  :root:root :is([role='radio'], [role='menuitem'], [role='option']):not([class*='_button_'], [data-spot], [data-row-action], .ice-ui *):active {
     scale: 0.985;
   }
 }
