@@ -131,44 +131,48 @@ function DeadlinesList({ tabs }: { tabs: ReactNode }) {
 
       {ready && deadlines.length > 0 && (
         <div className={cn('ice-tools', styles.tools)}>
-          <IceTabs label="Вид дедлайнов" items={VIEW_OPTIONS} value={view} onChange={(value) => setAppearance({ deadlinesView: value })} />
-          <IceTabs label="Что показывать" items={SCOPE_OPTIONS} value={filters.scope} onChange={(scope) => setFilters({ ...filters, scope })} />
-          <span className="ice-field ice-push">
-            <i data-ice-icon="filter" />
-            <select
-              aria-label="Предмет"
-              data-ice-search={subjectOptions.length > SEARCH_FROM ? '' : undefined}
-              value={filters.subject}
-              onChange={(event) => setFilters({ ...filters, subject: event.target.value })}
-            >
-              {subjectOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </span>
-          <span className="ice-field">
-            <i data-ice-icon="user" />
-            <select
-              aria-label="Найти себя в очередях"
-              data-ice-search="Фамилия или ник на GitHub"
-              value={choice.value}
-              onChange={(event) => choice.onChange(event.target.value)}
-            >
-              {choice.value === '' && (
-                <option value="" hidden>
-                  Найти себя
-                </option>
-              )}
-              {/* Поиск набора смотрит на текст пункта — поэтому ник в нём, а не в подписи; на закрытом поле — короткое имя (label) */}
-              {choice.options.map((option) => (
-                <option key={option.value} value={option.value} label={option.shortLabel ?? option.label}>
-                  {option.hint?.startsWith('@') ? `${option.label} ${option.hint}` : option.label}
-                </option>
-              ))}
-            </select>
-          </span>
+          <div className={styles.toolGroup}>
+            <IceTabs label="Вид дедлайнов" items={VIEW_OPTIONS} value={view} onChange={(value) => setAppearance({ deadlinesView: value })} />
+            <IceTabs label="Что показывать" items={SCOPE_OPTIONS} value={filters.scope} onChange={(scope) => setFilters({ ...filters, scope })} />
+          </div>
+          <div className={cn(styles.toolGroup, styles.filters)}>
+            <span className="ice-field">
+              <i data-ice-icon="filter" />
+              <select
+                aria-label="Предмет"
+                data-ice-search={subjectOptions.length > SEARCH_FROM ? '' : undefined}
+                value={filters.subject}
+                onChange={(event) => setFilters({ ...filters, subject: event.target.value })}
+              >
+                {subjectOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </span>
+            <span className="ice-field">
+              <i data-ice-icon="user" />
+              <select
+                aria-label="Найти себя в очередях"
+                data-ice-search="Фамилия или ник на GitHub"
+                value={choice.value}
+                onChange={(event) => choice.onChange(event.target.value)}
+              >
+                {choice.value === '' && (
+                  <option value="" hidden>
+                    Найти себя
+                  </option>
+                )}
+                {/* Поиск набора смотрит на текст пункта — поэтому ник в нём, а не в подписи; на закрытом поле — короткое имя (label) */}
+                {choice.options.map((option) => (
+                  <option key={option.value} value={option.value} label={option.shortLabel ?? option.label}>
+                    {option.hint?.startsWith('@') ? `${option.label} ${option.hint}` : option.label}
+                  </option>
+                ))}
+              </select>
+            </span>
+          </div>
         </div>
       )}
 
