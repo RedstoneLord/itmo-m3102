@@ -13,7 +13,7 @@ Motion in Ice comes from working open implementations, rewritten without React a
 | [vanilla-colorful](https://github.com/web-padawan/vanilla-colorful/tree/7d889614) | 7d889614 | MIT | [COLOR](./COLOR-LICENSE.txt) |
 | [d3-shape](https://github.com/d3/d3-shape/tree/48978638595cf677f6e6c0bdf195e132568fca58) | 48978638 | ISC | [CHART](./CHART-LICENSE.txt) |
 | [Liveline](https://github.com/benjitaylor/liveline/tree/069899598a11e00094ea1eb6b838404825f828be) | 06989959 | MIT | [CHART](./CHART-LICENSE.txt) |
-| [Onest](https://github.com/simpals/onest), files from `@fontsource-variable/onest` 5.3.1 | 5.3.1 | OFL 1.1 | [ONEST](./ONEST-LICENSE.txt) |
+| [Onest](https://github.com/simpals/onest), files from `@fontsource-variable/onest` 5.3.1: latin, cyrillic and their -ext parts | 5.3.1 | OFL 1.1 | [ONEST](./ONEST-LICENSE.txt) |
 | [Unbounded](https://github.com/googlefonts/unbounded/tree/f3ec43228a864a72487e41552e2140efab9884ea), files of Google Fonts, v12 | f3ec4322 | OFL 1.1 | [UNBOUNDED](./UNBOUNDED-LICENSE.txt) |
 
 Keep these texts when you copy the kit. [Aceternity UI](https://ui.aceternity.com/licence) was studied for comparison; its terms do not allow redistribution and none of its code is here.

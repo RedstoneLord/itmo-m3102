@@ -827,6 +827,8 @@ Use these in your own CSS instead of literal colors; they follow the theme, the 
 
 `data-tone="light\|dark"` appears on the mounted root, for the rare rule that needs the theme.
 
+For a program that takes only CSS, a theme of a player or a game client, the same colors come without a page: `themeTokens(panel, accent, style)` from `ice/theme.js` runs in Node and returns them by the names above without the dashes, `tokens['ice-ok']`, `tokens.solid`. `springEase({stiffness, damping})` from `ice/spring.js` gives `duration` and `easing` of a spring for a CSS transition. The face is in `ice/fonts`, its license goes with it: `ONEST-LICENSE.txt`.
+
 ## Color picker
 
 ```html

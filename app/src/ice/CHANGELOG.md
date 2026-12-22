@@ -2,6 +2,20 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.3.0
+
+What the first theme for another program, made from the kit, had to add by itself.
+
+**New**
+
+- `themeTokens()` also returns the colors of states and sheets: `ice-ok`, `ice-warn`, `ice-danger-ink`, `ice-pane-bg`, `ice-side-bg`. On a page nothing changes, the stylesheet still makes them and can be overridden.
+- The catalog says how to take the colors, the springs and the face for a program that takes only CSS, see Tokens.
+
+**Fixed**
+
+- Onest had no letters like ł, š, ğ, қ, ә and no signs ₽, ₸, ₴: they came from a system face. Two more files, 39 KB together, load only when such a letter is on the page.
+- `--label`, the accent as text, was too dark on a menu in the dark theme: 4.2 with the default accent, now at least 4.5.
+
 ## 2.2.0
 
 The parts that admin panels and forms kept asking for, and three things that were in the way.

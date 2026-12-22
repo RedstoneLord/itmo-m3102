@@ -136,8 +136,24 @@ export function themeTokens(panel,accent,style='soft') {
     shade:dark?'#000000A6':'#0000002E',
     tone:dark?'dark':'light'
   }
-  return style==='strict'?{...tokens,...strictTokens(tokens,dark)}:tokens
+  const all={...tokens,...style==='strict'?strictTokens(tokens,dark):{},...sheetTokens(tokens,dark)}
+  // A menu in the dark is lighter than the page, and the accent is a text there too.
+  all.label=tuned(all.label,all.pop,4.55)
+  return all
 }
+
+/** States and the two layers of an app. On a page the stylesheet makes them (button.css, data.css, parts.css), so that a page can set its own;
+ *  here they are for whoever takes the colors without the stylesheet. tests/ice-more.html compares the two. */
+function sheetTokens({panel,ink},dark) {
+  return {
+    'ice-ok':dark?'#5BD08D':'#1C8148',
+    'ice-warn':dark?'#F0B44C':'#9A6200',
+    'ice-danger-ink':dark?'#FF8B8D':'#C62A2F',
+    'ice-pane-bg':dark?mix(panel,ink,.04):panel,
+    'ice-side-bg':dark?panel:mix(panel,ink,.035)
+  }
+}
+const written=new Set(Object.keys(sheetTokens({panel:'#FFFFFF',ink:'#000000'},false)))
 
 /** Strict: depth comes from many close steps of one cool neutral, never from the accent or a heavy shadow. */
 function strictTokens({panel,ink,accent},dark) {
@@ -171,7 +187,7 @@ function strictTokens({panel,ink,accent},dark) {
 
 /** @param {HTMLElement} node @param {ReturnType<typeof themeTokens>} tokens */
 export function applyTokens(node,tokens) {
-  for (const [key,value] of Object.entries(tokens)) node.style.setProperty('--'+key,value)
+  for (const [key,value] of Object.entries(tokens)) if(!written.has(key)) node.style.setProperty('--'+key,value)
   node.style.colorScheme=tokens.tone
   node.dataset.tone=tokens.tone
 }
