@@ -13,7 +13,7 @@
 | Icons: shapes and motion, morphing | `icon-set.js`, `flow.js`; the engine is `icons.js` |
 | Buttons; fields, shell, lists, dialog, palette | `button.*`; `parts.*` |
 | Table, progress; tooltip, digits, sparks | `data.*`; `live.*` |
-| Charts, sparks, figures; select with search | `chart.*`; `select.js`, its look is in `parts.css` |
+| Charts, sparks, figures; the list of a select | `chart.*`; `select.js`, its look is in `parts.css` |
 | Page heading, tags; the two faces | `parts.css`; `fonts.css` |
 | Menu, tabs, disclosure, toast, presets; Dock | `presets.*`; `dock.js` |
 | Materials and light | `surface.*` |

@@ -13,10 +13,10 @@
   background: var(--panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 19%, transparent);
   transition: box-shadow .15s ease-out, background-color .15s ease-out;
 }
-[data-tone=dark] .ice-field:not(:focus-within, :has([aria-invalid=true])) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent) }
+[data-tone=dark] .ice-field:not(:focus-within, :has([aria-invalid=true], > [aria-expanded=true])) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent) }
 [data-tone=dark] .ice-field { background: color-mix(in srgb, var(--ink) 5%, transparent) }
-@media (hover: hover) { .ice-field:not(:focus-within, :has(> [aria-invalid=true], > :disabled)):hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent) } }
-.ice-field:focus-within { box-shadow: inset 0 0 0 1px var(--focus), 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent) }
+@media (hover: hover) { .ice-field:not(:focus-within, :has(> [aria-invalid=true], > :disabled, > [aria-expanded=true])):hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent) } }
+.ice-field:is(:focus-within, :has(> [aria-expanded=true])) { box-shadow: inset 0 0 0 1px var(--focus), 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent) }
 .ice-field:has([aria-invalid=true]) { box-shadow: inset 0 0 0 1px var(--ice-danger-ink), 0 0 0 3px color-mix(in srgb, var(--ice-danger-ink) 14%, transparent) }
 /* The field itself: a disabled option inside a select does not count. */
 .ice-field:has(> :disabled) { opacity: .5 }
@@ -25,7 +25,8 @@
 .ice-field :is(input, textarea)::placeholder { color: var(--faint); opacity: 1 }
 .ice-field input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none }
 .ice-field:has(select) { cursor: pointer; padding-inline-end: 30px }
-.ice-field:has(select)::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; pointer-events: none }
+.ice-field:has(select)::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; pointer-events: none; transition: rotate var(--ice-release), translate var(--ice-release) }
+.ice-field:has(select[aria-expanded=true])::after { rotate: 225deg; translate: 0 3px }
 .ice-field select { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: stretch; margin-inline-end: -30px; padding-inline-end: 30px; line-height: var(--control) }
 .ice-field option { color: var(--ink); background: var(--pop, var(--panel)) }
 /* With a caption above and a note below. The note turns red together with the field. */
@@ -191,10 +192,15 @@
 
 /* A select with a search: the list of the palette in a menu under the field. */
 .ice-popover.ice-select { padding: 0; max-height: none; overflow: hidden; display: flex; flex-direction: column }
+.ice-popover.ice-select:not([role=dialog]) { max-width: min(360px, calc(100vw - 16px)) }
 .ice-select > .ice-ask { height: 40px; padding: 0 12px; gap: 9px }
 .ice-ui .ice-select .ice-ask input { font-size: var(--ice-text) }
 .ice-select > .ice-found { max-height: 264px; padding: 5px }
-.ice-ui .ice-select [role=option] { height: 34px }
+.ice-select > .ice-found { outline: none }
+.ice-ui .ice-select [role=option] { position: relative; height: 34px; padding-inline-end: 34px }
+/* The chosen one keeps its tick while the mark goes along the lines. */
+.ice-select [aria-selected=true]::after { content: ""; position: absolute; inset-inline-end: 12px; top: 50%; width: 11px; height: 6px; margin-top: -6px; border: solid var(--mark, var(--accent)); border-width: 0 0 1.75px 1.75px; rotate: -45deg }
+[data-ice-style=strict] .ice-select [aria-selected=true]::after { border-color: var(--ink) }
 .ice-select [role=option] > small { margin-inline-start: auto; font-weight: 400; font-size: var(--ice-small); color: var(--faint); white-space: nowrap }
 .ice-select [role=option][aria-selected=true] { font-weight: 500; color: var(--ink) }
 .ice-select [role=option][aria-disabled=true] { opacity: .45; pointer-events: none }
@@ -384,7 +390,7 @@ dialog.ice-palette { width: min(600px, 100% - 24px) }
   .ice-field :is(input, textarea), .ice-ask input { font-size: 16px }
 }
 @media (max-width: 460px) { .ice-aside { width: 100%; border: 0 } }
-@media (pointer: coarse) { :where(.ice-ui) { --control: 44px; --ice-row: 48px; --ice-item: 42px; --ice-thumb: 20px } }
+@media (pointer: coarse) { :where(.ice-ui) { --ice-row: 48px; --ice-item: 42px; --ice-thumb: 20px } }
 @media (pointer: coarse) { [data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-row: 44px; --ice-item: 40px; --ice-thumb: 18px } }
 .still :is(.ice-side, .ice-field, .ice-row, dialog.ice-dialog), .still dialog.ice-dialog::backdrop { transition: none }
 @media (prefers-reduced-motion: reduce) {

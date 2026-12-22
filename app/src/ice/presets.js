@@ -64,11 +64,29 @@ const openPopovers = new Set()
    first third, so a frosted menu never shows the page sharp through itself, and it starts at .7 instead of .5. */
 const grow = p => ({opacity:Math.min(1, Math.max(0, p * 3.5)), scale:String(.7 + .3 * p)})
 /**
+ * A press on the icon of a field, on its free space or on its label is one press on its control. The browser would pass it on by itself, and
+ * not the way we need: Chrome opens the system list of a select over ours, and the focus comes back out of the panel.
+ * @param {HTMLElement} control @param {HTMLElement} box The field around it. @param {Iterable<HTMLElement>} labels @param {()=>void|false} press Returns false to leave the press to the browser. @param {AbortSignal} signal
+ * @returns {HTMLElement[]} Everything that belongs to the control, the `area` of its popover.
+ */
+export function wholeField(control, box, labels, press, signal) {
+  const area = [...new Set([box, ...labels])]
+  for (const el of area) el.addEventListener('click', event => {
+    const target = /** @type {Element} */ (event.target)
+    // The control answers by itself, and so does a button that shares the field with it.
+    if (event.defaultPrevented || /** @type {any} */ (control).disabled || target.closest('button, a, input, select, textarea, .ice-popover')) return
+    if (press() !== false) event.preventDefault()
+  }, {signal})
+  return area
+}
+
+/**
  * Anchored popover. With role="menu" on the panel it becomes a dropdown menu:
  * a highlight follows the pointer and arrow keys move between items.
  * @param {HTMLElement} trigger
  * @param {HTMLElement} panel
- * @param {{placement?:'bottom-start'|'bottom-end'|'bottom'|'top-start'|'top-end'|'top', offset?:number, onSelect?:(item:HTMLElement)=>void}} [options]
+ * @param {{placement?:'bottom-start'|'bottom-end'|'bottom'|'top-start'|'top-end'|'top', offset?:number, onSelect?:(item:HTMLElement)=>void, area?:Element[], press?:boolean}} [options]
+ *   `area`: what else belongs to the trigger, a press there does not count as a press outside. `press:false`: the trigger opens it by itself.
  */
 /* A floating panel must not live inside another layer. An ancestor with a filter, backdrop-filter, transform,
    z-index or isolation decides where a fixed panel is placed and limits what its blur can see: inside a frosted bar,
@@ -91,7 +109,7 @@ function fixedHost(panel, trigger, view) {
 }
 
 export function mountPopover(trigger, panel, options = {}) {
-  const {placement = 'bottom-start', offset = 6, onSelect, onOpen, context = false} = options
+  const {placement = 'bottom-start', offset = 6, onSelect, onOpen, context = false, area = [], press = !context} = options
   /** Where a context menu was called. @type {{x:number, y:number}|null} */
   let spot = null, back = null
   const doc = trigger.ownerDocument
@@ -137,7 +155,8 @@ export function mountPopover(trigger, panel, options = {}) {
   }
   function show({focus = false} = {}) {
     if (open) return
-    for (const other of openPopovers) other.close()
+    // A select or a date inside this one's panel opens above it, the rest leave.
+    for (const other of [...openPopovers]) if (!other.holds(trigger)) other.close()
     open = true
     openPopovers.add(api)
     view.clearTimeout(exitTimer)
@@ -160,6 +179,7 @@ export function mountPopover(trigger, panel, options = {}) {
     if (!open) return
     open = false
     openPopovers.delete(api)
+    for (const other of [...openPopovers]) if (other.above(panel)) other.close()
     if (!context) trigger.setAttribute('aria-expanded', 'false')
     panel.dataset.closing = ''
     springTo(panel, 0, grow, {stiffness:500, damping:45, rest:.03, done() {
@@ -192,6 +212,9 @@ export function mountPopover(trigger, panel, options = {}) {
   const api = {
     open:show, close, openAt, openFor, toggle:() => open ? close() : show(),
     get isOpen() { return open },
+    /** Is it in the panel, or in a panel opened from it? @param {Node} node */
+    holds(node) { return panel.contains(node) || [...openPopovers].some(other => other !== api && other.above(panel) && other.holds(node)) },
+    above:under => under.contains(trigger),
     destroy() {
       events.abort()
       highlight?.destroy()
@@ -204,7 +227,7 @@ export function mountPopover(trigger, panel, options = {}) {
     }
   }
 
-  if (!context) trigger.addEventListener('click', event => {
+  if (press) trigger.addEventListener('click', event => {
     if (open && !spot) return close()
     if (open) close()
     spot = null
@@ -258,13 +281,14 @@ export function mountPopover(trigger, panel, options = {}) {
   }
   // Esc closes the panel wherever the focus is: on the trigger after a mouse click, or inside the panel.
   doc.addEventListener('keydown', event => {
-    if (!open || event.key !== 'Escape') return
+    // One Esc closes one panel, the last that was opened.
+    if (!open || event.defaultPrevented || event.key !== 'Escape' || [...openPopovers].at(-1) !== api) return
     event.preventDefault()
     const inside = panel.contains(doc.activeElement) || trigger === doc.activeElement
     close({focus:inside})
   }, {signal})
   doc.addEventListener('pointerdown', event => {
-    if (open && !panel.contains(/** @type {Node} */ (event.target)) && (spot || !trigger.contains(/** @type {Node} */ (event.target)))) close()
+    if (open && !api.holds(/** @type {Node} */ (event.target)) && (spot || ![trigger, ...area].some(el => el.contains(/** @type {Node} */ (event.target))))) close()
   }, {signal})
   view.addEventListener('resize', () => open && place(), {signal})
   // A menu called at the pointer belongs to what was under it, so it leaves when the page moves on.

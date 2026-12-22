@@ -2,6 +2,22 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.4.0
+
+No lists of the system on a page any more, and never two lists at once.
+
+**Changed**
+
+- Every `<select>` in an `.ice-field` opens a list drawn by the kit, not only one with `data-ice-search`. The markup, the value, the events and forms stay the same. A search appears from nine lines on. A finger still gets the list of the phone. `data-ice-native` on a select leaves everything as it was.
+- The chosen line has a tick, the field stays marked and its arrow turns while the list is open.
+
+**Fixed**
+
+- A press on the icon or the label of a select opened two lists in Chrome, ours and the one of the system. The whole field, its icon and its label are one button now, for a date too: the second press closes it.
+- The mark in a list did not follow the arrows and the pointer.
+- A list or a calendar inside a popover closed the popover. Now it opens above it, and Esc closes one at a time.
+- Under a finger a button in `soft` was 36 px high instead of the promised 44.
+
 ## 2.3.0
 
 What the first theme for another program, made from the kit, had to add by itself.

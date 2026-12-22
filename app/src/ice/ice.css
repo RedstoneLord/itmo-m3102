@@ -33,6 +33,8 @@ body:is([data-ice-style], [data-ice-surface], [data-ice-theme], [data-ice-accent
   font-family:var(--ice-font);
   color:var(--ink); background:var(--panel);
 }
+/* Here and not in parts.css: the imports come first, so the size above would win over it. */
+@media (pointer:coarse) { :where(.ice-ui) { --control:44px } }
 :where(.ice-ui, .ice-ui *, .ice-ui *::before, .ice-ui *::after, .ice-dock, .ice-dock *) { box-sizing:border-box }
 :where(.ice-ui button, .ice-dock button) {
   border:none; background:none; padding:0; color:inherit; font:inherit;

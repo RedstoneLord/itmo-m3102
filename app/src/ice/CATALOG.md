@@ -20,7 +20,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | Details of a person or a thing when the pointer rests on its name | `data-ice-card` | [Card on hover](#card-on-hover) |
 | Actions on a right click | `data-ice-context` | [Menu and popover](#menu-and-popover) |
 | Text, search, select, textarea, validation | `.ice-field`, `.ice-label` | [Fields](#fields) |
-| A long list to choose from: region, branch, person | `<select data-ice-search>` | [Select with search](#select-with-search) |
+| One of many: region, branch, person, state | `<select>` in `.ice-field`, `data-ice-search` | [Select](#select) |
 | A date, a period: due date, report from and to | `data-ice-date`, `setDate()` | [Dates](#dates) |
 | A code from a message or an authenticator | `data-ice-code` | [Code](#code) |
 | Files to upload | `.ice-drop` | [File drop](#file-drop) |
@@ -352,9 +352,11 @@ Opens when the pointer rests on the element or the keyboard gets there, stays wh
 
 The border belongs to `.ice-field`, so icons, keys and buttons go inside. For an error set `aria-invalid="true"` on the control and put the reason into `<small>`: both turn red. `disabled` works as usual.
 
-## Select with search
+## Select
 
 ```html
+<label class="ice-label"><span>Role</span><span class="ice-field">
+  <select name="role"><option value="">Any role</option><option>Editor</option><option>Reader</option></select></span></label>
 <label class="ice-label"><span>Region</span><span class="ice-field"><i data-ice-icon="globe"></i>
   <select data-ice-search="Find a region" name="region">
     <optgroup label="Europe"><option value="fra" data-note="18 ms">Frankfurt</option><option value="ams">Amsterdam</option></optgroup>
@@ -362,7 +364,12 @@ The border belongs to `.ice-field`, so icons, keys and buttons go inside. For an
   </select></span></label>
 ```
 
-For lists of about eight options and more; a short list is a plain `<select>`. It stays a real one: read `select.value`, listen for `change`, use it in a form, change its options at any time. Only its list is drawn by the kit, with groups, a `data-note` on the right and a search that ignores case and accents. The value of `data-ice-search` is the hint of the search field and may be empty. An `<option value="">` is left out of the results. Works inside dialogs. `multiple` is not supported.
+A native `<select>` in an `.ice-field` is all you write. It stays a real one: read `select.value`, listen for `change`, use it in a form, change its options at any time. Only its list is drawn by the kit, with groups, a tick on the chosen line and a `data-note` on the right. It works inside dialogs and popovers.
+
+- **Search.** It appears by itself from nine lines on and ignores case and accents. `data-ice-search` gives it to a shorter list too, its value is the hint of the search field and may be empty. An `<option value="">` is left out of the results.
+- **Keys.** Enter, Space, arrows and letters open the list. In a list without a search letters go to the line that begins with them, Home and End to its ends.
+- **A finger** gets the list of the phone, which is made for it. With `data-ice-search` it gets ours.
+- `data-ice-native` on the select leaves the list of the system everywhere. A `multiple` select and one with a `size` are left alone too.
 
 ## Dates
 

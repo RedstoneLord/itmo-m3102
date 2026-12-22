@@ -45,7 +45,7 @@ An interface that already exists is moved by [MOVE.md](./MOVE.md): the same prod
 | Things to compare by columns, bulk actions | `.ice-table`; things to open one by one: `.ice-list` |
 | Things with a picture | `.ice-tiles`; rows with a menu on them: `data-ice-context` and a “More” button |
 | A value over time or by group | `.ice-chart`; one number that matters: `.ice-stat` |
-| More than about eight options | `<select data-ice-search>` |
+| One of several options | `<select>` in `.ice-field`: the kit draws its list, with a search when it is long |
 | A date or a period | `data-ice-date` around native date inputs; a birthday is a plain date input |
 | A list of hundreds of rows | `data-ice-pages` under it; three levels deep: `.ice-path` over the heading |
 | Up to a few actions or fields | A popover; a task with several fields: a dialog |

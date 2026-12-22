@@ -3,7 +3,7 @@
 // ARIA Authoring Practices; choosing a period with a preview is the way of React DayPicker. See CATALOG.md.
 import { mountHighlight } from './highlight.js'
 import { easeHeight } from './live.js'
-import { enter, mountPopover } from './presets.js'
+import { enter, mountPopover, wholeField } from './presets.js'
 import { words } from './words.js'
 
 /* A day is its ISO text, 2026-12-24: it sorts as text and knows nothing about time zones. */
@@ -204,7 +204,8 @@ export function mountDate(field) {
     field.setAttribute('data-ice-anchor', '')
     field.after(panel)
     button.setAttribute('aria-haspopup', 'dialog')
-    popover = mountPopover(button, panel, {placement:/** @type {any} */ (field.dataset.icePlacement) || 'bottom-start', onOpen() { open(); queueMicrotask(focus) }})
+    const area = wholeField(button, field, [...button.labels, ...inputs.flatMap(input => [...input.labels])], () => { button.focus({preventScroll:true}); popover.toggle() }, signal)
+    popover = mountPopover(button, panel, {area, placement:/** @type {any} */ (field.dataset.icePlacement) || 'bottom-start', onOpen() { open(); queueMicrotask(focus) }})
     button.addEventListener('keydown', event => { if (event.key === 'ArrowDown') { event.preventDefault(); popover.open() } }, {signal})
   }
 

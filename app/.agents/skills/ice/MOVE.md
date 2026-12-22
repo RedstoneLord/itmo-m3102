@@ -27,7 +27,7 @@ The frame first (side, bar, pane), then the content, then the windows. Change th
 | `<svg>`, an icon font, an icon package | `<i data-ice-icon="…">` |
 | `<input>` with a wrapper of its own | `.ice-label` and `.ice-field` around the same input |
 | `<input type="checkbox">` | `<button role="switch">` or `role="checkbox"`: the listener takes `ice-change` and `detail.checked`, the value is in `aria-checked` |
-| A custom select or autocomplete | `<select>` in `.ice-field`, `data-ice-search` when it is long |
+| A custom select or autocomplete | `<select>` in `.ice-field`, the list and its search come by themselves |
 | A date picker, react-datepicker, flatpickr | `<input type="date">` in `data-ice-date`, two of them for a period |
 | Breadcrumbs, pagination | `.ice-path`, `data-ice-pages` |
 | Split panes, a resizable sidebar | `.ice-grip` |
