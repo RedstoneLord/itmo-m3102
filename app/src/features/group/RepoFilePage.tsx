@@ -2,6 +2,7 @@ import { ArrowLeft, Download, Folder, Printer } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { LazyMarkdown } from '../../components/markdown/LazyMarkdown';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { groupRawUrl } from '../../services/github';
@@ -10,6 +11,10 @@ import { downloadUrl } from '../../lib/download';
 import { quizPageToMarkdown } from '../../components/quiz/parseQuiz';
 import { filePath, isHiddenPath, useGroupStore, type RepoFile } from './groupStore';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
+import { List, rowClass } from '../../components/ui/List';
+import { Section } from '../../components/ui/Section';
+import { M3102_SUBJECTS, resolveSubjectFolder } from '../../data/m3102';
+import { pluralize } from '../../lib/pluralize';
 import { AudioPlayer } from './AudioPlayer';
 import styles from './RepoFilePage.module.css';
 
@@ -128,50 +133,74 @@ function FolderView({ files, folder, embedded = false }: FolderViewProps) {
           }
         />
       ) : (
-        <div className={`${styles.grid} stagger`}>
-          {listing.folders.map((name) => (
-            <Link key={name} className={styles.card} data-spot to={filePath(folder ? `${folder}/${name}` : name)}>
-              <span className={styles.icon}>
-                <Folder size={18} strokeWidth={1.75} aria-hidden />
-              </span>
-              <span className={styles.meta}>
-                <span className={styles.name}>{name}</span>
-                <span className={styles.desc}>Папка</span>
-              </span>
-            </Link>
-          ))}
-          {listing.files.map((entry) => {
-            const name = entry.path.slice(entry.path.lastIndexOf('/') + 1);
-            const ext = extension(name);
-            const readable = ext === 'pdf' || ext === 'md' || AUDIO.has(ext);
-            const body = (
-              <>
-                <span className={styles.icon}>{EXT_LABELS[ext] ?? 'ФАЙЛ'}</span>
-                <span className={styles.meta}>
-                  <span className={styles.name}>{name.replace(/_/g, ' ')}</span>
-                  <span className={styles.desc}>
-                    {formatSize(entry.size)}
-                    {ext === 'pdf' && ' · читать в браузере'}
-                    {ext === 'md' && ' · читать конспект'}
-                    {AUDIO.has(ext) && ' · слушать'}
-                  </span>
-                </span>
-              </>
-            );
-            return readable ? (
-              <Link key={entry.path} className={styles.card} data-spot to={filePath(entry.path)}>
-                {body}
-              </Link>
-            ) : (
-              <a key={entry.path} className={styles.card} data-spot href={groupRawUrl(entry.path)} target="_blank" rel="noopener noreferrer" download>
-                {body}
-                <Download size={14} strokeWidth={1.75} className={styles.download} aria-label="Скачать" />
-              </a>
-            );
-          })}
-        </div>
+        <Listing files={files} folder={folder} listing={listing} open={embedded} />
       )}
     </>
+  );
+}
+
+/** Что лежит в папке. open — корень раздела: папки предметов сразу раскрыты, файлов в них единицы, и лишний экран ни к чему */
+function Listing({ files, folder, listing, open }: { files: RepoFile[]; folder: string; listing: ReturnType<typeof listFolder>; open: boolean }) {
+  const rows = (inside: ReturnType<typeof listFolder>, path: string, sheet: boolean) => (
+    <List tall sheet={sheet}>
+      {inside.folders.map((name) => (
+        <li key={name} className={rowClass}>
+          <Link className="ice-open" to={filePath(`${path}/${name}`)}>
+            <span className={styles.kind}>
+              <LiveIcon icon={Folder} size={18} />
+            </span>
+            <span>
+              <strong>{name}</strong>
+            </span>
+            <small>{pluralize(files.filter((file) => file.path.startsWith(`${path}/${name}/`)).length, ['файл', 'файла', 'файлов'])}</small>
+          </Link>
+        </li>
+      ))}
+      {inside.files.map((file) => (
+        <FileRow key={file.path} file={file} />
+      ))}
+    </List>
+  );
+
+  if (!open) return rows(listing, folder, true);
+  return (
+    <div className={styles.groups}>
+      {listing.folders.map((name) => (
+        <Section key={name} title={M3102_SUBJECTS.find((subject) => subject.id === resolveSubjectFolder(name))?.name ?? name}>
+          {rows(listFolder(files, `${folder}/${name}`), `${folder}/${name}`, false)}
+        </Section>
+      ))}
+      {listing.files.length > 0 && rows({ folders: [], files: listing.files }, folder, true)}
+    </div>
+  );
+}
+
+function FileRow({ file }: { file: RepoFile }) {
+  const name = file.path.slice(file.path.lastIndexOf('/') + 1);
+  const ext = extension(name);
+  const readable = ext === 'pdf' || ext === 'md' || AUDIO.has(ext);
+  const body = (
+    <>
+      <span className={styles.kind}>{EXT_LABELS[ext] ?? 'Файл'}</span>
+      <span className={styles.file}>
+        <strong>{name.replace(/_/g, ' ')}</strong>
+        <small>{formatSize(file.size)}</small>
+      </span>
+      <small>{AUDIO.has(ext) ? 'Слушать' : readable ? 'Читать' : 'Скачать'}</small>
+    </>
+  );
+  return (
+    <li className={rowClass}>
+      {readable ? (
+        <Link className="ice-open" to={filePath(file.path)}>
+          {body}
+        </Link>
+      ) : (
+        <a className="ice-open" href={groupRawUrl(file.path)} target="_blank" rel="noopener noreferrer" download>
+          {body}
+        </a>
+      )}
+    </li>
   );
 }
 

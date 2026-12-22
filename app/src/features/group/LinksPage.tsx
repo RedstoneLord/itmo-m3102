@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { BookOpen, ChevronDown, ClipboardList, ExternalLink, FolderOpen, Globe, Link2, Search, Table2, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { buttonLook } from '../../components/ui/Button';
@@ -6,11 +5,11 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { GithubMark } from '../../components/ui/GithubMark';
 import { Input } from '../../components/ui/Input';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
+import { List, rowClass } from '../../components/ui/List';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { TelegramMark } from '../../components/ui/TelegramMark';
 import { resolveSubjectFolder } from '../../data/m3102';
 import { cn } from '../../lib/cn';
-import { SPRING_SMOOTH, usePrefersReducedMotion } from '../../lib/motion';
 import { pluralize } from '../../lib/pluralize';
 import { repoEditUrl } from '../../services/github';
 import { useSyncReady } from '../../services/syncStore';
@@ -90,9 +89,7 @@ export function LinksPage({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <>
-      {!embedded && (
-        <PageHeader title="Полезные ссылки" subtitle="Формы сдачи, чужие конспекты и курсы — всё, что обычно теряется в чатах." actions={addButton} />
-      )}
+      {!embedded && <PageHeader title="Полезные ссылки" subtitle="Формы сдачи, чужие конспекты и курсы из чатов группы." actions={addButton} />}
       <div className={styles.toolbar}>
         <Input
           icon={Search}
@@ -123,7 +120,7 @@ export function LinksPage({ embedded = false }: { embedded?: boolean }) {
                 <h2>{name}</h2>
                 <span>{pluralize(items.length, LINK_FORMS)}</span>
               </button>
-              {open && <LinkCards links={items} />}
+              {open && <LinkRows links={items} sheet />}
             </section>
           );
         })
@@ -132,43 +129,29 @@ export function LinksPage({ embedded = false }: { embedded?: boolean }) {
   );
 }
 
-/** Карточки ссылок — на странице «Ссылки» и у предмета: тип и сайт внизу (предмет — это папка, в которой карточка лежит) */
-export function LinkCards({ links }: { links: GroupLink[] }) {
-  const reduceMotion = usePrefersReducedMotion();
+/** Ссылки строками — на странице «Ссылки» и у предмета: что это, а справа тип и сайт. sheet — список стоит на странице сам, без листа блока */
+export function LinkRows({ links, sheet = false }: { links: GroupLink[]; sheet?: boolean }) {
   return (
-    <div className={styles.grid}>
-      {links.map((link, index) => {
+    <List tall sheet={sheet} className={styles.links}>
+      {links.map((link) => {
         const { Icon, label } = linkKind(link);
-        const delay = Math.min(index, 12) * 0.035;
         return (
-          <motion.a
-            key={link.url + link.title}
-            className={styles.card}
-            data-spot
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              transition: { ...SPRING_SMOOTH, delay },
-            }}
-          >
-            <span className={styles.badge} aria-hidden>
-              <Icon size={18} />
-            </span>
-            <span className={styles.body}>
-              <strong>{link.title}</strong>
-              {link.description && <small>{link.description}</small>}
-              <span className={styles.meta}>
-                <span className={styles.kind}>{label}</span>
-                <span className={styles.host}>{host(link.url)}</span>
+          <li key={link.url + link.title} className={rowClass}>
+            <a className="ice-open" href={link.url} target="_blank" rel="noopener noreferrer">
+              <span className={styles.kind} aria-hidden>
+                <Icon size={18} />
               </span>
-            </span>
-          </motion.a>
+              <span>
+                <strong>{link.title}</strong>
+                {link.description && <small>{link.description}</small>}
+              </span>
+              <small className={styles.where}>
+                {label} <span>{host(link.url)}</span>
+              </small>
+            </a>
+          </li>
         );
       })}
-    </div>
+    </List>
   );
 }

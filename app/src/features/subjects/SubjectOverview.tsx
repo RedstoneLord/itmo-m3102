@@ -8,7 +8,7 @@ import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
 import { List } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
 import { useSyncReady } from '../../services/syncStore';
-import { LinkCards } from '../group/LinksPage';
+import { LinkRows } from '../group/LinksPage';
 import type { GroupLink } from '../group/groupStore';
 import { MaterialRow } from '../materials/MaterialRow';
 import { LectureNoteRow } from '../materials/LectureNoteRow';
@@ -110,7 +110,7 @@ export function SubjectOverview({
       </Section>
 
       <Section title="Быстрые ссылки" action={seeAll('links')}>
-        {groupLinks.length > 0 && <LinkCards links={groupLinks} />}
+        {groupLinks.length > 0 && <LinkRows links={groupLinks} />}
         {!ready ? (
           <LinesSkeleton label="Загружаем ссылки" />
         ) : quickLinks.length === 0 ? (

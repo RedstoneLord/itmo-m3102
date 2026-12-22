@@ -13,6 +13,22 @@
   border-radius: var(--row-r, var(--ice-r));
 }
 
+/* Свой лист: строки от края до края */
+.sheet {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+}
+
+.sheet.sheet {
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .sheet.sheet {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
+}
+
 /* Разделитель между строками — ровно по ширине контента */
 .item + .item::before {
   content: '';

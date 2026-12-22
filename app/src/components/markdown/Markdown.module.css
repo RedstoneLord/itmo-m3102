@@ -20,15 +20,22 @@
 /* Конспект по разделам (LectureNoteContentView): у заголовка следующего раздела — обычный отступ сверху.
    Только у разделов конспекта: в тесте вариант и пояснение к нему — тоже два Markdown подряд */
 :global([data-lazy-layout]) > .markdown + .markdown > :first-child {
-  margin-top: var(--space-5);
+  margin-top: 1.7em;
 }
 
 .markdown h1,
 .markdown h2,
 .markdown h3 {
-  margin: var(--space-5) 0 var(--space-2);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
+  margin: 1.7em 0 0.55em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Подзаголовок сразу под заголовком держится за него */
+.markdown :is(h1, h2) + :is(h2, h3) {
+  margin-top: 0.9em;
 }
 
 /* Переход к разделу (оглавление, ссылка #раздел) ставит заголовок под закреплённую шапку, а не под неё */
@@ -37,15 +44,15 @@
 }
 
 .markdown h1 {
-  font-size: var(--text-lg);
+  font-size: 1.5em;
 }
 
 .markdown h2 {
-  font-size: var(--text-md);
+  font-size: 1.3em;
 }
 
 .markdown h3 {
-  font-size: var(--text-base);
+  font-size: 1.08em;
 }
 
 /* :not([class]) — только текст конспекта: у встроенных блоков (тест, схемы) свои абзацы и списки с классами */
@@ -154,29 +161,41 @@
 }
 
 .markdown blockquote {
-  margin: var(--space-3) 0;
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--color-border-strong);
+  margin: var(--space-4) 0;
+  padding-left: 1.4em;
   color: var(--color-text-secondary);
+  font-style: italic;
 }
 
+/* Таблица: линии только между строками, заголовок тише содержимого */
 .markdown table {
   width: 100%;
-  margin: var(--space-3) 0;
+  margin: var(--space-4) 0;
   border-collapse: collapse;
   font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .markdown th,
 .markdown td {
-  padding: var(--space-1-5) var(--space-2);
-  border: 1px solid var(--color-border);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
+  vertical-align: top;
+}
+
+.markdown :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.markdown :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .markdown th {
-  background: var(--color-bg-subtle);
-  font-weight: var(--weight-semibold);
+  border-bottom-color: var(--color-border-strong);
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 .markdown hr {
@@ -186,27 +205,16 @@
 }
 
 /* ---------- Выноски [!тип] — цвета как на сайте группы M3102 ---------- */
-/* Выноска: полоса цвета — ровная капсула внутри. Не border-left: на скруглённом углу она гнулась скобкой */
+/* Выноска: лист чуть другого тона и название цветом. Их в конспекте десятки, поэтому без полос и рамок */
 .markdown :global(.callout) {
   --callout-color: var(--color-warning);
-  position: relative;
-  margin: var(--space-4) 0;
-  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--callout-color) 8%, transparent);
-  /* фон и полоса — и при печати (браузер по умолчанию фоны не печатает) */
-  print-color-adjust: exact;
-}
 
-.markdown :global(.callout)::before {
-  content: '';
-  position: absolute;
-  top: var(--space-2-5);
-  bottom: var(--space-2-5);
-  left: var(--space-2-5);
-  width: 3px;
-  border-radius: 999px;
-  background: var(--callout-color);
+  margin: var(--space-4) 0;
+  padding: 14px 18px 15px;
+  border-radius: var(--ice-r-pane, 12px);
+  background: color-mix(in srgb, var(--callout-color) 7%, transparent);
+  /* фон — и при печати (браузер по умолчанию фоны не печатает) */
+  print-color-adjust: exact;
 }
 
 .markdown :global(.callout) > :first-child {
@@ -218,9 +226,11 @@
 }
 
 .markdown :global(.callout-title) {
-  margin-bottom: var(--space-1);
-  font-weight: var(--weight-semibold);
-  color: var(--callout-color);
+  margin-bottom: 6px;
+  font-size: 0.875em;
+  font-weight: 600;
+  /* темнее самого цвета: подпись мелкая и должна читаться */
+  color: color-mix(in oklab, var(--callout-color) 72%, var(--color-text));
 }
 
 .markdown :global(.callout)[data-callout='remember'] {

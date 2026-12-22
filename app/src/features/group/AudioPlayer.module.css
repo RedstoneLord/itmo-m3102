@@ -1,10 +1,14 @@
 .player {
   display: grid;
-  gap: var(--space-4);
+  gap: 16px;
   max-width: 640px;
-  padding: var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
+  padding: 20px;
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .player {
   background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
 }
@@ -34,14 +38,14 @@
   text-align: right;
 }
 
-/* Полоса перемотки: пройденное — градиентом акцентов, остальное — дорожка */
+/* Полоса перемотки: пройденное — акцентом, остальное — дорожка */
 .range {
   width: 100%;
   height: 6px;
   margin: 0;
   border-radius: 999px;
   background:
-    linear-gradient(90deg, var(--color-accent), var(--color-accent-2)) 0 / var(--progress) 100% no-repeat,
+    linear-gradient(var(--solid) 0 0) 0 / var(--progress) 100% no-repeat,
     var(--color-control-track);
   appearance: none;
   cursor: pointer;
@@ -52,7 +56,7 @@
   height: 16px;
   border: 2px solid var(--color-bg-elevated);
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--solid);
   appearance: none;
 }
 
@@ -61,7 +65,7 @@
   height: 14px;
   border: 2px solid var(--color-bg-elevated);
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--solid);
 }
 
 .range:focus-visible {

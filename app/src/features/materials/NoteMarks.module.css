@@ -44,13 +44,11 @@
   overflow: hidden;
   padding: var(--space-1-5) var(--space-2);
   border: 0;
-  border-left: 3px solid var(--color-warning);
-  /* полоса слева ровная: скругление только справа, иначе на углах она гнётся */
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
-  font-size: var(--text-xs);
+  border-radius: var(--ice-r);
+  background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+  font-size: var(--ice-small);
   line-height: var(--leading-normal);
-  color: var(--color-text-secondary);
+  color: var(--ink);
   text-align: left;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;

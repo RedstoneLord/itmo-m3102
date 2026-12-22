@@ -1,4 +1,4 @@
-import { CalendarClock, Clock, ListChecks, Repeat2 } from 'lucide-react';
+import { Repeat2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { buttonClass, buttonLook } from '../../components/ui/Button';
@@ -33,10 +33,8 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
 
   return (
     <section className={`${styles.cover} stagger`} aria-label="Коротко о предмете">
-      <div className={styles.card} data-spot>
-        <span className={styles.label}>
-          <CalendarClock size={14} strokeWidth={1.75} aria-hidden /> Следующая пара
-        </span>
+      <div className={styles.card}>
+        <span className={styles.label}>Следующая пара</span>
         {next ? (
           <>
             <strong className={styles.value}>
@@ -52,10 +50,8 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
         )}
       </div>
 
-      <div className={styles.card} data-spot>
-        <span className={styles.label}>
-          <Clock size={14} strokeWidth={1.75} aria-hidden /> Ближайший срок
-        </span>
+      <div className={styles.card}>
+        <span className={styles.label}>Ближайший срок</span>
         {overdue > 0 ? (
           <>
             <strong className={`${styles.value} ${styles.overdue}`}>Просрочено: {overdue}</strong>
@@ -69,10 +65,8 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
         )}
       </div>
 
-      <div className={styles.card} data-spot>
-        <span className={styles.label}>
-          <ListChecks size={14} strokeWidth={1.75} aria-hidden /> Тесты
-        </span>
+      <div className={styles.card}>
+        <span className={styles.label}>Тесты</span>
         {ready && progress.total ? (
           <>
             <strong className={styles.value}>

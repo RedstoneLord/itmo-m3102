@@ -29,7 +29,7 @@ export function SubjectsPage() {
         }
       />
 
-      <List className="stagger">
+      <List sheet className="stagger">
         {subjects.map((subject) => (
           <SubjectRow key={subject.id} subject={subject} />
         ))}

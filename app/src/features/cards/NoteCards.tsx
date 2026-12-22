@@ -1,4 +1,3 @@
-import { Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { buttonClass, buttonLook } from '../../components/ui/Button';
@@ -39,20 +38,15 @@ export function NoteCards({ sourceRef }: { sourceRef: string | undefined }) {
 
   return (
     <section className={styles.block} aria-labelledby="note-cards" data-pdf-hide>
-      <header className={styles.blockHead}>
-        <span className={styles.blockIcon}>
-          <Layers size={18} strokeWidth={1.75} aria-hidden />
-        </span>
-        <div>
-          <h2 id="note-cards" className={styles.blockTitle}>
-            Карточки по {file.isPdf ? 'PDF' : 'конспекту'}
-          </h2>
-          <p className={styles.blockSub}>
-            {pluralize(loaded.cards.length, ['вопрос', 'вопроса', 'вопросов'])} по всему материалу, ответы с формулами и схемами. Когда карточки
-            вспоминаются несколько раз подряд с растущими промежутками — материал держится.
-          </p>
-        </div>
-      </header>
+      <div>
+        <h2 id="note-cards" className={styles.blockTitle}>
+          Карточки по {file.isPdf ? 'PDF' : 'конспекту'}
+        </h2>
+        <p className={styles.blockSub}>
+          {pluralize(loaded.cards.length, ['вопрос', 'вопроса', 'вопросов'])} по всему материалу, ответы с формулами и схемами. Когда карточки
+          вспоминаются несколько раз подряд с растущими промежутками — материал держится.
+        </p>
+      </div>
       <MasteryBar mastery={mastery} />
       <ul className={styles.types} aria-label="Какие вопросы">
         {[...byType].map(([type, count]) => (

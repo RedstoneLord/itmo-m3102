@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { Badge } from '../../components/ui/Badge';
 import { Section } from '../../components/ui/Section';
 import { deadlineInfo } from '../deadlines/deadlineInfo';
-import { LinkCards } from '../group/LinksPage';
+import { LinkRows } from '../group/LinksPage';
 import { classTypeColorVar, CLASS_TYPE_LABELS } from '../schedule/labels';
 import type { ClassOccurrence } from '../schedule/occurrences';
 import { NextClassBlock } from '../today/NextClassBlock';
@@ -94,7 +94,7 @@ export function SiteDemo() {
       </Demo>
       <Demo label="Карточки ссылок · «Полезные ссылки» и вкладка «Ссылки» предмета">
         <div className={styles.blocks}>
-          <LinkCards links={LINKS} />
+          <LinkRows links={LINKS} sheet />
         </div>
       </Demo>
     </Section>

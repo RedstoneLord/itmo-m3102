@@ -1,6 +1,6 @@
 .row {
   position: relative;
-  min-height: 64px;
+  min-height: 68px;
   overflow: hidden;
 }
 
@@ -15,11 +15,11 @@
 
 @media (max-width: 600px) {
   .titleLink {
+    font-size: var(--ice-text);
+    line-height: 1.35;
     white-space: normal;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
+    /* «Инструментальные» целиком в колонку не помещается */
+    hyphens: auto;
   }
 }
 
@@ -31,17 +31,11 @@
   }
 }
 
-.monogram {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-secondary);
+.drawing {
+  --drawing-line: 2.6;
+
+  width: 84px;
+  border-radius: 8px;
 }
 
 .stat {
@@ -58,6 +52,10 @@
 }
 
 @media (max-width: 767px) {
+  .drawing {
+    width: 52px;
+  }
+
   .stat {
     display: none;
   }

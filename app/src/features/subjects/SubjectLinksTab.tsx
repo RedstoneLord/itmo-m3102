@@ -4,7 +4,7 @@ import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
 import { List } from '../../components/ui/List';
 import { pluralize } from '../../lib/pluralize';
 import { useSyncReady } from '../../services/syncStore';
-import { LinkCards } from '../group/LinksPage';
+import { LinkRows } from '../group/LinksPage';
 import type { GroupLink } from '../group/groupStore';
 import { MaterialRow } from '../materials/MaterialRow';
 import type { ISODate, Material } from '../../types/models';
@@ -32,7 +32,7 @@ export function SubjectLinksTab({ links, groupLinks, today, onAdd, onEdit }: Sub
         addLabel="Добавить ссылку"
         onAdd={onAdd}
       />
-      {groupLinks.length > 0 && <LinkCards links={groupLinks} />}
+      {groupLinks.length > 0 && <LinkRows links={groupLinks} sheet />}
       {!ready ? (
         <LinesSkeleton label="Загружаем ссылки" />
       ) : sorted.length === 0 ? (

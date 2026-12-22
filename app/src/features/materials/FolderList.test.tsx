@@ -30,13 +30,13 @@ function setup(onSelect = vi.fn()) {
 
 it('в папке один конспект — нажатие открывает его сразу', () => {
   const onSelect = setup();
-  fireEvent.click(screen.getByRole('button', { name: 'Практика 6' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Практика 6. Определители' }));
   expect(screen.getByTestId('where').textContent).toBe('/materials/notes/gh:a/p6.md');
   expect(onSelect).not.toHaveBeenCalled();
 });
 
 it('в папке несколько конспектов — открывается список папки', () => {
   const onSelect = setup();
-  fireEvent.click(screen.getByRole('button', { name: 'Лекция 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Лекция 1. Матрицы' }));
   expect(onSelect).toHaveBeenCalledWith('Лекция 1');
 });

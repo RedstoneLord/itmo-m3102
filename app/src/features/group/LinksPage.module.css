@@ -10,7 +10,7 @@
 }
 
 .group {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 
 /* Папка предмета: заголовок сворачивает и раскрывает её карточки */
@@ -19,7 +19,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 32px;
-  margin: 0 0 var(--space-3) calc(-1 * var(--space-2));
+  margin: 0 0 var(--space-1-5) calc(-1 * var(--space-2));
   padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
@@ -32,8 +32,9 @@
 
 .folderToggle h2 {
   margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
+  font-size: calc(var(--ice-text) + 2px);
+  font-weight: 600;
+  letter-spacing: -0.012em;
 }
 
 .folderToggle span {
@@ -64,102 +65,39 @@
   transform: rotate(-90deg);
 }
 
-.grid {
+/* Личные ссылки предмета — под ссылками группы */
+.links + * {
+  margin-top: 16px;
+}
+
+.links > li {
+  min-height: calc(var(--ice-row) + 16px);
+}
+
+.links :global(.ice-open) > span {
+  white-space: normal;
+}
+
+.links.links :global(.ice-open) > .kind {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-3);
-}
-
-/* Личные ссылки предмета под карточками группы */
-.grid + * {
-  margin-top: var(--space-4);
-}
-
-/* Один акцент на весь сайт: цвет по предмету не нужен (предмет — словом), значок — по типу ссылки */
-.card {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-inner);
-  color: var(--color-text);
-  text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .card:hover {
-    border-color: var(--color-border-hover);
-  }
-}
-
-.badge {
-  display: grid;
-  flex-shrink: 0;
-  align-self: flex-start;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-/* Название и описание — не больше двух строк, чтобы карточки в ряду не разъезжались по высоте */
-.body strong,
-.body small {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.body strong {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  line-height: 1.35;
-}
-
-.body small {
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--color-text-secondary);
-}
-
-/* Тип и сайт — одной строкой внизу карточки, у всех на одной линии */
-.meta {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: auto;
-  padding-top: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.kind {
   flex: none;
-  color: var(--color-text-secondary);
+  place-items: center;
+  width: 24px;
+  color: var(--faint);
 }
 
-.host {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.links .where {
+  flex: none;
+  text-align: right;
 }
 
-.kind + .host::before {
-  content: '·';
-  margin-right: var(--space-2);
+.where span {
+  margin-left: 6px;
+  color: color-mix(in srgb, var(--faint) 80%, transparent);
+}
+
+@media (max-width: 767px) {
+  .where span {
+    display: none;
+  }
 }

@@ -13,50 +13,33 @@
 }
 
 .header {
-  margin-bottom: var(--space-6);
+  margin-bottom: 28px;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  margin-bottom: var(--space-4);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .back:hover {
-    color: var(--color-text);
-  }
-}
-
-.titleRow {
+/* Выход и действия — своей строкой: заголовку остаётся вся ширина колонки */
+.bar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.title {
-  display: flex;
-  align-items: center;
-  font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1rem + 1.2vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  gap: 12px;
+  /* текст «Назад» и последней кнопки — по краям колонки */
+  margin: -8px -12px 18px;
 }
 
 .actions {
   display: flex;
   flex-shrink: 0;
-  gap: var(--space-1);
+  align-items: center;
+  gap: 2px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 /* Крупнее и просторнее, чем обычный текст интерфейса — здесь читают, а не сканируют список */
@@ -75,8 +58,7 @@
  * панелью держала её в 720px и правый край обрезался); колонтитул с адресом и номером страницы — в global.css
  */
 @media print {
-  .back,
-  .actions {
+  .bar {
     display: none;
   }
 
@@ -93,15 +75,19 @@
   }
 }
 
-/* Телефон: кнопки под заголовком, иначе они сжимают название и предмет в узкую колонку */
+/* Телефон: в одну строку с «Назад», поэтому кнопки теснее */
 @media (max-width: 767px) {
-  .titleRow {
-    flex-direction: column;
-    gap: var(--space-2);
+  .bar {
+    gap: 0;
+    margin-bottom: 12px;
+  }
+
+  .back.back {
+    padding-inline: 12px 6px;
   }
 
   .actions {
-    margin-left: -6px;
+    gap: 0;
   }
 }
 

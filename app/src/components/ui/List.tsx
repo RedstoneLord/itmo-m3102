@@ -11,6 +11,10 @@ export const rowClass = cn('ice-row', styles.item);
 interface ListProps {
   children: ReactNode;
   className?: string;
+  /** Список сам по себе на странице — лежит на листе. Внутри Section лист уже есть */
+  sheet?: boolean;
+  /** Строки в два этажа: название и <small> под ним */
+  tall?: boolean;
 }
 
 /**
@@ -18,9 +22,9 @@ interface ListProps {
  * Удаление строки (или уход задачи из отфильтрованного списка) плавно схлопывает
  * список вместо мгновенной дыры на её месте — см. ListItem.
  */
-export function List({ children, className }: ListProps) {
+export function List({ children, className, sheet = false, tall = false }: ListProps) {
   return (
-    <ul className={cn('ice-list', className)}>
+    <ul className={cn('ice-list', sheet && styles.sheet, className)} data-sheet={sheet || undefined} data-tall={tall || undefined}>
       <AnimatePresence initial={false}>{children}</AnimatePresence>
     </ul>
   );

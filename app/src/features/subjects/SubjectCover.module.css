@@ -1,23 +1,29 @@
-/* Три карточки разной ширины: тесты — главное действие, им больше места */
+/* Один лист, три колонки: тесты — главное действие, им больше места */
 .cover {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: 20px;
+  overflow: clip;
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .cover {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 3px;
   min-width: 0;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-tile);
-  -webkit-backdrop-filter: var(--surface-filter);
-  backdrop-filter: var(--surface-filter);
-  box-shadow: var(--surface-shadow);
+  padding: 16px 20px;
+}
+
+.card + .card {
+  border-left: 1px solid var(--line);
 }
 
 .label {
@@ -30,7 +36,6 @@
 }
 
 .value {
-  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.2;
@@ -81,5 +86,7 @@
 
   .card:last-child {
     grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 }

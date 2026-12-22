@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, List as ListIcon, Search, X } from 'lucide-react';
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
+import { useIceHighlight } from '../../components/ice/useIceHighlight';
+import { IconButton } from '../../components/ui/IconButton';
 import { Input } from '../../components/ui/Input';
 import { cn } from '../../lib/cn';
 import { SPRING_SNAPPY } from '../../lib/motion';
@@ -99,7 +102,11 @@ export function ReadingProgress({ targetRef }: { targetRef: RefObject<HTMLElemen
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    // Текст догружается уже после первого счёта: пока он короткий, выходило «прочитано всё»
+    const observer = new ResizeObserver(schedule);
+    if (targetRef.current) observer.observe(targetRef.current);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -117,6 +124,8 @@ type SidebarTab = 'lectures' | 'toc' | 'marks';
 
 const SIDEBAR_TABS: Record<SidebarTab, string> = { lectures: 'Лекции', toc: 'Разделы', marks: 'Пометки' };
 
+const TAB_HIGHLIGHT = { items: ':scope > [role=tab]', selected: '[aria-selected=true]' };
+
 interface NoteSidebarProps {
   note: LectureNote;
   siblings: LectureNote[];
@@ -131,6 +140,8 @@ export function NoteSidebar({ note, siblings, toc, contentRef }: NoteSidebarProp
   // Пока пользователь сам не выбрал вкладку: есть разделы — «Содержание», нет — «Лекции»
   const tab = chosenTab ?? (toc.items.length > 1 ? 'toc' : 'lectures');
   const [open, setOpen] = useState(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useIceHighlight(tabsRef, TAB_HIGHLIGHT, tab);
   const [query, setQuery] = useState('');
 
   useEffect(() => setOpen(false), [note.id]);
@@ -153,28 +164,28 @@ export function NoteSidebar({ note, siblings, toc, contentRef }: NoteSidebarProp
       {open && <div className={styles.backdrop} onClick={() => setOpen(false)} />}
 
       <aside className={cn(styles.side, open && styles.open)} aria-label="Навигация по конспекту">
-        <div
-          className={styles.tabs}
-          role="tablist"
-          onKeyDown={(event) => onRovingKeyDown(event, Object.keys(SIDEBAR_TABS) as SidebarTab[], tab, setTab)}
-        >
-          {(Object.keys(SIDEBAR_TABS) as SidebarTab[]).map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={tab === value}
-              tabIndex={tab === value ? 0 : -1}
-              className={styles.tab}
-              onClick={() => setTab(value)}
-            >
-              {tab === value && <motion.span layoutId="note-side-tab" className={styles.tabInk} transition={SPRING_SNAPPY} />}
-              <span>{SIDEBAR_TABS[value]}</span>
-            </button>
-          ))}
-          <button type="button" className={styles.close} aria-label="Закрыть" onClick={() => setOpen(false)}>
-            <X size={16} strokeWidth={1.75} aria-hidden />
-          </button>
+        <div className={styles.head}>
+          <div
+            ref={tabsRef}
+            className={cn('ice-tabs ice-highlighted', styles.tabs)}
+            role="tablist"
+            aria-label="Что показать"
+            onKeyDown={(event) => onRovingKeyDown(event, Object.keys(SIDEBAR_TABS) as SidebarTab[], tab, setTab)}
+          >
+            {(Object.keys(SIDEBAR_TABS) as SidebarTab[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={tab === value}
+                tabIndex={tab === value ? 0 : -1}
+                onClick={() => setTab(value)}
+              >
+                {SIDEBAR_TABS[value]}
+              </button>
+            ))}
+          </div>
+          <IconButton className={styles.close} icon={X} label="Закрыть" onClick={() => setOpen(false)} />
         </div>
 
         {tab === 'marks' ? (
@@ -192,10 +203,10 @@ export function NoteSidebar({ note, siblings, toc, contentRef }: NoteSidebarProp
               onChange={(event) => setQuery(event.target.value)}
             />
             {[...groups].map(([lesson, items]) => (
-              <div key={lesson} className={styles.lesson}>
-                <p className={styles.lessonName}>{lesson}</p>
+              <div key={lesson} className={cn('ice-nav', styles.lesson)}>
+                <h3>{lesson}</h3>
                 {items.map((item) => (
-                  <Link key={item.id} to={`/materials/notes/${item.id}`} className={cn(styles.lectureLink, item.id === note.id && styles.current)}>
+                  <Link key={item.id} to={`/materials/notes/${item.id}`} aria-current={item.id === note.id ? 'page' : undefined}>
                     {item.title}
                   </Link>
                 ))}
@@ -241,20 +252,22 @@ export function NotePager({ note, siblings }: { note: LectureNote; siblings: Lec
     <nav className={styles.pager} aria-label="Соседние конспекты">
       {previous ? (
         <Link to={`/materials/notes/${previous.id}`} className={styles.pagerLink}>
-          <small>
-            <ArrowLeft size={12} strokeWidth={2} aria-hidden /> {previous.lectureNumber}
-          </small>
-          <span>{previous.title}</span>
+          <LiveIcon icon={ArrowLeft} size={18} />
+          <span>
+            <small>{previous.lectureNumber}</small>
+            <strong>{previous.title}</strong>
+          </span>
         </Link>
       ) : (
         <span />
       )}
       {next && (
         <Link to={`/materials/notes/${next.id}`} className={cn(styles.pagerLink, styles.pagerNext)}>
-          <small>
-            {next.lectureNumber} <ArrowRight size={12} strokeWidth={2} aria-hidden />
-          </small>
-          <span>{next.title}</span>
+          <span>
+            <small>{next.lectureNumber}</small>
+            <strong>{next.title}</strong>
+          </span>
+          <LiveIcon icon={ArrowRight} size={18} />
         </Link>
       )}
     </nav>

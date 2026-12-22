@@ -1,6 +1,6 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { LectureNote } from '../../types/models';
-import { noteTopics, plainHeading } from './noteTopics';
+import { lessonTitle, noteTopics, plainHeading } from './noteTopics';
 
 const note = (content: string, contentType: LectureNote['contentType'] = 'markdown') => ({ content, contentType }) as LectureNote;
 
@@ -18,4 +18,20 @@ it('темы — заголовки ## без номеров, общих сло�
 
 it('заголовок с формулой читается обычным текстом', () => {
   expect(plainHeading('Предел $\\lim_{n \\to \\infty} a_n$')).toBe('Предел lim n → ∞ an');
+  expect(plainHeading('Нормы и углы в $\\mathcal P_2(\\mathbb R)$')).toBe('Нормы и углы в P2(R)');
+});
+
+describe('lessonTitle', () => {
+  const named = (title: string, content = '') => ({ title, content, contentType: 'markdown' }) as LectureNote;
+
+  it('тема — из названия конспекта, без имени предмета и формата файла', () => {
+    expect(lessonTitle([named('Линейная алгебра Основные алгебраические структуры')], 'Линейная алгебра')).toBe('Основные алгебраические структуры');
+    expect(lessonTitle([{ ...named('Рекурсия (PDF)'), contentType: 'pdf' }], 'АиСД')).toBe('Рекурсия');
+    expect(lessonTitle([named('Массивы и указатели'), named('Структуры')])).toBe('Массивы и указатели');
+  });
+
+  it('в названии только «Лекция 10» — первая тема из текста, а без неё название как есть', () => {
+    expect(lessonTitle([named('Линейная алгебра — Лекция 10', '## Перестановки\n')], 'Линейная алгебра')).toBe('Перестановки');
+    expect(lessonTitle([named('Лекция 10')])).toBe('Лекция 10');
+  });
 });

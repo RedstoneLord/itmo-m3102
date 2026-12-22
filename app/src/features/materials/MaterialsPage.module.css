@@ -1,175 +1,163 @@
 .sectionTabs {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Полка: рисунок, под ним предмет и последнее занятие */
+ul.shelf {
+  --ice-tile: 250px;
+
+  gap: 16px;
+}
+
+/* Названия длинные — переносятся: «Инструментальные средства разработ…» ничего не говорит */
+:global(.ice-ui) .shelf.shelf > li > button:global(.ice-open) {
+  white-space: normal;
+}
+
+.shelf .last {
+  margin-bottom: 4px;
+}
+
+:global(:root[data-style='glass']) .shelf > li {
+  background: var(--surface-tile);
+}
+
+/* Открытый предмет: тетрадь, название, сортировка */
+.back.back {
+  /* текст — по краю страницы */
+  margin: 0 0 10px -12px;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.drawing {
+  flex: none;
+  width: 132px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.name h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.name p {
+  margin-top: 4px;
+  font-size: var(--ice-small);
+  color: var(--faint);
 }
 
 .controls {
   display: flex;
-  flex-shrink: 0;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  /* текст ghost-кнопки ровно по правому краю контента */
-  margin-right: calc(-1 * var(--space-2-5));
-  padding-bottom: var(--space-1-5);
+  gap: 8px;
 }
 
-/* Вкладка "Конспекты", выбранный предмет: назад к предметам слева, сортировка/добавление справа */
-.subjectToolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.backButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .backButton:hover {
-    color: var(--color-accent-text);
-  }
-}
-
-/* Список предметов (шаг 1 вкладки "Конспекты") — монограмма и счётчик, как на странице Предметов */
-.monogram {
+/* Лекции слева, практики и остальное справа: занятий десятки, в два столбца они помещаются на один экран */
+.columns {
   display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-secondary);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
 }
 
-.subjectButton {
-  display: block;
-  width: 100%;
-  padding: 0;
+.columns > .lecture {
+  grid-row: 1 / span 3;
+}
+
+.columns > :only-child {
+  grid-column: 1 / -1;
+}
+
+/* Крупные строки: по ним ходят часто, в том числе с тачпада */
+.lessons > li {
+  min-height: 60px;
+}
+
+.lessons :global(.ice-open) > span {
+  white-space: normal;
+}
+
+.lessons strong {
+  font-weight: 550;
+  text-wrap: pretty;
+}
+
+.lessons :global(.ice-open) span > small {
   overflow: hidden;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-weight: var(--weight-medium);
-  color: inherit;
-  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
 }
 
-/*
- * Нажимается вся строка: ::after растянут на <li>. Кнопка — static: если у неё окажется relative,
- * растянутый слой закрывает только текст.
- */
-.subjectButton {
-  position: static;
-}
-
-.subjectButton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-@media (max-width: 600px) {
-  .subjectButton {
-    white-space: normal;
-    text-overflow: clip;
-    overflow-wrap: anywhere;
-  }
-}
-
-@media (hover: hover) {
-  .subjectButton:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--color-border-hover);
-    text-underline-offset: 2px;
-  }
-}
-
-.count {
-  color: var(--color-text-muted);
+.number {
+  flex: none;
+  width: 46px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--type-color);
   font-variant-numeric: tabular-nums;
 }
 
-/* Папки и конспекты — крупные строки: по ним ходят часто, в том числе с тачпада */
-.bigList > li {
-  --list-title-size: var(--text-md);
-  --list-meta-size: var(--text-sm);
-  --row-icon-size: 40px;
-  min-height: 72px;
-  padding-block: var(--space-3);
-  gap: var(--space-4);
+.syncMessage {
+  margin: 0 0 14px;
+  font-size: var(--ice-small);
+  color: var(--faint);
 }
 
-.bigList .monogram {
-  width: 40px;
-  height: 40px;
-  font-size: var(--text-base);
-}
+@media (max-width: 899px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.bigList .monogram svg {
-  width: 18px;
-  height: 18px;
-}
-
-@media (hover: hover) {
-  .bigList > li:hover {
-    cursor: pointer;
+  .columns > .lecture {
+    grid-row: auto;
   }
 }
 
 @media (max-width: 767px) {
+  ul.shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .subject {
+    flex-wrap: wrap;
+    gap: 12px 14px;
+  }
+
+  .drawing {
+    width: 96px;
+  }
+
   .controls {
-    margin: 0 0 0 calc(-1 * var(--space-2-5));
-    padding: 0;
-    justify-content: flex-end;
-  }
-
-  .subjectToolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
+    flex-basis: 100%;
+    margin-left: -12px;
   }
 }
 
-/* Подпись папки после имени предмета в кнопке «назад» */
-.crumb {
-  font-weight: var(--weight-regular);
-  color: var(--color-text-muted);
-}
-
-.syncMessage {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.spinning {
-  animation: notes-sync-spin 1s linear infinite;
-}
-
-@keyframes notes-sync-spin {
-  to {
-    transform: rotate(360deg);
+@media (max-width: 339px) {
+  ul.shelf {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Во вкладке «Материалы» строки без эффекта нажатия (владелец: папки жались не с первого раза) */
-:root:root .bigList > li:active {
+/* Строки здесь без эффекта нажатия (владелец: папки жались не с первого раза) */
+:root:root .lessons > li:active {
   scale: none;
 }

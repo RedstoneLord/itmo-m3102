@@ -15,6 +15,7 @@ import { FolderList } from '../materials/LectureNotesTab';
 import { compareLessons } from '../materials/noteOrder';
 import { MaterialRow } from '../materials/MaterialRow';
 import { useEditMode } from '../settings/EditModeContext';
+import { useOptionalSubjectName } from './subjectsStore';
 import styles from './SubjectMaterialsTab.module.css';
 
 type MaterialChip = 'all' | 'literature' | 'assignments' | 'google';
@@ -57,6 +58,7 @@ export function SubjectMaterialsTab({
 
   const navigate = useNavigate();
   const ready = useSyncReady();
+  const subjectName = useOptionalSubjectName(subjectId);
   // Папки занятий по порядку (Лекция 1, Практика 1…), как в «Материалы → Конспекты»
   const sortedNotes = [...lectureNotes].sort(compareLessons);
   const openFolder = (folder: string) => navigate(`${SECTIONS.materials.path}?s=${encodeURIComponent(subjectId)}&f=${encodeURIComponent(folder)}`);
@@ -66,12 +68,13 @@ export function SubjectMaterialsTab({
   return (
     <>
       <Section
+        bare
         title="Конспекты"
         action={
           <div className={styles.actions}>
             {isEditMode && <IconButton icon={Plus} label="Добавить конспект" size="sm" onClick={onAddNote} />}
             <Link to={`${SECTIONS.materials.path}?s=${encodeURIComponent(subjectId)}`} className={buttonClass('ghost', 'sm')}>
-              Все →
+              Все
             </Link>
           </div>
         }
@@ -81,7 +84,7 @@ export function SubjectMaterialsTab({
         ) : sortedNotes.length === 0 ? (
           <EmptyState compact icon={BookOpen} title="Пока нет конспектов" />
         ) : (
-          <FolderList notes={sortedNotes} onSelect={openFolder} />
+          <FolderList notes={sortedNotes} subjectName={subjectName} onSelect={openFolder} />
         )}
       </Section>
 

@@ -10,6 +10,7 @@ import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { useMaterialsStore } from '../materials/materialsStore';
 import { useTasksStore } from '../tasks/tasksStore';
 import { getNextDeadline, getOpenTasks, getOverdueCount } from './subjectStats';
+import { SubjectDrawing } from './SubjectDrawing';
 import styles from './SubjectRow.module.css';
 
 interface SubjectRowProps {
@@ -37,11 +38,7 @@ export function SubjectRow({ subject }: SubjectRowProps) {
   return (
     <ListItem
       className={styles.row}
-      leading={
-        <span className={styles.monogram} aria-hidden>
-          {subject.name.charAt(0)}
-        </span>
-      }
+      leading={<SubjectDrawing subjectId={subject.id} name={subject.name} className={styles.drawing} />}
       title={
         <Link to={`/subjects/${subject.id}`} className={styles.titleLink} data-morph data-row-action>
           {subject.name}

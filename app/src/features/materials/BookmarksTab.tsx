@@ -1,6 +1,9 @@
-import { Bookmark, Highlighter, Trash2 } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { IconButton } from '../../components/ui/IconButton';
+import { List, rowClass } from '../../components/ui/List';
+import { cn } from '../../lib/cn';
 import { useOptionalSubjectName } from '../subjects/subjectsStore';
 import type { LectureNote } from '../../types/models';
 import { useLectureNotesStore } from './lectureNotesStore';
@@ -32,52 +35,42 @@ export function BookmarksTab() {
     );
   }
   return (
-    <div className={styles.list}>
+    <List tall sheet>
       {marked.map((note) => (
-        <NoteMarksCard key={note.id} note={note} bookmarked={Boolean(bookmarks[note.id])} marks={marks.filter((mark) => mark.noteId === note.id)} />
+        <NoteMarks key={note.id} note={note} bookmarked={Boolean(bookmarks[note.id])} marks={marks.filter((mark) => mark.noteId === note.id)} />
       ))}
-    </div>
+    </List>
   );
 }
 
-function NoteMarksCard({ note, bookmarked, marks }: { note: LectureNote; bookmarked: boolean; marks: NoteMark[] }) {
+/** Конспект и под ним пометки — подчёркнутые маркером, как в самом тексте */
+function NoteMarks({ note, bookmarked, marks }: { note: LectureNote; bookmarked: boolean; marks: NoteMark[] }) {
   const subject = useOptionalSubjectName(note.subjectId);
   const removeMark = useMarksStore((state) => state.removeMark);
   const toggleBookmark = useMarksStore((state) => state.toggleBookmark);
   return (
-    <section className={styles.card}>
-      <header className={styles.head}>
-        <Link to={`/materials/notes/${note.id}`} className={styles.title}>
-          {note.title}
-        </Link>
-        {bookmarked && (
-          <button
-            type="button"
-            className={styles.icon}
-            aria-label="Убрать из закладок"
-            title="Убрать из закладок"
-            onClick={() => toggleBookmark(note.id)}
-          >
-            <Bookmark size={14} strokeWidth={1.75} fill="currentColor" aria-hidden />
-          </button>
-        )}
-      </header>
-      <p className={styles.meta}>{[subject, note.lectureNumber].filter(Boolean).join(' · ')}</p>
+    <li className={cn(rowClass, styles.note)}>
+      <Link to={`/materials/notes/${note.id}`} className="ice-open">
+        <span>
+          <strong>{note.title}</strong>
+          <small>{[subject, note.lectureNumber].filter(Boolean).join(' · ')}</small>
+        </span>
+      </Link>
+      {bookmarked && (
+        <IconButton className="ice-above" icon={BookmarkCheck} label="Убрать из закладок" size="sm" onClick={() => toggleBookmark(note.id)} />
+      )}
       {marks.length > 0 && (
-        <ul className={styles.marks}>
+        <ul className={cn('ice-above', styles.marks)}>
           {marks.map((mark) => (
-            <li key={mark.id} className={styles.mark}>
-              <Highlighter size={13} strokeWidth={1.75} aria-hidden className={styles.markIcon} />
-              <Link to={`/materials/notes/${note.id}?mark=${mark.id}`} className={styles.markText}>
-                {mark.text}
+            <li key={mark.id}>
+              <Link to={`/materials/notes/${note.id}?mark=${mark.id}`}>
+                <mark>{mark.text}</mark>
               </Link>
-              <button type="button" className={styles.icon} aria-label="Удалить пометку" title="Удалить пометку" onClick={() => removeMark(mark.id)}>
-                <Trash2 size={13} strokeWidth={1.75} aria-hidden />
-              </button>
+              <IconButton icon={Trash2} label="Удалить пометку" size="sm" onClick={() => removeMark(mark.id)} />
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </li>
   );
 }

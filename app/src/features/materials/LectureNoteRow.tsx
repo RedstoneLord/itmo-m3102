@@ -1,8 +1,8 @@
 import { Ellipsis, Pencil, Trash } from 'lucide-react';
 import { Link } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { ConfirmDeleteModal, useConfirmDelete } from '../../components/ui/ConfirmDeleteModal';
 import { DropdownItem, DropdownMenu, DropdownSeparator } from '../../components/ui/DropdownMenu';
-import { GithubSourceBadge } from '../../components/ui/GithubSourceBadge';
 import { IconButton } from '../../components/ui/IconButton';
 import { ListItem } from '../../components/ui/List';
 import { formatDayLabel } from '../../lib/dates';
@@ -37,21 +37,21 @@ export function LectureNoteRow({ note, today, onEdit, showSubject = false }: Lec
       <ListItem
         leading={
           <span className={styles.icon}>
-            <ContentIcon size={14} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={ContentIcon} size={18} />
           </span>
         }
         title={
-          <Link to={`/materials/notes/${note.id}`} className={styles.titleButton}>
+          <Link to={`/materials/notes/${note.id}`} className={styles.titleButton} data-row-action>
             {title}
-            {note.source === 'github' && <GithubSourceBadge />}
           </Link>
         }
-        meta={showSubject ? subjectName : undefined}
+        // Почти все конспекты — из репозитория группы, поэтому помечаем только свои
+        meta={[showSubject && subjectName, note.source !== 'github' && 'Добавлен на этом устройстве'].filter(Boolean).join(' · ') || undefined}
         trailing={
           <>
             <span className={styles.date}>{formatDayLabel(note.createdAt.slice(0, 10), today)}</span>
             {isEditMode && (
-              <span className={styles.menu}>
+              <span className="ice-above">
                 <DropdownMenu align="end" trigger={(props) => <IconButton icon={Ellipsis} label="Действия с конспектом" size="sm" {...props} />}>
                   <DropdownItem icon={Pencil} onSelect={() => onEdit(note)}>
                     Изменить

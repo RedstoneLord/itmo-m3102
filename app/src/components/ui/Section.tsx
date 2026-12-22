@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import styles from './Section.module.css';
 
@@ -17,12 +17,14 @@ interface SectionProps {
   quiet?: boolean;
   children: ReactNode;
   className?: string;
+  /** Например, --type-color — цвет вида занятия */
+  style?: CSSProperties;
 }
 
 /** Блок страницы: заголовок и лист под ним — как настройки набора Ice. Список внутри занимает лист от края до края. */
-export function Section({ title, meta, action, tone = 'neutral', bare = false, quiet = false, children, className }: SectionProps) {
+export function Section({ title, meta, action, tone = 'neutral', bare = false, quiet = false, children, className, style }: SectionProps) {
   return (
-    <section className={cn(styles.section, quiet && styles.quiet, className)}>
+    <section className={cn(styles.section, quiet && styles.quiet, className)} style={style}>
       <header className={styles.header}>
         <h2 className={cn(styles.title, tone === 'danger' && styles.titleDanger)}>{title}</h2>
         {meta !== undefined && <span className={styles.meta}>{meta}</span>}

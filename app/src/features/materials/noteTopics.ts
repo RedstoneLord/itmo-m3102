@@ -9,12 +9,16 @@ const TEX: Record<string, string> = { to: '→', infty: '∞', in: '∈', le: '�
 
 /** Заголовок markdown → читаемый текст: формулы без TeX-разметки, без ** и ` (\mathbb{C} → C, \to → →) */
 export function plainHeading(text: string): string {
-  return text
-    .replace(/\\(?:mathbb|mathrm|mathbf|mathcal|text|operatorname)\{([^}]*)\}/g, '$1')
-    .replace(/\\([a-zA-Z]+)/g, (_, name: string) => ` ${TEX[name] ?? name} `)
-    .replace(/[${}*_`\\]+/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    text
+      .replace(/\\(?:mathbb|mathrm|mathbf|mathcal|text|operatorname)\{([^}]*)\}/g, '$1')
+      // То же без скобок: \mathcal P_2 → P2
+      .replace(/\\(?:mathbb|mathrm|mathbf|mathcal|text|operatorname|left|right)(?![a-zA-Z])\s*/g, '')
+      .replace(/\\([a-zA-Z]+)/g, (_, name: string) => ` ${TEX[name] ?? name} `)
+      .replace(/[${}*_`\\]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 /**
@@ -35,4 +39,19 @@ export function noteTopics(notes: LectureNote[], limit = 3): string[] {
     }
   }
   return topics;
+}
+
+/** Как называется занятие: по его первому конспекту, без имени предмета и слов «Лекция 10». Остались одни общие слова — первая тема из текста */
+export function lessonTitle(notes: LectureNote[], subjectName = ''): string {
+  const topics = noteTopics(notes, 1);
+  for (const note of notes) {
+    const own = note.title.toLowerCase().startsWith(subjectName.toLowerCase()) ? note.title.slice(subjectName.length) : note.title;
+    const title = own
+      .replace(/\((?:pdf|docx?|typ|html?)\)$/i, '')
+      .replace(/(лекция|практика)\s*\d+(-\d+)?/i, '')
+      .replace(/^[\s—–\-.:,]+|[\s—–\-.:,]+$/g, '');
+    if (title.length > 2 && !GENERIC.test(title)) return title.charAt(0).toUpperCase() + title.slice(1);
+    if (topics[0]) return topics[0];
+  }
+  return notes[0]?.title ?? '';
 }

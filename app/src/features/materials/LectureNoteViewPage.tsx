@@ -2,10 +2,11 @@ import { ArrowLeft, Bookmark, BookmarkCheck, Download, ExternalLink, FileDown, L
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { ConfirmDeleteModal, useConfirmDelete } from '../../components/ui/ConfirmDeleteModal';
-import { GithubSourceBadge } from '../../components/ui/GithubSourceBadge';
 import { buttonClass } from '../../components/ui/Button';
 import { IconButton } from '../../components/ui/IconButton';
+import { cn } from '../../lib/cn';
 import { downloadUrl, saveBlob } from '../../lib/download';
 import { findMovedPath, noteAssetBase, noteSourceUrl, rawUrl } from '../../services/githubContent';
 import { useSyncStore } from '../../services/syncStore';
@@ -143,19 +144,11 @@ function NoteView({ note }: { note: LectureNote }) {
       <ReadingProgress targetRef={articleRef} />
       <article ref={articleRef} className={styles.page}>
         <header className={styles.header}>
-          <button type="button" className={styles.back} onClick={() => navigate(-1)}>
-            <ArrowLeft size={14} strokeWidth={1.75} aria-hidden />
-            Назад
-          </button>
-
-          <div className={styles.titleRow}>
-            <div>
-              <h1 className={styles.title}>
-                {title}
-                {note.source === 'github' && <GithubSourceBadge />}
-              </h1>
-              <NoteLessonInfo note={note} subjectName={subjectName} />
-            </div>
+          <div className={styles.bar}>
+            <button type="button" className={cn('ice-quiet', styles.back)} onClick={() => navigate(-1)}>
+              <LiveIcon icon={ArrowLeft} size={16} />
+              Назад
+            </button>
 
             <div className={styles.actions}>
               <IconButton
@@ -189,8 +182,8 @@ function NoteView({ note }: { note: LectureNote }) {
               )}
               {sourceUrl && (
                 <a className={buttonClass('ghost', 'sm')} href={sourceUrl} target="_blank" rel="noopener noreferrer" title="Оригинал на GitHub">
-                  <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
                   GitHub
+                  <LiveIcon icon={ExternalLink} size={14} />
                 </a>
               )}
               {isEditMode && (
@@ -201,6 +194,9 @@ function NoteView({ note }: { note: LectureNote }) {
               )}
             </div>
           </div>
+
+          <h1 className={styles.title}>{title}</h1>
+          <NoteLessonInfo note={note} subjectName={subjectName} />
         </header>
 
         <div ref={contentRef} className={styles.content}>
