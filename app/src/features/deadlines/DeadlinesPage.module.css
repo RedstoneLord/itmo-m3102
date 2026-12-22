@@ -3,6 +3,11 @@
   margin: 20px 0 16px;
 }
 
+/* Тихая кнопка на 4px ниже соседней — в шапке ровняем по середине */
+.page :global(.ice-head > .ice-quiet) {
+  margin-block: 2px;
+}
+
 .tools {
   justify-content: space-between;
   gap: 8px 12px;

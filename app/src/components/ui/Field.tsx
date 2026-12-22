@@ -17,24 +17,17 @@ interface FieldProps {
 
 /** Подпись + поле ввода + подсказка или ошибка. */
 export function Field({ label, htmlFor, hint, error, optional = false, children, className }: FieldProps) {
-  const labelContent = (
+  const caption = (
     <>
-      {label}
-      {optional && <span className={styles.optional}>Необязательно</span>}
+      {label} {optional && <small className={styles.optional}>Необязательно</small>}
     </>
   );
 
   return (
-    <div className={cn(styles.field, className)}>
-      {htmlFor ? (
-        <label htmlFor={htmlFor} className={styles.label}>
-          {labelContent}
-        </label>
-      ) : (
-        <span className={styles.label}>{labelContent}</span>
-      )}
+    <div className={cn('ice-label', className)}>
+      <span>{htmlFor ? <label htmlFor={htmlFor}>{caption}</label> : caption}</span>
       {children}
-      {error ? <p className={styles.error}>{error}</p> : hint && <p className={styles.hint}>{hint}</p>}
+      {error ? <small className={styles.error}>{error}</small> : hint && <small>{hint}</small>}
     </div>
   );
 }

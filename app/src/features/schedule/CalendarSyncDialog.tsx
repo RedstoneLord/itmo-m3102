@@ -1,6 +1,6 @@
 import { CalendarPlus, Check, Copy, Download } from 'lucide-react';
 import { useState } from 'react';
-import { Button, buttonClass } from '../../components/ui/Button';
+import { Button, buttonClass, buttonLook } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { addDays } from '../../lib/dates';
 import { saveBlob } from '../../lib/download';
@@ -55,7 +55,7 @@ export function CalendarSyncDialog({ open, onClose }: { open: boolean; onClose: 
             Перенесли пару или добавили дедлайн — календарь подтянет сам: Apple — через несколько часов, Google — до суток.
           </p>
           <div className={styles.actions}>
-            <a className={buttonClass('primary', 'md')} href={GOOGLE} target="_blank" rel="noopener noreferrer">
+            <a {...buttonLook('primary', 'md')} href={GOOGLE} target="_blank" rel="noopener noreferrer">
               Google Календарь
             </a>
             <a className={buttonClass('secondary', 'md')} href={WEBCAL}>

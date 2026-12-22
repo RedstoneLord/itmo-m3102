@@ -1,7 +1,7 @@
 import { Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { buttonClass } from '../../components/ui/Button';
+import { buttonClass, buttonLook } from '../../components/ui/Button';
 import { pluralize } from '../../lib/pluralize';
 import { useClock } from '../../lib/useClock';
 import { cardFileFor, cardId, loadCardFile, type LoadedFile } from './cardsData';
@@ -62,7 +62,7 @@ export function NoteCards({ sourceRef }: { sourceRef: string | undefined }) {
         ))}
       </ul>
       <div className={styles.actions}>
-        <Link to={`/cards?note=${encodeURIComponent(file.key)}`} className={buttonClass('primary')}>
+        <Link to={`/cards?note=${encodeURIComponent(file.key)}`} {...buttonLook('primary')}>
           {!started ? 'Начать' : mastery.due > 0 ? `Повторить (${mastery.due})` : 'Повторить'}
         </Link>
         {started && (

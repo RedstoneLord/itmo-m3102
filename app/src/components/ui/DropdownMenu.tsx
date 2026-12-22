@@ -1,10 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
-import { Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import { useFloatingPosition } from '../../lib/useFloatingPosition';
+import { useIceHighlight } from '../ice/useIceHighlight';
 import styles from './DropdownMenu.module.css';
 
 /** Props, которые нужно передать кнопке, открывающей меню */
@@ -23,6 +23,7 @@ interface DropdownMenuProps {
 }
 
 const ITEM_SELECTOR = '[role^="menuitem"]';
+const HIGHLIGHT = { items: ITEM_SELECTOR };
 
 /** Пункты меню получают отсюда функцию закрытия */
 const CloseMenuContext = createContext<() => void>(() => {});
@@ -38,6 +39,7 @@ export function DropdownMenu({ trigger, align = 'start', children }: DropdownMen
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const coords = useFloatingPosition(rootRef, menuRef, open, align);
+  useIceHighlight(menuRef, HIGHLIGHT, undefined, open && coords !== null);
 
   function focusTrigger() {
     rootRef.current?.querySelector('button')?.focus();
@@ -108,7 +110,7 @@ export function DropdownMenu({ trigger, align = 'start', children }: DropdownMen
               <motion.div
                 ref={menuRef}
                 role="menu"
-                className={styles.menu}
+                className={`ice-popover ${styles.menu}`}
                 style={{ position: 'fixed', left: coords.left, top: coords.top, bottom: coords.bottom }}
                 initial={{ opacity: 0, scale: 0.92, y: coords.bottom !== undefined ? 4 : -4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -147,22 +149,20 @@ export function DropdownItem({ icon: Icon, onSelect, checked, keepOpen = false, 
       role={isOption ? 'menuitemradio' : 'menuitem'}
       aria-checked={isOption ? checked : undefined}
       tabIndex={-1}
-      className={styles.item}
       onPointerMove={(event) => event.currentTarget.focus()}
       onClick={() => {
         onSelect();
         if (!keepOpen) closeMenu();
       }}
     >
-      {Icon && <Icon size={14} strokeWidth={1.75} className={styles.itemIcon} aria-hidden />}
-      <span className={styles.itemLabel}>{children}</span>
-      {checked && <Check size={14} strokeWidth={2} className={styles.check} aria-hidden />}
+      {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden />}
+      <span>{children}</span>
     </button>
   );
 }
 
 export function DropdownSeparator() {
-  return <div role="separator" className={styles.separator} />;
+  return <div role="separator" />;
 }
 
 interface DropdownLabelProps {

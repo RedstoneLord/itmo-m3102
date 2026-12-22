@@ -1,8 +1,6 @@
-.textarea {
-  margin-top: var(--space-2);
+.textarea.textarea {
   font-family: var(--font-mono);
   line-height: var(--leading-normal);
-  resize: vertical;
 }
 
 .pdfField {

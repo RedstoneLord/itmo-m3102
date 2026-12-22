@@ -14,7 +14,7 @@
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-tile);
   -webkit-backdrop-filter: var(--surface-filter);
   backdrop-filter: var(--surface-filter);
   box-shadow: var(--surface-shadow);

@@ -1,10 +1,15 @@
-/* Плитка: рамка, скругление и отступ — как у всех карточек сайта. Заголовок — обычным регистром, без линии под ним */
+/* Плитка — лист набора: --ice-pane-bg, скругление и линия по краю. Заголовок — обычным регистром, без линии под ним */
 .section {
   min-width: 0;
   padding: var(--space-4) var(--space-5) var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Liquid Glass: плитка — стекло сайта, как у соседних карточек */
+:global(:root[data-style='glass']) .section {
+  background: var(--surface-tile);
   -webkit-backdrop-filter: var(--surface-filter);
   backdrop-filter: var(--surface-filter);
   box-shadow: var(--surface-shadow);
@@ -13,36 +18,40 @@
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 8px;
   min-height: 32px;
   margin-bottom: var(--space-2);
 }
 
 .title {
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  letter-spacing: -0.01em;
-  color: var(--color-text);
+  font-size: calc(var(--ice-text) + 2px);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--ink);
 }
 
 .titleDanger {
-  color: var(--color-danger);
+  color: var(--ice-danger-ink);
 }
 
 .meta {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-muted);
+  font-size: var(--ice-small);
+  color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 
 .action {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  /* текст ghost-кнопки встаёт ровно по правому краю контента */
-  margin-right: calc(-1 * var(--space-2-5));
+  gap: 4px;
+  /* текст тихой кнопки встаёт ровно по правому краю контента */
+  margin-right: -12px;
   margin-left: auto;
+}
+
+/* Флажок — не кнопка, своих полей у него нет */
+.action:has(> label) {
+  margin-right: 0;
 }
 
 @media (max-width: 767px) {

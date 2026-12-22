@@ -5,8 +5,9 @@ import { getMonthGridDates } from '../../features/calendar/monthGrid';
 import { cn } from '../../lib/cn';
 import { addDays, addMonths, formatMonthLabel, formatWeekdayDate, getDayOfMonth, startOfMonth, toISODate } from '../../lib/dates';
 import type { ISODate } from '../../types/models';
-import controls from './controls.module.css';
-import sheet from './Dropdown/Dropdown.module.css';
+import { Button } from './Button';
+import field from './Dropdown/Dropdown.module.css';
+import { IconButton } from './IconButton';
 import styles from './DateInput.module.css';
 
 interface DateInputProps {
@@ -148,21 +149,17 @@ export function DateInput({
   const panel = (
     <div
       ref={panelRef}
-      className={cn(styles.panel, isMobile && styles.inSheet)}
+      className={isMobile ? styles.inSheet : `ice-popover ${styles.panel}`}
       role="dialog"
       aria-label="Выбор даты"
       style={isMobile || !coords ? undefined : { position: 'fixed', top: coords.top ?? 'auto', bottom: coords.bottom ?? 'auto', left: coords.left }}
     >
       <div className={styles.head}>
-        <button type="button" className={styles.nav} aria-label="Предыдущий месяц" onClick={() => setCursor(addMonths(month, -1))}>
-          <ChevronLeft size={16} strokeWidth={1.75} aria-hidden />
-        </button>
+        <IconButton icon={ChevronLeft} label="Предыдущий месяц" onClick={() => setCursor(addMonths(month, -1))} />
         <span className={styles.month} aria-live="polite">
           {formatMonthLabel(month)}
         </span>
-        <button type="button" className={styles.nav} aria-label="Следующий месяц" onClick={() => setCursor(addMonths(month, 1))}>
-          <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
-        </button>
+        <IconButton icon={ChevronRight} label="Следующий месяц" onClick={() => setCursor(addMonths(month, 1))} />
       </div>
 
       <div className={styles.grid} role="grid" onKeyDown={onGridKey}>
@@ -195,31 +192,31 @@ export function DateInput({
       </div>
 
       <div className={styles.foot}>
-        <button type="button" className={styles.link} onClick={() => pick(today)} disabled={!allowed(today)}>
+        <Button variant="ghost" size="sm" onClick={() => pick(today)} disabled={!allowed(today)}>
           Сегодня
-        </button>
+        </Button>
         {!required && value && (
-          <button
-            type="button"
-            className={styles.link}
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               onChange('');
               close();
             }}
           >
             Очистить
-          </button>
+          </Button>
         )}
       </div>
     </div>
   );
 
   return (
-    <div ref={rootRef} className={cn(styles.root, className)}>
+    <div ref={rootRef} className={cn('ice-field', field.field, className)}>
       <button
         id={id}
         type="button"
-        className={cn(controls.control, styles.trigger)}
+        className={field.trigger}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-invalid={invalid || undefined}
@@ -227,10 +224,10 @@ export function DateInput({
         disabled={disabled}
         onClick={() => (open ? close() : openPicker())}
       >
-        <span className={cn(styles.value, !value && styles.placeholder)}>
+        <span className={cn(field.value, !value && field.placeholder)}>
           {value ? formatWeekdayDate(value) + ' ' + value.slice(0, 4) : placeholder}
         </span>
-        <CalendarDays size={14} strokeWidth={1.75} className={styles.icon} aria-hidden />
+        <CalendarDays size={16} strokeWidth={1.75} className={field.chevron} aria-hidden />
       </button>
 
       {open &&
@@ -238,9 +235,9 @@ export function DateInput({
         // В модальном окне — в само окно: оно в верхнем слое, и календарь из body оказался бы под ним
         createPortal(
           isMobile ? (
-            <div className={sheet.backdrop} onClick={() => setOpen(false)}>
-              <div className={sheet.sheet} onClick={(event) => event.stopPropagation()}>
-                <span className={sheet.sheetHandle} aria-hidden />
+            <div className={field.backdrop} onClick={() => setOpen(false)}>
+              <div className={`ice-popover ice-select ${field.sheet}`} onClick={(event) => event.stopPropagation()}>
+                <span className={field.sheetHandle} aria-hidden />
                 {panel}
               </div>
             </div>

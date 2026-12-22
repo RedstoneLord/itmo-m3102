@@ -5,7 +5,7 @@
   padding: var(--space-5);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
 }
 

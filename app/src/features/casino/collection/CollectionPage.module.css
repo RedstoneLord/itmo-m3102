@@ -24,7 +24,7 @@
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
 }
 
@@ -60,7 +60,7 @@
   padding: var(--space-5);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-xl);
-  background: radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 60%), var(--surface);
+  background: radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 60%), var(--surface-tile);
   box-shadow: var(--surface-shadow);
 }
 
@@ -208,7 +208,7 @@
   overflow: hidden;
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
 }
 
@@ -430,7 +430,7 @@
   padding: var(--space-5);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
 }
 

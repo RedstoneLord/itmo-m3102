@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { BookOpen, ChevronDown, ClipboardList, ExternalLink, FolderOpen, Globe, Link2, Search, Table2, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { buttonClass } from '../../components/ui/Button';
+import { buttonLook } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { GithubMark } from '../../components/ui/GithubMark';
 import { Input } from '../../components/ui/Input';
@@ -82,7 +82,7 @@ export function LinksPage({ embedded = false }: { embedded?: boolean }) {
     });
 
   const addButton = isEditMode && (
-    <a className={buttonClass('primary', 'md')} href={repoEditUrl('data/links.json')} target="_blank" rel="noopener noreferrer">
+    <a {...buttonLook('primary', 'md')} href={repoEditUrl('data/links.json')} target="_blank" rel="noopener noreferrer">
       <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
       Добавить ссылку
     </a>

@@ -10,14 +10,14 @@ interface EmptyStateProps {
   description?: string;
   /** Кнопка под текстом, например «Add material» */
   action?: ReactNode;
-  /** Без рамки и с меньшими отступами — для пустого списка внутри секции */
+  /** С меньшими отступами — для пустого списка внутри секции */
   compact?: boolean;
 }
 
 /** Заглушка для пустого списка или раздела. */
 export function EmptyState({ icon: Icon, title, description, action, compact = false }: EmptyStateProps) {
   return (
-    <div className={cn(styles.empty, compact && styles.compact)}>
+    <div className={cn('ice-empty', styles.empty, compact && styles.compact)}>
       {Icon ? (
         <span className={styles.icon}>
           <Icon size={18} strokeWidth={1.75} aria-hidden />
@@ -26,7 +26,7 @@ export function EmptyState({ icon: Icon, title, description, action, compact = f
         // Без своей иконки — ёжик: пустой экран не выглядит сломанным
         !compact && <Hedgehog size={64} still className={styles.mascot} />
       )}
-      <p className={styles.title}>{title}</p>
+      <strong>{title}</strong>
       {description && <p className={styles.description}>{description}</p>}
       {action && <div className={styles.action}>{action}</div>}
     </div>

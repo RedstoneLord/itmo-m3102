@@ -136,7 +136,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cn(styles.dialog, styles[size], bare && styles.bare)}
+        className={cn('ice-material', styles.dialog, styles[size], bare && styles.bare)}
         onPointerDown={() => (pressedOnBackdrop.current = false)}
         onAnimationEnd={handleAnimationEnd}
       >

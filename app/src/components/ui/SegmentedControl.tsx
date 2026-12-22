@@ -1,10 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useEffect, useId, useRef } from 'react';
-import { cn } from '../../lib/cn';
+import { useEffect, useRef } from 'react';
 import { onRovingKeyDown } from '../../lib/rovingKeys';
 import { revealInRow } from '../../lib/revealInRow';
-import { SPRING_SNAPPY } from '../../lib/motion';
+import { useIceHighlight } from '../ice/useIceHighlight';
 import styles from './SegmentedControl.module.css';
 
 export interface SegmentedOption<T extends string> {
@@ -21,11 +19,13 @@ interface SegmentedControlProps<T extends string> {
   label: string;
 }
 
+const HIGHLIGHT = { items: ':scope > [role=radio]', selected: '[aria-checked=true]' };
+
 /** Выбор одного варианта из нескольких: Light / Dark / System, Day / Week / Month. */
 export function SegmentedControl<T extends string>({ options, value, onChange, label }: SegmentedControlProps<T>) {
-  const thumbId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
   useEffect(() => revealInRow(rowRef.current), [value]);
+  useIceHighlight(rowRef, HIGHLIGHT, value);
 
   return (
     <div
@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
       role="radiogroup"
       data-fade-x
       aria-label={label}
-      className={styles.root}
+      className={`ice-tabs ice-highlighted ${styles.root}`}
       onKeyDown={(event) =>
         onRovingKeyDown(
           event,
@@ -54,15 +54,10 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             role="radio"
             aria-checked={isActive}
             tabIndex={isActive ? 0 : -1}
-            className={cn(styles.item, isActive && styles.active)}
             onClick={() => onChange(option.value)}
           >
-            {/* Один и тот же layoutId переезжает с прошлой активной кнопки на новую — отсюда «проезд» вместо телепортации */}
-            {isActive && <motion.span layoutId={`segmented-thumb-${thumbId}`} className={styles.thumb} transition={SPRING_SNAPPY} />}
-            <span className={styles.content}>
-              {Icon && <Icon size={14} strokeWidth={1.75} aria-hidden />}
-              {option.label}
-            </span>
+            {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden />}
+            {option.label}
           </button>
         );
       })}

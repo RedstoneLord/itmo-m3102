@@ -11,13 +11,13 @@ interface ListProps {
 }
 
 /**
- * Список строк с тонкими разделителями. Внутри — компоненты ListItem.
+ * Список строк набора Ice с тонкими разделителями. Внутри — компоненты ListItem.
  * Удаление строки (или уход задачи из отфильтрованного списка) плавно схлопывает
  * список вместо мгновенной дыры на её месте — см. ListItem.
  */
 export function List({ children, className }: ListProps) {
   return (
-    <ul className={cn(styles.list, className)}>
+    <ul className={cn('ice-list', className)}>
       <AnimatePresence initial={false}>{children}</AnimatePresence>
     </ul>
   );
@@ -73,7 +73,7 @@ export function ListItem({
         transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
       }}
       transition={SPRING_SNAPPY}
-      className={cn(styles.item, muted && styles.muted, highlighted && styles.highlighted, wrapOnPhone && styles.wrapPhone, className)}
+      className={cn('ice-row', styles.item, muted && styles.muted, highlighted && styles.highlighted, wrapOnPhone && styles.wrapPhone, className)}
       style={{ overflow: 'hidden', ...style }}
       // data-lit: подсветка под курсором (aurora.css); координаты пишет useCursorGlow
       data-lit=""

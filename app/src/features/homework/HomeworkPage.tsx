@@ -88,14 +88,14 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
       />
       {tabs}
 
-      <div className={styles.toolbar}>
+      <div className={`ice-tools ${styles.toolbar}`}>
         <SegmentedControl label="Фильтр заданий" options={FILTERS} value={filter} onChange={setFilter} />
         <Checkbox label="Показать предметы без заданий" checked={showEmpty} onChange={(event) => setShowEmpty(event.target.checked)} />
       </div>
 
       {isEditMode && hasDraft && (
-        <div className={styles.draft}>
-          Есть неопубликованные изменения — их видите только вы. Сохраните их в GitHub, чтобы увидела вся группа.{' '}
+        <div className={`ice-note ${styles.draft}`} data-ice-tone="warning">
+          <div>Есть неопубликованные изменения — их видите только вы. Сохраните их в GitHub, чтобы увидела вся группа.</div>
           <Button variant="ghost" size="sm" onClick={discardDraft}>
             Отменить мои изменения
           </Button>
@@ -110,11 +110,10 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
             <motion.section key={subject} layout exit={LEAVE} transition={SPRING_SMOOTH} className={styles.group}>
               <div className={styles.groupHead}>
                 <h2>{subject}</h2>
-                <span>{entries.length ? pluralize(entries.length, ['задание', 'задания', 'заданий']) : 'нет заданий'}</span>
+                <small>{entries.length ? pluralize(entries.length, ['задание', 'задания', 'заданий']) : 'нет заданий'}</small>
               </div>
-              {entries.length === 0 ? (
-                <p className={styles.empty}>Заданий нет.</p>
-              ) : (
+              <div className={`ice-list ${styles.list}`} data-sheet>
+                {entries.length === 0 && <p className={styles.empty}>Заданий нет.</p>}
                 <AnimatePresence mode="popLayout" initial={false}>
                   {entries.map((item) => (
                     <motion.div key={item.id} layout exit={LEAVE} transition={SPRING_SMOOTH}>
@@ -127,7 +126,7 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
                     </motion.div>
                   ))}
                 </AnimatePresence>
-              )}
+              </div>
             </motion.section>
           ))}
         </AnimatePresence>

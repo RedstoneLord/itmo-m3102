@@ -41,7 +41,7 @@
 .host :global(:is(.mj-hero, .mj-stats > div, .mj-welcome, .mj-victory)) {
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
   backdrop-filter: var(--surface-filter);
 }
@@ -94,7 +94,7 @@
 .host :global(.mj-page .mj-tools > button) {
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
   color: var(--color-text);
   font-weight: var(--weight-medium);

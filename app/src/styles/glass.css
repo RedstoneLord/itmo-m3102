@@ -6,7 +6,7 @@
  *      карточек почти нет, у вложенных нет совсем (они просто светлее фона);
  *   3. тонкая кромка с бликом (.glass-edge) и мягкая тень, а не белая рамка по кругу.
  * Тёмная тема — «дымчатое» стекло со своими значениями, а не перекрашенная светлая.
- * Всё задаётся токенами --surface*, --control-bg и --glass-*: компоненты (tokens.css) их читают и в других стилях
+ * Всё задаётся токенами --surface-tile*, --control-bg и --glass-*: компоненты (tokens.css) их читают и в других стилях
  * получают обычный сплошной цвет. Подключается после aurora.css.
  */
 
@@ -31,7 +31,7 @@
   );
   --color-bg-subtle: color-mix(in oklab, var(--accent-base) 10%, #eff0f8);
 
-  --surface: radial-gradient(140% 100% at 0% 0%, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0) 60%), rgb(255 255 255 / 0.42);
+  --surface-tile: radial-gradient(140% 100% at 0% 0%, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0) 60%), rgb(255 255 255 / 0.42);
   --surface-inner: rgb(255 255 255 / 0.42);
   /* Карточка внутри плитки — почти прозрачная: вложенные рамки и тени стекло не повторяет */
   --surface-nested: rgb(255 255 255 / 0.26);
@@ -105,7 +105,7 @@
     );
     --color-bg-subtle: color-mix(in oklab, var(--accent-base) 5%, #101014);
 
-    --surface:
+    --surface-tile:
       linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0) 42%), color-mix(in srgb, var(--accent-base) 5%, rgb(32 30 38 / 0.8));
     --surface-inner: color-mix(in srgb, var(--accent-base) 4%, rgb(36 34 43 / 0.6));
     --surface-nested: rgb(255 255 255 / 0.03);
@@ -278,12 +278,12 @@
 /* Нет размытия под элементом (старый браузер) или в системе просят меньше прозрачности — плотная заливка без размытия */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-style='glass'] {
-    --surface: rgb(255 255 255 / 0.86);
+    --surface-tile: rgb(255 255 255 / 0.86);
     --surface-overlay: rgb(255 255 255 / 0.96);
   }
 
   :root[data-style='glass'][data-theme='dark'] {
-    --surface: rgb(44 39 58 / 0.9);
+    --surface-tile: rgb(44 39 58 / 0.9);
     --surface-overlay: rgb(38 33 52 / 0.97);
   }
 }
@@ -294,12 +294,12 @@
     --surface-filter-panel: none;
     --surface-filter-overlay: none;
     --surface-panel: rgb(255 255 255 / 0.9);
-    --surface: rgb(255 255 255 / 0.9);
+    --surface-tile: rgb(255 255 255 / 0.9);
     --surface-overlay: rgb(255 255 255 / 0.98);
   }
 
   :root[data-style='glass'][data-theme='dark'] {
-    --surface: rgb(44 39 58 / 0.92);
+    --surface-tile: rgb(44 39 58 / 0.92);
     --surface-overlay: rgb(38 33 52 / 0.98);
   }
 }

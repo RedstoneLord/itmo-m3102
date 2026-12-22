@@ -1,7 +1,7 @@
 import { CalendarClock, Clock, ListChecks, Repeat2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
-import { buttonClass } from '../../components/ui/Button';
+import { buttonClass, buttonLook } from '../../components/ui/Button';
 import { addDays, formatDayLabel, formatWeekdayDate } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
 import { useSyncReady } from '../../services/syncStore';
@@ -81,7 +81,7 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
             </strong>
             <QuizProgressBar passed={progress.passed} total={progress.total} className={styles.bar} />
             <span className={styles.actions}>
-              <Link to={`/subjects/${subjectId}/exam`} className={buttonClass('primary', 'sm')}>
+              <Link to={`/subjects/${subjectId}/exam`} {...buttonLook('primary', 'sm')}>
                 Перед контрольной
               </Link>
               {due > 0 && (

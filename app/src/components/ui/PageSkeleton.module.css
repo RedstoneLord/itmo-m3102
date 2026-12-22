@@ -4,9 +4,6 @@
 
 .skeleton span {
   display: block;
-  border-radius: var(--radius-md);
-  background: var(--color-bg-active);
-  animation: skeleton-pulse 1.4s ease-in-out infinite alternate;
 }
 
 .title {
@@ -33,22 +30,10 @@
 .wide {
   grid-column: 1 / -1;
   height: 180px;
-  animation-delay: 200ms !important;
 }
 
 @keyframes skeleton-in {
   from {
     opacity: 0;
-  }
-}
-
-/* Только opacity — без бегущего блика по всей странице */
-@keyframes skeleton-pulse {
-  from {
-    opacity: 0.55;
-  }
-
-  to {
-    opacity: 1;
   }
 }

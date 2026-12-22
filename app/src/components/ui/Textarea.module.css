@@ -1,0 +1,4 @@
+/* Набор сжимает поле до двух строк — держим столько, сколько просит форма */
+.field > textarea {
+  min-height: calc(var(--rows) * 1.45em + var(--control) - 1.45em);
+}

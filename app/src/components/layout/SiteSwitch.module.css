@@ -1,11 +1,15 @@
-.switch {
-  text-decoration: none;
-  white-space: nowrap;
-}
-
 /* На телефоне в шапке мало места: только иконка (кнопка остаётся яркой) */
 @media (max-width: 767px) {
   .text {
     display: none;
+  }
+}
+
+/* Шапка пока не переведена на набор: кнопка вровень с соседней «Синхронизировать» */
+@media (max-width: 767px) {
+  a.switch.switch {
+    --control: 28px;
+
+    padding-inline-end: 11px;
   }
 }

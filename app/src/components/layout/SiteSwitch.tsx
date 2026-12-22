@@ -1,6 +1,7 @@
 import { ArrowLeftRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { buttonClass } from '../ui/Button';
+import { cn } from '../../lib/cn';
+import { buttonLook } from '../ui/Button';
 import styles from './SiteSwitch.module.css';
 
 /** Классическое оформление собирается рядом (npm run site / npm run classic). Нет его — кнопки нет, а не ссылка в пустоту. */
@@ -28,11 +29,13 @@ export function SiteSwitch() {
     };
   }, []);
   if (!ready) return null;
+  const look = buttonLook('primary', 'sm');
   return (
     <a
+      {...look}
       href={CLASSIC_URL}
       data-site-switch
-      className={`${buttonClass('primary', 'sm')} ${styles.switch}`}
+      className={cn(look.className, styles.switch)}
       title="Открыть классическую версию сайта"
       aria-label="Классическая версия"
     >

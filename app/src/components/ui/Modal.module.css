@@ -31,16 +31,17 @@
   width: 100%;
   max-height: calc(100dvh - var(--space-16));
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-overlay);
-  -webkit-backdrop-filter: var(--surface-filter-overlay);
-  backdrop-filter: var(--surface-filter-overlay);
-  color: var(--color-text);
-  box-shadow: var(--shadow-modal);
+  border-radius: var(--ice-r-pane);
+  color: var(--ink);
   outline: none;
+  /* В окне читают и пишут: стекло плотнее, чем у меню, — столько же, сколько у диалога набора */
+  --ice-glass-text: 84%;
   animation: dialog-in 260ms var(--ease-luxury-out) both;
   will-change: transform, opacity;
+}
+
+:global([data-tone='light']) .dialog {
+  --ice-glass-text: 95%;
 }
 
 /* Уход — короче появления и сразу (стандартная кривая): с медленным стартом окно «застывало» */
@@ -96,29 +97,30 @@
 }
 
 .header {
-  padding: var(--space-5) var(--space-12) 0 var(--space-5);
+  padding: 20px 52px 0 20px;
 }
 
 .title {
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
+  font-size: calc(var(--ice-text) + 2px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
 }
 
 .description {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  margin-top: 4px;
+  font-size: var(--ice-text);
+  line-height: 1.45;
+  color: var(--faint);
 }
 
 .body {
-  padding: var(--space-5);
+  padding: 20px;
   overflow-y: auto;
 }
 
 .header + .body {
-  padding-top: var(--space-4);
+  padding-top: 16px;
 }
 
 .bareBody {
@@ -130,10 +132,11 @@
 
 .footer {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border-top: 1px solid var(--color-border);
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
 }
 
 /* Кнопка удаления в подвале окна редактирования прижата к левому краю */
@@ -141,10 +144,10 @@
   margin-right: auto;
 }
 
-.close {
+.panel > .close {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  top: 14px;
+  right: 14px;
 }
 
 /* Появление: поднимается на 8px и чуть вырастает, без пружины и перехлёста (перехлёст выглядел «сгенерированно») */

@@ -220,12 +220,12 @@
   /* Поверхности. Обычно — сплошной цвет карточки, у стиля Liquid Glass (glass.css) — полупрозрачное стекло:
      surface — карточка на странице, inner — карточка внутри карточки (без размытия: размывать дважды незачем),
      overlay — меню, окна, подсказки (плотнее: под ними текст). Задавай поверхность этими токенами, а не цветом */
-  --surface: var(--color-bg-elevated);
+  --surface-tile: var(--color-bg-elevated);
   --surface-inner: var(--color-bg-elevated);
   --surface-overlay: var(--color-bg-elevated);
   --surface-filter: none;
   /* Панель — боковое меню и главная карточка: в стекле выразительнее обычных поверхностей */
-  --surface-panel: var(--surface);
+  --surface-panel: var(--surface-tile);
   --surface-filter-panel: var(--surface-filter);
   --surface-filter-overlay: none;
   --surface-border: var(--color-border);

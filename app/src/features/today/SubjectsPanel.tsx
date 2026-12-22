@@ -1,7 +1,7 @@
 import { Repeat2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
-import { buttonClass } from '../../components/ui/Button';
+import { buttonLook } from '../../components/ui/Button';
 import { Section } from '../../components/ui/Section';
 import { addDays, formatDayLabel, getShortWeekdayName } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
@@ -67,7 +67,7 @@ export function ReviewBanner({ today }: { today: ISODate }) {
       <span>
         <strong>Повторение</strong> · {pluralize(due, ['вопрос', 'вопроса', 'вопросов'])} из тестов, где вы ошиблись
       </span>
-      <span className={buttonClass('primary', 'sm')}>Повторить</span>
+      <span {...buttonLook('primary', 'sm')}>Повторить</span>
     </Link>
   );
 }

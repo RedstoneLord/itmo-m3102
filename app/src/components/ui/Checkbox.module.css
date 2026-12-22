@@ -1,18 +1,15 @@
+/* Вид — .ice-choice и .control.checkbox набора; здесь — настоящий <input>, лежащий невидимым поверх квадрата */
 .root {
   position: relative;
-  display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: pointer;
 }
 
 .input {
   position: absolute;
-  top: 0;
+  z-index: 1;
   left: 0;
-  width: 16px;
-  height: 16px;
+  width: var(--box);
+  height: var(--box);
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -20,59 +17,16 @@
 
 .box {
   display: grid;
-  flex-shrink: 0;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--color-border-hover);
-  border-radius: var(--radius-sm);
-  background: var(--control-bg);
-  color: transparent;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease);
 }
 
-@media (hover: hover) {
-  .root:hover .box {
-    border-color: var(--color-text-muted);
-  }
-}
-
-.input:checked + .box {
-  border-color: var(--color-accent);
-  background: var(--accent-gradient);
-  color: var(--color-on-accent);
-  animation: check-pop 320ms var(--ease-luxury-spring);
-}
-
-@keyframes check-pop {
-  0% {
-    transform: scale(0.82);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/*
- * Галочка не просто появляется — она «рисуется» слева направо: длина пути Lucide Check
- * (M20 6 9 17l-5-5) ≈ 22, поэтому dasharray/dashoffset даёт эффект обводки за 220ms
- * с небольшой задержкой, чтобы фон успел закраситься первым.
- */
-.box svg path {
-  stroke-dasharray: 22;
-  stroke-dashoffset: 22;
-  transition: stroke-dashoffset 220ms var(--ease-luxury-out) 40ms;
-}
-
-.input:checked + .box svg path {
-  stroke-dashoffset: 0;
+.box svg {
+  width: 78%;
 }
 
 .input:focus-visible + .box {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .input:disabled + .box {
@@ -83,21 +37,9 @@
   cursor: not-allowed;
 }
 
-.label {
-  font-size: var(--text-sm);
-  color: var(--color-text);
-}
-
-/* Палец: цель нажатия не меньше 24×24 (WCAG 2.2, 2.5.8) — «сделано» на телефоне было 16px. Крупнее сам квадрат, а не невидимая зона вокруг */
+/* Палец: цель нажатия не меньше 24×24 (WCAG 2.2, 2.5.8). Крупнее сам квадрат, а не невидимая зона вокруг */
 @media (pointer: coarse) {
-  .input,
-  .box {
-    width: 24px;
-    height: 24px;
-  }
-
-  .box svg {
-    width: 16px;
-    height: 16px;
+  .root {
+    --box: 24px;
   }
 }

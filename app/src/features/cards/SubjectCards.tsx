@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { buttonClass } from '../../components/ui/Button';
+import { buttonClass, buttonLook } from '../../components/ui/Button';
 import { pluralize } from '../../lib/pluralize';
 import { useClock } from '../../lib/useClock';
 import { cardFilesOfSubject, cardId, loadCardFile, type LoadedFile } from './cardsData';
@@ -40,7 +40,7 @@ export function SubjectCards({ subjectId }: { subjectId: string }) {
           <MasteryBar mastery={total} />
         </div>
         <div className={styles.actions}>
-          <Link to={`/cards?${search}`} className={buttonClass('primary')}>
+          <Link to={`/cards?${search}`} {...buttonLook('primary')}>
             {total.fresh === total.total ? 'Начать' : total.due > 0 ? `Повторить сегодня (${total.due})` : 'Повторить'}
           </Link>
           <Link to={`/cards?${search}&mode=all`} className={buttonClass('secondary')}>
