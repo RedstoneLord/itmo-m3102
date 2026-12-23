@@ -98,6 +98,9 @@
     font-size: 0.8125rem;
     letter-spacing: -0.015em;
     hyphens: auto;
+    /* короткие слова не рвём: они встают на следующую строку целиком */
+    hyphenate-limit-chars: 12 5 5;
+    text-wrap: wrap;
   }
 }
 

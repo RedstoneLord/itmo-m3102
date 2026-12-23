@@ -167,10 +167,6 @@
     white-space: normal;
   }
 
-  .titleButton {
-    hyphens: auto;
-  }
-
   .left {
     display: block;
   }
@@ -182,5 +178,13 @@
 
   .room small {
     display: none;
+  }
+}
+
+/* Самые узкие экраны: длинное слово переносится. Шире оно помещается целиком, а с переносами рвалось бы ради ровных строк */
+@media (max-width: 359px) {
+  .titleButton {
+    hyphens: auto;
+    text-wrap: wrap;
   }
 }
