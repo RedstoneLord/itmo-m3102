@@ -36,6 +36,7 @@ import {
   useToc,
 } from './NoteReader';
 import { noteLink } from './LessonHits';
+import { ShareNote } from './ShareNote';
 import { useReadingStore } from './readingStore';
 import { bodyOf, fullTitle, lessonParts, noteFormat } from './noteTopics';
 import { useReadingRewards } from '../rewards/useReadingRewards';
@@ -183,6 +184,7 @@ function NoteView({ note }: { note: LectureNote }) {
                 aria-pressed={bookmarked}
                 onClick={() => toggleBookmark(note.id)}
               />
+              {note.source === 'github' && <ShareNote id={note.id} title={title} />}
               {note.contentType !== 'link' && (
                 <IconButton
                   icon={Download}

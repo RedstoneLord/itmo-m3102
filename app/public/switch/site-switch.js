@@ -7,15 +7,142 @@
  *  - на новой странице тот же слой уже закрывает экран и «схлопывается» в точку клика — получается одно движение
  *    через две страницы. Параметры волны (точка, цвета, тема) передаются через sessionStorage;
  *  - в классическом оформлении сам добавляет кнопку в ряд кнопок его шапки (рядом с GitHub), в его же стиле;
- *  - «уменьшить движение» — без анимации, просто переход.
+ *  - «уменьшить движение» — без анимации, просто переход;
+ *  - переход открывает ту же страницу (конспект, раздел), а не главную; какой версией пользуются — запоминается.
+ *    По этой памяти решает общая ссылка /app/go/ (go/index.html): она подключает этот же файл.
  * Подключать в <head> обычным (не module/defer) скриптом: слой открытия должен появиться до первой отрисовки.
  */
 (function () {
   'use strict';
 
   var KEY = 'm3102:switch';
+  var VERSION_KEY = 'm3102:version';
+
+  /* ---------- Одна и та же страница в двух версиях ---------- */
+  // Разделы с одним смыслом: [новая версия, классическая]. Первая подходящая пара — главная для раздела
+  var PAGES = [
+    ['today', ''],
+    ['schedule', 'schedule'],
+    ['deadlines?tab=homework', 'homework'],
+    ['deadlines', 'deadlines'],
+    ['deadlines', 'hw-deadlines'],
+    ['materials', 'materials'],
+    ['materials', 'bookmarks'],
+    ['subjects', 'subjects'],
+    ['subjects', 'subject'],
+    ['review', 'review'],
+    ['links', 'links'],
+    ['students', 'students'],
+    ['memes', 'memes'],
+    ['diagrams', 'diagrams'],
+    ['settings', 'settings'],
+    ['more', 'other'],
+    ['game', 'hedgehog'],
+    ['mahjong', 'mahjong'],
+    ['casino', 'casino'],
+    ['slots', 'slots'],
+    ['blackjack', 'blackjack'],
+    ['roulette', 'roulette'],
+    ['collection', 'collection'],
+  ];
+  // Есть только в новой версии: классика открывает главную, но сам адрес не портим
+  var MODERN_ONLY = ['tasks', 'notes', 'rating', 'balance', 'cards', 'design'];
+  var NOTE = 'materials/notes/gh:';
+
+  function parts(hash) {
+    var text = String(hash || '').replace(/^#?\/?/, '');
+    var at = text.indexOf('?');
+    var path = at < 0 ? text : text.slice(0, at);
+    return { path: path, name: path.split('/')[0], rest: path.split('/').slice(1).join('/'), query: at < 0 ? '' : text.slice(at + 1) };
+  }
+
+  function param(query, name) {
+    var found = new RegExp('(?:^|&)' + name + '=([^&]*)').exec(query);
+    return found ? found[1] : '';
+  }
+
+  /** Конспекты (и их PDF) новая версия открывает в читалке, остальные файлы — на странице файлов */
+  function modernFile(path) {
+    var root = path.split('/')[0];
+    try {
+      root = decodeURIComponent(root);
+    } catch (e) {
+      /* битый адрес — откроется страница файлов */
+    }
+    if (root !== 'Конспекты') return 'files/' + path;
+    return /\.[a-z0-9]+$/i.test(path) ? NOTE + path : 'materials';
+  }
+
+  /** Адрес любой из версий → адрес новой. Свой адрес возвращается как есть */
+  function toModern(hash) {
+    var p = parts(hash);
+    var date = /^\d{4}-\d\d-\d\d$/.test(p.rest) ? p.rest : '';
+    if ((p.name === 'note' || p.name === 'view' || p.name === 'audio') && p.rest) return modernFile(p.rest);
+    if (p.name === 'calendar') return 'schedule?view=month';
+    if (p.name === 'week' || p.name === 'month') return 'schedule?view=' + p.name + (date ? '&date=' + date : '');
+    if (p.name === 'schedule' && date) return 'schedule?date=' + date;
+    var own = p.path + (p.query ? '?' + p.query : '');
+    if (p.name === 'files' || MODERN_ONLY.indexOf(p.name) >= 0) return own;
+    for (var i = 0; i < PAGES.length; i++) {
+      var modern = PAGES[i][0];
+      if (p.name === PAGES[i][1] && modern !== p.name) return modern === 'today' ? '' : modern;
+      if (p.name === modern) return p.name === 'review' ? modern : own;
+    }
+    // Папка классических «Материалов» лежит прямо в адресе: #/Материалы/ДМ
+    return p.rest || /%/.test(p.name) ? modernFile(p.path) : '';
+  }
+
+  /** Адрес любой из версий → адрес классической */
+  function toClassic(hash) {
+    var p = parts(toModern(hash));
+    var date = param(p.query, 'date');
+    var view = param(p.query, 'view');
+    if (p.path.indexOf('materials/notes/') === 0) {
+      var id = p.path.slice('materials/notes/'.length).replace(/^gh(:|%3A)/i, '');
+      // Свой конспект живёт только в браузере новой версии
+      return id.indexOf('/') < 0 ? 'materials' : (/\.pdf$/i.test(id) ? 'view/' : 'note/') + id;
+    }
+    if (p.name === 'files' && p.rest)
+      return (/\.pdf$/i.test(p.rest) ? 'view/' : /\.md$/i.test(p.rest) ? 'note/' : /\.(mp3|wav|m4a|ogg|opus|flac)$/i.test(p.rest) ? 'audio/' : '') + p.rest;
+    if (p.name === 'schedule') return (view === 'week' || view === 'month' ? view : 'schedule') + (date ? '/' + date : '');
+    if (p.name === 'deadlines' && param(p.query, 'tab') === 'homework') return 'homework';
+    if (p.name === 'memes' && param(p.query, 'meme')) return 'memes?meme=' + param(p.query, 'meme');
+    if (p.name === 'review') return 'subjects';
+    if (p.name === 'collection') return p.path;
+    for (var i = 0; i < PAGES.length; i++) if (p.name === PAGES[i][0]) return PAGES[i][1];
+    return '';
+  }
+
+  window.siteAddress = { toModern: toModern, toClassic: toClassic }; // для проверок
+
+  var withPage = function (url, page) {
+    return url.split('#')[0] + (page ? '#/' + page : '');
+  };
+
+  function remember(version) {
+    try {
+      localStorage.setItem(VERSION_KEY, version);
+    } catch (e) {
+      /* без хранилища общая ссылка просто откроет новую версию */
+    }
+  }
+
+  // Общая ссылка: новая версия всем, кроме тех, кто сам нажал «Классическая версия»
+  if (document.documentElement.getAttribute('data-site-style') === 'go') {
+    var last = null;
+    try {
+      last = localStorage.getItem(VERSION_KEY);
+    } catch (e) {
+      /* новая версия */
+    }
+    location.replace(last === 'classic' ? withPage('../../', toClassic(location.hash)) : withPage('../', toModern(location.hash)));
+    return;
+  }
+
   // Сторону помечает сам сайт: <html data-site-style="modern|classic"> (классическому её ставит classicPatch.ts)
   var side = document.documentElement.getAttribute('data-site-style') === 'classic' ? 'classic' : 'modern';
+  // Классику открывает и старая закладка на корень — это ещё не выбор. Выбор — кнопка, её запоминает обработчик ниже
+  if (side === 'modern') remember('modern');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canAnimate = !reduce && typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
   var EASE = 'cubic-bezier(0.65, 0, 0.2, 1)';
@@ -161,7 +288,8 @@
     var rect = link.getBoundingClientRect();
     var x = event.clientX || rect.left + rect.width / 2;
     var y = event.clientY || rect.top + rect.height / 2;
-    go(link.href, x, y);
+    remember(side === 'modern' ? 'classic' : 'modern');
+    go(withPage(link.href, side === 'modern' ? toClassic(location.hash) : toModern(location.hash)), x, y);
   });
 
   /* ---------- Приход: слой уже закрывает экран, схлопывается в точку клика ---------- */
@@ -231,6 +359,7 @@
   // Назад по истории из bfcache: застрявший слой не нужен
   window.addEventListener('pageshow', function (event) {
     if (!event.persisted) return;
+    if (side === 'modern') remember('modern');
     leaving = false;
     var stale = document.querySelectorAll('[data-site-veil]');
     for (var i = 0; i < stale.length; i++) stale[i].remove();
