@@ -78,6 +78,7 @@ function Top({ open, onSwipe, children, ref }: { open: boolean; onSwipe: (rating
       ref={ref}
       className={styles.top}
       inert={!present}
+      aria-hidden={!present || undefined}
       variants={{ under: { y: 12, scale: 0.97 }, up: { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, zIndex: 2, transition: SPRING_SMOOTH }, leave }}
       initial="under"
       animate="up"

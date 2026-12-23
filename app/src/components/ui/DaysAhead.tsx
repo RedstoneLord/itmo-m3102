@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { CSSProperties } from 'react';
 import { cn } from '../../lib/cn';
 import { addDays, formatShortDate, formatWeekdayDate, getDayOfMonth, getShortWeekdayName, getWeekday } from '../../lib/dates';
-import { SPRING_PLAYFUL } from '../../lib/motion';
+import { reducedMotionNow, SPRING_PLAYFUL } from '../../lib/motion';
 import { pluralize } from '../../lib/pluralize';
 import type { ISODate } from '../../types/models';
 import styles from './DaysAhead.module.css';
@@ -83,9 +83,10 @@ export function DaysAhead({ today, marks, onPick, onDay }: DaysAheadProps) {
 
 /** Прокрутить к строке и подсветить её на мгновение: метка в полосе и строка в списке — одно и то же */
 export function showRow(id: string) {
-  const row = document.querySelector<HTMLElement>(`[data-day-row="${CSS.escape(id)}"]`)?.closest<HTMLElement>('li');
+  const mark = document.querySelector<HTMLElement>(`[data-day-row="${CSS.escape(id)}"]`);
+  const row = mark?.closest<HTMLElement>('li') ?? mark;
   if (!row) return;
-  row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  row.scrollIntoView({ block: 'center', behavior: reducedMotionNow() ? 'auto' : 'smooth' });
   const ink = 'color-mix(in oklab, var(--pen) 24%, transparent)';
   row.animate(
     [
