@@ -21,7 +21,7 @@ y = x^2/4 - 1
 (cos(t), sin(t)) t: 0..2*pi
 point (1, 2) "A"
 area y = x^2 from 0 to 2
-tangent y = x^2 at 1
+tangent y = x^2 at 1 {color: red, label: "Касательная"}
 ```
 
 ```chart

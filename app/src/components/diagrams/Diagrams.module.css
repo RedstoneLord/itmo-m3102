@@ -110,11 +110,6 @@
   stroke-linejoin: round;
 }
 
-/* Кривые «прорисовываются», когда диаграмма появляется на экране */
-.figure[data-lang='plot'] .curve {
-  stroke-dasharray: none;
-}
-
 .area {
   fill: var(--color-accent);
   fill-opacity: 0.16;

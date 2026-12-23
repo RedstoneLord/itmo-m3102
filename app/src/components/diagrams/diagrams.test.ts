@@ -26,6 +26,19 @@ describe('диаграммы DSL группы', () => {
     expect(model.items.map((item) => item.kind)).toEqual(['function', 'parametric', 'point', 'area', 'vline']);
   });
 
+  it('plot: цвет и подпись принимают касательная, точка и область — как у движка группы', () => {
+    const model = parsePlot(
+      splitLines(
+        'tangent y = x^2/2 + 0.5 at 1.5 {color: red, label: "Касательная"}\npoint (1, 1) "M" {color: blue}\narea y = x from 0 to 1 {color: green}\ntangent y = x at 0',
+        'plot',
+      ),
+    );
+    expect(model.items[0]).toMatchObject({ kind: 'tangent', at: 1.5, color: 'var(--d-red)', options: { label: 'Касательная', dashed: true } });
+    expect(model.items[1]).toMatchObject({ kind: 'point', label: 'M' });
+    expect(model.items[2]!.kind).toBe('area');
+    expect(model.items[3]).toMatchObject({ color: 'var(--d-gray)' });
+  });
+
   it('graph: цвета и пунктир {…}, петля, force — как на сайте группы', () => {
     const model = parseGraph(
       splitLines('graph directed\nlayout: force\nA "Старт" {color: red}\nA -> B : 5 {color: blue, dashed}\nB -> B\nB -- C', 'graph'),
