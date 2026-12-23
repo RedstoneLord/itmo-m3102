@@ -145,7 +145,7 @@ export function RunawayHedgehog() {
       visible: () => {
         const styleOf = getComputedStyle(document.documentElement);
         const from = (parseFloat(styleOf.getPropertyValue('--topbar-height')) + R * 2.6 * zoom) / zoom;
-        const nav = innerWidth < 768 ? parseFloat(styleOf.getPropertyValue('--mobile-nav-height')) || 64 : 0;
+        const nav = document.querySelector('.ice-tabbar')?.clientHeight ?? 0;
         const to = (innerHeight - nav - 8) / zoom;
         const found: [Element | null, Spot['kind']][] = [
           [document.querySelector('[data-ground]'), 'hill'],

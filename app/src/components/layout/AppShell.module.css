@@ -105,7 +105,7 @@
 
     padding: var(--page-top) var(--space-4);
     /* место под нижнюю панель вкладок */
-    padding-bottom: calc(var(--mobile-nav-height) + var(--space-8) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--ice-tabbar) + var(--space-8) + env(safe-area-inset-bottom));
   }
 }
 

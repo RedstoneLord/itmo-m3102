@@ -99,7 +99,7 @@
   .todayFloat {
     position: fixed;
     right: var(--space-4);
-    bottom: calc(var(--mobile-nav-height) + var(--space-4) + env(safe-area-inset-bottom));
+    bottom: calc(var(--ice-tabbar) + var(--space-4) + env(safe-area-inset-bottom));
     z-index: var(--z-dropdown);
     display: block;
     height: 44px;

@@ -1,57 +1,26 @@
-/* Пункты и плашка — .ice-nav набора; здесь — полоса внизу экрана и пункты в ряд, иконкой над названием */
-.bar.bar {
-  display: none;
+/* Вид — .ice-tabbar набора. Здесь — место на этом сайте: меню слева появляется уже с 768px, а окна и радио — выше панели */
+.bar {
+  z-index: var(--z-sticky);
 }
 
-@media (max-width: 767px) {
-  .bar.bar {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 10;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-content: stretch;
-    gap: 0;
-    height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
-    padding: 0 2px env(safe-area-inset-bottom);
-    border-top: 1px solid var(--line);
-    background: var(--color-bg);
-  }
-
-  /* Liquid Glass: панель не прижата к краям, а парит над страницей */
-  :global(:root[data-style='glass']) .bar.bar {
-    inset: auto 12px calc(8px + env(safe-area-inset-bottom)) 12px;
-    height: var(--mobile-nav-height);
-    padding-bottom: 0;
-    border: 1px solid var(--surface-border);
-    border-radius: var(--radius-xl);
-    /* Под панелью едет текст страницы: размытие на каждом кадре прокрутки тормозит телефон, поэтому заливка плотная */
-    background: var(--glass-bar);
-    box-shadow: var(--surface-shadow);
+@media (min-width: 768px) {
+  .bar {
+    display: none;
   }
 }
 
-.tab.tab {
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  width: auto;
-  height: auto;
-  margin: 5px 1px;
-  padding: 0;
-  font-size: 0.6875rem;
+/* Пока иконка не ожила, она svg — по середине, как потом рисунок набора */
+.bar svg {
+  align-self: center;
 }
 
-/* Нажимается вся ячейка, а не только плашка */
-.tab::after {
-  content: '';
-  position: absolute;
-  inset: -5px -1px;
-}
-
-/* Название текущего раздела на месте «Ещё» бывает длинным («Домашнее задание») — в одну строку */
-.text {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* ice-own: в Liquid Glass этого сайта панель не прижата к краям, а парит над страницей */
+:global(:root[data-style='glass']) .bar {
+  inset: auto 12px calc(8px + env(safe-area-inset-bottom)) 12px;
+  padding-bottom: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-xl);
+  /* Под панелью едет текст страницы: размытие на каждом кадре прокрутки тормозит телефон, поэтому заливка плотная */
+  background: var(--glass-bar);
+  box-shadow: var(--surface-shadow);
 }

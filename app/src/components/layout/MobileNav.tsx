@@ -10,7 +10,7 @@ const TABS: Section[] = [...MOBILE_TABS, SECTIONS.more];
 const CURRENT = { items: 'a', selected: '[aria-current]' };
 
 /**
- * Нижняя панель вкладок на телефоне.
+ * Нижняя панель вкладок на телефоне — .ice-tabbar набора.
  * Вкладка подсвечивается и на вложенных адресах (конспект, файлы группы — «Материалы»; вкладка ДЗ — «Дедлайны»).
  * Если открыт раздел, которого нет среди вкладок (главная, предметы…), подсвечивается «Ещё» — но с иконкой
  * и названием этого раздела: внизу видно, где ты, а не просто «Ещё». Нажатие по-прежнему открывает «Ещё».
@@ -24,7 +24,7 @@ export function MobileNav() {
   const current = activeTab === SECTIONS.more && section !== SECTIONS.more ? section : undefined;
 
   return (
-    <nav ref={ref} className={cn('ice-nav', styles.bar)} aria-label="Основное меню">
+    <nav ref={ref} className={cn('ice-tabbar', styles.bar)} aria-label="Основное меню">
       {TABS.map((tab) => {
         const isActive = tab === activeTab;
         const shown = isActive && tab === SECTIONS.more && current ? current : tab;
@@ -33,12 +33,11 @@ export function MobileNav() {
           <Link
             key={tab.path}
             to={tab.path}
-            className={styles.tab}
             aria-current={isActive ? 'page' : undefined}
             aria-label={shown === tab ? undefined : `${tab.label} — сейчас: ${shown.label}`}
           >
-            <LiveIcon icon={shown.icon} size={20} />
-            <span className={styles.text}>{shown.short ?? shown.label}</span>
+            <LiveIcon icon={shown.icon} size={24} />
+            <span>{shown.short ?? shown.label}</span>
           </Link>
         );
       })}

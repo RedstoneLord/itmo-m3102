@@ -102,7 +102,6 @@
   --topbar-height: 52px;
   /* Зазор вокруг листа страницы (AppShell.module.css); на телефоне и в стекле листа нет */
   --pane-gap: 0px;
-  --mobile-nav-height: 56px;
 
   /* Высота полей ввода и кнопок */
   --control-height-sm: 28px;
