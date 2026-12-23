@@ -112,7 +112,17 @@
   text-decoration: none;
 }
 
-/* Копия конспекта — кнопка: рамка видна сразу, на телефоне наведения нет */
+/* Копия конспекта — кнопка: рамка видна сразу, на телефоне наведения нет. Нажатие чуть мимо рамки тоже открывает её, а не текст из строки */
+a.format::after {
+  content: '';
+  position: absolute;
+  inset: -5px -5px -14px;
+}
+
+a.format:last-child::after {
+  right: -16px;
+}
+
 a.format {
   padding: 3px 8px;
   margin-block: -3px;

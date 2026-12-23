@@ -6,6 +6,7 @@ import { LiveIcon } from '../../components/ice/LiveIcon';
 import { ConfirmDeleteModal, useConfirmDelete } from '../../components/ui/ConfirmDeleteModal';
 import { buttonClass } from '../../components/ui/Button';
 import { IconButton } from '../../components/ui/IconButton';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { cn } from '../../lib/cn';
 import { downloadUrl, saveBlob } from '../../lib/download';
 import { findMovedPath, noteAssetBase, noteSourceUrl, rawUrl } from '../../services/githubContent';
@@ -33,7 +34,8 @@ import {
   useSiblingNotes,
   useToc,
 } from './NoteReader';
-import { bodyOf, fullTitle } from './noteTopics';
+import { noteLink } from './LessonHits';
+import { bodyOf, fullTitle, lessonParts, noteFormat } from './noteTopics';
 import { useReadingRewards } from '../rewards/useReadingRewards';
 import styles from './LectureNoteViewPage.module.css';
 
@@ -134,6 +136,11 @@ function NoteView({ note }: { note: LectureNote }) {
   );
 
   const title = fullTitle(note, subjectName);
+  // Тот же конспект другими файлами: у текста и PDF одно название, поэтому какой открыт — видно по переключателю
+  const versions =
+    lessonParts(siblings.filter((item) => item.lectureNumber === note.lectureNumber))
+      .map((part) => [part.note, ...part.copies])
+      .find((items) => items.length > 1 && items.some((item) => item.id === note.id)) ?? [];
   useDocumentTitle(title, note.id);
   const sourceUrl = noteSourceUrl(note);
   // «Скачать PDF» сразу файлом: модуль со съёмкой страниц грузится только по нажатию
@@ -210,6 +217,16 @@ function NoteView({ note }: { note: LectureNote }) {
 
           <h1 className={styles.title}>{title}</h1>
           <NoteLessonInfo note={note} subjectName={subjectName} />
+          {versions.length > 0 && (
+            <div className={styles.versions}>
+              <SegmentedControl
+                label="В каком виде читать"
+                options={versions.map((item) => ({ value: item.id, label: noteFormat(item) || 'Текст' }))}
+                value={note.id}
+                onChange={(id) => navigate(noteLink(id), { replace: true })}
+              />
+            </div>
+          )}
           <ContinueHere before={before} items={toc.items} />
         </header>
         <NoteWhere toc={toc} open={navOpen} onOpen={() => setNavOpen(true)} />

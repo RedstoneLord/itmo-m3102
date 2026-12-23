@@ -42,6 +42,12 @@
   text-wrap: balance;
 }
 
+/* «Текст | PDF»: один конспект в двух видах */
+.versions {
+  display: flex;
+  margin-top: 16px;
+}
+
 /* Крупнее и просторнее, чем обычный текст интерфейса — здесь читают, а не сканируют список */
 .content {
   --content-font-size: var(--text-md);
@@ -63,7 +69,8 @@
  * панелью держала её в 720px и правый край обрезался); колонтитул с адресом и номером страницы — в global.css
  */
 @media print {
-  .bar {
+  .bar,
+  .versions {
     display: none;
   }
 

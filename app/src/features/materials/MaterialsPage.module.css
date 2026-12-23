@@ -175,8 +175,9 @@ ul.shelf {
   box-shadow: 0 0 0 1px var(--line);
 }
 
+/* Названию меньше этого — поиск уходит под него: иначе «Алгоритмы» рвались посреди слова */
 .name {
-  flex: 1;
+  flex: 1 1 340px;
   min-width: 0;
 }
 
@@ -220,6 +221,10 @@ ul.shelf {
 
   .subject > .drawing {
     width: 76px;
+  }
+
+  .name {
+    flex-basis: 0;
   }
 
   .shelf > li {
