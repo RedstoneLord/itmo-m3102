@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Checkbox } from '../../components/ui/Checkbox';
+import { Switch } from '../../components/ui/Switch';
 import { useClock } from '../../lib/useClock';
 import { revealInRow } from '../../lib/revealInRow';
 import { onRovingKeyDown } from '../../lib/rovingKeys';
@@ -51,12 +51,13 @@ export function SceneryPicker() {
           </button>
         ))}
       </div>
-      <Checkbox
-        label="Каждый день новый"
-        checked={choice === 'daily'}
-        // Выключили — остаётся тот вид, что сейчас на экране
-        onChange={(event) => setAppearance({ scenery: event.target.checked ? 'daily' : active })}
-      />
+      <label className={`ice-setting ${styles.daily}`}>
+        <span>
+          <strong>Каждый день новый</strong>
+        </span>
+        {/* Выключили — остаётся тот вид, что сейчас на экране */}
+        <Switch checked={choice === 'daily'} onChange={(on) => setAppearance({ scenery: on ? 'daily' : active })} />
+      </label>
     </div>
   );
 }

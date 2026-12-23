@@ -287,7 +287,7 @@
 
 /* Стекло: листа нет, картинка — во всё окно, и боковая панель лежит на ней */
 @media (min-width: 768px) {
-  :global(:root[data-style='glass']:not([data-sidebar='collapsed'])) .scene {
+  :global(:root[data-style='glass']:not([data-sidebar='collapsed'])) .scene:not([data-framed]) {
     translate: calc(-50% - var(--sidebar-width) / 2);
   }
 }
@@ -312,6 +312,18 @@
     height: 56px;
     margin: -28px;
   }
+}
+
+/* В рамке (настройки): место даёт рамка, а масштаб — как на телефоне */
+.scene[data-framed] {
+  --zoom: 0.66;
+  --land: 277px;
+  --sign-scale: 0.8;
+
+  top: 0;
+  left: 0;
+  width: 100%;
+  translate: none;
 }
 
 /* ---------- Снег: ближние хлопья крупные, мягкие и быстрые, дальние — мелкие и медленные ---------- */

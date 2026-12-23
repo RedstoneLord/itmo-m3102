@@ -29,6 +29,8 @@ interface StageOptions {
   hills: number[][];
   /** false — один неподвижный кадр («Анимации: Спокойные» и меньше) */
   moving: boolean;
+  /** В рамке: прокрутка страницы сцену не двигает */
+  framed: boolean;
   onLost: () => void;
 }
 
@@ -53,7 +55,7 @@ const probe = () => {
 
 /** Сцена главной на видеокарте. null — видеокарты нет или её заменяет процессор: тогда остаётся рисунок (HomeScene) */
 export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): Stage | null {
-  const { root, date, view, hills, moving } = options;
+  const { root, date, view, hills, moving, framed } = options;
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, failIfMajorPerformanceCaveat: true, powerPreference: 'low-power' });
   if (!gl) return null;
   const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -184,7 +186,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     const words = header?.getBoundingClientRect();
     const lamp = root.querySelector('[data-lamp]')?.getBoundingClientRect();
     if (!box.width) return;
-    zoom = innerWidth < 768 ? 0.66 : 1;
+    zoom = box.width < 768 ? 0.66 : 1;
     canvas.width = Math.round(box.width * scale);
     canvas.height = Math.round(box.height * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -202,19 +204,19 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     if (lamp) {
       const x = (lamp.left + lamp.width / 2 - middle) / zoom;
       set('uLamp', x, (floor - lamp.top - lamp.height / 2) / zoom);
-      const foot = x + (innerWidth < 1024 ? -26 : 26);
+      const foot = x + (box.width < 1024 ? -26 : 26);
       set('uFoot', foot, hills[3]![Math.round((foot + LAND.width / 2) / STEP)]! - 12);
     }
     // Город — слева от фонаря: ни корпус ИТМО, ни Исаакий не заслоняют ни столб, ни табличка. Нева видна в низине за дальней грядой
     if (view.city) {
       const size = view.city.zoom;
       const post = lamp ? (lamp.left + lamp.width / 2 - middle) / zoom : content * 0.7;
-      const west = post - (innerWidth < 1024 ? 210 : 165) - CATHEDRAL * size;
+      const west = post - (box.width < 1024 ? 210 : 165) - CATHEDRAL * size;
       const at = (x: number) => Math.max(0, Math.min(count, Math.round((west + x * size + LAND.width / 2) / STEP)));
       const base = view.city.base(hills[0]!.slice(at(130), at(500)));
       set('uCityBox', west, base, CITY.width, CITY.height);
       // На телефоне слова и кнопки — прямо над городом: Лахта Центр ниже, чтобы шпиль не упирался в них
-      const room = words && innerWidth < 1024 ? ((floor - words.bottom) / zoom - base - 14) / size : TOWER;
+      const room = words && box.width < 1024 ? ((floor - words.bottom) / zoom - base - 14) / size : TOWER;
       set('uTower', Math.max(TOWER * 0.55, Math.min(TOWER, room)));
       set('uCityZoom', size);
     }
@@ -270,7 +272,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     set('uLampOn', lampOn * blink);
     root.style.setProperty('--lit', (lampOn * blink).toFixed(2));
     set('uRise', rise * 90, rise * 130, rise * 170, 0);
-    set('uDrift', pointer.x * 16, Math.min(scrollY, 700) * (moving ? 0.22 : 0));
+    set('uDrift', pointer.x * 16, Math.min(scrollY, 700) * (moving && !framed ? 0.22 : 0));
     set('uTime', clock);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -318,7 +320,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     pointer.to = (event.clientX / innerWidth) * 2 - 1;
     wake(700);
   };
-  const onScroll = () => scrollY < 900 && wake(120);
+  const onScroll = () => !framed && scrollY < 900 && wake(120);
   const onLost = (event: Event) => {
     event.preventDefault();
     cancelAnimationFrame(frame);

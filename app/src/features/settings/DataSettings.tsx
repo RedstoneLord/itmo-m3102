@@ -4,14 +4,13 @@ import { Button, buttonClass } from '../../components/ui/Button';
 import { GithubMark } from '../../components/ui/GithubMark';
 import { Modal } from '../../components/ui/Modal';
 import { cn } from '../../lib/cn';
-import { REPOS } from '../../services/githubContent';
-import { useSyncStore } from '../../services/syncStore';
+import { useSyncStamp, useSyncStore } from '../../services/syncStore';
 import { getToken, saveToken } from '../../services/github';
 import { TokenFields, type TokenValue } from '../group/TokenFields';
 import { EDITING_ENABLED } from './EditModeContext';
 import { OfflineSettings } from './OfflineSettings';
-import { SettingsRow } from './SettingsRow';
-import styles from './settings.module.css';
+import { SettingsGroup, SettingsRow } from './SettingsRow';
+import styles from './DataSettings.module.css';
 import { saveBlob } from '../../lib/download';
 import {
   applyBackup,
@@ -48,6 +47,7 @@ export function DataSettings() {
   const syncError = useSyncStore((state) => (state.status === 'error' ? state.error : ''));
   const runSync = useSyncStore((state) => state.run);
   const syncing = syncStatus === 'syncing';
+  const stamp = useSyncStamp();
   const [token, setToken] = useState<TokenValue>({ token: '', remember: true });
   const [tokenSaved, setTokenSaved] = useState(() => Boolean(getToken()));
 
@@ -88,122 +88,116 @@ export function DataSettings() {
   }
 
   return (
-    <>
-      <SettingsRow label="GitHub" description="Репозиторий группы с конспектами и данными и код этого приложения.">
-        {GITHUB_LINKS.map((link) => (
-          <a key={link.href} className={buttonClass('secondary', 'sm')} href={link.href} target="_blank" rel="noreferrer">
-            <GithubMark size={14} />
-            {link.label}
-          </a>
-        ))}
-      </SettingsRow>
-
-      <SettingsRow label="Резервная копия" description={backupNote(lastBackup)}>
-        <Button variant="secondary" icon={Download} onClick={downloadBackup}>
-          Скачать копию
-        </Button>
-        <Button
-          variant="secondary"
-          icon={Upload}
-          onClick={() => {
-            setImportError('');
-            fileInputRef.current?.click();
-          }}
-        >
-          Восстановить из файла
-        </Button>
-        <input ref={fileInputRef} type="file" accept="application/json" className={styles.hiddenFileInput} onChange={handleFileSelected} />
-      </SettingsRow>
-
-      {importError && <p className={styles.importError}>{importError}</p>}
-
-      <SettingsRow
-        label="Синхронизировать с GitHub"
-        description={`Конспекты, файлы, дедлайны, ДЗ и ссылки группы из ${REPOS.group.name}. Происходит и автоматически при открытии сайта (не чаще раза в 10 минут). Кнопка есть и в шапке.`}
-      >
-        <Button variant="secondary" onClick={runSync} disabled={syncing}>
-          <RefreshCw size={14} strokeWidth={2} className={cn(styles.syncIcon, syncing && styles.syncIconSpinning)} aria-hidden />
-          {syncing ? 'Синхронизация…' : 'Синхронизировать'}
-        </Button>
-      </SettingsRow>
-
-      {syncError && <p className={styles.importError}>{syncError}</p>}
-
-      {syncResult && (
-        <div className={styles.syncResult}>
-          <p className={styles.syncResultTitle}>Синхронизация завершена</p>
-          <dl className={styles.syncResultStats}>
-            <div>
-              <dt>Конспекты</dt>
-              <dd>{syncResult.group}</dd>
-            </div>
-            <div>
-              <dt>Описания курсов</dt>
-              <dd>{syncResult.subjectInfo}</dd>
-            </div>
-            <div>
-              <dt>Материалы</dt>
-              <dd>{syncResult.materials}</dd>
-            </div>
-            <div>
-              <dt>Дедлайны</dt>
-              <dd>{syncResult.deadlines}</dd>
-            </div>
-            <div>
-              <dt>Домашнее задание</dt>
-              <dd>{syncResult.homework}</dd>
-            </div>
-            <div>
-              <dt>Ссылки</dt>
-              <dd>{syncResult.links}</dd>
-            </div>
-          </dl>
-        </div>
-      )}
-
-      <OfflineSettings />
-
-      {EDITING_ENABLED && (
-        <>
+    <div className={styles.page}>
+      <div className={styles.column}>
+        <SettingsGroup title="Ваши данные">
           <SettingsRow
-            label="Токен GitHub"
-            description={
-              tokenSaved
-                ? 'Токен сохранён: синхронизация идёт без лимита 60 запросов в час, можно публиковать ДЗ и мемы.'
-                : 'Нужен, чтобы публиковать ДЗ и мемы для всей группы. Заодно снимает лимит GitHub (60 запросов в час).'
-            }
+            wide
+            label={lastBackup === null ? 'Копии ещё не было.' : `Копия от ${new Date(lastBackup).toLocaleDateString('ru-RU', DATE_FORMAT)}`}
+            description={`Учебный план, заметки, отметки и результаты тестов лежат только в этом браузере. Копия переносит их на другое устройство одним файлом.${lastBackup !== null && isBackupStale(lastBackup) ? ' Эта уже старая — скачайте новую.' : ''}`}
           >
+            <Button variant="primary" icon={Download} onClick={downloadBackup}>
+              Скачать копию
+            </Button>
             <Button
               variant="secondary"
-              disabled={!token.token.trim()}
+              icon={Upload}
               onClick={() => {
-                saveToken(token.token, token.remember);
-                setToken({ token: '', remember: token.remember });
-                setTokenSaved(true);
+                setImportError('');
+                fileInputRef.current?.click();
               }}
             >
-              Сохранить токен
+              Восстановить из файла
             </Button>
+            <input ref={fileInputRef} type="file" accept="application/json" className="sr-only" onChange={handleFileSelected} />
           </SettingsRow>
-          <div className={styles.tokenFields}>
-            <TokenFields value={token} onChange={setToken} />
-          </div>
-        </>
-      )}
+          {importError && (
+            <p data-part className={styles.error}>
+              {importError}
+            </p>
+          )}
 
-      {/* Сброс — для того, кто правит данные: только в сборке с редактированием (react-app-dev) */}
-      {EDITING_ENABLED && (
-        <>
-          <SettingsRow
-            label="Сбросить данные"
-            description="Удаляет ваши задачи, заметки и правки и возвращает расписание М3102 по умолчанию. Тема и режим редактирования сохранятся."
-          >
-            <Button variant="danger" icon={Trash} onClick={() => setConfirmingReset(true)}>
-              Сбросить
+          {/* Сброс — для того, кто правит данные: только в сборке с редактированием (react-app-dev) */}
+          {EDITING_ENABLED && (
+            <SettingsRow label="Сбросить данные" description="Удалит задачи, заметки и правки. Тема и режим редактирования останутся.">
+              <Button variant="danger" icon={Trash} onClick={() => setConfirmingReset(true)}>
+                Сбросить
+              </Button>
+            </SettingsRow>
+          )}
+        </SettingsGroup>
+
+        <SettingsGroup title="Данные группы">
+          <SettingsRow label={stamp ?? 'Ещё не загружены'} description="Конспекты, файлы, дедлайны и ДЗ. Обновляются сами, когда открываете сайт.">
+            <Button variant="secondary" onClick={runSync} disabled={syncing}>
+              <RefreshCw size={14} strokeWidth={2} className={cn(syncing && styles.spinning)} aria-hidden />
+              {syncing ? 'Обновляем…' : 'Обновить'}
             </Button>
           </SettingsRow>
-        </>
-      )}
+          {syncError && (
+            <p data-part className={styles.error}>
+              {syncError}
+            </p>
+          )}
+          {syncResult && (
+            <dl data-part className={styles.result}>
+              {(
+                [
+                  ['Конспекты', syncResult.group],
+                  ['Материалы', syncResult.materials],
+                  ['Описания курсов', syncResult.subjectInfo],
+                  ['Дедлайны', syncResult.deadlines],
+                  ['Домашние задания', syncResult.homework],
+                  ['Ссылки', syncResult.links],
+                ] as const
+              ).map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {EDITING_ENABLED && (
+            <SettingsRow
+              wide
+              label="Токен GitHub"
+              description={
+                tokenSaved
+                  ? 'Сохранён: можно публиковать ДЗ и мемы, лимита 60 запросов в час нет.'
+                  : 'Нужен, чтобы публиковать ДЗ и мемы для всей группы. Заодно снимает лимит 60 запросов в час.'
+              }
+            >
+              <div className={styles.token}>
+                <TokenFields value={token} onChange={setToken} />
+              </div>
+              <Button
+                variant="secondary"
+                disabled={!token.token.trim()}
+                onClick={() => {
+                  saveToken(token.token, token.remember);
+                  setToken({ token: '', remember: token.remember });
+                  setTokenSaved(true);
+                }}
+              >
+                Сохранить токен
+              </Button>
+            </SettingsRow>
+          )}
+
+          <SettingsRow label="GitHub" description="Откуда всё это берётся.">
+            {GITHUB_LINKS.map((link) => (
+              <a key={link.href} className={buttonClass('secondary', 'sm')} href={link.href} target="_blank" rel="noreferrer">
+                <GithubMark size={14} />
+                {link.label}
+              </a>
+            ))}
+          </SettingsRow>
+        </SettingsGroup>
+      </div>
+
+      <OfflineSettings />
 
       <Modal
         open={pending !== null}
@@ -244,20 +238,11 @@ export function DataSettings() {
       >
         {null}
       </Modal>
-    </>
+    </div>
   );
 }
 
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
-
-/** Что сказать про копию: когда была последняя, и напоминание, если давно или не было вовсе */
-function backupNote(last: number | null): string {
-  const base =
-    'Учебный план, заметки, отметки, результаты тестов лежат только в этом браузере: смените устройство или очистите данные сайта — и они пропадут. Копия переносит их одним файлом. ';
-  if (last === null) return base + 'Копии ещё не было.';
-  const when = new Date(last).toLocaleDateString('ru-RU', DATE_FORMAT);
-  return base + (isBackupStale(last) ? `Последняя копия от ${when} — давно, скачайте новую.` : `Последняя копия от ${when}.`);
-}
 
 function restoreNote(file: BackupFile): string {
   const date = file.exportedAt ? new Date(file.exportedAt).toLocaleDateString('ru-RU', DATE_FORMAT) : 'без даты';

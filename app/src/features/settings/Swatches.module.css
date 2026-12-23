@@ -1,0 +1,75 @@
+/* ice-own-file: образцы — сами цвета палитр: знак и край на них одни и те же в обеих темах */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.swatches > button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  color: #fff;
+  cursor: pointer;
+}
+
+.swatches > button::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.swatches svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Галочка читается и на светлой половине пары */
+.swatches > [aria-checked='true'] > svg {
+  filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 0.7));
+}
+
+.swatches > [data-sign]:not([aria-checked='true']) {
+  color: var(--faint);
+}
+
+.swatches > [aria-checked='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.swatches > :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .swatches > button:not([aria-checked='true']):hover {
+    outline: 2px solid var(--line);
+    outline-offset: 2px;
+  }
+}
+
+@media (pointer: coarse) {
+  /* восемь палитр — в один ряд и на экране 360 px */
+  .swatches {
+    gap: 10px 8px;
+  }
+
+  .swatches > button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .swatches > button::before {
+    inset: -5px -4px;
+  }
+}

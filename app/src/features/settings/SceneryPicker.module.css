@@ -5,6 +5,11 @@
   container-type: inline-size;
 }
 
+.daily.daily {
+  min-height: 32px;
+  cursor: pointer;
+}
+
 .scenes {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -91,11 +96,14 @@
 @container (max-width: 440px) {
   .scenes {
     grid-template-columns: none;
-    grid-auto-columns: 148px;
+    grid-auto-columns: 128px;
     grid-auto-flow: column;
+    /* лента уходит под самый край листа, а не обрывается у его полей */
+    margin-inline: calc(-1 * var(--sheet-pad, 5px));
+    padding-inline: var(--sheet-pad, 5px);
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    scroll-padding: 5px;
+    scroll-padding: var(--sheet-pad, 5px);
     scrollbar-width: none;
   }
 

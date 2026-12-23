@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../lib/motion';
 import { CLEARED_EVENT, CLEARED_PHRASES } from '../../lib/celebrate';
 import { toISODate } from '../../lib/dates';
@@ -144,6 +144,9 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
     return () => clearTimeout(hello);
   }, [art, greeting, say, still]);
   const entered = useRef(false);
+  const settle = useRef<() => void>(undefined);
+  // Когда он стоит («Анимации: Спокойные»), кадров нет, и новую реплику поставить на место больше некому
+  useLayoutEffect(() => settle.current?.(), [phrase, sound]);
 
   useEffect(() => {
     const lane = laneRef.current;
@@ -154,7 +157,10 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
     const hogContext = hogCanvas.getContext('2d', { willReadFrequently: gear?.cell !== undefined });
     if (!art || !lane || !canvas || !button || !context || !hogContext) return undefined;
 
-    let zoom = zoomFor(innerWidth);
+    const scene = lane.parentElement!.parentElement!.querySelector<HTMLElement>('[data-scene]');
+    /** Сцена на главной — во всё окно, в настройках — в рамке */
+    const wide = () => scene?.clientWidth ?? innerWidth;
+    let zoom = zoomFor(wide());
     let width = lane.clientWidth / zoom;
     let scale = 1;
     let frame = 0;
@@ -170,7 +176,6 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
     const walker: Walker = startWalker(width);
     if (!still && !entered.current) enterWalker(walker, width);
     entered.current = true;
-    const scene = lane.parentElement!.parentElement!.querySelector<HTMLElement>('[data-scene]');
     /** Где фонарь и где его табличка, px дорожки */
     let lampAt = Infinity;
     let plateAt = Infinity;
@@ -206,6 +211,18 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
     );
 
     const middle = () => walker.x + HOG_W / 2;
+    /** Реплика не выезжает за край листа: у края она сдвигается, а хвостик остаётся над ним */
+    const placeBubble = () => {
+      const bubble = button.firstElementChild;
+      if (!(bubble instanceof HTMLElement)) return;
+      const half = bubble.offsetWidth / 2 + 12;
+      const at = middle() * zoom;
+      // Табличку с аудиторией облачко не закрывает: останавливается перед ней, пока он не прошёл под фонарём
+      const right = plateAt > half * 2 ? Math.min(width * zoom, plateAt + Math.max(0, at - plateAt + 30) * 4) : width * zoom;
+      const shift = Math.max(half, Math.min(right - half, at)) - at;
+      bubble.style.setProperty('--shift', `${Math.round(Math.max(30 - half, Math.min(half - 30, shift)))}px`);
+    };
+    settle.current = placeBubble;
     /** Наклон земли, рад: вправо в гору — против часовой */
     const tilt = (x: number) => -Math.atan((world.height(x + 16) - world.height(x - 16)) / 32);
 
@@ -231,10 +248,10 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
       soil.lineTo(width + 4, CANVAS_H * 2);
     };
     const resize = () => {
-      zoom = zoomFor(innerWidth);
+      zoom = zoomFor(wide());
       width = lane.clientWidth / zoom;
       // В пиксельном виде точка холста — клетка: на телефоне она мельче, как и вся сцена
-      scale = (gear?.cell ? 1 / (gear.cell * (innerWidth < 768 ? 0.66 : 1)) : Math.min(devicePixelRatio || 1, 2)) * zoom;
+      scale = (gear?.cell ? 1 / (gear.cell * (wide() < 768 ? 0.66 : 1)) : Math.min(devicePixelRatio || 1, 2)) * zoom;
       canvas.style.height = `${CANVAS_H * zoom}px`;
       button.style.width = `${HOG_W * zoom}px`;
       button.style.height = `${R * 2.6 * zoom}px`;
@@ -449,16 +466,7 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
       }
       if (gear?.cell) crisp();
       button.style.transform = `translate(${walker.x * zoom}px, ${(-height - pose.lift) * zoom}px)`;
-      // Реплика не выезжает за край листа: у края она сдвигается, а хвостик остаётся над ним
-      const bubble = button.firstElementChild;
-      if (bubble instanceof HTMLElement) {
-        const half = bubble.offsetWidth / 2 + 12;
-        const at = x * zoom;
-        // Табличку с аудиторией облачко не закрывает: останавливается перед ней, пока он не прошёл под фонарём
-        const right = plateAt > half * 2 ? Math.min(width * zoom, plateAt + Math.max(0, at - plateAt + 30) * 4) : width * zoom;
-        const shift = Math.max(half, Math.min(right - half, at)) - at;
-        bubble.style.setProperty('--shift', `${Math.round(Math.max(30 - half, Math.min(half - 30, shift)))}px`);
-      }
+      placeBubble();
     };
 
     /** Пыль из-под лап: count облачков в точке, где он стоит */

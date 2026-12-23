@@ -91,6 +91,8 @@ interface HomeSceneProps {
   room?: string | null;
   /** На какое время смотрим («чч:мм» пары под курсором); без него — на нынешнее */
   peek?: string | null;
+  /** Картина в рамке (настройки), а не верх страницы: занимает своё место и за прокруткой не следит */
+  framed?: boolean;
 }
 
 /**
@@ -98,7 +100,7 @@ interface HomeSceneProps {
  * Рисует видеокарта (sceneStage.ts): свет — от настоящего положения солнца, ночью — северное сияние в акцентах сайта. Нет видеокарты
  * или выбран «Минимализм» — тот же вид рисунком SVG. По краю ближнего холма (data-ground) гуляет ёжик. Только картинка: от скринридеров скрыта.
  */
-export function HomeScene({ scenery, date, time, room, peek }: HomeSceneProps) {
+export function HomeScene({ scenery, date, time, room, peek, framed = false }: HomeSceneProps) {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const plain = useSettingsStore((state) => state.style === 'minimal');
@@ -126,10 +128,16 @@ export function HomeScene({ scenery, date, time, room, peek }: HomeSceneProps) {
   useLayoutEffect(() => {
     const scene = root.current!;
     const place = () => {
-      const zoom = innerWidth < 768 ? LAND_ZOOM : 1;
+      // По ширине самой картины: на главной это ширина окна, в настройках — рамки
+      const wide = scene.clientWidth;
+      const zoom = wide < 768 ? LAND_ZOOM : 1;
       const top = scene.parentElement!.getBoundingClientRect();
       const box = scene.getBoundingClientRect();
-      const x = top.left + top.width / 2 - (box.left + box.width / 2) + (innerWidth < 1024 ? top.width / 2 - 10 : Math.min(410, top.width / 2 - 168));
+      const x =
+        top.left +
+        top.width / 2 -
+        (box.left + box.width / 2) +
+        (wide < 1024 ? top.width / 2 - (framed ? 34 : 10) : Math.min(410, top.width / 2 - 168));
       const height = near.heights[Math.round((x / zoom + W / 2) / STEP)] ?? 0;
       scene.style.setProperty('--sign-x', `${Math.round(x)}px`);
       scene.style.setProperty('--sign-y', `${Math.round(height * zoom)}px`);
@@ -141,7 +149,7 @@ export function HomeScene({ scenery, date, time, room, peek }: HomeSceneProps) {
     });
     watch.observe(scene.parentElement!);
     return () => watch.disconnect();
-  }, [near]);
+  }, [near, framed]);
 
   useLayoutEffect(() => {
     if (plain) return undefined;
@@ -155,6 +163,7 @@ export function HomeScene({ scenery, date, time, room, peek }: HomeSceneProps) {
       minutes: start.current,
       hills: layers.map((layer) => layer.heights),
       moving: !still,
+      framed,
       onLost: () => setLive(false),
     });
     setLive(stage.current !== null);
@@ -163,7 +172,7 @@ export function HomeScene({ scenery, date, time, room, peek }: HomeSceneProps) {
       stage.current = null;
       canvas.remove();
     };
-  }, [plain, still, date, view, layers]);
+  }, [plain, still, date, view, layers, framed]);
 
   useEffect(() => {
     start.current = minutes;
@@ -188,6 +197,7 @@ export function HomeScene({ scenery, date, time, room, peek }: HomeSceneProps) {
       className={styles.scene}
       data-scene
       data-live={drawn || undefined}
+      data-framed={framed || undefined}
       data-view={scenery}
       data-sky={sky}
       data-winter={isWinter(date) || undefined}

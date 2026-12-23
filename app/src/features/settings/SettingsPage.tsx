@@ -8,7 +8,7 @@ import { AppearanceSettings } from './AppearanceSettings';
 import { DataSettings } from './DataSettings';
 import { EDITING_ENABLED } from './EditModeContext';
 import { GeneralSettings } from './GeneralSettings';
-import styles from './settings.module.css';
+import styles from './SettingsPage.module.css';
 
 type SettingsTab = 'general' | 'appearance' | 'data' | 'changelog';
 
@@ -36,7 +36,7 @@ export function SettingsPage() {
           value={tab}
           onChange={setTab}
         />
-        <div role="tabpanel">
+        <div role="tabpanel" className={styles.panel}>
           {tab === 'general' && <GeneralSettings />}
           {tab === 'appearance' && <AppearanceSettings />}
           {tab === 'data' && <DataSettings />}
