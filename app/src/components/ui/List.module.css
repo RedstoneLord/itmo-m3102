@@ -134,7 +134,8 @@
   border-radius: inherit;
 }
 
-.item:has([data-row-action]) :is(.leading, .trailing, .meta) :is(a, button, input, label, select, [role='button'], [tabindex]) {
+/* Поле внутри label не трогаем: у флажка оно лежит поверх квадрата, и relative сдвигал квадрат вправо */
+.item:has([data-row-action]) :is(.leading, .trailing, .meta) :is(a, button, input:not(label input), label, select, [role='button'], [tabindex]) {
   position: relative;
   z-index: 1;
 }

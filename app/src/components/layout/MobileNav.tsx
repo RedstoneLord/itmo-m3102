@@ -1,12 +1,12 @@
 import { useRef } from 'react';
 import { Link, useLocation } from 'react-router';
-import { findSection, MOBILE_TABS, SECTIONS } from '../../app/navigation';
+import { findSection, MOBILE_TABS, SECTIONS, type Section } from '../../app/navigation';
 import { cn } from '../../lib/cn';
 import { useIceHighlight } from '../ice/useIceHighlight';
 import { LiveIcon } from '../ice/LiveIcon';
 import styles from './MobileNav.module.css';
 
-const TABS = [...MOBILE_TABS, SECTIONS.more];
+const TABS: Section[] = [...MOBILE_TABS, SECTIONS.more];
 const CURRENT = { items: 'a', selected: '[aria-current]' };
 
 /**
@@ -38,7 +38,7 @@ export function MobileNav() {
             aria-label={shown === tab ? undefined : `${tab.label} — сейчас: ${shown.label}`}
           >
             <LiveIcon icon={shown.icon} size={20} />
-            <span className={styles.text}>{shown.label}</span>
+            <span className={styles.text}>{shown.short ?? shown.label}</span>
           </Link>
         );
       })}

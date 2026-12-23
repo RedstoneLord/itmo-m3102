@@ -3,9 +3,27 @@
   margin-bottom: var(--space-6);
 }
 
-/* Узкий телефон: длинный заголовок не сжимается кнопками — они переносятся под него */
+/* Длинный заголовок не сжимается кнопками — они переносятся под него */
 .header > div:first-child {
   flex-basis: 16rem;
+}
+
+/* Телефон: одна кнопка стоит в строке заголовка, подпись — под ними во всю ширину. Нескольким кнопкам нужна своя строка */
+@media (max-width: 600px) {
+  .header:has(> .actions > :only-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+
+  .header:has(> .actions > :only-child) > div:first-child {
+    display: contents;
+  }
+
+  .header:has(> .actions > :only-child) p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .reveal {
