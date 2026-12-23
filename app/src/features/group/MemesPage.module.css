@@ -8,9 +8,14 @@
   break-inside: avoid;
   margin: 0 0 var(--space-4);
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-inner);
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .card {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
 }
 
 .image {
@@ -51,8 +56,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--space-3);
-  font-size: var(--text-sm);
+  padding: 12px 16px;
+  font-size: var(--ice-text);
 }
 
 .card small {
@@ -74,10 +79,6 @@
 
 .error {
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.error {
   color: var(--color-danger);
 }
 

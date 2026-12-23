@@ -9,6 +9,7 @@ import { IconButton } from '../../components/ui/IconButton';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { formatShortDate } from '../../lib/dates';
 import { deleteRepoFile, getToken, groupRawUrl, readRepoFile, saveToken, writeRepoFile, writeRepoFileBase64 } from '../../services/github';
 import { useEditMode } from '../settings/EditModeContext';
 import { TokenFields, type TokenValue } from './TokenFields';
@@ -120,7 +121,7 @@ export function MemesPage() {
               {(meme.title || meme.uploader) && (
                 <figcaption>
                   {meme.title && <strong>{meme.title}</strong>}
-                  <small>{[meme.uploader, meme.createdAt && new Date(meme.createdAt).toLocaleDateString('ru-RU')].filter(Boolean).join(' · ')}</small>
+                  <small>{[meme.uploader, meme.createdAt && formatShortDate(meme.createdAt.slice(0, 10), 'long')].filter(Boolean).join(', ')}</small>
                 </figcaption>
               )}
             </figure>
