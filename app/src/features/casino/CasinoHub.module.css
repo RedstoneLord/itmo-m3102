@@ -8,15 +8,14 @@
 
 /* Столы тёмные в обеих темах: это сукно под лампой, а не карточка */
 .table {
-  --felt-a: color-mix(in oklab, var(--felt) 34%, #1b1926);
-  --felt-b: color-mix(in oklab, var(--felt) 12%, #0f0e16);
-
   position: relative;
   display: flex;
   overflow: hidden;
   border-radius: var(--ice-r-pane);
-  background: radial-gradient(90% 110% at 70% 20%, var(--felt-a), var(--felt-b));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--felt) 46%, transparent);
+  background:
+    radial-gradient(80% 90% at 70% 0, color-mix(in oklab, var(--felt) 24%, transparent), transparent),
+    linear-gradient(170deg, var(--table-a), var(--table-b));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--felt) 30%, rgb(255 255 255 / 0.12));
   color: #fff;
   text-decoration: none;
   isolation: isolate;
@@ -100,11 +99,8 @@
   min-height: 190px;
   overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(#f6f3fc, #e2dcf1);
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.28),
-    inset 0 14px 26px -8px rgb(60 40 110 / 0.35),
-    inset 0 -14px 26px -8px rgb(60 40 110 / 0.35);
+  background: linear-gradient(#2b283a, #1a1823);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
 .reel {
@@ -113,7 +109,7 @@
 }
 
 .reel + .reel {
-  border-left: 1px solid rgb(70 50 120 / 0.16);
+  border-left: 1px solid rgb(255 255 255 / 0.06);
 }
 
 .strip {
