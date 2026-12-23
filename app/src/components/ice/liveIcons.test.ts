@@ -9,6 +9,8 @@ const all = lucide as unknown as Record<string, LucideIcon>;
 const sources = import.meta.glob<string>(['../../**/*.{ts,tsx}', '!../../**/*.test.*'], { query: '?raw', import: 'default', eager: true });
 /** Кружок загрузки крутится сам, без курсора */
 const SPINNERS = ['LoaderCircle', 'Loader2'];
+/** Знаки у слов — галочка, замок, клавиша со стрелкой: наводить там не на что. Первыми в кнопке или ссылке и они живые */
+const SIGNS = ['ArrowLeft', 'ArrowRight', 'Check', 'Clock', 'GitBranch', 'Link2', 'Lock', 'MapPin', 'Search', 'Trophy', 'User', 'Users', 'X'];
 
 describe('живые иконки', () => {
   it('у каждой иконки сайта из списка есть рисунок в наборе', () => {
@@ -34,14 +36,17 @@ describe('живые иконки', () => {
     expect(still).toEqual([]);
   });
 
-  it('иконка со своим движением не вставлена обычной: так она стоит неподвижно', () => {
+  it('иконка с движением не вставлена обычной: так она стоит неподвижно', () => {
     // Стрелку раскрытия поворачивает само меню
-    const own = Object.keys(MOVES).filter((icon) => icon !== 'ChevronDown');
+    const live = [...Object.keys(NAMES), ...Object.keys(MOVES)].filter((icon) => icon !== 'ChevronDown');
     const still = Object.entries(sources).flatMap(([file, text]) => {
       const imported = [...text.matchAll(/import \{([^}]*)\} from 'lucide-react'/g)].flatMap((match) =>
         match[1]!.split(',').map((item) => item.trim()),
       );
-      return own.filter((icon) => imported.includes(icon) && new RegExp(`<${icon}[\\s/]`).test(text)).map((icon) => `${file}: ${icon}`);
+      return live
+        .filter((icon) => imported.includes(icon))
+        .filter((icon) => new RegExp(SIGNS.includes(icon) ? `<(?:Button|button|Link|a)\\b[^<]*>\\s*<${icon}[\\s/]` : `<${icon}[\\s/]`).test(text))
+        .map((icon) => `${file}: ${icon}`);
     });
     expect(still).toEqual([]);
   });

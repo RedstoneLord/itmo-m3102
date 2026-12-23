@@ -2,6 +2,7 @@ import { Repeat2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { buttonClass, buttonLook } from '../../components/ui/Button';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { addDays, formatDayLabel, formatWeekdayDate } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
 import { useSyncReady } from '../../services/syncStore';
@@ -80,7 +81,7 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
               </Link>
               {due > 0 && (
                 <Link to={SECTIONS.review.path} className={buttonClass('secondary', 'sm')}>
-                  <Repeat2 size={14} strokeWidth={1.75} aria-hidden />
+                  <LiveIcon icon={Repeat2} size={14} />
                   {pluralize(due, ['вопрос', 'вопроса', 'вопросов'])}
                 </Link>
               )}

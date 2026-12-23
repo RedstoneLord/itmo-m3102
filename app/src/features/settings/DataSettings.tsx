@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { Button, buttonClass } from '../../components/ui/Button';
 import { GithubMark } from '../../components/ui/GithubMark';
 import { Modal } from '../../components/ui/Modal';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { useSyncStamp, useSyncStore } from '../../services/syncStore';
 import { getToken, saveToken } from '../../services/github';
@@ -130,7 +131,7 @@ export function DataSettings() {
         <SettingsGroup title="Данные группы">
           <SettingsRow label={stamp ?? 'Ещё не загружены'} description="Конспекты, файлы, дедлайны и ДЗ. Обновляются сами, когда открываете сайт.">
             <Button variant="secondary" onClick={runSync} disabled={syncing}>
-              <RefreshCw size={14} strokeWidth={2} className={cn(syncing && styles.spinning)} aria-hidden />
+              <LiveIcon icon={RefreshCw} size={14} className={cn(syncing && styles.spinning)} />
               {syncing ? 'Обновляем…' : 'Обновить'}
             </Button>
           </SettingsRow>

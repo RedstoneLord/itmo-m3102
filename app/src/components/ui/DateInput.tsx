@@ -10,6 +10,7 @@ import field from './Dropdown/Dropdown.module.css';
 import { IconButton } from './IconButton';
 import '../../ice/calendar.css';
 import styles from './DateInput.module.css';
+import { LiveIcon } from '../ice/LiveIcon';
 
 interface DateInputProps {
   id?: string;
@@ -244,7 +245,7 @@ export function DateInput({
         <span className={cn(field.value, !value && field.placeholder)}>
           {value ? formatWeekdayDate(value) + ' ' + value.slice(0, 4) : placeholder}
         </span>
-        <CalendarDays size={16} strokeWidth={1.75} className={field.chevron} aria-hidden />
+        <LiveIcon icon={CalendarDays} size={16} className={field.chevron} />
       </button>
 
       {open &&

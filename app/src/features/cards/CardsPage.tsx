@@ -7,6 +7,7 @@ import { Checkbox } from '../../components/ui/Checkbox';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { PageSkeleton } from '../../components/ui/PageSkeleton';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { M3102_SUBJECTS } from '../../data/m3102';
 import { formatShortDate } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
@@ -74,7 +75,7 @@ export default function CardsPage() {
         subtitle={scope ?? 'Все предметы'}
         actions={
           <Link to={back} className={buttonClass('ghost', 'sm')}>
-            <ArrowLeft size={14} strokeWidth={2} aria-hidden /> Назад
+            <LiveIcon icon={ArrowLeft} size={14} /> Назад
           </Link>
         }
       />

@@ -35,13 +35,9 @@
   color: var(--ink);
   outline: none;
   /* В окне читают и пишут: стекло плотнее, чем у меню, — столько же, сколько у диалога набора */
-  --ice-glass-text: 84%;
+  --ice-glass-text: var(--ice-dialog-fill);
   animation: dialog-in 260ms var(--ease-luxury-out) both;
   will-change: transform, opacity;
-}
-
-:global([data-tone='light']) .dialog {
-  --ice-glass-text: 95%;
 }
 
 /* Уход — короче появления и сразу (стандартная кривая): с медленным стартом окно «застывало» */

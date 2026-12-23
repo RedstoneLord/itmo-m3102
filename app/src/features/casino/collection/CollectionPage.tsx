@@ -7,6 +7,7 @@ import '../casino.css';
 import { buttonClass } from '../../../components/ui/Button';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { Tabs, type TabItem } from '../../../components/ui/Tabs';
+import { LiveIcon } from '../../../components/ice/LiveIcon';
 import { applyItem, perksOf } from '../../../../../js/casino-common.js';
 import { THEMES } from '../../../../../js/casino-themes.js';
 import { ensureSprite } from '../../../../../js/slots-art.js';
@@ -65,7 +66,7 @@ export default function CollectionPage() {
           <>
             <Purse berries={Math.max(0, Math.floor(H.berries))} free={(S.free | 0) + (H.bonusSpins | 0)} />
             <Link to="/casino" className={buttonClass('ghost', 'sm')}>
-              <ArrowLeft size={14} strokeWidth={2} aria-hidden /> Казино
+              <LiveIcon icon={ArrowLeft} size={14} /> Казино
             </Link>
           </>
         }
