@@ -12,7 +12,7 @@ import { useOptionalSubjectName } from '../subjects/subjectsStore';
 import { LECTURE_NOTE_CONTENT_ICONS } from './labels';
 import { useLectureNotesStore } from './lectureNotesStore';
 import styles from './LectureNoteRow.module.css';
-import { noteTitle } from './noteOrder';
+import { fullTitle, noteFormat } from './noteTopics';
 
 interface LectureNoteRowProps {
   note: LectureNote;
@@ -28,7 +28,7 @@ export function LectureNoteRow({ note, today, onEdit, showSubject = false }: Lec
   const { isEditMode } = useEditMode();
   const deleteLectureNote = useLectureNotesStore((state) => state.deleteLectureNote);
   const subjectName = useOptionalSubjectName(note.subjectId);
-  const title = noteTitle(note);
+  const title = [fullTitle(note, subjectName), noteFormat(note) && `(${noteFormat(note)})`].filter(Boolean).join(' ');
   const confirmDelete = useConfirmDelete<LectureNote>();
   const ContentIcon = LECTURE_NOTE_CONTENT_ICONS[note.contentType];
 

@@ -33,7 +33,7 @@ import {
   useSiblingNotes,
   useToc,
 } from './NoteReader';
-import { noteTitle } from './noteOrder';
+import { bodyOf, fullTitle } from './noteTopics';
 import { useReadingRewards } from '../rewards/useReadingRewards';
 import styles from './LectureNoteViewPage.module.css';
 
@@ -106,11 +106,11 @@ function NoteView({ note }: { note: LectureNote }) {
       clearTimeout(fallback);
     };
   }, []);
-  const content = ready ? note.content : '';
   const navigate = useNavigate();
   const { isEditMode } = useEditMode();
   const deleteLectureNote = useLectureNotesStore((state) => state.deleteLectureNote);
   const subjectName = useOptionalSubjectName(note?.subjectId);
+  const content = ready ? bodyOf(note, subjectName) : '';
   const dialog = useLectureNoteDialog();
   const confirmDelete = useConfirmDelete<LectureNote>();
   const articleRef = useRef<HTMLElement>(null);
@@ -133,7 +133,7 @@ function NoteView({ note }: { note: LectureNote }) {
     note.id + note.updatedAt,
   );
 
-  const title = noteTitle(note);
+  const title = fullTitle(note, subjectName);
   useDocumentTitle(title, note.id);
   const sourceUrl = noteSourceUrl(note);
   // «Скачать PDF» сразу файлом: модуль со съёмкой страниц грузится только по нажатию

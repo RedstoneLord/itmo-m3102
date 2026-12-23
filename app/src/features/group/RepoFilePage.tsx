@@ -38,6 +38,12 @@ const AUDIO = new Set(['mp3', 'wav', 'm4a', 'ogg', 'opus', 'flac', 'aac']);
 
 const extension = (name: string) => (name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '');
 
+/** Имя файла для людей: без подчёркиваний и расширения (формат стоит рядом), «Зорич В А» → «Зорич В. А.» */
+export const fileTitle = (name: string) =>
+  (EXT_LABELS[extension(name)] ? name.slice(0, name.lastIndexOf('.')) : name)
+    .replace(/_/g, ' ')
+    .replace(/(?<=\p{Ll} )(\p{Lu}) (\p{Lu})(?= |$)/gu, '$1. $2.');
+
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} Б`;
   if (bytes < 1_048_576) return `${(bytes / 1024).toFixed(0)} КБ`;
@@ -139,20 +145,21 @@ function FolderView({ files, folder, embedded = false }: FolderViewProps) {
   );
 }
 
-/** Что лежит в папке. open — корень раздела: папки предметов сразу раскрыты, файлов в них единицы, и лишний экран ни к чему */
-function Listing({ files, folder, listing, open }: { files: RepoFile[]; folder: string; listing: ReturnType<typeof listFolder>; open: boolean }) {
-  const rows = (inside: ReturnType<typeof listFolder>, path: string, sheet: boolean) => (
+/** Папки и файлы внутри folder строками. sheet — список стоит на странице сам, без листа блока */
+export function FolderRows({ files, folder, sheet = false }: { files: RepoFile[]; folder: string; sheet?: boolean }) {
+  const inside = listFolder(files, folder);
+  return (
     <List tall sheet={sheet}>
       {inside.folders.map((name) => (
         <li key={name} className={rowClass}>
-          <Link className="ice-open" to={filePath(`${path}/${name}`)}>
+          <Link className="ice-open" to={filePath(`${folder}/${name}`)}>
             <span className={styles.kind}>
               <LiveIcon icon={Folder} size={18} />
             </span>
             <span>
               <strong>{name}</strong>
             </span>
-            <small>{pluralize(files.filter((file) => file.path.startsWith(`${path}/${name}/`)).length, ['файл', 'файла', 'файлов'])}</small>
+            <small>{pluralize(files.filter((file) => file.path.startsWith(`${folder}/${name}/`)).length, ['файл', 'файла', 'файлов'])}</small>
           </Link>
         </li>
       ))}
@@ -161,16 +168,25 @@ function Listing({ files, folder, listing, open }: { files: RepoFile[]; folder: 
       ))}
     </List>
   );
+}
 
-  if (!open) return rows(listing, folder, true);
+/** Что лежит в папке. open — корень раздела: папки предметов сразу раскрыты, файлов в них единицы, и лишний экран ни к чему */
+function Listing({ files, folder, listing, open }: { files: RepoFile[]; folder: string; listing: ReturnType<typeof listFolder>; open: boolean }) {
+  if (!open) return <FolderRows files={files} folder={folder} sheet />;
   return (
     <div className={styles.groups}>
       {listing.folders.map((name) => (
         <Section key={name} title={M3102_SUBJECTS.find((subject) => subject.id === resolveSubjectFolder(name))?.name ?? name}>
-          {rows(listFolder(files, `${folder}/${name}`), `${folder}/${name}`, false)}
+          <FolderRows files={files} folder={`${folder}/${name}`} />
         </Section>
       ))}
-      {listing.files.length > 0 && rows({ folders: [], files: listing.files }, folder, true)}
+      {listing.files.length > 0 && (
+        <List tall sheet>
+          {listing.files.map((file) => (
+            <FileRow key={file.path} file={file} />
+          ))}
+        </List>
+      )}
     </div>
   );
 }
@@ -183,7 +199,7 @@ function FileRow({ file }: { file: RepoFile }) {
     <>
       <span className={styles.kind}>{EXT_LABELS[ext] ?? 'Файл'}</span>
       <span className={styles.file}>
-        <strong>{name.replace(/_/g, ' ')}</strong>
+        <strong>{fileTitle(name)}</strong>
         <small>{formatSize(file.size)}</small>
       </span>
       <small>{AUDIO.has(ext) ? 'Слушать' : readable ? 'Читать' : 'Скачать'}</small>

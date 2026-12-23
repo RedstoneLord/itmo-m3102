@@ -27,11 +27,10 @@
 }
 
 .note small {
-  margin-left: 8px;
+  display: block;
   font-size: var(--ice-small);
   font-weight: 400;
   color: var(--faint);
-  white-space: nowrap;
 }
 
 .hits .place {

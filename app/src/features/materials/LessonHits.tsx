@@ -1,14 +1,24 @@
 import { SearchX } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { lessonTitle, type LessonHit } from './noteTopics';
+import type { LectureNote } from '../../types/models';
+import { lessonTitle, noteFormat, type LessonHit } from './noteTopics';
 import styles from './LessonHits.module.css';
 
 /** Ссылка на раздел конспекта: место находит сама читалка (useJumpToHeading) */
 export const noteLink = (id: string, heading?: string) => `/materials/notes/${id}${heading ? `?at=${encodeURIComponent(heading)}` : ''}`;
 
-/** Найденное в предмете: конспект и под ним разделы, где встретился запрос, — каждый открывает своё место */
-export function LessonHits({ hits, subjectName }: { hits: LessonHit[]; subjectName?: string }) {
+interface LessonHitsProps {
+  hits: LessonHit[];
+  subjectName: (note: LectureNote) => string;
+  /** По всем предметам: у названия — предмет, у конспекта — первые совпавшие разделы, иначе один длинный конспект занимает весь экран */
+  everywhere?: boolean;
+}
+
+const PLACES = 4;
+
+/** Найденное: конспект и под ним разделы, где встретился запрос, — каждый открывает своё место */
+export function LessonHits({ hits, subjectName, everywhere = false }: LessonHitsProps) {
   if (!hits.length)
     return <EmptyState compact icon={SearchX} title="Ничего не нашлось" description="Поиск идёт по темам занятий и заголовкам разделов." />;
   return (
@@ -16,10 +26,10 @@ export function LessonHits({ hits, subjectName }: { hits: LessonHit[]; subjectNa
       {hits.map(({ note, headings }) => (
         <li key={note.id}>
           <Link className={styles.note} to={noteLink(note.id)}>
-            {lessonTitle([note], subjectName)}
-            <small>{note.lectureNumber}</small>
+            {lessonTitle([note], subjectName(note))}
+            <small>{[everywhere && subjectName(note), note.lectureNumber, noteFormat(note)].filter(Boolean).join(' · ')}</small>
           </Link>
-          {headings.map((heading, index) => (
+          {headings.slice(0, everywhere ? PLACES : undefined).map((heading, index) => (
             <Link key={index} className={styles.place} to={noteLink(note.id, heading.text)}>
               {heading.text}
             </Link>

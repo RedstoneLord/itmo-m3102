@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LectureNote } from '../../types/models';
-import { headingKey, lessonTitle, noteHeadings, noteTopics, plainHeading, searchLessons } from './noteTopics';
+import { bodyOf, fullTitle, headingKey, lessonParts, lessonTitle, noteHeadings, noteTopics, plainHeading, searchLessons } from './noteTopics';
 
 const note = (content: string, contentType: LectureNote['contentType'] = 'markdown') => ({ content, contentType }) as LectureNote;
 
@@ -30,10 +30,43 @@ describe('lessonTitle', () => {
     expect(lessonTitle([named('Массивы и указатели'), named('Структуры')])).toBe('Массивы и указатели');
   });
 
+  it('у файла нет запятых, а внутри тот же заголовок с ними — берётся он; о другом — остаётся имя файла', () => {
+    const file = 'Предел непрерывность и дифференцируемость функций нескольких переменных';
+    const own = 'Предел, непрерывность и дифференцируемость функций нескольких переменных';
+    const lecture = { ...named(file, `# ${own}\n\n## Раздел\n`), lectureNumber: 'Лекция 22' };
+    expect(fullTitle(lecture)).toBe(`Лекция 22. ${own}`);
+    // Название уже стоит над текстом — второй раз не нужно
+    expect(bodyOf(lecture)).toBe('## Раздел\n');
+    const other = named('Множества и операции над ними', '# Теория множеств и отображения\n');
+    expect(lessonTitle([other])).toBe('Множества и операции над ними');
+    expect(bodyOf(other)).toBe(other.content);
+    expect(lessonTitle([named('Локальные экстремумы и пространство Rn', '# Локальные экстремумы и пространство $\\mathbb{R}^n$')])).toBe(
+      'Локальные экстремумы и пространство Rⁿ',
+    );
+    expect(lessonTitle([named('Функции Отображения и образ', '# Функции\n')])).toBe('Функции. Отображения и образ');
+    expect(lessonTitle([named('Пирамидальные сортировки и кучи', '# Пирамидальные сортировки\n')])).toBe('Пирамидальные сортировки и кучи');
+  });
+
   it('в названии только «Лекция 10» — первая тема из текста, а без неё название как есть', () => {
     expect(lessonTitle([named('Линейная алгебра — Лекция 10', '## Перестановки\n')], 'Линейная алгебра')).toBe('Перестановки');
     expect(lessonTitle([named('Лекция 10')])).toBe('Лекция 10');
   });
+});
+
+it('PDF того же конспекта — копия, а с лишним словом в названии — отдельный', () => {
+  const file = (title: string, contentType: LectureNote['contentType'], content = '') => ({ title, content, contentType }) as LectureNote;
+  const parts = lessonParts([
+    file('Поле комплексных чисел', 'markdown'),
+    file('Отображения и числа', 'markdown', '# Отображения. Множество натуральных чисел'),
+    file('Поле комплексных чисел (PDF)', 'pdf'),
+    file('Поле комплексных чисел (углуб) (PDF)', 'pdf'),
+    file('Множество натуральных чисел (PDF)', 'pdf'),
+  ]);
+  expect(parts.map(({ note: main, copies }) => [main.title, copies.map((copy) => copy.title)])).toEqual([
+    ['Поле комплексных чисел', ['Поле комплексных чисел (PDF)']],
+    ['Отображения и числа', ['Множество натуральных чисел (PDF)']],
+    ['Поле комплексных чисел (углуб) (PDF)', []],
+  ]);
 });
 
 describe('поиск внутри предмета', () => {

@@ -186,7 +186,10 @@ function jumpToHeading(id: string) {
   if (heading) jumpTo(scrollY + heading.getBoundingClientRect().top - parseFloat(getComputedStyle(heading).scrollMarginTop || '0'));
 }
 
-const findHeading = (items: TocItem[], text: string) => items.find((item) => headingKey(item.text) === headingKey(text));
+/** В дроби KaTeX кладёт знаменатель раньше числителя: не совпало по порядку — сравниваем набор букв */
+const letters = (text: string) => [...headingKey(text)].sort().join('');
+const findHeading = (items: TocItem[], text: string) =>
+  items.find((item) => headingKey(item.text) === headingKey(text)) ?? items.find((item) => letters(item.text) === letters(text));
 
 /** Пришли по ссылке на раздел (?at=…): ждём, пока он отрисуется, и переходим к нему. Раздела нет — остаёмся в начале */
 export function useJumpToHeading(items: TocItem[]) {
@@ -334,7 +337,7 @@ function Siblings({ note, siblings, subjectName }: { note: LectureNote; siblings
       />
       <div ref={listRef} className={styles.section}>
         {query.trim() ? (
-          <LessonHits hits={searchLessons(siblings, query)} subjectName={subjectName} />
+          <LessonHits hits={searchLessons(siblings, query)} subjectName={() => subjectName ?? ''} />
         ) : (
           kinds.map(
             ([kind, items]) =>
