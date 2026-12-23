@@ -60,9 +60,7 @@
 .rowLabel small {
   display: block;
   margin-top: 2px;
-  font: 600 9px var(--font-sans);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font: 600 11px var(--font-sans);
   color: var(--color-text-muted);
 }
 
@@ -174,8 +172,6 @@
 .kind {
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
@@ -321,8 +317,6 @@
   border-bottom: 1px solid var(--color-border);
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 

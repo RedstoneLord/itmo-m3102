@@ -206,7 +206,8 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                     >
                       <Icon size={16} strokeWidth={1.75} className={styles.muted} aria-hidden />
                       <span className={styles.resultTitle}>
-                        {result.format && <span className={cn(styles.format, result.format === 'PDF' && styles.formatPdf)}>{result.format}</span>}
+                        {/* Почти все конспекты — .md: помечаем только то, что откроется иначе */}
+                        {result.format === 'PDF' && <span className={styles.format}>PDF</span>}
                         <Marked text={result.title} words={words} />
                       </span>
                       {result.meta && <span className={styles.resultMeta}>{result.meta}</span>}
