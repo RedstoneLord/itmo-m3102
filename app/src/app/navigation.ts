@@ -1,20 +1,21 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
-  ClipboardList,
   CalendarDays,
+  ClipboardList,
   Clock,
   Dices,
   Ellipsis,
   FolderOpen,
   Gamepad2,
-  Shapes,
   House,
   Image,
   NotebookPen,
   Palette,
   Repeat2,
+  Scale,
   Settings,
+  Shapes,
   SquareCheck,
   Trophy,
   Users,
@@ -51,6 +52,7 @@ export const SECTIONS = {
   memes: { label: 'Мемы', path: '/memes', icon: Image },
   diagrams: { label: 'Диаграммы', short: 'Схемы', path: '/diagrams', icon: Shapes },
   game: { label: 'Ёжик-кувырок', short: 'Ёжик', path: '/game', icon: Gamepad2 },
+  balance: { label: 'Равновесие', path: '/balance', icon: Scale },
   mahjong: { label: 'Маджонг', path: '/mahjong', icon: Shapes },
   casino: { label: 'Казино', path: '/casino', icon: Dices },
   settings: { label: 'Настройки', path: '/settings', icon: Settings },
@@ -73,7 +75,7 @@ export const SIDEBAR_PRIMARY: Section[] = [
 
 /** Боковое меню: «Группа» и «Игры» — под своими заголовками. */
 export const SIDEBAR_GROUP: Section[] = [SECTIONS.students, SECTIONS.rating, SECTIONS.diagrams, SECTIONS.memes];
-export const SIDEBAR_GAMES: Section[] = [SECTIONS.game, SECTIONS.mahjong, SECTIONS.casino];
+export const SIDEBAR_GAMES: Section[] = [SECTIONS.game, SECTIONS.balance, SECTIONS.mahjong, SECTIONS.casino];
 export const SIDEBAR_SECONDARY: Section[] = [...SIDEBAR_GROUP, ...SIDEBAR_GAMES];
 
 /** Нижняя панель на телефоне (плюс кнопка «Ещё»). */
