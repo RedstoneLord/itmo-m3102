@@ -67,7 +67,7 @@ export default function CardsPage() {
   const back = note ? `/materials/notes/${note.id}` : subjectId ? `${SECTIONS.subjects.path}/${subjectId}?tab=cards` : SECTIONS.review.path;
 
   return (
-    <div className={styles.page}>
+    <>
       <PageHeader
         title="Карточки"
         subtitle={scope ?? 'Все предметы'}
@@ -94,7 +94,7 @@ export default function CardsPage() {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -207,10 +207,7 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
   }
 
   return (
-    <>
-      <div className={styles.progress} role="progressbar" aria-label="Занятие" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}>
-        <span style={{ width: `${(at / queue.length) * 100}%` }} />
-      </div>
+    <div className={styles.session}>
       <StudyCard
         key={currentId}
         card={current.card}
@@ -222,10 +219,10 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
         onReveal={reveal}
         onRate={rate}
       />
-      <footer className={styles.tools}>
+      <aside className={styles.side} aria-label="Ход занятия">
+        <MasteryBar mastery={mastery} />
         <Checkbox label="Сначала писать ответ по памяти" checked={writeFirst} onChange={(event) => setWriteFirst(event.target.checked)} />
-        <MasteryBar mastery={mastery} compact />
-      </footer>
-    </>
+      </aside>
+    </div>
   );
 }

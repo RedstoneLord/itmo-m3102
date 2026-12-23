@@ -53,6 +53,16 @@ export function StudyCard({ card, file, state, position, writeFirst, revealed, o
 
   return (
     <article className={styles.study} style={typeStyle(card.type)} aria-live="polite">
+      <div
+        className={styles.progress}
+        role="progressbar"
+        aria-label="Занятие"
+        aria-valuemin={0}
+        aria-valuemax={position.of}
+        aria-valuenow={position.at - 1}
+      >
+        <span style={{ width: `${((position.at - 1) / position.of) * 100}%` }} />
+      </div>
       <header className={styles.studyHead}>
         <CardTypeChip type={card.type} />
         <span className={styles.studyCount}>
