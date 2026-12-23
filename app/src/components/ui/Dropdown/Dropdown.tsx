@@ -2,10 +2,12 @@ import { Check, ChevronDown, Search, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { LiveIcon } from '../../ice/LiveIcon';
 import { cn } from '../../../lib/cn';
 import { SPRING_SNAPPY } from '../../../lib/motion';
 import { useIceHighlight } from '../../ice/useIceHighlight';
 import { buttonClass } from '../Button';
+import { closeOnMove } from '../closeOnMove';
 import styles from './Dropdown.module.css';
 
 export interface DropdownOption {
@@ -206,24 +208,15 @@ export function Dropdown({
       event.stopPropagation();
       closeMenu();
     }
-    // Прокрутка модалки/страницы делает координаты меню неактуальными — проще закрыть, чем гоняться за позицией
-    function handleScrollOrResize(event: Event) {
-      // Нижний лист на телефоне привязан к краю экрана, а не к кнопке: прокрутка и смена размера (экранная клавиатура, адресная строка) его не сдвигают
-      if (isMobile) return;
-      // Прокрутка самого списка (длинный список, колесо мыши) меню не закрывает
-      if (event.target instanceof Node && menuRef.current?.contains(event.target)) return;
-      closeMenu();
-    }
+    // Нижний лист на телефоне привязан к краю экрана, а не к кнопке: прокрутка и смена размера (экранная клавиатура, адресная строка) его не сдвигают
+    const unwatch = isMobile ? undefined : closeOnMove(rootRef.current, closeMenu);
 
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown, true);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-    window.addEventListener('resize', handleScrollOrResize);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown, true);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      window.removeEventListener('resize', handleScrollOrResize);
+      unwatch?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, isMobile]);
@@ -305,11 +298,7 @@ export function Dropdown({
           disabled={disabled}
           onClick={() => (open ? closeMenu() : openMenu())}
         >
-          {selected?.avatar !== undefined ? (
-            <Avatar src={selected.avatar} name={selected.label} small />
-          ) : (
-            Icon && <Icon size={14} strokeWidth={1.75} aria-hidden />
-          )}
+          {selected?.avatar !== undefined ? <Avatar src={selected.avatar} name={selected.label} small /> : Icon && <LiveIcon icon={Icon} size={14} />}
           {triggerLabel}
         </button>
       ) : (

@@ -6,6 +6,7 @@ import { SPRING_SNAPPY } from '../../lib/motion';
 import { useFloatingPosition } from '../../lib/useFloatingPosition';
 import { useIceHighlight } from '../ice/useIceHighlight';
 import { LiveIcon } from '../ice/LiveIcon';
+import { closeOnMove } from './closeOnMove';
 import styles from './DropdownMenu.module.css';
 
 /** Props, которые нужно передать кнопке, открывающей меню */
@@ -70,19 +71,13 @@ export function DropdownMenu({ trigger, align = 'start', children }: DropdownMen
       if (event.key === 'Tab') setOpen(false);
     }
 
-    function handleScrollOrResize() {
-      setOpen(false);
-    }
-
+    const unwatch = closeOnMove(rootRef.current, () => setOpen(false));
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-    window.addEventListener('resize', handleScrollOrResize);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      window.removeEventListener('resize', handleScrollOrResize);
+      unwatch();
     };
   }, [open]);
 
