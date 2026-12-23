@@ -3,7 +3,7 @@
 
 /* ---------------------------------------------------------------- Sheet */
 /* A border and not a ring inside: a table on the sheet has a face of its own and would lie over the ring. */
-.ice-sheet { min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--ice-r-pane); background: var(--ice-pane-bg, var(--panel)); color: var(--ink); font-size: var(--ice-text); line-height: 1.45 }
+.ice-sheet { min-width: 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--ice-r-pane); background: var(--ice-dialog-pane, var(--ice-pane-bg, var(--panel))); color: var(--ink); font-size: var(--ice-text); line-height: 1.45 }
 .ice-sheet > header { display: flex; align-items: center; gap: 8px; min-height: calc(var(--ice-row) + 6px); padding: 6px 10px 6px var(--ice-sheet-pad) }
 .ice-sheet > header :is(h2, h3) { min-width: 0; margin: 0; font-size: calc(var(--ice-text) + 1px); font-weight: 600; line-height: 1.35; letter-spacing: -.012em }
 .ice-sheet > header small { font-size: var(--ice-small); color: var(--faint) }

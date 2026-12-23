@@ -20,6 +20,8 @@ body:is([data-ice-style], [data-ice-surface], [data-ice-theme], [data-ice-accent
   font-family:var(--ice-font);
   color:var(--ink); background:var(--panel);
 }
+/* A part of the page with a theme of its own. index.js gives it the tokens; a sheet, or a class of yours, paints it by itself. */
+:where(.ice-ui [data-ice-theme]) { color:var(--ink); background:var(--panel) }
 /* Here and not in parts.css: the imports come first, so the size above would win over it. */
 @media (pointer:coarse) { :where(.ice-ui) { --control:44px } }
 :where(.ice-ui, .ice-ui *, .ice-ui *::before, .ice-ui *::after, .ice-dock, .ice-dock *) { box-sizing:border-box }

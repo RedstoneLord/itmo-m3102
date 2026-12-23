@@ -78,11 +78,11 @@ function action(accent) {
 }
 
 /** The page of the dark theme: almost black, with a breath of the accent, so that two apps do not look like one. The layers over it are mixed
- *  from it and keep the hue. Warm hues turn brown in the dark and get less; a gray accent, or 'ink', gives a plain gray.
+ *  from it and keep the hue. Warm hues turn brown in the dark, most of all over a whole window, and get only a trace; a gray accent, or 'ink', gives a plain gray.
  *  @param {string} accent */
 export function darkPage(accent) {
   const [,C,H]=toLch(parseHex(accent) ?? '#F5F5F7'),angle=(H*180/Math.PI+360)%360
-  return fromLch(.155,C*(angle>20&&angle<115?.045:.07),H)
+  return fromLch(.155,C*(angle>20&&angle<115?.016:.07),H)
 }
 
 /** @typedef {'soft'|'strict'} Style */

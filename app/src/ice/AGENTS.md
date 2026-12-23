@@ -34,6 +34,7 @@
 - **Markup is the interface.** A part is usable from HTML alone; JavaScript exists for data and events. State lives in `aria-*` where such an attribute exists, otherwise in `data-ice-*`. Events are `ice-*`, bubble and carry `detail`.
 - **Native first.** `button`, `dialog`, `input`, `table`. Name, keyboard, focus ring, disabled state, `forced-colors`.
 - **Colors only from tokens, materials only from `--ice-mat-*`.** A new floating layer joins the selector list in `surface.css`. A new material is declared both on `[data-ice-surface=…]` and on every `[data-tone]` inside it, because its mixes come from the nearest theme.
+- **The dark is a value.** What differs between the themes is a variable on `[data-tone=light]` and `[data-tone=dark]`, never a rule `[data-tone=dark] .part`: a part of the page may have a theme of its own, and then both stand above it.
 - **Motion only from springs or shared timing tokens.** Interrupted half-way it turns around from its place, it never jumps. `prefers-reduced-motion` and `.still` switch it off, the state still changes. Nothing moves by itself except work in progress.
 - **Sizes from tokens.** Text from `--ice-text` and `--ice-small`, corners from `--ice-r`, so one variable changes all of it. Layout that a project may want to replace has no weight: `:where(…)`.
 - **Self-contained.** No imports from outside, no network, no stored state.

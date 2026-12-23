@@ -108,6 +108,24 @@ function fixedHost(panel, trigger, view) {
   return null
 }
 
+/* A toast has a data-tone too, of another kind. */
+const themed = ':is([data-tone=light], [data-tone=dark])'
+/** Names of the tokens a panel has from the part of the page it was called from. @type {WeakMap<HTMLElement, string[]>} */
+const lent = new WeakMap()
+/** A panel that moved to the root takes along the theme of the part its trigger stands in, as it is now. */
+function takeTheme(panel, trigger) {
+  if (panel.hasAttribute('data-ice-theme')) return
+  for (const name of lent.get(panel) ?? []) panel.style.removeProperty(name)
+  if (lent.delete(panel)) { panel.style.removeProperty('color-scheme'); delete panel.dataset.tone }
+  const from = /** @type {HTMLElement|null} */ (trigger.closest(themed))
+  if (!from || from === panel.parentElement?.closest(themed)) return
+  const names = [...from.style].filter(name => name.startsWith('--'))
+  for (const name of names) panel.style.setProperty(name, from.style.getPropertyValue(name))
+  panel.style.colorScheme = from.style.colorScheme
+  panel.dataset.tone = from.dataset.tone ?? ''
+  lent.set(panel, names)
+}
+
 export function mountPopover(trigger, panel, options = {}) {
   const {placement = 'bottom-start', offset = 6, onSelect, onOpen, context = false, area = [], press = !context} = options
   /** Where a context menu was called. @type {{x:number, y:number}|null} */
@@ -165,6 +183,7 @@ export function mountPopover(trigger, panel, options = {}) {
       home = [panel.parentNode, panel.nextSibling]
       host.append(panel)
     }
+    takeTheme(panel, trigger)
     panel.hidden = false
     delete panel.dataset.closing
     if (!spot && !context) trigger.setAttribute('aria-expanded', 'true')

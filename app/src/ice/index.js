@@ -48,10 +48,10 @@ const peers = button => [...button.closest('[role=radiogroup]').querySelectorAll
 /** The style nearest to an element: its own attribute or an ancestor's. */
 const styleOf = root => root.closest('[data-ice-style]')?.dataset.iceStyle === 'strict' ? 'strict' : 'soft'
 
-/** The sign in a [data-ice-theme-toggle] button shows where a press leads. */
+/** The sign in a [data-ice-theme-toggle] button shows where a press leads: it switches the page, also from a part with a theme of its own. */
 function signs(root) {
   for (const sign of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-ice-theme-toggle] [data-ice-icon]'))) {
-    const name = /** @type {HTMLElement} */ (sign.closest('[data-tone]'))?.dataset.tone === 'dark' ? 'sun' : 'moon'
+    const name = /** @type {HTMLElement} */ (sign.closest('.ice-ui, [data-tone]:not([data-ice-theme], .ice-popover)') ?? root).dataset.tone === 'dark' ? 'sun' : 'moon'
     if (sign.dataset.iceIcon !== name) sign.dataset.iceIcon = name
   }
 }
@@ -66,6 +66,13 @@ const darkSystem = view => view.matchMedia('(prefers-color-scheme: dark)')
  * @param {HTMLElement} root @param {Colors} colors
  */
 export function setTheme(root, colors = {}) {
+  const tokens = dress(root, colors)
+  signs(root)
+  dressParts(root)
+  return tokens
+}
+
+function dress(root, colors) {
   // 'ink' is the colour of the text. The strict style has no accent of its own, so this is what it starts with.
   const {accent = styleOf(root) === 'strict' ? 'ink' : '#3366E6'} = colors
   const {theme = 'light', light = '#FFFFFF', dark = darkPage(accent)} = colors
@@ -76,9 +83,32 @@ export function setTheme(root, colors = {}) {
   if (!bg || !primary) throw new TypeError('Use a 3 or 6 digit HEX color for panel and accent, or ink for the accent.')
   const tokens = themeTokens(bg, primary, styleOf(root))
   applyTokens(root, tokens)
-  signs(root)
   chosen.set(root, colors)
   return tokens
+}
+
+/** Parts of a page with a theme of their own, and the names of the tokens they got. @type {WeakMap<HTMLElement, string[]>} */
+const parted = new WeakMap()
+/** data-ice-theme on an element of the page. What such a part does not say, it takes from around it, so it follows the accent of the page. */
+function dressParts(root) {
+  const around = chosen.get(root) ?? {}
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-ice-theme]:not(.ice-ui)'))) {
+    // A part inside a part is dressed by that one, and an app mounted inside the page by itself.
+    const outer = el.parentElement?.closest('[data-ice-theme], .ice-ui')
+    if (outer && outer !== root && root.contains(outer)) continue
+    const {iceTheme, iceLight = around.light, iceDark = around.dark, iceAccent = around.accent} = el.dataset
+    try { parted.set(el, Object.keys(dress(el, {theme:/** @type {any} */ (iceTheme), light:iceLight, dark:iceDark, accent:iceAccent}))) }
+    // A slip in one part must not leave the whole page undressed.
+    catch (error) { console.warn('Ice: ' + /** @type {Error} */ (error).message, el); continue }
+    dressParts(el)
+  }
+}
+function undress(el) {
+  for (const name of parted.get(el) ?? []) el.style.removeProperty('--' + name)
+  el.style.removeProperty('color-scheme')
+  delete el.dataset.tone
+  parted.delete(el)
+  chosen.delete(el)
 }
 
 /**
@@ -189,9 +219,9 @@ export function mountIce(root, options = {}) {
   const {rate = 1, enabled = true, controlled = false, watch = false} = options
   if (!Number.isFinite(rate) || rate <= 0) throw new RangeError('Rate must be a positive number.')
   if (options.style) setStyle(root, options.style)
+  root.classList.add('ice-ui')
   if (!controlled) setTheme(root, options)
   if (options.surface) setSurface(root, options.surface)
-  root.classList.add('ice-ui')
   root.classList.toggle('still', !enabled)
   root.style.setProperty('--time', motion.duration / rate + 'ms')
   root.style.setProperty('--curve', motion.easing)
@@ -227,6 +257,7 @@ export function mountIce(root, options = {}) {
       if (!records.some(record => [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1))) return
       prepare(root)
       signs(root)
+      if (!controlled && root.querySelector('[data-ice-theme]:not(.ice-ui, [data-tone])')) dressParts(root)
       icons.scan()
       live.scan()
       presets.scan()
@@ -246,7 +277,16 @@ export function mountIce(root, options = {}) {
     const system = darkSystem(root.ownerDocument.defaultView), change = () => {
       const colors = chosen.get(root)
       if (colors?.theme === 'system' && !colors.panel) setTheme(root, colors)
+      else dressParts(root)
     }
+    // The root itself belongs to whoever mounted it.
+    const themes = new MutationObserver(records => {
+      const parts = records.map(record => /** @type {HTMLElement} */ (record.target)).filter(el => el !== root)
+      for (const el of parts) if (parted.has(el) && !el.hasAttribute('data-ice-theme')) undress(el)
+      if (parts.length) dressParts(root)
+    })
+    themes.observe(root, {subtree:true, attributes:true, attributeFilter:['data-ice-theme', 'data-ice-light', 'data-ice-dark', 'data-ice-accent']})
+    release.push(() => themes.disconnect())
     system.addEventListener('change', change)
     release.push(() => system.removeEventListener('change', change))
   }

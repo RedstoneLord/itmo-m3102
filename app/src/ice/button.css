@@ -41,10 +41,14 @@
 .ice-ui :is(.ice-button, .ice-quiet):is(:disabled, [aria-disabled=true]) { pointer-events: none; opacity: .45; filter: none }
 
 /* Optical padding: an icon or a key hint carries its own air, so that side is tighter. A trailing icon needs the
-   label in its own <span>, because CSS cannot see bare text. .ice-layer marks spans added by the scripts. */
-.ice-ui .ice-button:not(.ice-square):has(> :is(svg, [data-ice-icon]):first-child) { padding-inline-start: 11px }
-.ice-ui .ice-button:not(.ice-square):has(> kbd:last-child, > kbd + .ice-layer, > * + :is(svg, [data-ice-icon]):last-child, > * + :is(svg, [data-ice-icon]) + .ice-layer) { padding-inline-end: 10px }
-.ice-ui .ice-quiet:not(.ice-square):has(> :is(svg, [data-ice-icon]):first-child) { padding-inline-start: 9px }
+   label in its own <span>, because CSS cannot see bare text. .ice-layer marks spans added by the scripts.
+   A drawing of the project is one of these tags too: an <i> is a sign everywhere in the kit, never slanted words. */
+:where(.ice-ui :is(.ice-button, .ice-quiet)) > :where(i) { display: inline-grid; place-items: center; flex: none; font-style: normal; line-height: 1 }
+:where(.ice-ui :is(.ice-button, .ice-quiet)) > :where(img, canvas) { flex: none; width: auto; height: 1.3em; border-radius: 3px }
+:where(.ice-ui :is(.ice-button, .ice-quiet) > picture) { display: contents } :where(.ice-ui :is(.ice-button, .ice-quiet) > picture > img) { flex: none; width: auto; height: 1.3em; border-radius: 3px }
+.ice-ui .ice-button:not(.ice-square):has(> :is(svg, img, picture, canvas, i, [data-ice-icon]):first-child) { padding-inline-start: 11px }
+.ice-ui .ice-button:not(.ice-square):has(> kbd:last-child, > kbd + .ice-layer, > * + :is(svg, img, picture, canvas, i, [data-ice-icon]):last-child, > * + :is(svg, img, picture, canvas, i, [data-ice-icon]) + .ice-layer) { padding-inline-end: 10px }
+.ice-ui .ice-quiet:not(.ice-square):has(> :is(svg, img, picture, canvas, i, [data-ice-icon]):first-child) { padding-inline-start: 9px }
 .ice-ui :is(.ice-button, .ice-quiet) kbd { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; display: inline-grid; place-items: center; font-size: max(11px, var(--ice-small) - 1.5px); color: inherit; opacity: .62; background: color-mix(in srgb, currentColor 13%, transparent) }
 .ice-ui .ice-square.ice-square { width: calc(var(--control) - 4px); padding: 0; flex: none }
 .ice-ui .ice-button.ice-square.ice-square { width: var(--control) }
@@ -54,8 +58,8 @@
 [data-ice-style=strict].ice-ui .ice-button, [data-ice-style=strict] .ice-ui .ice-button { padding-inline: 12px }
 [data-ice-style=strict] .ice-button[data-main] { font-weight: 500 }
 [data-ice-style=strict].ice-ui .ice-quiet, [data-ice-style=strict] .ice-ui .ice-quiet { padding-inline: 8px }
-[data-ice-style=strict] .ice-button.ice-button:not(.ice-square):has(> :is(svg, [data-ice-icon]):first-child) { padding-inline-start: 9px }
-[data-ice-style=strict] .ice-button.ice-button:not(.ice-square):has(> kbd:last-child, > kbd + .ice-layer, > * + :is(svg, [data-ice-icon]):last-child, > * + :is(svg, [data-ice-icon]) + .ice-layer) { padding-inline-end: 7px }
+[data-ice-style=strict] .ice-button.ice-button:not(.ice-square):has(> :is(svg, img, picture, canvas, i, [data-ice-icon]):first-child) { padding-inline-start: 9px }
+[data-ice-style=strict] .ice-button.ice-button:not(.ice-square):has(> kbd:last-child, > kbd + .ice-layer, > * + :is(svg, img, picture, canvas, i, [data-ice-icon]):last-child, > * + :is(svg, img, picture, canvas, i, [data-ice-icon]) + .ice-layer) { padding-inline-end: 7px }
 [data-ice-style=strict] .ice-square.ice-square.ice-square { padding: 0 }
 
 /* A joined group: one body, hairlines between the parts. Also a split button. */

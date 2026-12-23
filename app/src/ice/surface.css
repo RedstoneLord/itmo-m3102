@@ -142,6 +142,7 @@
 }
 /* A dark menu often floats over something light (a light card, a photo). A thin dark tint mixed with a bright
    blur turns murky grey and the text loses contrast, so dark text surfaces keep more of their own colour. */
+[data-tone=light] { --ice-glare: 38% } [data-tone=dark] { --ice-glare: 16% }
 [data-tone=dark] { --ice-glass-text: 72%; --ice-clear-text: 80%; --ice-acrylic-text: 76% }
 [data-ice-surface=acrylic] :is(.ice-popover, .ice-toast, .ice-material:not(.ice-thin), .floating, .context-menu, .color-pop),
 [data-ice-surface=acrylic]:is(.ice-popover, .ice-toast, .ice-material:not(.ice-thin)) {
@@ -173,9 +174,6 @@
 [data-ice-surface=acrylic] .ice-glare:not(.ice-dock, .ice-popover, .ice-toast, .ice-material, .ice-glare-wide)::after { content: none }
 [data-ice-surface=gloss] .ice-glare::after { --ice-glare-k: .6 }
 [data-ice-surface=acrylic] :is(.ice-dock, .ice-popover, .ice-toast, .ice-material, .ice-glare-wide).ice-glare::after { --ice-glare-size: 300px; --ice-glare-k: .3 }
-[data-tone=dark]:is([data-ice-surface=glass], [data-ice-surface=gloss], [data-ice-surface=acrylic]) .ice-glare::after,
-[data-tone=dark] :is([data-ice-surface=glass], [data-ice-surface=gloss], [data-ice-surface=acrylic]) .ice-glare::after,
-:is([data-ice-surface=glass], [data-ice-surface=gloss], [data-ice-surface=acrylic]) [data-tone=dark] .ice-glare::after { --ice-glare: 16% }
 :is([data-ice-surface=glass], [data-ice-surface=gloss], [data-ice-surface=acrylic]) .ice-glare:hover::after { opacity: 1 }
 :is([data-ice-surface=glass], [data-ice-surface=gloss], [data-ice-surface=acrylic]) .ice-glare:active::after { opacity: 1; --ice-glare: 55%; transition-duration: .08s }
 @media (hover: none) { :is([data-ice-surface=glass], [data-ice-surface=gloss], [data-ice-surface=acrylic]) .ice-glare:hover:not(:active)::after { opacity: 0 } }

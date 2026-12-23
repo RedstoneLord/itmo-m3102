@@ -153,6 +153,10 @@ export type IconName =
   | 'receipt' | 'printer' | 'book' | 'notebook' | 'note' | 'task' | 'calendar-days' | 'shapes' | 'dice' | 'flask' | 'reset' | 'repost'
   | 'link-horizontal' | 'tape' | 'bell-off' | 'cloud-off' | 'eye-off' | 'link-off' | 'mic-off' | 'phone-off' | 'pin-off' | 'shield-off' | 'video-off'
   | 'wifi-off'
+  | 'list' | 'list-checks' | 'clipboard-list' | 'calendar-range' | 'calendar-plus' | 'calendar-heart' | 'file-down' | 'file-type' | 'cloud-download' | 'bookmark-check'
+  | 'ban' | 'circle' | 'circle-dot' | 'search-x' | 'square-plus' | 'arrow-down-up' | 'arrow-left-right' | 'chevron-first' | 'chevron-last' | 'rotate-cw'
+  | 'maximize' | 'replace' | 'import' | 'text' | 'text-size' | 'text-larger' | 'text-smaller' | 'highlighter' | 'pipette' | 'cursor'
+  | 'workflow' | 'presentation' | 'calculator' | 'lightbulb' | 'flame' | 'gift' | 'radio' | 'circle-user' | 'quote'
 /** Markup of an icon for template strings. */
 export function icon(name: IconName): string
 export function playIcon(el: Element, atOnce?: boolean): void

@@ -33,6 +33,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | On/off, one of several, a tick | `role="switch"`, `role="radio"`, `role="checkbox"` | [Switches](#switches) |
 | One of a few colors | `.ice-swatches` | [Switches](#switches) |
 | A value on a line: volume, zoom | `input.ice-range` | [Slider](#slider) |
+| A hue, a temperature: a value on a line of colors | `input.ice-range` with `data-colors` | [Slider](#slider) |
 | A range on a line, “from” and “to”: price, hours, dates | `.ice-range-pair` | [Slider](#slider) |
 | Rows that open, move, appear and leave | `.ice-list`, `moveList()` | [List](#list) |
 | Rows inside a row: subtasks, folders, answers | `.ice-list` in a list, `data-level` | [List](#list) |
@@ -65,6 +66,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | Copy a text, also one the page does not show: a key, a link | `data-ice-copy`, `setCopy()` | [Small pieces](#small-pieces) |
 | Something of yours should appear, leave or move | `enter()`, `exit()`, `springTo()` | [Motion](#motion) |
 | A light/dark button | `data-ice-theme-toggle` | [Setup](#setup) |
+| A dark part of a light page or the reverse: a player, a game table, a preview | `data-ice-theme` on it | [A part in another theme](#a-part-in-another-theme) |
 | Glass, acrylic, plain | `data-ice-surface` | [Materials](#materials) |
 | Colors and sizes for your own CSS | `var(--ink)`, `var(--ice-r)` | [Tokens](#tokens) |
 | A color picker | `mountSpectrum()` | [Color picker](#color-picker) |
@@ -100,6 +102,18 @@ The kit swaps the sign itself; text next to the icon is fine. It sends `ice-them
 Set `lang` on `<html>`. It picks the few words the kit says itself (English and Russian are built in, see `words.js`) and the format of numbers.
 
 Calls come from the module, `import { toast, busy } from './ice/index.js'`, or from the global `Ice` that `auto.js` creates.
+
+## A part in another theme
+
+```html
+<section class="ice-sheet" data-ice-theme="dark">…</section>
+<section class="table" data-ice-theme="dark" data-ice-dark="#123B2C">…</section>
+```
+
+- `data-ice-theme` goes on any element inside the page: `dark`, `light` or `system`. `data-ice-dark`, `data-ice-light` and `data-ice-accent` next to it are the colors of this part; what it does not say comes from around it, so the part follows the accent and the style of the page. Everything in it, words, states and charts too, is counted for its own background and keeps the contrast.
+- The part is painted in its page color. Corners and padding are yours, `.ice-sheet` brings its own.
+- Menus, lists, dialogs and tooltips opened in it wear its theme, toasts the one of the page. `data-ice-theme-toggle` switches the page from anywhere.
+- It works with `mountIce` too. Change the attribute or take it away at any time.
 
 ## Frameworks
 
@@ -330,6 +344,7 @@ The line sizes the panel named in `aria-controls`; the rest takes what is left. 
 | `.ice-group` | Several `.ice-button` joined into one |
 
 - An icon after the text needs the text in a `<span>`.
+- **A drawing of your own** stands where the icon would, with the same paddings: `<img>`, `<svg>`, `<canvas>`, or an `<i>` with your class, `<i class="suit">♥</i>`. A picture is as tall as an icon until your class says otherwise, the size of an `<i>` is yours.
 - **Work.** `busy(button, () => promise)` shows progress in the button, then a tick or a cross. Width and focus stay, presses are ignored while it works (a second `busy()` returns the first promise), and after an error it can be pressed again at once. It returns the result and throws the error on, so report it: `busy(save, send).catch(() => toast('Could not save', {tone:'error'}))`.
 - **Hold.** `data-ice-hold` replaces “Are you sure?”. Holding for 700 ms (or `data-ice-hold="1200"`) sends `ice-hold`; a short press shows the hint (`data-ice-hint`). Listen to `ice-hold`, not to `click`.
 - `.ice-hover` is a call to action for a landing page: under the pointer its fill grows from the start of the button. Plain text only. In an app the main action is `data-main`.
@@ -347,7 +362,7 @@ The icon moves when its button is hovered or focused. **To change an icon, chang
 icon.dataset.iceIcon = playing ? 'pause' : 'play'
 ```
 
-- `data-ice-live` repeats the motion while it is present: `loader`, `wave`, `typing`, `terminal`, `disc`. Remove it and the icon finishes its turn.
+- `data-ice-live` repeats the motion while it is present: `loader`, `wave`, `typing`, `terminal`, `disc`, `radio`. Remove it and the icon finishes its turn.
 - `menu` and `chevron` follow `aria-expanded` of their button by themselves, from the first frame and without motion too: do not turn them in your CSS.
 - `next` and `prev` answer the press and not the pointer, by mouse, finger and key: nothing has been skipped before it.
 - `data-ice-burst` on a button adds sparks when it is pressed (with `aria-pressed`, only when switched on). `heart`, `star`, `bookmark`, `thumb` fill with color in a pressed button.
@@ -359,9 +374,9 @@ icon.dataset.iceIcon = playing ? 'pause' : 'play'
 |---|---|
 | Playback | `play pause stop` |
 | Signs, arrows, menu | `arrow arrow-left arrow-up arrow-down arrow-out chevron chevron-up chevron-left chevron-right plus minus x check checks menu search ellipsis` |
-| Waiting and the answer | `loader circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help` |
+| Waiting, the state of a task, the answer | `loader circle circle-dot circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help` |
 | A file | `download upload downloaded` |
-| Pairs | `volume mute`, `sun moon`, `lock unlock`, `shield shield-check`, `expand collapse`, `sidebar sidebar-open`, `grid rows`, `sort sort-up`, `folder folder-open`, `trend trend-down` |
+| Pairs | `volume mute`, `sun moon`, `lock unlock`, `bookmark bookmark-check`, `shield shield-check`, `expand collapse`, `sidebar sidebar-open`, `grid rows`, `sort sort-up`, `folder folder-open`, `trend trend-down` |
 | Access | `user-plus user-check user-x` |
 | Crossed out | `bell cloud eye link mic phone pin shield video wifi`, each has an `-off` |
 
@@ -369,15 +384,15 @@ icon.dataset.iceIcon = playing ? 'pause' : 'play'
 
 These are all of them; another name draws nothing.
 
-- signs and arrows: `plus minus x check chevron chevron-up chevron-left chevron-right arrow arrow-left arrow-up arrow-down arrow-out external undo redo refresh reset menu ellipsis search`;
-- dashboards and lists: `home dashboard settings sliders grid rows sidebar sidebar-open expand collapse sort sort-up filter table calendar calendar-days clock`;
-- numbers: `chart chart-line pie trend trend-down activity gauge database`;
-- states: `loader circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help alert lock unlock shield shield-check shield-off eye eye-off bell bell-off`;
-- system and games: `server cpu disk terminal code bug branch package puzzle rocket flask gamepad dice trophy power key globe wifi wifi-off cloud cloud-off monitor window keyboard layers history timer wrench bot`;
-- files and tasks: `file note notebook book task folder folder-open archive save edit copy trash download upload downloaded share link link-off link-horizontal tag bookmark pin pin-off mail inbox card cart wallet receipt printer tape place image`;
-- people and messages: `user users user-plus user-check user-x message typing send smile clip mic mic-off phone phone-off video video-off checks reply repost thumb logout`;
+- signs and arrows: `plus minus x check chevron chevron-up chevron-left chevron-right arrow arrow-left arrow-up arrow-down arrow-out external undo redo refresh reset menu ellipsis search ban square-plus arrow-down-up arrow-left-right chevron-first chevron-last rotate-cw maximize replace import`;
+- dashboards and lists: `home dashboard settings sliders grid rows sidebar sidebar-open expand collapse sort sort-up filter table calendar calendar-days clock list list-checks calendar-range calendar-plus calendar-heart workflow`;
+- numbers: `chart chart-line pie trend trend-down activity gauge database calculator`;
+- states: `loader circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help alert lock unlock shield shield-check shield-off eye eye-off bell bell-off circle circle-dot search-x`;
+- system and games: `server cpu disk terminal code bug branch package puzzle rocket flask gamepad dice trophy power key globe wifi wifi-off cloud cloud-off monitor window keyboard layers history timer wrench bot radio cursor`;
+- files and tasks: `file note notebook book task folder folder-open archive save edit copy trash download upload downloaded share link link-off link-horizontal tag bookmark pin pin-off mail inbox card cart wallet receipt printer tape place image file-down file-type cloud-download clipboard-list bookmark-check presentation lightbulb gift`;
+- people and messages: `user users user-plus user-check user-x message typing send smile clip mic mic-off phone phone-off video video-off checks reply repost thumb logout circle-user quote`;
 - player: `play pause stop prev next shuffle repeat queue wave disc volume mute heart star`;
-- appearance: `sun moon zap sparkles palette shapes language`.
+- appearance: `sun moon zap sparkles palette shapes language text text-size text-larger text-smaller highlighter pipette flame`.
 
 A new icon is one more line in `icon-set.js`, see [AGENTS.md](./AGENTS.md).
 
@@ -543,6 +558,15 @@ One of a few colors, the same radios:
 ```
 
 A native range input with native events. After changing it from code call `setRange(input, 70)`. `disabled` works as on any input. `data-quiet` hides the thumb until the pointer comes, for playback lines.
+
+A line of colors, the thumb shows the one of its value:
+
+```html
+<input type="range" class="ice-range" data-colors min="0" max="360" value="200" aria-label="Hue">
+<input type="range" class="ice-range" data-colors style="--ice-range-colors:#2F7BFF, #FFC93C, #F0443A" min="0" max="40" value="22" aria-label="Temperature">
+```
+
+By itself it is the rainbow: with `max="360"` the value is a hue as CSS counts it. `--ice-range-colors` takes your colors, from the least value to the greatest. For one thumb, not for a pair; a whole color is chosen in the [color picker](#color-picker).
 
 Two thumbs on one line, “from” and “to”:
 
@@ -1050,7 +1074,7 @@ Use these in your own CSS instead of literal colors; they follow the theme, the 
 | `--ice-r`, `--ice-r-pane` | Radius of a control and of a sheet. What lies inside a control takes its own from the first |
 | `--ice-ease-out`, `--ice-release` | Curves |
 
-`data-tone="light\|dark"` appears on the mounted root, for the rare rule that needs the theme.
+`data-tone="light\|dark"` appears on the mounted root and on every [part in another theme](#a-part-in-another-theme). For the rare thing that differs between the two, set a variable on it, `[data-tone=dark] { --felt: … }`, and not a rule `[data-tone=dark] .felt`: a light part of a dark page has both around it.
 
 For a program that takes only CSS, a theme of a player or a game client, the same colors come without a page: `themeTokens(panel, accent, style)` from `ice/theme.js` runs in Node and returns them by the names above without the dashes, `tokens['ice-ok']`, `tokens.solid`. `applyTokens` of the same file puts them on an element of a page that is not mounted. `darkPage(accent)` next to it is the page color of the dark theme, to give as `panel`. `springEase({stiffness, damping})` from `ice/spring.js` gives `duration` and `easing` of a spring for a CSS transition. The face is in `ice/fonts`, its license goes with it: `ONEST-LICENSE.txt`.
 

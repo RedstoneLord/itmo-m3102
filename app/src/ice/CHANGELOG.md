@@ -2,6 +2,22 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.8.0
+
+**Added**
+
+- A part of the page in another theme: `data-ice-theme` on any element inside, with `data-ice-dark`, `data-ice-light` and `data-ice-accent` of its own. Menus, dialogs and tooltips opened in it take its colors along.
+- `.ice-range` with `data-colors`: a line of colors, the rainbow or `--ice-range-colors`, and a thumb of the chosen one.
+- A button takes a drawing of the project, `<img>`, `<canvas>` or an `<i>` with a class, for an icon and gives it the same paddings.
+- 39 icons, 207 in all. For lists, dates and files: `list list-checks clipboard-list calendar-range calendar-plus calendar-heart file-down file-type cloud-download bookmark-check`; signs: `ban circle circle-dot search-x square-plus arrow-down-up arrow-left-right chevron-first chevron-last rotate-cw maximize replace import`; text, color and things: `text text-size text-larger text-smaller highlighter pipette cursor workflow presentation calculator lightbulb flame gift radio circle-user quote`.
+- `circle` and `circle-dot` flow into `circle-check`: a task that is not started, in progress, done. `bookmark` flows into `bookmark-check`.
+
+**Changed**
+
+- The dark page of a warm accent, orange, red or yellow, is almost gray: a trace of the hue over a whole window looked brown.
+- A bare `<i>` in a button is a sign and stands upright, it was slanted text.
+- What fields, tags, cells of a code, dates, dialogs and the light on edges do differently in the dark are variables on `[data-tone]` now. A light root inside a dark one looked half dark.
+
 ## 2.7.1
 
 **Fixed**

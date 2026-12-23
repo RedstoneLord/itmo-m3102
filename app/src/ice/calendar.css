@@ -31,7 +31,7 @@
 .ice-ui .ice-calendar .ice-days .ice-highlight { --ice-highlight: var(--ice-accent-fill, var(--solid)); --ice-highlight-radius: var(--ice-r); box-shadow: var(--ice-accent-shadow-sm, none) }
 .ice-ui .ice-calendar [data-on] { color: var(--on); font-weight: 600 }
 /* A period: one band from end to end, the ends are filled. While the second end is being looked for the band is paler. */
-.ice-calendar { --ice-span: 13% } [data-tone=dark] .ice-calendar { --ice-span: 26% }
+[data-tone=light] { --ice-span: 13% } [data-tone=dark] { --ice-span: 26% }
 .ice-calendar [data-in] { background: color-mix(in oklab, var(--solid) var(--ice-span), transparent) }
 .ice-calendar[data-draft] [data-in] { background: color-mix(in oklab, var(--solid) calc(var(--ice-span) * .65), transparent) }
 .ice-calendar td { background-clip: content-box }
