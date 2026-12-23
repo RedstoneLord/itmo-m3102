@@ -119,6 +119,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
   const build = (up: boolean) => {
     if (up === raised || !view.city) return;
     raised = up;
+    set('uUp', up ? 1 : 0);
     upload(1, drawCity(up, !ground.bare));
   };
   if (view.art) {
@@ -145,7 +146,8 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
   let frame = 0;
   let last = 0;
   let drawn = 0;
-  let clock = 40;
+  // Неподвижный кадр — тот, где мост разведён и в пролёте парусник (views/quay.ts)
+  let clock = moving ? 40 : 76;
   let visible = true;
   let busyUntil = 0;
   let slow = 0;
@@ -346,9 +348,9 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
 
   refresh();
   paint(performance.now());
-  // Вывеска ИТМО написана шрифтом сайта: догрузился — город рисуется ещё раз
-  if (document.fonts && !document.fonts.check(SIGN_FONT, 'ИТМО'))
-    void document.fonts.load(SIGN_FONT, 'ИТМО').then(() => {
+  // Вывески написаны шрифтом сайта: догрузился — рисунок рисуется ещё раз
+  if (document.fonts && !document.fonts.check(SIGN_FONT, 'М3102'))
+    void document.fonts.load(SIGN_FONT, 'М3102').then(() => {
       raised = null;
       if (!canvas.isConnected) return;
       if (view.art) upload(2, view.art.draw(!ground.bare));

@@ -28,7 +28,7 @@ vec3 source(){return mix(vec3(globe().xy,.62),uSun,step(.02,uSun.z));}
 float n3(vec3 p){float z=floor(p.z),f=fract(p.z);f=f*f*(3.-2.*f);return mix(noise(p.xy+z*37.7),noise(p.xy+(z+1.)*37.7),f);}
 float f3(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.07+11.7;a*=.5;}return s;}
 
-const vec4 SIGN[13]=vec4[13](vec4(0.,1.,0.,0.),vec4(0.,0.,1.,1.),vec4(1.,1.,1.,0.),vec4(1.75,1.,2.75,1.),vec4(2.25,1.,2.25,0.),vec4(3.5,0.,3.5,1.),vec4(3.5,1.,4.05,.42),vec4(4.05,.42,4.6,1.),vec4(4.6,1.,4.6,0.),vec4(5.3,.5,5.8,1.),vec4(5.8,1.,6.3,.5),vec4(6.3,.5,5.8,0.),vec4(5.8,0.,5.3,.5));
+const vec4 SIGN[14]=vec4[14](vec4(1.,1.38,1.001,1.38),vec4(0.,1.,0.,0.),vec4(0.,0.,1.,1.),vec4(1.,1.,1.,0.),vec4(1.75,1.,2.75,1.),vec4(2.25,1.,2.25,0.),vec4(3.5,0.,3.5,1.),vec4(3.5,1.,4.05,.42),vec4(4.05,.42,4.6,1.),vec4(4.6,1.,4.6,0.),vec4(5.3,.5,5.8,1.),vec4(5.8,1.,6.3,.5),vec4(6.3,.5,5.8,0.),vec4(5.8,0.,5.3,.5));
 vec3 stars(vec2 p,float size,float share,float power,float seed){
   vec2 g=floor(p/size),q=fract(p/size)-.5;float s=hash2(g+seed);
   if(s<share)return vec3(0.);
@@ -88,12 +88,12 @@ vec3 backdrop(vec2 p){
   cloud+=mix(vec3(.9,.85,1.),a,.35)*band*band*pow(fine,2.)*.62;
   c+=cloud*mix(.32,1.,dust)*quiet*.82;
   c+=stars(p,7.,.86,.36*(.5+band),3.)*mix(.6,1.,quiet)+stars(p+31.,19.,.8,.8,9.)*mix(.5,1.,quiet)+stars(p+90.,74.,.72,1.35,21.)*quiet;
-  /* созвездие: четыре буквы, линии между звёздами то видны, то нет */
+  /* созвездие: знак ИТМО с точкой над стойкой, линии между звёздами то видны, то нет */
   if(!narrow()){
     vec2 q=(p-vec2(min(post()+44.,uRes.x/uPx*.5-184.),uHorizon+268.))/vec2(26.,30.);
-    if(q.x>-.4&&q.x<6.6&&q.y>-.5&&q.y<1.5){
+    if(q.x>-.4&&q.x<6.6&&q.y>-.5&&q.y<1.8){
       float line_=99.,dot_=99.;
-      for(int i=0;i<13;i++){
+      for(int i=0;i<14;i++){
         vec2 a_=SIGN[i].xy,b_=SIGN[i].zw,k=(b_-a_),o=q-a_;float h=clamp(dot(o,k)/dot(k,k),0.,1.);
         line_=min(line_,length((o-k*h)*26.));dot_=min(dot_,min(length(o*vec2(26.,30.)),length((q-b_)*vec2(26.,30.))));
       }

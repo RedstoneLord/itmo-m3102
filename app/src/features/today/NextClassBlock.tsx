@@ -1,11 +1,13 @@
 import { FileText, FolderOpen } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { buttonClass } from '../../components/ui/Button';
+import { Button, buttonClass } from '../../components/ui/Button';
 import { Reel } from '../../components/ui/Reel';
 import { formatDuration } from '../../lib/dates';
 import { CLASS_TYPE_LABELS } from '../schedule/labels';
 import { takesPlace, type ClassOccurrence } from '../schedule/occurrences';
+import { useMeStore } from '../group/meStore';
+import { FIRST_RUN_EVENT } from '../settings/settingsStore';
 import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { compareLessons } from '../materials/noteOrder';
 import { labelMatches, lessonNumber, parseLessonLabel } from '../schedule/lessons';
@@ -77,6 +79,7 @@ export function NextClassBlock({ status, todayOccurrences = [] }: NextClassBlock
               <LiveIcon icon={FolderOpen} size={16} />
               <span>Материалы</span>
             </Link>
+            <Meet />
           </div>
         </>
       ) : (
@@ -92,6 +95,35 @@ export function NextClassBlock({ status, todayOccurrences = [] }: NextClassBlock
         ))}
       {upcoming?.sourceChange && <ClassChangeAlert occurrence={upcoming} />}
     </section>
+  );
+}
+
+/** Тем, кто на сайте впервые: окно само не открывается, но о нём сказано. Открыли раз или назвали себя — кнопки больше нет */
+function Meet() {
+  const known = useMeStore((state) => state.guest || state.login !== null);
+  const [met, setMet] = useState(() => {
+    try {
+      return localStorage.getItem('m3102:met') !== null;
+    } catch {
+      return true;
+    }
+  });
+  if (known || met) return null;
+  return (
+    <Button
+      variant="ghost"
+      onClick={() => {
+        setMet(true);
+        try {
+          localStorage.setItem('m3102:met', '1');
+        } catch {
+          // данные сайта запрещены: в следующий раз спросим снова
+        }
+        dispatchEvent(new Event(FIRST_RUN_EVENT));
+      }}
+    >
+      Познакомиться
+    </Button>
   );
 }
 

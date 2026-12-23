@@ -36,6 +36,8 @@ export interface SceneView {
   gear?: HogGear;
   /** Четыре числа для GLSL (uSpot): место, которое у каждого дня своё */
   spot?(seed: string): [number, number, number, number];
+  /** Просвет под ближней грядой в рисунке без видеокарты: середина, через сколько повторяется, полширины и верх */
+  arch?(seed: string): { at: number; step: number; half: number; top: number };
   /** GLSL: brim, hole, distant и soil (sceneShader.ts) */
   glsl: string;
 }

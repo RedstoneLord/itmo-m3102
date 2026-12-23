@@ -1,4 +1,4 @@
-import { SIGN_FONT } from '../cityDrawing';
+import { drawItmo } from '../../../lib/itmoMark';
 
 /**
  * Лунная база для вида «Космос»: ракета и городок с куполами. Две полосы — цвет и огни (красный — яркость, зелёный — своё число окна,
@@ -227,14 +227,7 @@ export function drawBase(): HTMLCanvasElement {
   }
   for (const light of [false, true]) {
     strip(light);
-    pen.save();
-    pen.translate(hall + 46, 27.6);
-    pen.scale(1, -1);
-    pen.font = SIGN_FONT.replace('7px', '9.5px') + ', sans-serif';
-    pen.textAlign = 'center';
-    pen.fillStyle = light ? 'rgb(255 0 255)' : '#39406a';
-    pen.fillText('ИТМО', 0, 0);
-    pen.restore();
+    drawItmo(pen, light ? 'rgb(255 0 255)' : '#39406a', hall + 46, 27.4, 34, { up: true });
   }
   strip(false);
 
@@ -288,13 +281,6 @@ export function drawBase(): HTMLCanvasElement {
   ] as const)
     cloth.addColorStop(at, color);
   shape(cloth, [flag + 1.6, 63.6], [flag + 47, 63.6], [flag + 46, 50], [flag + 47.4, 34], [flag + 24, 35.4], [flag + 1.6, 34]);
-  pen.save();
-  pen.translate(flag + 24.6, 45.4);
-  pen.scale(1, -1);
-  pen.textAlign = 'center';
-  pen.fillStyle = '#ffffff';
-  pen.font = SIGN_FONT.replace('7px', '11.4px') + ', sans-serif';
-  pen.fillText('ИТМО', 0, 0);
-  pen.restore();
+  drawItmo(pen, '#ffffff', flag + 24.4, 44.4, 38, { up: true });
   return sheet;
 }

@@ -13,7 +13,7 @@ void main(){gl_Position=vec4(at,0.,1.);}`;
 
 const COMMON = `#version 300 es
 precision highp float;
-uniform vec2 uRes;uniform float uPx,uBase,uTime,uSeed,uNight,uSnow,uDim,uLampOn,uPhase,uAurora,uTop,uBare,uGold,uDay,uAwake,uCityZoom,uHorizon,uTower,uHour;
+uniform vec2 uRes;uniform float uPx,uBase,uTime,uSeed,uNight,uSnow,uDim,uLampOn,uPhase,uAurora,uTop,uBare,uGold,uDay,uAwake,uCityZoom,uHorizon,uTower,uHour,uUp;
 uniform sampler2D uLand,uCity,uArt;
 uniform vec4 uGrid,uCityBox,uWords,uArtBox;
 uniform vec3 uSun,uMoon,uSkyTop,uSkyMid,uSkyLow,uLight,uAir,uGround,uA,uB,uPage;
@@ -247,7 +247,7 @@ void main(){
     c=mix(c,g,cover);
   }
   /* к содержанию страницы земля тает: дальше — сам лист */
-  alpha=mix(1.,1.-(CELL>0.?smoothstep(uGrid.w+16.,-4.,p.y):smoothstep(uGrid.w,-uBase*.5,p.y))*smoothstep(0.,40.,dn0),under);
+  alpha=mix(1.,1.-(CELL>0.?smoothstep(uGrid.w+16.,-4.,p.y):smoothstep(uGrid.w,-uBase*.14,p.y))*smoothstep(0.,40.,dn0),under);
 
   if(uSnow>0.){
     float quiet=mix(1.,.16,smoothstep(uWords.x+120.,uWords.x-60.,p.x)*smoothstep(uWords.y-30.,uWords.y+60.,p.y));

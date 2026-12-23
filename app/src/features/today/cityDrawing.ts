@@ -1,3 +1,4 @@
+import { drawItmo } from '../../lib/itmoMark';
 import type { ISODate } from '../../types/models';
 
 /**
@@ -234,6 +235,9 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   ] as const)
     pen.lineTo(x, y);
   pen.fill();
+  pen.beginPath();
+  pen.arc(184.15, 13.6, 0.5, 0, 7);
+  pen.fill();
   for (const x of [174.2, 190]) for (const y of [12, 17.6, 23]) pane(x, y, 1.8, 2.8, 0.6);
   pane(181.8, 19.4, 2.4, 4.2, 1);
   shape(LIGHT, [179.8, 24.2], [183, 26.4], [186.2, 24.2]);
@@ -270,14 +274,7 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   flood(170, 9, 26, 28, 0.7);
   flood(174, 37, 18, 15, 1);
   flood(176, 50, 14, 20, 1);
-  pen.save();
-  pen.translate(221, 11.6);
-  pen.scale(1, -1);
-  pen.font = `${SIGN_FONT}, sans-serif`;
-  pen.textAlign = 'center';
-  pen.fillStyle = 'rgb(255 255 255)';
-  pen.fillText('ИТМО', 0, 0);
-  pen.restore();
+  drawItmo(pen, 'rgb(255 255 255)', 221, 11, 25, { up: true });
 
   // Дальше всё сдвинуто: корпус ИТМО крупнее остальных
   pen.translate(30, 0);

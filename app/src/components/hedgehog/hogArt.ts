@@ -1,3 +1,4 @@
+import { drawItmo } from '../../lib/itmoMark';
 import { useCallback, useEffect, useState } from 'react';
 import { toISODate } from '../../lib/dates';
 import type { Sky } from '../../lib/landscape';
@@ -159,11 +160,7 @@ export function paintBadge(g: CanvasRenderingContext2D, r: number) {
   disc(r, '#0c2a80');
   disc(r * 0.94, '#f3f6ff');
   disc(r * 0.84, enamel);
-  g.fillStyle = '#fff';
-  g.font = `800 ${(r * 0.5).toFixed(1)}px Unbounded, sans-serif`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText('ИТМО', 0, r * 0.04, r * 1.5);
+  drawItmo(g, '#fff', 0, r * 0.18, r * 1.36);
   g.strokeStyle = 'rgba(255, 255, 255, 0.6)';
   g.lineWidth = r * 0.08;
   g.beginPath();

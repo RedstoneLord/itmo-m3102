@@ -12,13 +12,14 @@
 :root {
   --sky: color-mix(in oklab, var(--accent-base) 3%, #f9fafd);
   --sky-low: color-mix(in oklab, var(--accent-base) 5%, #f3f6fc);
-  --dawn: color-mix(in oklab, var(--accent-base) 20%, #e9eefa);
-  --ridge-far: color-mix(in oklab, var(--accent-base) 9%, #dde5f5);
-  --ridge-far-foot: color-mix(in oklab, var(--accent-base) 5%, #e9effa);
-  --ridge-mid: color-mix(in oklab, var(--accent-base) 7%, #d4def2);
-  --ridge-mid-foot: color-mix(in oklab, var(--accent-base) 4%, #e3eaf8);
-  --ridge-near: color-mix(in oklab, var(--accent-base) 6%, #ccd8ee);
-  --ridge-near-foot: color-mix(in oklab, var(--accent-base) 3%, #dfe7f6);
+  --dawn: color-mix(in oklab, var(--accent-base) 15%, #edf1fb);
+  --ridge-far: color-mix(in oklab, var(--accent-base) 8%, #e2e9f8);
+  --ridge-far-foot: color-mix(in oklab, var(--accent-base) 4%, #e9effa);
+  --ridge-mid: color-mix(in oklab, var(--accent-base) 6%, #dde6f6);
+  --ridge-mid-foot: color-mix(in oklab, var(--accent-base) 4%, #e0e8f7);
+  --ridge-near: color-mix(in oklab, var(--accent-base) 5%, #d8e2f5);
+  /* ближняя гряда гуще средней и у подножия: иначе на светлом они сливались; темнее нельзя — подписи прямо на фоне теряют 4,5:1 */
+  --ridge-near-foot: color-mix(in oklab, var(--accent-base) 3%, #d8e2f5);
 }
 
 :root {
@@ -110,8 +111,8 @@
   --drift: 5px;
 
   position: absolute;
-  /* запас по бокам: гряда сдвигается за курсором, и край не должен показаться */
-  inset: auto -20px 0;
+  /* запас по бокам: гряда сдвигается за курсором, и край не должен показаться; снизу — пустая кромка рисунка, она светилась полоской */
+  inset: auto -20px -5px;
   height: var(--land);
   background: linear-gradient(in oklab, var(--top) 40%, var(--foot));
   -webkit-mask: var(--view) center var(--at) / auto 300% repeat-x;

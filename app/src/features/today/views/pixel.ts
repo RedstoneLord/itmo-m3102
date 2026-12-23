@@ -100,7 +100,7 @@ vec3 distant(vec2 p,vec3 c,vec3 fog){
       c=put(pic(q,${sprite('hall')}),c,far);
       vec2 m=q-vec2(51.,30.);
       if(m.x>=0.&&m.x<1.&&m.y>=0.&&m.y<17.)c=tone(90.,60.,40.)*L;
-      c=put(pic(m-vec2(1.,1.)+vec2(24.*floor(mod(uTime*2.4,2.)),0.),ivec4(${SPRITE.flag[0]}+int(24.*floor(mod(uTime*2.4,2.))),${SPRITE.flag[1]},24,18))*step(0.,m.x-1.),c,far);
+      c=put(pic(m-vec2(1.,1.),ivec4(${SPRITE.flag[0]}+int(24.*floor(mod(uTime*2.4,2.))),${SPRITE.flag[1]},24,18))*step(0.,m.x-1.),c,far);
       c=grove(s,c,mix(L,air*2.,.12),1,24.,.42,uSeed);
     }
     if(i==2)c=grove(s,c,L,2,38.,.3,uSeed+4.);

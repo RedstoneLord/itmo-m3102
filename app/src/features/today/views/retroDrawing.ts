@@ -1,3 +1,4 @@
+import { drawItmo } from '../../../lib/itmoMark';
 import { SIGN_FONT } from '../cityDrawing';
 
 /**
@@ -194,11 +195,13 @@ export function drawRoadside(): HTMLCanvasElement {
       pen.fillText(text, 0, 0);
     });
   };
-  tube('ИТМО', m, 109.6, 25, 0.8, '#5d4a86', '#241046');
+  drawItmo(pen, '#241046', m, 108.4, 88, { up: true });
+  drawItmo(pen, '#5d4a86', m, 108.4, 88, { up: true, outline: 0.8 });
   tube('МЕСТ НЕТ', m, 70.8, 8.4, 0.5, '#5d4a86');
   light(() => {
     stroke('rgb(235 0 255)', 1.6, () => pen.roundRect(m - 55, 95, 110, 48, 5));
-    tube('ИТМО', m, 109.6, 25, 3.2, 'rgb(255 0 0)', 'rgb(70 0 0)');
+    drawItmo(pen, 'rgb(255 0 0)', m, 108.4, 88, { up: true, outline: 2.6 });
+    drawItmo(pen, 'rgb(70 0 0)', m, 108.4, 88, { up: true });
     words(m, 70.6, 8.4, () => {
       pen.textAlign = 'left';
       const wide = pen.measureText('МЕСТ НЕТ').width;

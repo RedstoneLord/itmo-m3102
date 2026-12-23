@@ -1,3 +1,4 @@
+import { drawItmo } from '../../../lib/itmoMark';
 import { easel, type Point } from './easel';
 
 /**
@@ -152,7 +153,17 @@ export function drawNeon(): HTMLCanvasElement {
   tower(896, 70, 196, 'cold');
   hive(964, 110, 116);
   tower(1084, 92, 276);
-  banner('ИТМО', 188, 200, 15, 'cold');
+  // Знак ИТМО — капсулой на боку башни: контур трубкой, буквы идут сверху вниз
+  for (const y of [193, 125]) box('#0a0d16', 171, y, 34, 1.4);
+  plate('#070912', 175, 118, 26, 82, 13);
+  on(1, () => {
+    stroke(lit('cold', 0.8, 0.4), 1.1, () => pen.roundRect(176.4, 119.4, 23.2, 79.2, 11.6));
+    pen.save();
+    pen.translate(188, 159);
+    pen.rotate(-Math.PI / 2);
+    drawItmo(pen, lit('cold', 1, 0.4), 0, -5.6, 60, { up: true });
+    pen.restore();
+  });
   banner('ЧАЙ', 268, 176, 12, 'yellow');
   banner('ЗАЧЁТ', 452, 170, 12, 'hot');
   banner('ШАВЕРМА', 694, 204, 11.5, 'yellow');

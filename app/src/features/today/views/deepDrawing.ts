@@ -1,3 +1,4 @@
+import { drawItmo } from '../../../lib/itmoMark';
 import { SIGN_FONT } from '../cityDrawing';
 
 /**
@@ -184,8 +185,7 @@ export function drawReef(): HTMLCanvasElement {
     pen.scale(1, -1);
     pen.textAlign = 'center';
     pen.fillStyle = '#e2c48f';
-    pen.font = SIGN_FONT.replace('7px', '10px') + ', sans-serif';
-    pen.fillText('ИТМО', 0, 0);
+    drawItmo(pen, '#e2c48f', 0, 0, 36);
     pen.font = SIGN_FONT.replace('7px', '5.4px') + ', sans-serif';
     pen.fillText('1900', 0, 8);
     pen.restore();

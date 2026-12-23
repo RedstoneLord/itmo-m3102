@@ -397,15 +397,37 @@
 }
 
 :global(:root[data-style='minimal']) .scene::before,
-:global(:root[data-style='minimal']) .scene::after,
 :global(:root[data-style='minimal']) .light::before,
 :global(:root[data-style='minimal']) .snow {
   content: none;
   display: none;
 }
 
+/* Под словами рисунок бледнее: облако или дым за строкой мешали читать */
+:global(:root[data-style='minimal']) .scene:not([data-framed])::after {
+  background: linear-gradient(
+    to top,
+    transparent calc(var(--melt) + 214px),
+    color-mix(in srgb, var(--ground) 86%, transparent) calc(var(--melt) + 300px)
+  );
+  mask: linear-gradient(
+    to right,
+    #000 calc(50% - min(50vw, var(--content-max-width) / 2) + 440px),
+    transparent calc(50% - min(50vw, var(--content-max-width) / 2) + 680px)
+  );
+}
+
 :global(:root[data-style='minimal']) .land {
   filter: none;
+}
+
+/* Светило — между словами и фонарём, а не за табличкой; где оно уже нарисовано в гряде или его там не бывает — нет */
+:global(:root[data-style='minimal']) .light {
+  left: calc(50% + min(50vw, var(--content-max-width) / 2) * (0.26 + var(--across) * 0.16));
+}
+
+:global(:root[data-style='minimal']) .scene:is([data-view='space'], [data-view='deep'], [data-view='plain'], [data-view='pixel']) > .light {
+  display: none;
 }
 
 :global(:root[data-style='minimal']) .strip {

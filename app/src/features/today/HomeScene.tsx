@@ -77,9 +77,25 @@ function flakes(size: number, count: number, [small, large]: [number, number]) {
 const SNOW = { '--near-snow': flakes(940, 46, [2, 5]), '--far-snow': flakes(610, 44, [1, 2]) } as CSSProperties;
 
 /** Маска сцены: всё ниже ближней гряды и ёлки на ней — дыра, сквозь неё видно саму страницу. Поэтому холм и есть край листа */
-function cut(ridge: string, trees: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><mask id="m"><path fill="#fff" d="M0,-9H${W}V${H}H0Z"/><path d="M${ridge}V${H}H0Z${trees}"/></mask><path mask="url(#m)" d="M0,-9H${W}V${H}H0Z"/></svg>`;
+function cut(ridge: string, trees: string, holes = '') {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><mask id="m"><path fill="#fff" d="M0,-9H${W}V${H}H0Z"/><path d="M${ridge}V${H}H0Z${trees}"/><path fill="#fff" d="${holes}"/></mask><path mask="url(#m)" d="M0,-9H${W}V${H}H0Z"/></svg>`;
   return asImage(svg);
+}
+
+/** Та же линия ступеньками: у пиксельного вида холм не бывает гладким. Шаг мелкий — ёжик идёт по гладкой линии и не парит */
+const CELL = 6;
+const steps = (heights: number[]) => {
+  let line = '';
+  for (let x = 0; x < W; x += CELL) line += `${x ? 'L' : ''}${x},${H - Math.round((heights[Math.round(x / STEP)] ?? 0) / CELL) * CELL}h${CELL}`;
+  return line;
+};
+
+/** Арки под мостиком — просветы в ближней гряде */
+function arches({ at, step, half, top }: { at: number; step: number; half: number; top: number }) {
+  let path = '';
+  for (let x = ((((W / 2 + at) % step) + step) % step) - step; x < W + step; x += step)
+    path += `M${x - half},${H}A${half},${top} 0 0 1 ${x + half},${H}Z`;
+  return path;
 }
 
 interface HomeSceneProps {
@@ -118,9 +134,10 @@ export function HomeScene({ scenery, date, time, room, peek, framed = false }: H
       hills: layers.slice(0, -1),
       near: front,
       city: Math.min(...under) - 2,
-      mask: cut(front.ridge, front.trees),
+      // В «Минимализме» ближний холм — сама страница: ёлки на нём были бы дырами в рисунке
+      mask: cut(view.cell ? steps(front.heights) : front.ridge, plain ? '' : front.trees, view.arch && arches(view.arch(date))),
     };
-  }, [date, view]);
+  }, [date, view, plain]);
   const minutes = minutesBetween('00:00', peek ?? time);
   const start = useRef(minutes);
 
