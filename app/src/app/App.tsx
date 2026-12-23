@@ -33,6 +33,7 @@ const LinksPage = page(() => import('../features/group/LinksPage'), 'LinksPage')
 const MemesPage = page(() => import('../features/group/MemesPage'), 'MemesPage');
 const RepoFilePage = page(() => import('../features/group/RepoFilePage'), 'RepoFilePage');
 const StudentsPage = page(() => import('../features/group/StudentsPage'), 'StudentsPage');
+const RatingPage = page(() => import('../features/rating/RatingPage'), 'RatingPage');
 const LectureNoteViewPage = page(() => import('../features/materials/LectureNoteViewPage'), 'LectureNoteViewPage');
 const MaterialsPage = page(() => import('../features/materials/MaterialsPage'), 'MaterialsPage');
 const MorePage = page(() => import('../features/more/MorePage'), 'MorePage');
@@ -116,6 +117,7 @@ export function App() {
             <Route path="files/*" element={<RepoFilePage />} />
             <Route path="links" element={<LinksPage />} />
             <Route path="students" element={<StudentsPage />} />
+            <Route path="rating" element={<RatingPage />} />
             <Route path="memes" element={<MemesPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="more" element={<MorePage />} />

@@ -1,0 +1,256 @@
+/* ice-own-file: гора рейтинга — рисунок этого сайта */
+.mountain {
+  --rock: color-mix(in oklab, var(--pen) 34%, var(--color-bg));
+  --rock-dark: color-mix(in oklab, var(--pen) 50%, var(--color-bg));
+
+  position: relative;
+  height: 520px;
+}
+
+:global(:root[data-theme='dark']) .mountain {
+  --rock: color-mix(in oklab, var(--pen) 38%, #171826);
+  --rock-dark: color-mix(in oklab, var(--pen) 24%, #131420);
+}
+
+/* Подножие тает в страницу: гора стоит на ней, а не вклеена прямоугольником */
+.art {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
+.far {
+  fill: color-mix(in oklab, var(--pen-2, var(--pen)) 15%, transparent);
+}
+
+.body {
+  fill: var(--rock);
+}
+
+.shade {
+  fill: var(--rock-dark);
+}
+
+.snow {
+  fill: #fff;
+}
+
+.snowShade {
+  fill: color-mix(in oklab, var(--pen) 30%, #fff);
+}
+
+:global(:root[data-theme='dark']) :is(.snow, .snowShade) {
+  opacity: 0.92;
+}
+
+/* Флаг на правом склоне и пунктир поперёк горы — до этой высоты начинается оценка */
+.flag {
+  position: absolute;
+  z-index: 1;
+  width: 2px;
+  height: 34px;
+  border-radius: 1px;
+  background: var(--ink);
+  translate: 0 -100%;
+  pointer-events: none;
+}
+
+.flag::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--span);
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.flag b {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  display: grid;
+  place-items: center start;
+  width: 30px;
+  height: 19px;
+  padding-left: 7px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  clip-path: polygon(0 0, 100% 0, 76% 50%, 100% 100%, 0 100%);
+  transform-origin: 0 50%;
+  animation: raise 460ms calc(500ms + var(--i) * 90ms) var(--ease) backwards;
+}
+
+.flag small {
+  position: absolute;
+  top: 2px;
+  left: 37px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+
+@keyframes raise {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  transform: translate(var(--x), var(--y));
+  transition: transform 1100ms var(--wait) cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.person:is(:hover, :focus-within) {
+  z-index: 5;
+}
+
+.person:has([aria-pressed='true']) {
+  z-index: 4;
+}
+
+.person button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+  margin: calc(var(--face) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Палец крупнее лица: поле нажатия добирает до 40px */
+.person button::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+
+.face.face {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  font-size: 11px;
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 3px 8px rgb(10 12 30 / 0.28);
+}
+
+.face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person button[aria-pressed='true'] .face {
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 4px var(--color-accent);
+}
+
+.person button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+/* Ёжик стоит ногами на своей высоте; доли — земля и место в сцене студента (hogs/stage.ts) */
+.hog {
+  --r: calc(var(--face) * 0.72);
+
+  position: absolute;
+  bottom: calc(50% - var(--r) * 1.1);
+  left: calc(50% - var(--r) * 2.15);
+  width: calc(var(--r) * 6.2);
+  height: calc(var(--r) * 6.2);
+  max-width: none;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 1;
+  padding: 4px 9px;
+  border-radius: var(--ice-r-item, 9px);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 140ms var(--ease),
+    transform 140ms var(--ease);
+  pointer-events: none;
+}
+
+/* Ёжик выше лица — подпись над ним, а не на иголках */
+.person[data-me] .label {
+  bottom: calc(100% + 16px);
+}
+
+.label b {
+  margin-left: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.person button:is([aria-pressed='true'], :focus-visible) .label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (hover: hover) {
+  .person button:hover .label {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .mountain {
+    height: 440px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .person {
+    transition: none;
+  }
+
+  .flag b {
+    animation: none;
+  }
+}
+
+:global(:root:is([data-motion='minimal'], [data-motion='off'])) .person {
+  transition: none;
+}
+
+:global(:root:is([data-motion='minimal'], [data-motion='off'])) .flag b {
+  animation: none;
+}

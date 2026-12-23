@@ -16,6 +16,7 @@ import {
   Repeat2,
   Settings,
   SquareCheck,
+  Trophy,
   Users,
 } from 'lucide-react';
 
@@ -46,6 +47,7 @@ export const SECTIONS = {
   materials: { label: 'Материалы', path: '/materials', icon: FolderOpen },
   notes: { label: 'Заметки', path: '/notes', icon: NotebookPen },
   students: { label: 'Студенты', path: '/students', icon: Users },
+  rating: { label: 'Рейтинг', path: '/rating', icon: Trophy },
   memes: { label: 'Мемы', path: '/memes', icon: Image },
   diagrams: { label: 'Диаграммы', short: 'Схемы', path: '/diagrams', icon: Shapes },
   game: { label: 'Ёжик-кувырок', short: 'Ёжик', path: '/game', icon: Gamepad2 },
@@ -70,7 +72,7 @@ export const SIDEBAR_PRIMARY: Section[] = [
 ];
 
 /** Боковое меню: «Группа» и «Игры» — под своими заголовками. */
-export const SIDEBAR_GROUP: Section[] = [SECTIONS.students, SECTIONS.diagrams, SECTIONS.memes];
+export const SIDEBAR_GROUP: Section[] = [SECTIONS.students, SECTIONS.rating, SECTIONS.diagrams, SECTIONS.memes];
 export const SIDEBAR_GAMES: Section[] = [SECTIONS.game, SECTIONS.mahjong, SECTIONS.casino];
 export const SIDEBAR_SECONDARY: Section[] = [...SIDEBAR_GROUP, ...SIDEBAR_GAMES];
 
