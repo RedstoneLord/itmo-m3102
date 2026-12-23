@@ -1,5 +1,5 @@
 import { Trash } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
 import { Modal } from '../../components/ui/Modal';
@@ -7,6 +7,7 @@ import type { ID, Note } from '../../types/models';
 import { NoteForm, type NoteFormValues } from './NoteForm';
 import { useNotesStore } from './notesStore';
 import modalStyles from '../../components/ui/Modal.module.css';
+import styles from './NoteDialog.module.css';
 
 /** Что открыто в окне: новая заметка (можно заранее задать предмет) или редактирование существующей */
 export type NoteDialogTarget = { mode: 'create'; defaultSubjectId?: ID } | { mode: 'edit'; note: Note };
@@ -18,14 +19,29 @@ interface NoteDialogProps {
   onClose: () => void;
 }
 
-/** Создание и редактирование заметки в одном модальном окне — просторнее остальных, ей самое место для текста. */
+/** Создание и редактирование заметки в одном модальном окне — тот же лист, что лежал на столе, только поднесли ближе. */
 export function NoteDialog({ target, onClose }: NoteDialogProps) {
   const addNote = useNotesStore((state) => state.addNote);
   const updateNote = useNotesStore((state) => state.updateNote);
   const deleteNote = useNotesStore((state) => state.deleteNote);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  const isEditing = target?.mode === 'edit';
+  // Пока лист ложится обратно на стол, на нём ещё видно написанное
+  const last = useRef(target);
+  if (target) last.current = target;
+  const shown = target ?? last.current;
+  const isEditing = shown?.mode === 'edit';
+  const count = useRef(0);
+  if (target?.mode === 'create' && !count.current) count.current = useNotesStore.getState().notes.length + 1;
+
+  /** Лист, из которого выросло окно. Новая заметка после «Создать» ложится уже своим листом */
+  function source(): Element | null {
+    if (shown?.mode === 'edit') return document.querySelector(`[data-note="${shown.note.id}"]`);
+    const { notes } = useNotesStore.getState();
+    const created = !target && notes.length >= count.current ? notes[0] : undefined;
+    if (!target) count.current = 0;
+    return (created && document.querySelector(`[data-note="${created.id}"]`)) ?? document.querySelector('[data-note-blank]');
+  }
 
   function handleSubmit(values: NoteFormValues) {
     if (!target) return;
@@ -52,7 +68,8 @@ export function NoteDialog({ target, onClose }: NoteDialogProps) {
         open={target !== null}
         onClose={onClose}
         title={isEditing ? 'Изменить заметку' : 'Новая заметка'}
-        size="lg"
+        bare
+        from={source}
         footer={
           <>
             {isEditing && (
@@ -69,7 +86,11 @@ export function NoteDialog({ target, onClose }: NoteDialogProps) {
           </>
         }
       >
-        {target && <NoteForm id={FORM_ID} initialValues={getInitialValues(target)} onSubmit={handleSubmit} />}
+        {shown && (
+          <div className={styles.scroll}>
+            <NoteForm id={FORM_ID} initialValues={getInitialValues(shown)} onSubmit={handleSubmit} />
+          </div>
+        )}
       </Modal>
       <ConfirmDeleteModal
         open={confirmingDelete}

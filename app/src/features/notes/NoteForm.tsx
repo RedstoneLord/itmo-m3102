@@ -1,10 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Dropdown, type DropdownOption } from '../../components/ui/Dropdown';
-import { Field } from '../../components/ui/Field';
-import { Form } from '../../components/ui/Form';
-import { Input } from '../../components/ui/Input';
-import { Textarea } from '../../components/ui/Textarea';
+import { cn } from '../../lib/cn';
 import { useSubjectsStore } from '../subjects/subjectsStore';
+import paper from './paper.module.css';
 import styles from './NoteForm.module.css';
 
 export interface NoteFormValues {
@@ -17,25 +15,34 @@ interface NoteFormProps {
   id: string;
   initialValues: NoteFormValues;
   onSubmit: (values: NoteFormValues) => void;
-  /** Только просмотр — все поля отключены, без кнопки сохранения */
-  disabled?: boolean;
 }
 
 /**
- * Поля заметки. Никакого форматирования, кроме обычного текста — заметка
- * не должна превращаться в редактор блоков. Разметку в духе markdown
- * (например, "- пункт" или "# заголовок") можно писать от руки, приложение её не разбирает.
+ * Лист заметки: пишут прямо на нём, без рамок полей. Никакого форматирования, кроме обычного текста — заметка
+ * не должна превращаться в редактор блоков. Разметку в духе markdown («- пункт», «# заголовок») можно писать от руки.
  */
-export function NoteForm({ id, initialValues, onSubmit, disabled }: NoteFormProps) {
+export function NoteForm({ id, initialValues, onSubmit }: NoteFormProps) {
   const subjects = useSubjectsStore((state) => state.subjects);
   const [values, setValues] = useState(initialValues);
   const [error, setError] = useState('');
+  const textRef = useRef<HTMLTextAreaElement>(null);
 
-  const subjectOptions: DropdownOption[] = subjects.map((subject) => ({ value: subject.id, label: subject.name }));
+  const subjectOptions: DropdownOption[] = [
+    { value: '', label: 'Без предмета' },
+    ...subjects.map((subject) => ({ value: subject.id, label: subject.name })),
+  ];
 
   function update<K extends keyof NoteFormValues>(key: K, value: NoteFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
   }
+
+  // Лист растёт вместе с текстом: своя прокрутка внутри поля сдвигала бы слова с линеек
+  useEffect(() => {
+    const text = textRef.current;
+    if (!text) return;
+    text.style.height = 'auto';
+    text.style.height = `${Math.ceil(text.scrollHeight / 24) * 24}px`;
+  }, [values.content]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,40 +54,54 @@ export function NoteForm({ id, initialValues, onSubmit, disabled }: NoteFormProp
   }
 
   return (
-    <Form id={id} onSubmit={handleSubmit} disabled={disabled}>
-      <Field label="Название" htmlFor="note-title" error={error}>
-        <Input
-          id="note-title"
-          value={values.title}
-          placeholder="например, указатели"
-          invalid={Boolean(error)}
-          onChange={(event) => {
-            update('title', event.target.value);
-            setError('');
-          }}
-        />
-      </Field>
-
-      <Field label="Предмет" htmlFor="note-subject" optional className={styles.subjectField}>
+    <form id={id} onSubmit={handleSubmit} noValidate className={cn(paper.paper, values.subjectId && paper.squared, styles.sheet)}>
+      <input
+        id="note-title"
+        className={cn(paper.title, styles.title)}
+        value={values.title}
+        placeholder="Название"
+        aria-label="Название"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? 'note-title-error' : undefined}
+        autoComplete="off"
+        onChange={(event) => {
+          update('title', event.target.value);
+          setError('');
+        }}
+        onKeyDown={(event) => {
+          // Enter в названии — на первую строку текста, а не «сохранить»
+          if (event.key !== 'Enter' || event.metaKey || event.ctrlKey) return;
+          event.preventDefault();
+          textRef.current?.focus();
+        }}
+      />
+      {error && (
+        <p id="note-title-error" className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+      <textarea
+        ref={textRef}
+        id="note-content"
+        className={cn(paper.text, styles.text)}
+        value={values.content}
+        placeholder="Всё, что стоит запомнить"
+        aria-label="Содержание"
+        onChange={(event) => update('content', event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) event.currentTarget.form?.requestSubmit();
+        }}
+      />
+      <div className={styles.subject}>
         <Dropdown
           id="note-subject"
+          variant="ghost"
+          aria-label="Предмет"
           value={values.subjectId}
-          placeholder="Без предмета"
           options={subjectOptions}
           onChange={(value) => update('subjectId', value)}
         />
-      </Field>
-
-      <Field label="Содержание" htmlFor="note-content" optional>
-        <Textarea
-          id="note-content"
-          rows={14}
-          className={styles.content}
-          value={values.content}
-          placeholder="Запишите всё, что стоит запомнить — обычный текст или заметки в markdown-стиле."
-          onChange={(event) => update('content', event.target.value)}
-        />
-      </Field>
-    </Form>
+      </div>
+    </form>
   );
 }

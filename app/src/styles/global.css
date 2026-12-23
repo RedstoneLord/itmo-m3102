@@ -445,6 +445,11 @@ html {
   height: 100%;
 }
 
+/* Лист или картинка, из которой выросло окно (lib/unfold.ts): на странице её сейчас нет */
+[data-lifted] {
+  visibility: hidden;
+}
+
 /* Искры и конфетти за «сделано» (lib/celebrate.ts) — поверх всего, не ловят клики */
 .burst-piece {
   position: fixed;

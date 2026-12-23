@@ -1,7 +1,8 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type AnimationEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type AnimationEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
+import { foldInto, unfoldFrom } from '../../lib/unfold';
 import { IconButton } from './IconButton';
 import styles from './Modal.module.css';
 
@@ -14,6 +15,8 @@ interface ModalProps {
   /** Сцена во всю ширину над заголовком; крестик лежит поверх неё */
   cover?: ReactNode;
   footer?: ReactNode;
+  /** Откуда окно вырастает и куда возвращается: карточка, лист, картинка. Нет — появляется как обычно */
+  from?: () => Element | null;
   size?: 'sm' | 'md' | 'lg' | 'full';
   /** Без заголовка и отступов, ближе к верху экрана — для окон со своей раскладкой (поиск) */
   bare?: boolean;
@@ -43,7 +46,19 @@ function scrollsInside(target: EventTarget | null, layer: HTMLElement): boolean 
  * Фокус: при открытии — первое поле (крестик последний), Tab не выходит из окна, при закрытии фокус
  * возвращается туда, откуда открыли. Содержимое создаётся заново при каждом открытии — формы сбрасываются сами.
  */
-export function Modal({ open, onClose, title, description, children, cover, footer, size = 'md', bare = false, dismissible = true }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  cover,
+  footer,
+  size = 'md',
+  bare = false,
+  dismissible = true,
+  from,
+}: ModalProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedOnBackdrop = useRef(false);
@@ -107,6 +122,16 @@ export function Modal({ open, onClose, title, description, children, cover, foot
       layer.removeEventListener('touchmove', blockScroll);
       if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
     };
+  }, [open]);
+
+  const fromRef = useRef(from);
+  fromRef.current = from;
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const source = fromRef.current;
+    if (!panel || !source) return;
+    if (open) unfoldFrom(panel, source());
+    else foldInto(panel, source(), () => setMounted(false));
   }, [open]);
 
   // Страховка: вкладка в фоне или анимации выключены — animationend может не прийти, а слой ловит клики

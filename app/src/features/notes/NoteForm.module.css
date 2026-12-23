@@ -1,8 +1,67 @@
-/* Предмет — необязательная мелочь, ему не нужна вся ширина окна */
-.subjectField {
-  max-width: 260px;
+/* Поля без рамок: пишут на листе. Обводка фокуса — чертой под названием, у текста её заменяет курсор */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: min(456px, 60dvh);
+  padding: 19px 38px 10px 18px;
 }
 
-.content.content {
-  line-height: var(--leading-normal);
+.title,
+.text {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  outline: none;
+  resize: none;
+}
+
+.title {
+  height: var(--row);
+  text-overflow: ellipsis;
+}
+
+.title:focus-visible,
+.text:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.title::placeholder,
+.text::placeholder {
+  color: var(--faint);
+}
+
+.title[aria-invalid='true'] {
+  box-shadow: 0 2px 0 -1px var(--color-danger);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--ice-small);
+  line-height: var(--row);
+  color: var(--color-danger);
+}
+
+.text {
+  flex: 1 0 auto;
+  min-height: calc(var(--row) * 10);
+  overflow: hidden;
+}
+
+.subject {
+  margin: 12px 0 0 -10px;
+}
+
+@media (max-width: 767px) {
+  /* Меньше 16px — и телефон приближает страницу при фокусе */
+  .title,
+  .text {
+    font-size: 16px;
+  }
+
+  .sheet {
+    padding: 19px 32px 10px 14px;
+  }
 }

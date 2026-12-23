@@ -1,10 +1,5 @@
-import { NotebookPen } from 'lucide-react';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { List } from '../../components/ui/List';
-import { pluralize } from '../../lib/pluralize';
 import type { ISODate, Note } from '../../types/models';
-import { NoteRow } from '../notes/NoteRow';
-import { TabToolbar } from './TabToolbar';
+import { NoteSheets } from '../notes/NoteSheets';
 
 interface SubjectNotesTabProps {
   notes: Note[];
@@ -16,19 +11,5 @@ interface SubjectNotesTabProps {
 /** Заметки предмета, последние изменённые — сверху. */
 export function SubjectNotesTab({ notes, today, onAdd, onEdit }: SubjectNotesTabProps) {
   const sorted = [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-
-  return (
-    <>
-      <TabToolbar label={pluralize(notes.length, ['заметка', 'заметки', 'заметок'])} addLabel="Добавить заметку" onAdd={onAdd} personal />
-      {sorted.length === 0 ? (
-        <EmptyState icon={NotebookPen} title="Пока нет заметок" description="Храните здесь всё, что стоит запомнить." />
-      ) : (
-        <List sheet>
-          {sorted.map((note) => (
-            <NoteRow key={note.id} note={note} today={today} onEdit={onEdit} />
-          ))}
-        </List>
-      )}
-    </>
-  );
+  return <NoteSheets notes={sorted} today={today} onAdd={onAdd} onEdit={onEdit} />;
 }
