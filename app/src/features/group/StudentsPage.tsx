@@ -1,7 +1,8 @@
-import { UserCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
+import { buttonClass } from '../../components/ui/Button';
 import { GithubMark } from '../../components/ui/GithubMark';
+import { rowClass } from '../../components/ui/List';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { TelegramMark } from '../../components/ui/TelegramMark';
 import { cn } from '../../lib/cn';
@@ -14,7 +15,7 @@ import styles from './StudentsPage.module.css';
 
 /** 1 хинкалина, 2 хинкали, 5 хинкалей */
 const KHINKALI: [string, string, string] = ['хинкалина', 'хинкали', 'хинкалей'];
-const khinkaliWord = (count: number) => pluralize(count, KHINKALI).replace(/^\d+ /, '');
+const KHINKALI_URL = `${REPO_URL}/blob/master/data/khinkali.json`;
 
 type RawKhinkaliData = Record<string, unknown> | Array<{ nick?: string; github?: string; name?: string; count?: number; khinkali?: number }>;
 
@@ -54,7 +55,7 @@ function totalKhinkaliCount(data: RawKhinkaliData | null, students: typeof M3102
   return students.reduce((sum, s) => sum + studentKhinkaliCount(data, s), 0);
 }
 
-/** Студенты группы М3102: фото с GitHub, контакты, факт о себе и коммиты; карточка открывает профиль. */
+/** Студенты группы М3102 списком: фото с GitHub, факт о себе, хинкали и контакты; строка открывает профиль. */
 export function StudentsPage() {
   // Профиль — общее окно в AppShell (useProfileStore), не адрес: смена адреса перерисовывает всё приложение,
   // и окно «застывало». ?u=логин в ссылке только открывает профиль — и сразу убирается из адреса
@@ -102,99 +103,93 @@ export function StudentsPage() {
   }, [params, setParams, openProfile]);
 
   const total = totalKhinkaliCount(khinkali, M3102_STUDENTS);
+  // На компьютере список идёт двумя колонками сверху вниз: алфавит читается по колонке, а не змейкой
+  const half = Math.ceil(M3102_STUDENTS.length / 2);
 
   return (
     <>
       <PageHeader
-        title="Студенты группы М3102"
-        subtitle="Нажмите на карточку — откроется профиль. «Коммиты» — история правок студента в репозитории материалов группы. 🥟 у фото — сколько хинкалей съел студент: счёт группа ведёт вручную в файле репозитория, сайт только показывает его."
+        title="Студенты"
+        subtitle={`${pluralize(M3102_STUDENTS.length, ['человек', 'человека', 'человек'])} в группе М3102. Нажмите на имя, чтобы открыть профиль.`}
         actions={
           <a
-            className={styles.totalBadge}
-            href={`${REPO_URL}/blob/master/data/khinkali.json`}
+            className={buttonClass('secondary')}
+            href={KHINKALI_URL}
             target="_blank"
             rel="noreferrer"
-            title={`Вся группа съела ${pluralize(total, KHINKALI)} — сумма по студентам. Счёт ведут вручную в data/khinkali.json; нажмите, чтобы открыть файл`}
-            data-spot
+            title={`Вся группа съела ${pluralize(total, KHINKALI)}. Счёт ведут вручную в data/khinkali.json; нажмите, чтобы открыть файл`}
           >
-            <span className={styles.totalIcon} aria-hidden>
-              🥟
-            </span>
-            <div className={styles.totalInfo}>
-              <span className={styles.totalLine}>
-                <span className={styles.totalCount}>{total}</span>
-                <span className={styles.totalWord}>{khinkaliWord(total)}</span>
-              </span>
-              <span className={styles.totalLabel}>съела вся группа</span>
-            </div>
+            <span aria-hidden>🥟</span>
+            {pluralize(total, KHINKALI)}
           </a>
         }
       />
-      <div className={`${styles.grid} stagger`}>
-        {M3102_STUDENTS.map((student) => {
+      <ul className={cn('ice-list', styles.list)} data-sheet data-tall style={{ '--half': half } as CSSProperties}>
+        {M3102_STUDENTS.map((student, index) => {
           const github = `https://github.com/${encodeURIComponent(student.github)}`;
           const isMe = student.github === me;
           const count = studentKhinkaliCount(khinkali, student);
+          const [surname = '', name = '', patronymic = ''] = student.name.split(' ');
           return (
-            <article key={student.github} className={cn(styles.card, isMe && styles.mine)} data-spot>
-              <div className={styles.photoCol}>
-                <img
-                  className={styles.photo}
-                  src={`${github}.png?size=160`}
-                  alt=""
-                  loading="lazy"
-                  onError={(event) => (event.currentTarget.style.visibility = 'hidden')}
-                />
-                <span
-                  className={styles.khinkaliBadge}
-                  title={`Съел ${pluralize(count, KHINKALI)} (счёт группы в data/khinkali.json)`}
-                  aria-label={pluralize(count, KHINKALI)}
-                >
+            <li key={student.github} className={cn(rowClass, styles.row)} data-current={isMe || undefined} data-top={index === half || undefined}>
+              <span className={cn('ice-avatar', styles.avatar)} aria-hidden>
+                {surname[0]}
+                {name[0]}
+                <img src={`${github}.png?size=160`} alt="" loading="lazy" onError={(event) => event.currentTarget.remove()} />
+              </span>
+              <button type="button" className="ice-open" onClick={() => openProfile(student.github)}>
+                <span>
+                  <strong>
+                    {surname} {name} <span className={styles.patronymic}>{patronymic}</span>
+                  </strong>
+                  <small className={styles.about}>
+                    {student.fact}
+                    {student.role && <span className="ice-tag">{student.role}</span>}
+                    {isMe && (
+                      <span className="ice-tag" data-ice-tone="info">
+                        Это вы
+                      </span>
+                    )}
+                  </small>
+                </span>
+              </button>
+              {khinkali && (
+                <span className={styles.khinkali} title={`Съедено: ${pluralize(count, KHINKALI)}`} aria-label={pluralize(count, KHINKALI)}>
                   <span aria-hidden>🥟</span>
                   {count}
                 </span>
-              </div>
-              <div className={styles.info}>
-                <h3 className={styles.name}>
-                  <button type="button" className={styles.open} data-row-action onClick={() => openProfile(student.github)}>
-                    {student.name}
-                  </button>
-                </h3>
-                <div className={styles.links}>
-                  <a href={github} target="_blank" rel="noopener noreferrer">
-                    <GithubMark size={14} />
-                    <span>@{student.github}</span>
-                  </a>
-                  {student.telegram && (
-                    <a href={`https://t.me/${encodeURIComponent(student.telegram)}`} target="_blank" rel="noopener noreferrer">
-                      <TelegramMark size={14} />
-                      <span>@{student.telegram}</span>
-                    </a>
-                  )}
-                </div>
-                <div className={styles.pills}>
-                  {isMe && (
-                    <span className={styles.me}>
-                      <UserCheck size={12} strokeWidth={2} aria-hidden />
-                      Это вы
-                    </span>
-                  )}
-                  <span className={styles.pill}>{student.fact}</span>
-                  {student.role && <span className={styles.role}>{student.role}</span>}
+              )}
+              <span className={cn('ice-above', styles.links)}>
+                {student.telegram && (
                   <a
-                    className={styles.commits}
-                    href={`${REPO_URL}/commits?author=${encodeURIComponent(student.github)}`}
+                    className={cn(buttonClass('ghost', 'sm'), 'ice-square')}
+                    href={`https://t.me/${encodeURIComponent(student.telegram)}`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Telegram: @${student.telegram}`}
+                    title={`@${student.telegram}`}
                   >
-                    Коммиты ↗
+                    <TelegramMark size={16} />
                   </a>
-                </div>
-              </div>
-            </article>
+                )}
+                <a
+                  className={cn(buttonClass('ghost', 'sm'), 'ice-square', styles.github)}
+                  href={github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`GitHub: @${student.github}`}
+                  title={`@${student.github}`}
+                >
+                  <GithubMark size={16} />
+                </a>
+              </span>
+            </li>
           );
         })}
-      </div>
+      </ul>
+      <p className={styles.foot}>
+        Хинкали группа считает вручную, <a href={KHINKALI_URL}>в файле репозитория</a>.
+      </p>
     </>
   );
 }

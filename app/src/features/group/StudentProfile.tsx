@@ -1,20 +1,20 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { buttonClass } from '../../components/ui/Button';
 import { GithubMark } from '../../components/ui/GithubMark';
 import { Modal } from '../../components/ui/Modal';
 import { TelegramMark } from '../../components/ui/TelegramMark';
 import { M3102_STUDENTS, type Student } from '../../data/m3102';
+import { cn } from '../../lib/cn';
+import { REPO_URL } from '../../services/github';
 import { useQueueStore } from '../deadlines/queueStore';
 import { useGroupStore } from './groupStore';
 import { useProfileStore } from './profileStore';
 import styles from './StudentProfile.module.css';
 
-const SOON = '#появится после бэкенда';
-
 /**
  * Профиль студента — одно окно на всё приложение (AppShell), открывается из «Студентов» и из очереди дедлайнов.
  * Что есть в открытых данных GitHub — уже настоящее: число коммитов и места в очередях сдачи.
- * «О себе» и пройденные тесты — после бэкенда. Листания между студентами нет — владелец попросил убрать.
+ * Листания между студентами нет — владелец попросил убрать.
  */
 export function StudentProfile() {
   const login = useProfileStore((state) => state.login);
@@ -60,8 +60,12 @@ function ProfileBody({ student }: { student: Student }) {
         <div className={styles.who}>
           <h3 className={styles.name}>{student.name}</h3>
           <span className={styles.chips}>
-            <span className={styles.fact}>{student.fact}</span>
-            {student.role && <span className={styles.role}>{student.role}</span>}
+            <span className="ice-tag">{student.fact}</span>
+            {student.role && (
+              <span className="ice-tag" data-ice-tone="info">
+                {student.role}
+              </span>
+            )}
           </span>
         </div>
       </div>
@@ -83,42 +87,26 @@ function ProfileBody({ student }: { student: Student }) {
         )}
       </div>
 
-      <section className={styles.section}>
-        <h3 className={styles.heading}>Активность</h3>
-        <dl className={styles.stats}>
-          <div className={styles.stat}>
-            <dt>Коммитов в репозиторий</dt>
-            <dd>{commits ?? (commitsLoaded ? 0 : '—')}</dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>В очереди сдачи</dt>
-            <dd>{queueLoaded ? places.length : '—'}</dd>
-          </div>
-          <div className={`${styles.stat} ${styles.statSoon}`}>
-            <dt>Тестов пройдено</dt>
-            <dd>—</dd>
-          </div>
-        </dl>
-        {places.length > 0 && (
-          <ul className={styles.rows}>
-            {places.map(({ deadline, place, total, url }) => (
-              <li key={deadline.id}>
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  <span className={styles.rowText}>{deadline.name}</span>
-                </a>
-                <span>
-                  {place}-й из {total}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className={styles.section}>
-        <h3 className={styles.heading}>О себе</h3>
-        <p className={styles.soon}>{SOON} — и пройденные тесты тоже</p>
-      </section>
+      <dl className={cn('ice-facts', styles.facts)} data-lines data-ends>
+        <dt>Коммиты</dt>
+        <dd>
+          <a href={`${REPO_URL}/commits?author=${encodeURIComponent(student.github)}`} target="_blank" rel="noopener noreferrer">
+            {commits ?? (commitsLoaded ? 0 : '…')}
+          </a>
+        </dd>
+        <dt>Очереди на сдачу</dt>
+        <dd>{queueLoaded ? places.length : '…'}</dd>
+        {places.map(({ deadline, place, total, url }) => (
+          <Fragment key={deadline.id}>
+            <dt className={styles.place}>{deadline.name}</dt>
+            <dd>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {place}-й из {total}
+              </a>
+            </dd>
+          </Fragment>
+        ))}
+      </dl>
 
       {error && <p className={styles.stale}>Показаны сохранённые данные: {error}.</p>}
     </div>
