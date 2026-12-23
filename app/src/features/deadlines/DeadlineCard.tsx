@@ -185,7 +185,7 @@ export function DeadlineDetails({ item, done, queue, queueKnown, onJoined, main 
 export function DeadlineCard(props: DeadlineViewProps) {
   const { item, done } = props;
   return (
-    <article className={cn('ice-material', styles.card, done && styles.done)}>
+    <article className={cn('ice-material', styles.card, done && styles.done)} data-day-row={item.id}>
       <DueTag iso={item.deadline} />
       <h3>
         <DeadlineName name={item.name} />
@@ -196,6 +196,30 @@ export function DeadlineCard(props: DeadlineViewProps) {
       </p>
       <DeadlineDetails {...props} />
     </article>
+  );
+}
+
+/** Лица первых в очереди: видно, кто уже записался, без раскрытия строки */
+export function QueueFaces({ queue, me }: { queue: QueueEntry[]; me: string | null }) {
+  if (!queue.length) return <span className={styles.nobody}>очередь пуста</span>;
+  const shown = queue.slice(0, 4);
+  return (
+    <span className={styles.faces} role="img" aria-label={`${queue.length} в очереди: ${shown.map((entry) => entry.name).join(', ')}`}>
+      {shown.map((entry) =>
+        entry.login ? (
+          <img
+            key={entry.url}
+            src={`https://github.com/${encodeURIComponent(entry.login)}.png?size=48`}
+            alt=""
+            loading="lazy"
+            data-me={entry.login === me || undefined}
+          />
+        ) : (
+          <b key={entry.url}>{entry.name.charAt(0)}</b>
+        ),
+      )}
+      {queue.length > shown.length && <small>+{queue.length - shown.length}</small>}
+    </span>
   );
 }
 

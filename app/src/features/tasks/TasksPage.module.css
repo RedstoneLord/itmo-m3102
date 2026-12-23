@@ -34,3 +34,17 @@
     padding: 0;
   }
 }
+
+.group + .group {
+  margin-top: 28px;
+}
+
+.group > h2 {
+  margin: 0 0 10px 4px;
+  font-size: calc(var(--ice-text) + 1px);
+  font-weight: 600;
+}
+
+.group > [data-tone='overdue'] {
+  color: var(--color-danger);
+}

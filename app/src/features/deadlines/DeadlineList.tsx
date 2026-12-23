@@ -3,7 +3,7 @@ import { easeUpdate } from '../../components/ice/events';
 import { cn } from '../../lib/cn';
 import type { GroupDeadline } from '../group/groupStore';
 import { useMeStore } from '../group/meStore';
-import { DeadlineDetails, DeadlineName, DoneCheck, DueTag, formatFull, type DeadlineViewProps } from './DeadlineCard';
+import { DeadlineDetails, DeadlineName, DoneCheck, DueTag, formatFull, QueueFaces, type DeadlineViewProps } from './DeadlineCard';
 import { queuePlace, type QueueEntry } from './queueStore';
 import styles from './DeadlinesPage.module.css';
 
@@ -82,7 +82,7 @@ function DeadlineRow(props: DeadlineViewProps) {
 
   return (
     <li ref={box} className={cn(styles.item, done && styles.done)}>
-      <div className={cn('ice-row', styles.row)}>
+      <div className={cn('ice-row', styles.row)} data-day-row={item.id}>
         <DoneCheck item={item} done={done} className="ice-above" label={`Выполнено для меня: ${item.name}`} />
         <button type="button" className="ice-open" aria-expanded={open} onClick={() => easeUpdate(box.current, () => setOpen(!open))}>
           <span>
@@ -102,10 +102,7 @@ function DeadlineRow(props: DeadlineViewProps) {
               Вы №{myPlace}
             </span>
           )}
-          <span className={styles.people}>
-            <i data-ice-icon="users" />
-            {queueKnown ? `${queue.length} в очереди` : '—'}
-          </span>
+          {queueKnown && !done && <QueueFaces queue={queue} me={me} />}
           {!done && <DueTag iso={item.deadline} />}
         </span>
       </div>

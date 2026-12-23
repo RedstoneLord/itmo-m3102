@@ -33,3 +33,31 @@ export function sortTasks(tasks: Task[], sort: TaskSort): Task[] {
 
   return [...tasks].sort((a, b) => (sort === 'priority' ? byPriority(a, b) || byDeadline(a, b) : byDeadline(a, b) || byPriority(a, b)));
 }
+
+export interface TaskGroup {
+  id: 'overdue' | 'today' | 'tomorrow' | 'week' | 'later' | 'someday';
+  title: string;
+  tasks: Task[];
+}
+
+/** Открытые задачи по близости срока; пустых групп нет. Порядок внутри — как пришли */
+export function groupTasks(tasks: Task[], today: ISODate): TaskGroup[] {
+  const tomorrow = addDays(today, 1);
+  const weekEnd = addDays(today, 7);
+  const groupOf = ({ deadline }: Task): TaskGroup['id'] => {
+    if (!deadline) return 'someday';
+    if (deadline < today) return 'overdue';
+    if (deadline === today) return 'today';
+    if (deadline === tomorrow) return 'tomorrow';
+    return deadline < weekEnd ? 'week' : 'later';
+  };
+  const titles: [TaskGroup['id'], string][] = [
+    ['overdue', 'Просрочено'],
+    ['today', 'Сегодня'],
+    ['tomorrow', 'Завтра'],
+    ['week', 'На этой неделе'],
+    ['later', 'Позже'],
+    ['someday', 'Без срока'],
+  ];
+  return titles.map(([id, title]) => ({ id, title, tasks: tasks.filter((task) => groupOf(task) === id) })).filter((group) => group.tasks.length);
+}

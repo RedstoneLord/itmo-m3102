@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Hedgehog } from '../../components/hedgehog/Hedgehog';
 import { easeUpdate } from '../../components/ice/events';
+import { DaysAhead, showRow, type DayMark } from '../../components/ui/DaysAhead';
+import { toISODate } from '../../lib/dates';
+import { useClock } from '../../lib/useClock';
 import { IceRoot } from '../../components/ice/IceRoot';
 import { IceTabs, type IceTab } from '../../components/ice/IceTabs';
 import { useConfettiWhenCleared } from '../../lib/celebrate';
@@ -11,7 +14,7 @@ import { useGroupStore, type GroupDeadline } from '../group/groupStore';
 import { useMeChoice } from '../group/studentOptions';
 import { HomeworkPage } from '../homework/HomeworkPage';
 import { useSubjectsStore } from '../subjects/subjectsStore';
-import { orderDeadlines } from './deadlineInfo';
+import { deadlineInfo, orderDeadlines, splitDeadlineName } from './deadlineInfo';
 import { useEditMode } from '../settings/EditModeContext';
 import { useSettingsStore, type DeadlinesView } from '../settings/settingsStore';
 import { useProfileStore } from '../group/profileStore';
@@ -59,6 +62,7 @@ function DeadlinesList({ tabs }: { tabs: ReactNode }) {
   const { isEditMode } = useEditMode();
   const deadlines = useGroupStore((state) => state.deadlines);
   const doneMap = useGroupStore((state) => state.deadlinesDone);
+  const { today } = useClock();
   const ready = useSyncReady();
   const stamp = useSyncStamp();
   useConfettiWhenCleared(deadlines.filter((item) => !doneMap[item.id]).length);
@@ -94,6 +98,16 @@ function DeadlinesList({ tabs }: { tabs: ReactNode }) {
       label: id === NO_SUBJECT ? 'Без предмета' : (subjectNames.find((subject) => subject.id === id)?.name ?? id),
     })),
   ];
+  const marks = upcoming.map((item): DayMark => {
+    const { tag, title } = splitDeadlineName(item.name);
+    return {
+      id: item.id,
+      date: toISODate(new Date(item.deadline)),
+      label: tag ?? title,
+      title: item.name,
+      hot: /urgent|soon/.test(deadlineInfo(item.deadline).state),
+    };
+  });
   const myQueues = me ? deadlines.filter((item) => !doneMap[item.id] && queuePlace(queues[item.id] ?? [], me) !== null).length : 0;
   const onJoined = () => setTimeout(() => void refresh(), 8000);
 
@@ -190,7 +204,8 @@ function DeadlinesList({ tabs }: { tabs: ReactNode }) {
         </div>
       ) : (
         <>
-          {me && queueKnown && <p className={styles.note}>Вы стоите в очередях: {myQueues}</p>}
+          {marks.length > 0 && <DaysAhead today={today} marks={marks} onPick={showRow} />}
+          {me && queueKnown && myQueues > 0 && <p className={styles.note}>Вы стоите в очередях: {myQueues}</p>}
           {!me && !choice.guest && (
             <p className={styles.note}>
               Кто вы? Выберите себя в списке «Найти себя» — подсветим ваши записи в очередях. Не из группы — выберите «Я гость».

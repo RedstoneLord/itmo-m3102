@@ -128,11 +128,48 @@
   font-variant-numeric: tabular-nums;
 }
 
-.people {
+/* Стопка лиц: первые в очереди внахлёст, по строке под курсором раздвигаются */
+.faces {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+}
+
+.faces :is(img, b) {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--pen) 30%, var(--panel));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: center;
+  object-fit: cover;
+  outline: 2px solid var(--panel);
+  transition: margin 260ms var(--ease-luxury-out);
+}
+
+.faces > * + * {
+  margin-left: -9px;
+}
+
+.faces [data-me] {
+  z-index: 1;
+  box-shadow: 0 0 0 4px var(--pen);
+}
+
+.faces small {
+  margin-left: 6px;
   color: var(--faint);
+}
+
+.nobody {
+  color: var(--faint);
+}
+
+@media (hover: hover) {
+  .row:hover .faces > * + * {
+    margin-left: 3px;
+  }
 }
 
 /* ---------- раскрытая строка и карточка ---------- */
