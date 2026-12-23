@@ -7,6 +7,7 @@ import { useSettingsStore } from '../../features/settings/settingsStore';
 import { hillside } from './hillside';
 import { BOX, FOOT, hatOf, lightsOf, paintBadge, paintHog, STILL, TINT, useGameArt, usePhrase } from './hogArt';
 import {
+  capLift,
   CATCH_SECONDS,
   HOG_R as R,
   HOG_W,
@@ -26,7 +27,9 @@ import {
 import styles from './GameHogLane.module.css';
 
 /** Высота холста: холм + ёжик + запас над ним на прыжок и сальто */
-const CANVAS_H = 190;
+const CANVAS_H = 230;
+/** Сколько места над лапами занимает он сам, со шляпой */
+const HOG_TOP = R * 3.2;
 /** Вещи игры нарисованы под ёжика радиусом 26 — у нас 20 */
 const THING_SCALE = R / 26;
 /** Насколько поднять середину вещи, чтобы низ стоял на земле (в размерах игры) */
@@ -410,10 +413,11 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
       context.putImageData(picture, 0, 0);
     };
 
-    const draw = (pose: Pose, dt = 1) => {
+    const draw = (action: Pose, dt = 1) => {
       const x = middle();
       const height = world.height(x);
       const floor = CANVAS_H - height;
+      const pose = { ...action, lift: capLift(action.lift, CANVAS_H - height - HOG_TOP) };
       // В прыжке земля его не наклоняет
       leaning += (tilt(x) - leaning) * Math.min(1, dt * 14);
       const slope = leaning * Math.max(0, 1 - pose.lift / 24);

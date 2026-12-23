@@ -205,6 +205,12 @@ function spawn(w: Walker, width: number, random: () => number, world: World): bo
   return true;
 }
 
+/** Выше room px не взлетает: чем ближе к краю холста, тем короче прыжок, а у самой земли он прежний */
+export function capLift(lift: number, room: number): number {
+  const top = Math.max(1, room);
+  return lift / (1 + (Math.max(0, lift) / top) ** 6) ** (1 / 6);
+}
+
 const STILL: Pose = { lift: 0, turn: 0, curl: 0, roll: 0, run: 0, leg: 0, sx: 1, sy: 1, face: 1 };
 
 /** Путь на радиан фазы лап при run = 1, px */

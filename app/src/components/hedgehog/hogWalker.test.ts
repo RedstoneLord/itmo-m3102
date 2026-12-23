@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { HOG_W, leapWalker, startWalker, stepWalker, THING_HALF, type Thing, type ThingKind } from './hogWalker';
+import { capLift, HOG_W, leapWalker, startWalker, stepWalker, THING_HALF, type Thing, type ThingKind } from './hogWalker';
 
 /** Повторяемый «случай» для теста */
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -212,4 +212,11 @@ it('сальто с разгона: оборот целый, посреди по
   expect(last.curl).toBeLessThan(0.2);
   expect(last.lift).toBeLessThan(10);
   expect(Math.abs(last.turn / (Math.PI * 2) - Math.round(last.turn / (Math.PI * 2)))).toBeLessThan(0.08);
+});
+
+it('в невесомости и под водой не улетает за край: обычный прыжок прежний, высокий упирается в потолок', () => {
+  expect(capLift(30, 110)).toBeCloseTo(30, 1);
+  for (const lift of [80, 140, 300]) expect(capLift(lift, 90)).toBeLessThanOrEqual(90);
+  expect(capLift(140, 90)).toBeGreaterThan(capLift(80, 90));
+  expect(capLift(0, 0)).toBe(0);
 });
