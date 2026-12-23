@@ -300,7 +300,8 @@
 }
 
 @media (pointer: coarse) {
-  .rate kbd {
+  .rate kbd,
+  .reveal kbd {
     display: none;
   }
 }

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { lazy, Suspense, type CSSProperties } from 'react';
 import { Badge } from '../../components/ui/Badge';
 import { Section } from '../../components/ui/Section';
 import { deadlineInfo } from '../deadlines/deadlineInfo';
@@ -9,6 +9,9 @@ import { NextClassBlock } from '../today/NextClassBlock';
 import type { ClassType } from '../../types/models';
 import { Demo } from './Demo';
 import styles from './DesignSystemPage.module.css';
+
+// Отдельным куском: рисунки предметов тяжелее всей остальной витрины
+const SketchDemo = lazy(() => import('./SketchDemo'));
 
 const occurrence = (subjectId: string, type: ClassType, startTime: string, endTime: string, room: string): ClassOccurrence => ({
   key: `demo-${subjectId}`,
@@ -74,6 +77,9 @@ export function SiteDemo() {
           </Badge>
         ))}
       </Demo>
+      <Suspense>
+        <SketchDemo />
+      </Suspense>
       <Demo label="Карточки ссылок · «Полезные ссылки» и вкладка «Ссылки» предмета">
         <div className={styles.blocks}>
           <LinkRows links={LINKS} sheet />

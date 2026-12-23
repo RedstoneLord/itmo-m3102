@@ -153,7 +153,12 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
 
   return (
     // data-pdf-hide: в «Скачать PDF» тестов нет (notePdf.ts), как и в печати
-    <div ref={rootRef} className={cn(styles.quiz, full && styles.full, cover && phase === 'intro' && styles.open)} data-spot={cover && phase === 'intro' ? undefined : ''} data-pdf-hide>
+    <div
+      ref={rootRef}
+      className={cn(styles.quiz, full && styles.full, cover && phase === 'intro' && styles.open)}
+      data-spot={cover && phase === 'intro' ? undefined : ''}
+      data-pdf-hide
+    >
       {!(pageTitled && phase === 'intro') && (
         <>
           <div className={styles.head}>

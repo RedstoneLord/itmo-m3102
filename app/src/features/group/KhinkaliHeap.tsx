@@ -133,7 +133,7 @@ export function KhinkaliHeap({ count, onLand }: { count: number; onLand?: () => 
       return busy;
     }
     function tick(now: number) {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       for (const item of items) if (item.hop > 0) item.hop = item.hop > 1 ? 0 : item.hop + dt * 3;
       const busy = draw(now);

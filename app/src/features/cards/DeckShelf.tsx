@@ -30,7 +30,7 @@ export function DeckShelf({ today }: { today: ISODate }) {
       bare
       action={
         <Link to="/cards" className={buttonClass('ghost', 'sm')}>
-          Все предметы вперемешку
+          Все вперемешку
         </Link>
       }
     >

@@ -54,7 +54,8 @@ export function Sketch({ draw, width, height, play = false, className }: SketchP
       draw(g, { t, on: Math.min(1, Math.max(0, on)), pen: ink('--pen'), pen2: ink('--pen-2'), paper: styles.color });
     }
     function tick(now: number) {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // Метка кадра бывает раньше performance.now(), от которого считаем начало: назад во времени рисунок не идёт
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       speed += (70 * (goal - on) - 17 * speed) * dt;
       on += speed * dt;

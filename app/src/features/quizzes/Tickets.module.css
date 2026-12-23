@@ -44,12 +44,12 @@
 
 @media (max-width: 767px) {
   .fan {
-    height: 268px;
+    height: 240px;
     overflow-x: clip;
   }
 
   .ticket {
-    width: 128px;
+    width: 112px;
   }
 
   .ticket > b {
