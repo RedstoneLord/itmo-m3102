@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router';
 import { expect, it } from 'vitest';
 import type { LectureNote } from '../../types/models';
 import { latestLesson, LessonList } from './LessonList';
@@ -23,7 +23,7 @@ const notes = [
   note('a/book.pdf', 'Доп материалы', 'Том 1 (PDF)'),
 ];
 
-it('каждый конспект открывается одним нажатием, его PDF — отдельной ссылкой, под названием — разделы', () => {
+it('один файл открывается одним нажатием, метка PDF ведёт сразу в него, под названием — разделы', () => {
   render(
     <MemoryRouter>
       <LessonList notes={notes} />
@@ -31,7 +31,6 @@ it('каждый конспект открывается одним нажати
   );
   const links = screen.getAllByRole('link').map((link) => [link.getAttribute('aria-label'), decodeURIComponent(link.getAttribute('href')!)]);
   expect(links).toEqual([
-    ['Лекция 1. Матрицы', '/materials/notes/gh:a/l1.md'],
     ['PDF: Матрицы', '/materials/notes/gh:a/l1.pdf'],
     ['Лекция 1. Определители', '/materials/notes/gh:a/l1b.md'],
     ['Лекция 11-12. Пределы', '/materials/notes/gh:a/l11.md'],
@@ -39,6 +38,31 @@ it('каждый конспект открывается одним нажати
   ]);
   expect(screen.getByText('Размерность · Ранг матрицы')).toBeTruthy();
   expect(screen.getByText('11–12')).toBeTruthy();
+});
+
+it('занятие из нескольких файлов раскрывается, как папка; раскрытое помнит адрес', () => {
+  const Address = () => <output>{new URLSearchParams(useLocation().search).getAll('f').join()}</output>;
+  const page = (at: string) => (
+    <MemoryRouter initialEntries={[at]}>
+      <LessonList notes={notes} />
+      <Address />
+    </MemoryRouter>
+  );
+  const files = () => screen.queryAllByRole('link', { name: /^(Текст|PDF)( |$)/ }).map((link) => link.getAttribute('href')!);
+  const first = render(page('/materials?s=la'));
+  const folder = screen.getByRole('button', { name: 'Лекция 1. Матрицы, 2 файла' });
+  expect(files()).toEqual([]);
+  fireEvent.click(folder);
+  expect(folder.getAttribute('aria-expanded')).toBe('true');
+  expect(files()).toEqual(['/materials/notes/gh:a/l1.md', '/materials/notes/gh:a/l1.pdf']);
+  expect(screen.getByRole('status').textContent).toBe('gh:a/l1.md');
+  fireEvent.click(folder);
+  expect(files()).toEqual([]);
+  expect(screen.getByRole('status').textContent).toBe('');
+  first.unmount();
+
+  render(page('/materials?s=la&f=gh:a/l1.md'));
+  expect(files()).toHaveLength(2);
 });
 
 it('последняя лекция — по номеру, а не по порядку файлов; лекций нет — последняя практика', () => {

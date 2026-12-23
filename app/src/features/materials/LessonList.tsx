@@ -1,17 +1,21 @@
-import { Check } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { BookOpen, Check, ChevronDown, FileText } from 'lucide-react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { easeUpdate } from '../../components/ice/events';
 import { LiveIcon } from '../../components/ice/LiveIcon';
 import { rowClass } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
 import { SegmentedControl, type SegmentedOption } from '../../components/ui/SegmentedControl';
 import { cn } from '../../lib/cn';
+import { pluralize } from '../../lib/pluralize';
 import type { ClassType, LectureNote } from '../../types/models';
+import { useGroupStore } from '../group/groupStore';
+import { fileTitle, formatSize } from '../group/RepoFilePage';
 import { classTypeColorVar } from '../schedule/labels';
 import { parseLessonLabel, type LessonKind } from '../schedule/lessons';
 import { useLectureNotesStore } from './lectureNotesStore';
 import { noteLink } from './LessonHits';
-import { lessonParts, lessonTitle, newTopics, noteFormat, type LessonPart } from './noteTopics';
+import { lessonParts, lessonTitle, newTopics, noteFormat, noteHeadings, type LessonPart } from './noteTopics';
 import { firstSyncOf, isRead, noteNews, useReadingStore } from './readingStore';
 import styles from './LessonList.module.css';
 
@@ -59,12 +63,55 @@ export function Freshness({ note }: { note: LectureNote }) {
   ) : null;
 }
 
+const SECTION_FORMS: [string, string, string] = ['раздел', 'раздела', 'разделов'];
+const FILE_FORMS: [string, string, string] = ['файл', 'файла', 'файлов'];
+
+/** Файл внутри раскрытого занятия: чем он отличается от соседнего — вид, объём, своё имя */
+function FileRow({ note, title }: { note: LectureNote; title: string }) {
+  const size = useGroupStore((state) => state.files.find((file) => file.path === note.sourceRef)?.size);
+  const reading = useReadingStore((state) => state.reads[note.id]);
+  const text = note.contentType === 'markdown';
+  const sections = text ? noteHeadings(note).filter((heading) => heading.level === 2).length : 0;
+  const name = text ? '' : fileTitle(note.sourceRef?.split('/').at(-1) ?? '').replace(/^markdown /i, '');
+  const about = [
+    name.toLowerCase() !== title.toLowerCase() && name,
+    sections > 0 && pluralize(sections, SECTION_FORMS),
+    !text && size && formatSize(size),
+  ];
+  return (
+    <li>
+      <Link className={styles.file} to={noteLink(note.id)}>
+        <LiveIcon icon={text ? BookOpen : FileText} size={16} />
+        <b>{noteFormat(note) || 'Текст'}</b> <small>{about.filter(Boolean).join(', ')}</small>
+        {text && reading && !isRead(reading) && <Progress done={reading.done} />}
+      </Link>
+    </li>
+  );
+}
+
 /**
- * Строка — один конспект: название, под ним разделы — тему находят глазами, не открывая. Нажатие открывает текст,
- * тот же конспект в PDF — отдельной кнопкой справа. Там же — только то, что отличает строку: новое, сколько прочитано.
+ * Строка — один конспект: название, под ним разделы — тему находят глазами, не открывая. Файл один — нажатие открывает его.
+ * Есть и текст, и PDF — строка раскрывается, как папка, и показывает файлы; метка PDF справа ведёт сразу в него.
+ * Там же — только то, что отличает строку: новое, сколько прочитано.
  */
 function NoteRow({ part, number, more, subjectName }: { part: LessonPart; number?: string; more?: boolean; subjectName?: string }) {
   const { note, copies } = part;
+  const folder = copies.length > 0;
+  const box = useRef<HTMLLIElement>(null);
+  const [params, setParams] = useSearchParams();
+  const [open, setOpen] = useState(() => folder && params.getAll('f').includes(note.id));
+  // Раскрытое помнит адрес: «Назад» из файла возвращает в ту же папку
+  const toggle = () => {
+    easeUpdate(box.current, () => setOpen(!open));
+    setParams(
+      (before) => {
+        if (open) before.delete('f', note.id);
+        else before.append('f', note.id);
+        return before;
+      },
+      { replace: true },
+    );
+  };
   const reading = useReadingStore((state) => state.reads[note.id]);
   const firstSync = useLectureNotesStore((state) => firstSyncOf(state.lectureNotes));
   const news = noteNews(note, reading, firstSync);
@@ -74,19 +121,26 @@ function NoteRow({ part, number, more, subjectName }: { part: LessonPart; number
   const read = isRead(reading);
   const started = note.contentType === 'markdown' && reading && !read;
   const state = [news && NEWS[news].toLowerCase(), read && 'прочитан', started && `прочитано ${percent(reading.done)}`];
-  return (
-    <li className={cn(rowClass, styles.row, more && styles.more)}>
+  const label = [number ? `${note.lectureNumber}. ${title}` : title, format, folder && pluralize(copies.length + 1, FILE_FORMS), ...state];
+  const target = { className: 'ice-open', 'aria-label': label.filter(Boolean).join(', ') };
+  const name = (
+    <span>
+      <strong>{title}</strong>
+      {topics.length > 0 && <small>{topics.join(' · ')}</small>}
+    </span>
+  );
+  const row = (
+    <>
       {number !== undefined && <b className={styles.number}>{!more && number}</b>}
-      <Link
-        className="ice-open"
-        to={noteLink(note.id)}
-        aria-label={[number ? `${note.lectureNumber}. ${title}` : title, format, ...state].filter(Boolean).join(', ')}
-      >
-        <span>
-          <strong>{title}</strong>
-          {topics.length > 0 && <small>{topics.join(' · ')}</small>}
-        </span>
-      </Link>
+      {folder ? (
+        <button type="button" {...target} aria-expanded={open} onClick={toggle}>
+          {name}
+        </button>
+      ) : (
+        <Link {...target} to={noteLink(note.id)}>
+          {name}
+        </Link>
+      )}
       {(news || started || read || format || copies.length > 0) && (
         <span className={styles.side}>
           <Freshness note={note} />
@@ -97,7 +151,21 @@ function NoteRow({ part, number, more, subjectName }: { part: LessonPart; number
               {noteFormat(copy)}
             </Link>
           ))}
+          {folder && <ChevronDown size={16} strokeWidth={1.75} className={styles.chevron} aria-hidden />}
         </span>
+      )}
+    </>
+  );
+  if (!folder) return <li className={cn(rowClass, styles.row, more && styles.more)}>{row}</li>;
+  return (
+    <li ref={box} className={cn(styles.folder, more && styles.more)}>
+      <div className={cn(rowClass, styles.row)}>{row}</div>
+      {open && (
+        <ul className={styles.files}>
+          {[note, ...copies].map((file) => (
+            <FileRow key={file.id} note={file} title={title} />
+          ))}
+        </ul>
       )}
     </li>
   );
