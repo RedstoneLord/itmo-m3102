@@ -1,6 +1,7 @@
 import { ArrowLeftRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '../../lib/cn';
+import { LiveIcon } from '../ice/LiveIcon';
 import { buttonLook } from '../ui/Button';
 import styles from './SiteSwitch.module.css';
 
@@ -39,7 +40,7 @@ export function SiteSwitch() {
       title="Открыть классическую версию сайта"
       aria-label="Классическая версия"
     >
-      <ArrowLeftRight size={14} strokeWidth={2} aria-hidden />
+      <LiveIcon icon={ArrowLeftRight} size={14} />
       <span className={styles.text}>Классическая версия</span>
     </a>
   );

@@ -54,4 +54,7 @@ declare module '*/ice/icons.js' {
   export const icons: Record<string, unknown[]>;
   export function icon(name: string): string;
   export function mountIcons(root: HTMLElement): (() => void) & { scan(): void };
+  /** Сыграть иконку из кода; restIcon возвращает сдвиг, который держится под курсором */
+  export function playIcon(el: Element): void;
+  export function restIcon(el: Element): void;
 }

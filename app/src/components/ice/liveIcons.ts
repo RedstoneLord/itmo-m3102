@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { icon, icons, mountIcons } from '../../ice/icons.js';
+import { icon, icons, mountIcons, playIcon, restIcon } from '../../ice/icons.js';
 
 /**
  * Живые иконки набора Ice для сайта. Грузятся отдельно, когда страница уже показана (LiveIcon.tsx).
@@ -298,3 +298,10 @@ export function draw(name: string) {
 }
 
 export const mountLive = mountIcons;
+
+/** Сыграть один раз без курсора. Сдвиг, который ждёт ухода курсора, возвращаем сами — как набор после касания пальцем */
+export function playOnce(el: Element) {
+  playIcon(el);
+  const timer = setTimeout(() => restIcon(el), 450);
+  return () => clearTimeout(timer);
+}

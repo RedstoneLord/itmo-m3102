@@ -169,8 +169,8 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
             </div>
             <div className={styles.meta}>
               {phase === 'question' && streak >= 2 && (
-                <motion.span key={streak} className={styles.streak} initial={{ scale: 1.5 }} animate={{ scale: 1 }}>
-                  <Flame size={14} strokeWidth={2} aria-hidden /> {streak}
+                <motion.span key={streak} className={styles.streak} initial={{ scale: 1.5 }} animate={{ scale: 1 }} data-ice-icons>
+                  <LiveIcon icon={Flame} size={14} greet /> {streak}
                 </motion.span>
               )}
               {phase !== 'intro' && (

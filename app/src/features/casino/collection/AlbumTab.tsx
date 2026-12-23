@@ -1,6 +1,7 @@
 import { Clover, Gift, MessageSquareQuote, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import classicPalettes from 'virtual:classic-palettes';
+import { LiveIcon } from '../../../components/ice/LiveIcon';
 import { Button } from '../../../components/ui/Button';
 import { cn } from '../../../lib/cn';
 import { pluralize } from '../../../lib/pluralize';
@@ -94,14 +95,14 @@ function Preview({ c, item }: { c: Collection; item: CatalogItem }) {
     case 'emote':
       return (
         <div className={styles.bubble}>
-          <MessageSquareQuote size={16} strokeWidth={1.75} aria-hidden />
+          <LiveIcon icon={MessageSquareQuote} />
           <span>{emoteText(id)}</span>
         </div>
       );
     case 'perkcharm':
       return (
         <div className={styles.glyph}>
-          <Clover size={34} strokeWidth={1.5} aria-hidden />
+          <LiveIcon icon={Clover} size={34} />
         </div>
       );
     case 'title':
@@ -111,7 +112,7 @@ function Preview({ c, item }: { c: Collection; item: CatalogItem }) {
       return palette ? (
         <span className={styles.swatch} style={{ background: `linear-gradient(135deg, ${palette.a}, ${palette.b})` }} />
       ) : (
-        <Sparkles size={30} aria-hidden />
+        <LiveIcon icon={Sparkles} size={30} />
       );
     }
     case 'greeting': {
@@ -121,7 +122,7 @@ function Preview({ c, item }: { c: Collection; item: CatalogItem }) {
     default:
       return (
         <div className={styles.glyph}>
-          <Gift size={34} strokeWidth={1.5} aria-hidden />
+          <LiveIcon icon={Gift} size={34} />
         </div>
       );
   }

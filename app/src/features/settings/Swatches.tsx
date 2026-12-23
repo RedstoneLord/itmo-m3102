@@ -1,5 +1,6 @@
 import { Ban, Check, Pipette } from 'lucide-react';
 import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { onRovingKeyDown } from '../../lib/rovingKeys';
 import styles from './Swatches.module.css';
 
@@ -12,7 +13,7 @@ export interface Swatch {
   sign?: 'none' | 'own';
 }
 
-const SIGNS: Record<'none' | 'own', ReactNode> = { none: <Ban aria-hidden />, own: <Pipette aria-hidden /> };
+const SIGNS: Record<'none' | 'own', ReactNode> = { none: <LiveIcon icon={Ban} size={14} />, own: <LiveIcon icon={Pipette} size={14} /> };
 
 /** Ряд образцов цвета: один из нескольких, стрелки клавиатуры переходят между ними */
 export function Swatches({ label, items, value, onPick }: { label: string; items: Swatch[]; value: string | null; onPick: (value: string) => void }) {

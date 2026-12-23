@@ -38,7 +38,7 @@ interface ItemCardProps {
 /** Найденный предмет: картинка, название, что даёт, редкость и одно действие. Чего ещё нет — одной строкой под карточками (Missing). */
 export function ItemCard({ name, note, rarity, preview, active = false, count = 0, action, hint }: ItemCardProps) {
   return (
-    <article className={cn(styles.card, active && styles.cardActive)} data-rarity={rarity}>
+    <article className={cn(styles.card, active && styles.cardActive)} data-rarity={rarity} data-ice-icons>
       <div className={styles.preview}>{preview}</div>
       <div className={styles.cardBody}>
         <h4 className={styles.cardName}>{name}</h4>

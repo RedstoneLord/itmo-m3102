@@ -34,6 +34,18 @@ describe('живые иконки', () => {
     expect(still).toEqual([]);
   });
 
+  it('иконка со своим движением не вставлена обычной: так она стоит неподвижно', () => {
+    // Стрелку раскрытия поворачивает само меню
+    const own = Object.keys(MOVES).filter((icon) => icon !== 'ChevronDown');
+    const still = Object.entries(sources).flatMap(([file, text]) => {
+      const imported = [...text.matchAll(/import \{([^}]*)\} from 'lucide-react'/g)].flatMap((match) =>
+        match[1]!.split(',').map((item) => item.trim()),
+      );
+      return own.filter((icon) => imported.includes(icon) && new RegExp(`<${icon}[\\s/]`).test(text)).map((icon) => `${file}: ${icon}`);
+    });
+    expect(still).toEqual([]);
+  });
+
   it('своё движение попадает в линии рисунка, и ни одна линия не теряется', () => {
     for (const [icon, moves] of Object.entries(MOVES)) {
       const nodes = nodesOf(all[icon]!);
