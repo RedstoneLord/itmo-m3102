@@ -1,16 +1,49 @@
+/* Дедлайн — предупреждением, ДЗ — акцентом, событие — чернилами */
 .chip {
+  --tone: var(--color-warning);
+
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--space-1-5);
+  align-items: flex-start;
+  gap: 5px;
   width: 100%;
-  height: 22px;
-  padding: 0 var(--space-1-5);
+  padding: 3px 4px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   background: transparent;
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.25;
   text-align: left;
+  cursor: pointer;
+}
+
+.chip[data-tone='homework'] {
+  --tone: var(--color-accent-text);
+}
+
+.chip[data-tone='event'] {
+  --tone: var(--color-text-secondary);
+}
+
+.chip > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tone);
+}
+
+.chip > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--focus);
 }
 
 @media (hover: hover) {
@@ -19,89 +52,19 @@
   }
 }
 
-.dot {
-  flex-shrink: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--color-text-muted);
-}
-
-.eventDot {
-  background: var(--color-accent);
-}
-
-.deadlineIcon {
-  flex-shrink: 0;
-  color: var(--color-warning);
-}
-
-.deadline {
-  color: var(--color-warning);
-}
-
-/* ДЗ группы — цветом акцента, дедлайны — предупреждением */
-.homeworkIcon {
-  flex-shrink: 0;
-  color: var(--color-accent-text);
-}
-
-.time {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
-}
-
-.deadline .time {
-  color: var(--color-warning);
-}
-
-.title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Телефон: в клетке ~48px ни время, ни название не помещаются — вместо строки цветная полоска по типу пары
-   (как в мобильных календарях), подробности — по нажатию на день (MonthCell) */
 @media (max-width: 767px) {
-  .monthChip {
-    height: 5px;
+  .chip {
+    width: 6px;
+    height: 6px;
     padding: 0;
+    border-radius: 50%;
+    background: var(--tone);
+    /* Своего нажатия нет: точка мала, день открывает вся клетка */
     pointer-events: none;
   }
 
-  .monthChip .dot {
-    width: 100%;
-    height: 5px;
-    border-radius: 999px;
-  }
-
-  .monthChip .time,
-  .monthChip .title,
-  .monthChip .deadlineIcon {
-    display: none;
-  }
-
-  .monthChip.deadline {
-    border-radius: 999px;
-    background: var(--color-warning);
-  }
-
-  .monthChip .homeworkIcon {
-    display: none;
-  }
-
-  .monthChip.homework {
-    border-radius: 999px;
-    background: var(--color-accent);
-  }
-}
-
-/* Клетка месяца уже ~165px (ноутбук с боковым меню, планшет, «версия для ПК» на телефоне): название влезает в пару букв и «Д…»
-   ничего не говорит — оставляем цвет типа пары и время, название — в подсказке и по нажатию */
-@container (max-width: 165px) {
-  .monthChip .title {
+  .chip > svg,
+  .chip > span {
     display: none;
   }
 }

@@ -90,13 +90,13 @@ test('«Для ИИ»: ссылка на предмет копируется и 
   expect(await part.text()).toContain('# Дискретная математика — ');
 });
 
-test('неделя расписания — сеткой по часам', async ({ page }) => {
+test('неделя расписания — сеткой по времени пар', async ({ page }) => {
   // Первое открытие стартует со снимка данных группы и потом меняет расписание на синхронизированное — ждём, пока оно устоится
   await openSynced(page, './#/schedule?date=2026-10-01');
-  const card = page.getByText('09:50–11:20').first();
+  const card = page.getByRole('button', { name: /09:50–11:20/ }).first();
   await expect(card).toBeVisible();
   // Высота карточки — длительность пары (90 мин), а не высота текста
-  expect((await card.locator('xpath=../..').boundingBox())?.height).toBeGreaterThan(90);
+  expect((await card.boundingBox())?.height).toBeGreaterThan(90);
 });
 
 test('календарь — месяц расписания: старый адрес открывает месяц, нажатие на число — день', async ({ page }) => {

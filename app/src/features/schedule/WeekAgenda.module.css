@@ -1,68 +1,109 @@
 .agenda {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: 6px;
+}
+
+.day:has(.sheet) {
+  margin-bottom: 14px;
 }
 
 .header {
   display: flex;
+  align-items: center;
+}
+
+.title {
+  display: flex;
+  flex: 1;
   align-items: baseline;
-  gap: var(--space-2);
-  padding-bottom: var(--space-2);
-  margin-bottom: var(--space-1);
-  border-bottom: 1px solid var(--color-border);
+  gap: 7px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--ice-text);
+  font-weight: 400;
+  text-align: left;
 }
 
-.weekday {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text);
+.title b {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.date {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.today .weekday,
-.today .date {
+.today .title b {
   color: var(--color-accent-text);
 }
 
-.todayBadge {
+.changed {
   align-self: center;
-  padding: 1px var(--space-2);
-  border-radius: 999px;
-  background: var(--color-accent-soft);
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-  color: var(--color-accent-text);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-warning);
 }
 
-.count {
+.changed[data-cancelled] {
+  background: var(--color-danger);
+}
+
+.title > * {
+  white-space: nowrap;
+}
+
+.hours {
+  min-width: 0;
   margin-left: auto;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--ice-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.title > svg {
+  flex: none;
+  align-self: center;
+  transition: transform 0.2s ease-out;
+}
+
+.title[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+
+.title:focus-visible,
+.add:focus-visible {
+  outline: 2px solid var(--focus);
+  border-radius: var(--ice-r);
 }
 
 .add {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  align-self: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
 }
 
-@media (hover: hover) {
-  .add:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text);
-  }
+/* Лист под парами дня — как у блоков страницы (Section.module.css) */
+.sheet {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+
+  overflow: clip;
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
 }
 
-/* Прошедшие дни — тише, но читаются: вдруг надо вспомнить, что было во вторник */
-.past {
-  opacity: 0.88;
+:global(:root[data-style='glass']) .sheet {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
 }

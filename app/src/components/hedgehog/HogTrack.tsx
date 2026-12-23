@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { usePrefersReducedMotion } from '../../lib/motion';
-import { BOX, FOOT, hatOf, paintHog, STILL, useGameArt } from './hogArt';
+import { BOX, FOOT, hatOf, paintHog, restHog, STILL, useGameArt } from './hogArt';
 import { HOG_R } from './hogWalker';
 import styles from './HogTrack.module.css';
 
@@ -36,19 +36,8 @@ export function HogTrack({ done, id }: HogTrackProps) {
     const place = (part: number) => box.current?.style.setProperty('--at', part.toFixed(4));
 
     let frame = 0;
-    let timer = 0;
-    // Изредка моргает: живой, но от чтения не отвлекает
-    const rest = () => {
-      draw({});
-      if (still) return;
-      timer = window.setTimeout(
-        () => {
-          draw({}, 1);
-          timer = window.setTimeout(rest, 130);
-        },
-        2600 + Math.random() * 4200,
-      );
-    };
+    let stop = () => {};
+    const rest = () => (stop = restHog((blink) => draw({}, blink), still));
     if (still || arrived.has(id)) {
       place(done);
       rest();
@@ -74,7 +63,7 @@ export function HogTrack({ done, id }: HogTrackProps) {
     }
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
+      stop();
     };
   }, [art, done, id, still]);
 

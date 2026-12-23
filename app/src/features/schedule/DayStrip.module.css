@@ -1,5 +1,5 @@
 /* Лента дней — верх листа: выбранный день приподнят, под числом — его часы с восьми до девяти вечера */
-.days {
+.strip {
   display: flex;
   gap: 2px;
   margin: -6px -10px 6px;
@@ -7,7 +7,7 @@
   scrollbar-width: none;
 }
 
-.days::-webkit-scrollbar {
+.strip::-webkit-scrollbar {
   display: none;
 }
 
@@ -54,6 +54,31 @@
   color: var(--ink);
 }
 
+/* Сегодня — число цветом акцента, выбрано оно или нет */
+.today .name b {
+  color: var(--color-accent-text);
+}
+
+.free .name b {
+  color: inherit;
+  font-weight: 500;
+}
+
+/* Перенос, отмена или другая аудитория — точка у числа */
+.changed {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+
+.changed[data-cancelled] {
+  background: var(--color-danger);
+}
+
 @media (hover: hover) {
   .day:hover {
     color: var(--ink);
@@ -62,6 +87,7 @@
 
 .load {
   position: relative;
+  display: block;
   height: 5px;
   border-radius: 5px;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
@@ -88,4 +114,30 @@
 
   margin: 0 -16px -12px;
   border-top: 1px solid var(--line);
+}
+
+/* Семь дней на телефоне сразу: день недели — над числом */
+@media (max-width: 767px) {
+  .week .day {
+    flex: 1 0 42px;
+    gap: 7px;
+    padding: 9px 7px 11px;
+  }
+
+  .week .name {
+    display: grid;
+    gap: 1px;
+    justify-items: center;
+    font-size: var(--ice-small);
+  }
+
+  .week .name b {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .week .changed {
+    top: 1px;
+    right: 0;
+  }
 }

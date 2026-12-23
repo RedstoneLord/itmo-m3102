@@ -1,5 +1,4 @@
-/* Строка пары. Вне расписания (главная, окно пары) — плоская строка: цвет типа пары — тонкая скруглённая полоска слева,
-   а не граница (та изгибается на скруглениях) */
+/* Строка пары — плоская строка листа: цвет вида занятия — полоска слева (::after), а не граница (та изгибается на скруглениях) */
 .row {
   position: relative;
   /* на листе — отступ листа, вне его — как было */
@@ -17,83 +16,78 @@
   background: var(--type-color, transparent);
 }
 
-/* Страница расписания (День, Неделя на телефоне): список с линией времени (как в классическом оформлении) — вертикальная
-   линия слева на весь день, у каждой пары на ней точка цвета типа пары, а сама пара — карточка с полоской внутри.
-   Класс .timeline — на <ul> (DayView, WeekAgenda); точка — ::before строки (разделитель списка там отключён), торчит
-   за левый край строки */
+/* День целиком («День», «Неделя» на телефоне): полоски занятий и пунктир перемен складываются в одну линию — по ней идёт день.
+   Разделители не нужны, пары разводят перемены */
 .timeline.timeline {
-  position: relative;
-  padding-left: 24px;
-}
-
-.timeline.timeline::before {
-  content: '';
-  position: absolute;
-  top: 18px;
-  bottom: 18px;
-  left: 6px;
-  width: 2px;
-  border-radius: 2px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-accent) 55%, transparent),
-    color-mix(in srgb, var(--color-accent-2) 40%, transparent)
-  );
+  padding-block: 8px;
 }
 
 .timeline.timeline .row.row {
-  margin-block: var(--space-1-5);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--surface-inner);
-  box-shadow: var(--shadow-card);
+  padding-left: 40px;
 }
 
-@media (hover: hover) {
-  .timeline.timeline .row.row:hover {
-    background: var(--color-bg-hover);
-  }
+.timeline.timeline .row.row::before {
+  display: none;
 }
 
 .timeline.timeline .row.row::after {
-  top: 14px;
-  bottom: 14px;
-  left: 7px;
-}
-
-/* Точка: перебивает разделитель списка и его скрытие при наведении (List.module.css), поэтому столько классов */
-.timeline.timeline .row.row.row.row::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: auto;
-  left: -14px;
-  width: 10px;
-  height: 10px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--type-color, var(--color-text-muted));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--type-color, var(--color-text-muted)) 22%, transparent);
-  opacity: 1;
+  top: 6px;
+  bottom: 6px;
+  left: 16px;
+  width: 4px;
 }
 
 .time {
   display: flex;
   flex-direction: column;
-  width: 3.5rem;
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
+  width: 3.1rem;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.35;
-  color: var(--color-text);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .endTime {
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
-  color: var(--color-text-muted);
+  font-size: var(--ice-small);
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.type {
+  color: color-mix(in oklab, var(--type-color, currentColor) 70%, var(--color-text-secondary));
+  font-weight: 500;
+}
+
+/* Отмена, перенос, другая аудитория — первым словом подписи */
+.badge:not(:empty) {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 0.6em;
+  vertical-align: 1px;
+}
+
+/* Идёт сейчас: сколько осталось */
+.left {
+  margin-right: 0.6em;
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+/* Куда идти — крупно и всегда на одном месте */
+.room {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.room small {
+  color: var(--faint);
+  font-size: var(--ice-small);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .cancelledTitle {
@@ -117,6 +111,10 @@
   cursor: pointer;
 }
 
+.timeline .titleButton {
+  font-weight: 500;
+}
+
 @media (hover: hover) {
   .titleButton:hover {
     text-decoration: underline;
@@ -125,7 +123,7 @@
   }
 }
 
-/* Идущая пара — тонкая полоска прогресса внизу (--progress из DayOccurrenceRow.tsx) */
+/* Идёт сейчас — подсветка и полоска прогресса внизу (--progress из DayOccurrenceRow.tsx) */
 .row[style*='--progress'] {
   background-image: var(--accent-gradient), var(--accent-soft-gradient);
   background-repeat: no-repeat;
@@ -135,56 +133,54 @@
   background-size:
     var(--progress) 3px,
     100% 100%;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--color-accent) 50%, transparent),
-    0 12px 30px -16px var(--color-accent);
   transition: background-size 1s linear;
 }
 
-/* В списке с линией времени у карточки свой фон (`background`), он перебил бы подсветку и полоску прогресса — повторяем их с большим весом */
+.hog {
+  display: none;
+}
+
+/* На линии дня прогресс показывает она сама: пройденное — ярко, дальше — тише, на границе ёжик */
 .timeline.timeline .row.row[style*='--progress'] {
-  background-color: var(--surface-inner);
-  background-image: var(--accent-gradient), var(--accent-soft-gradient);
-  background-repeat: no-repeat;
-  background-position:
-    left bottom,
-    0 0;
-  background-size:
-    var(--progress) 3px,
-    100% 100%;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--color-accent) 50%, transparent),
-    0 12px 30px -16px var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 13%, transparent);
 }
 
-/* Идёт сейчас — точка на линии времени акцентного цвета и мягкая пульсация (если движение не отключено) */
-.timeline.timeline .row.row.row.row[style*='--progress']::before {
-  background: var(--color-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 28%, transparent);
+.timeline.timeline .row.row[style*='--progress']::after {
+  background: linear-gradient(var(--type-color) var(--progress), color-mix(in srgb, var(--type-color) 32%, transparent) 0);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .timeline.timeline .row.row.row.row[style*='--progress']::before {
-    animation: timeline-pulse 2.4s ease-out infinite;
+.timeline.timeline .hog {
+  position: absolute;
+  top: calc(6px + (100% - 12px) * var(--part) + 9px);
+  left: 18px;
+  display: block;
+}
+
+/* Телефон: вид и преподаватель — целиком, в две строки, а не «Бровк…» */
+@media (max-width: 767px) {
+  .timeline.timeline .row.row {
+    gap: 10px;
+    padding-left: 37px;
   }
-}
 
-@keyframes timeline-pulse {
-  0% {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  .timeline.timeline .row.row p {
+    white-space: normal;
   }
-  100% {
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-accent) 0%, transparent);
+
+  .titleButton {
+    hyphens: auto;
   }
-}
 
-/* Minimalism — «чистые поверхности без фона и свечения»: идущая пара без цветной тени, а точка на линии времени без пульсирующего кольца (волны) */
-:global(:root[data-style='minimal']) .row[style*='--progress'],
-:global(:root[data-style='minimal']) .timeline.timeline .row.row[style*='--progress'] {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 50%, transparent);
-}
+  .left {
+    display: block;
+  }
 
-:global(:root[data-style='minimal']) .timeline.timeline .row.row.row.row[style*='--progress']::before {
-  box-shadow: none;
-  animation: none;
+  .badge:not(:empty) {
+    display: flex;
+    margin: 3px 0;
+  }
+
+  .room small {
+    display: none;
+  }
 }

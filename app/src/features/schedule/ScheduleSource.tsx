@@ -6,12 +6,18 @@ import { takesPlace, type ClassOccurrence } from './occurrences';
 import { useScheduleData } from './scheduleStore';
 import styles from './ScheduleSource.module.css';
 
-export function ScheduleSource({ date }: { date?: string }) {
+/** Выгрузке My ITMO больше трёх часов или обновить её не вышло: на экране сохранённое */
+export function useSourceStale(): boolean {
+  const { live, liveError } = useScheduleData();
+  return Boolean(live && (liveError || Date.now() - Date.parse(live.updatedAt) > 3 * 3_600_000));
+}
+
+export function ScheduleSource({ date, className }: { date?: string; className?: string }) {
   const { live, liveError } = useScheduleData();
   const outside = date && live && !Object.hasOwn(live.days, date);
-  const stale = live && Date.now() - Date.parse(live.updatedAt) > 3 * 3_600_000;
+  const stale = useSourceStale();
   return (
-    <p className={styles.source} role="status" data-saved={Boolean(stale || (live && liveError))}>
+    <p className={cn(styles.source, className)} role="status" data-saved={stale}>
       {liveFreshness(live)}
       {live && liveError && ' · не удалось проверить обновление'}
       {outside && ' · для выбранной даты показано обычное расписание, данных My ITMO пока нет'}

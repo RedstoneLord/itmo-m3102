@@ -102,8 +102,8 @@ export function CalendarSyncButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="primary" icon={CalendarPlus} onClick={() => setOpen(true)}>
-        В календарь
+      <Button icon={CalendarPlus} aria-label="В календарь" onClick={() => setOpen(true)}>
+        <span data-label>В календарь</span>
       </Button>
       <CalendarSyncDialog open={open} onClose={() => setOpen(false)} />
     </>

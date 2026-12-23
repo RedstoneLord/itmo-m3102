@@ -336,3 +336,21 @@ export function paintHog(
     paintHelmet(g, ball);
   }
 }
+
+/** Стоит и изредка моргает: живой, но от чтения не отвлекает. Возвращает остановку */
+export function restHog(draw: (blink: number) => void, still: boolean): () => void {
+  let timer = 0;
+  const rest = () => {
+    draw(0);
+    if (still) return;
+    timer = window.setTimeout(
+      () => {
+        draw(1);
+        timer = window.setTimeout(rest, 130);
+      },
+      2600 + Math.random() * 4200,
+    );
+  };
+  rest();
+  return () => clearTimeout(timer);
+}
