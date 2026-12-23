@@ -4,6 +4,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
+  padding-top: var(--space-6);
+}
+
+/* Место под вкладку, пока она едет: без него подвал прыгает вверх */
+.loading {
+  min-height: 60vh;
+}
+
+.scenes {
+  display: grid;
+  gap: var(--space-5);
 }
 
 .field {
@@ -169,7 +180,7 @@
 /* Демо блоков на всю ширину: без нижнего отступа, который у них на главной */
 .blocks {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-8);
   width: 100%;
 }
 
@@ -268,15 +279,52 @@
   color: var(--color-text-muted);
 }
 
-.glowIndex {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  color: var(--color-accent-text);
-}
-
 .sketches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: var(--space-4);
   width: 100%;
+}
+
+/* ---------- Знак и вещи разделов ---------- */
+.itmo {
+  width: 168px;
+  height: auto;
+  fill: var(--color-text);
+}
+
+.itmoLine {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 10;
+}
+
+.hog {
+  width: 150px;
+  height: 150px;
+}
+
+.table {
+  width: 100%;
+  max-width: 560px;
+}
+
+.card {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: var(--space-6);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--sheet-edge);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.rates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
 }

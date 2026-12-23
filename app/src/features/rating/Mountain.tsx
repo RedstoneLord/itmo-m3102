@@ -80,7 +80,8 @@ export function Mountain({ view, results, me, picked, onPick }: MountainProps) {
       <ul className={styles.people}>
         {results.map(({ login, total }, index) => {
           const spot = spots.get(login);
-          const [surname = '', name = ''] = NAMES.get(login) ?? [];
+          const known = NAMES.get(login);
+          const [surname = login, name = ''] = known ?? [];
           return (
             spot && (
               <li
@@ -102,15 +103,17 @@ export function Mountain({ view, results, me, picked, onPick }: MountainProps) {
                     <span className={cn('ice-avatar', styles.face)} aria-hidden>
                       {surname[0]}
                       {name[0]}
-                      <img
-                        src={`https://github.com/${encodeURIComponent(login)}.png?size=160`}
-                        alt=""
-                        onError={(event) => event.currentTarget.remove()}
-                      />
+                      {known && (
+                        <img
+                          src={`https://github.com/${encodeURIComponent(login)}.png?size=160`}
+                          alt=""
+                          onError={(event) => event.currentTarget.remove()}
+                        />
+                      )}
                     </span>
                   )}
                   <span className={styles.label}>
-                    {login === me ? 'Вы' : `${surname} ${name}`} <b>{points(total)}</b>
+                    {login === me ? 'Вы' : `${surname} ${name}`.trim()} <b>{points(total)}</b>
                   </span>
                 </button>
               </li>

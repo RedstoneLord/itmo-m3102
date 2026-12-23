@@ -12,6 +12,7 @@ import styles from './DesignSystemPage.module.css';
 
 // Отдельным куском: рисунки предметов тяжелее всей остальной витрины
 const SketchDemo = lazy(() => import('./SketchDemo'));
+const GroupDemo = lazy(() => import('./GroupDemo'));
 
 const occurrence = (subjectId: string, type: ClassType, startTime: string, endTime: string, room: string): ClassOccurrence => ({
   key: `demo-${subjectId}`,
@@ -53,38 +54,43 @@ const LINKS = [
 /** Элементы, из которых собраны страницы группы: главная, расписание, дедлайны, ссылки. */
 export function SiteDemo() {
   return (
-    <Section title="Элементы сайта группы">
-      <Demo label="Ближайшая пара · главная, прямо на картинке: идёт, впереди, завтра">
-        <div className={styles.blocks}>
-          <NextClassBlock status={{ kind: 'now', occurrence: DAY[1]!, minutesLeft: 42 }} />
-          <NextClassBlock status={{ kind: 'next', occurrence: DAY[2]!, minutesUntil: 25 }} />
-          <NextClassBlock status={{ kind: 'finished', next: { occurrence: DAY[0]!, dayLabel: 'завтра' } }} />
-        </div>
-      </Demo>
-      <Demo label="Типы пар · полоска-таблетка у карточек расписания, календаря и главной">
-        <div className={styles.pills}>
-          {(Object.keys(CLASS_TYPE_LABELS) as ClassType[]).map((type) => (
-            <span key={type} className={styles.pill} style={{ '--type-color': classTypeColorVar(type) } as CSSProperties}>
-              {CLASS_TYPE_LABELS[type]}
-            </span>
+    <>
+      <Section title="Главная, сроки и ссылки">
+        <Demo label="Ближайшая пара · главная, прямо на картинке: идёт, впереди, завтра">
+          <div className={styles.blocks}>
+            <NextClassBlock status={{ kind: 'now', occurrence: DAY[1]!, minutesLeft: 42 }} />
+            <NextClassBlock status={{ kind: 'next', occurrence: DAY[2]!, minutesUntil: 25 }} />
+            <NextClassBlock status={{ kind: 'finished', next: { occurrence: DAY[0]!, dayLabel: 'завтра' } }} />
+          </div>
+        </Demo>
+        <Demo label="Типы пар · полоска-таблетка у карточек расписания, календаря и главной">
+          <div className={styles.pills}>
+            {(Object.keys(CLASS_TYPE_LABELS) as ClassType[]).map((type) => (
+              <span key={type} className={styles.pill} style={{ '--type-color': classTypeColorVar(type) } as CSSProperties}>
+                {CLASS_TYPE_LABELS[type]}
+              </span>
+            ))}
+          </div>
+        </Demo>
+        <Demo label="Срок дедлайна · по календарным дням: просрочен, сегодня, скоро, есть время">
+          {DEADLINES.map((badge) => (
+            <Badge key={badge.label} tone={badge.tone}>
+              {badge.label}
+            </Badge>
           ))}
-        </div>
-      </Demo>
-      <Demo label="Срок дедлайна · по календарным дням: просрочен, сегодня, скоро, есть время">
-        {DEADLINES.map((badge) => (
-          <Badge key={badge.label} tone={badge.tone}>
-            {badge.label}
-          </Badge>
-        ))}
-      </Demo>
+        </Demo>
+        <Suspense>
+          <SketchDemo />
+        </Suspense>
+        <Demo label="Карточки ссылок · «Полезные ссылки» и вкладка «Ссылки» предмета">
+          <div className={styles.blocks}>
+            <LinkRows links={LINKS} sheet />
+          </div>
+        </Demo>
+      </Section>
       <Suspense>
-        <SketchDemo />
+        <GroupDemo />
       </Suspense>
-      <Demo label="Карточки ссылок · «Полезные ссылки» и вкладка «Ссылки» предмета">
-        <div className={styles.blocks}>
-          <LinkRows links={LINKS} sheet />
-        </div>
-      </Demo>
-    </Section>
+    </>
   );
 }

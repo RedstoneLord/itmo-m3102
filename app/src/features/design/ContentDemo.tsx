@@ -78,7 +78,7 @@ series: Тест | Экзамен
 export function ContentDemo() {
   return (
     <Section title="Конспекты">
-      <Demo label="Выноски > [!тип] и :::тип … ::: · типы и цвета как на сайте группы">
+      <Demo label="Выноски · > [!тип] и :::тип … :::, типы и цвета как на сайте группы">
         <Markdown content={CALLOUTS} className={styles.wide} />
       </Demo>
       <Demo label="Диаграммы · ```plot, diagram, tree, array, graph, chart">
