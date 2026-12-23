@@ -71,60 +71,39 @@ li + .folder::before {
 }
 
 .files {
-  display: grid;
-  gap: 2px;
-  margin: 0;
+  --ice-sheet-pad: 10px;
+  --ice-row: 36px;
+
   /* Значок файла — ровно под первой буквой названия */
   padding: 0 calc(var(--row-in, 8px) - 10px) 12px calc(var(--row-in, 8px) + 2px + max(calc(var(--digits, 1) * 0.68em), 1.4em));
   font-size: var(--ice-text);
-  list-style: none;
 }
 
 .other .files {
   padding-left: calc(var(--row-in, 8px) - 10px);
 }
 
-.file {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 0 10px;
+.files li {
   border-radius: var(--ice-r);
-  color: var(--ink);
-  text-decoration: none;
 }
 
-.file > svg,
-.file > [data-ice-icon] {
+.files a > :first-child {
   flex: none;
   color: var(--faint);
 }
 
-.file > b {
-  flex: none;
+.files b {
   font-weight: 550;
 }
 
-.file > small {
+.files small {
   flex: 1;
-  min-width: 0;
   overflow: hidden;
   font-size: var(--ice-small);
+  font-weight: 400;
   color: var(--faint);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.file:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
-@media (hover: hover) {
-  .file:hover {
-    background: color-mix(in srgb, var(--ink) 6%, transparent);
-  }
 }
 
 /* Ширина — по самому длинному номеру списка: «23–24» не ломается, а у «1…9» нет дыры перед названием */
@@ -146,11 +125,6 @@ li + .folder::before {
   line-height: 1.4;
   white-space: normal;
   text-wrap: pretty;
-}
-
-/* Разделы — одной строкой: это подсказка, а не ещё один список */
-.lessons :global(.ice-open) > span > small {
-  white-space: nowrap;
 }
 
 /* Справа — по первой строке названия */
@@ -250,8 +224,8 @@ a.format:focus-visible {
     flex-wrap: wrap;
   }
 
-  .file {
-    min-height: 44px;
+  .files {
+    --ice-row: 44px;
   }
 
   .chevron {

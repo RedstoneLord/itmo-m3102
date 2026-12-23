@@ -79,8 +79,8 @@ function FileRow({ note, title }: { note: LectureNote; title: string }) {
     !text && size && formatSize(size),
   ];
   return (
-    <li>
-      <Link className={styles.file} to={noteLink(note.id)}>
+    <li className="ice-row">
+      <Link className="ice-open" to={noteLink(note.id)}>
         <LiveIcon icon={text ? BookOpen : FileText} size={16} />
         <b>{noteFormat(note) || 'Текст'}</b> <small>{about.filter(Boolean).join(', ')}</small>
         {text && reading && !isRead(reading) && <Progress done={reading.done} />}
@@ -167,11 +167,13 @@ function NoteRow({ part, number, more, subjectName }: { part: LessonPart; number
     <li ref={box} data-lesson={lesson} className={cn(styles.folder, more && styles.more)}>
       <div className={cn(rowClass, styles.row)}>{row}</div>
       {open && (
-        <ul className={styles.files}>
-          {[note, ...copies].map((file) => (
-            <FileRow key={file.id} note={file} title={title} />
-          ))}
-        </ul>
+        <div className={styles.files}>
+          <ul className="ice-list">
+            {[note, ...copies].map((file) => (
+              <FileRow key={file.id} note={file} title={title} />
+            ))}
+          </ul>
+        </div>
       )}
     </li>
   );

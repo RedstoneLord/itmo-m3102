@@ -1,15 +1,19 @@
 /* Вид строк — .ice-list и .ice-row набора (rowClass в List.tsx); здесь — раскладка того, что внутри */
 
 /* Название — переносом, а не обрезкой: «Вторая Лаба (Длинная Ариф…» ничего не говорит */
-.rows :global(.ice-open) > span:first-child {
+.rows :global(.ice-open) > span {
   white-space: normal;
 }
 
 /* Срок или место в очереди — справа двумя строками: название получает всю ширину */
-.rows.rows :global(.ice-open) > .when {
+.when {
+  display: grid;
   flex: none;
+  gap: 3px;
   justify-items: end;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .rows :global(.ice-open) > small {

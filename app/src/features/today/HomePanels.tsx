@@ -60,11 +60,11 @@ function DeadlineRow({ item, done }: { item: GroupDeadline; done: boolean }) {
           <strong>{item.name}</strong>
           <small>{item.note || 'Общий дедлайн'}</small>
         </span>
-        <span className={styles.when}>
+        <div className={styles.when}>
           <strong>{dayMonth(item.deadline)}</strong>
           {/* Горящий и просроченный срок — цветным бейджем, остальные — тихим текстом */}
           {!done && (info.state !== 'ok' ? <Badge tone={info.tone}>{info.label}</Badge> : <small>{info.label}</small>)}
-        </span>
+        </div>
       </Link>
     </li>
   );

@@ -127,13 +127,15 @@ export function LinksPage({ embedded = false }: { embedded?: boolean }) {
                 const here = inside.filter((link) => link.group === group);
                 return (
                   here.length > 0 && (
-                    <ul key={group} className={cn('ice-list', styles.cell)} data-tall aria-label={group} style={{ '--at': at + 3 } as CSSProperties}>
-                      {here.map((link) => (
-                        <li key={link.url + link.title} className="ice-row">
-                          <LinkOpen link={link} />
-                        </li>
-                      ))}
-                    </ul>
+                    <div key={group} className={styles.cell} style={{ '--at': at + 3 } as CSSProperties}>
+                      <ul className="ice-list" data-tall aria-label={group}>
+                        {here.map((link) => (
+                          <li key={link.url + link.title} className="ice-row">
+                            <LinkOpen link={link} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )
                 );
               })}
@@ -149,9 +151,9 @@ function LinkOpen({ link, children }: { link: GroupLink; children?: ReactNode })
   const { Icon } = linkKind(link);
   return (
     <a className={cn('ice-open', styles.link)} href={link.url} target="_blank" rel="noopener noreferrer">
-      <span className={styles.kind} aria-hidden>
+      <div className={styles.kind} aria-hidden>
         <Icon size={18} />
-      </span>
+      </div>
       <span>
         <strong>{link.title}</strong>
         {link.description && <small>{link.description}</small>}

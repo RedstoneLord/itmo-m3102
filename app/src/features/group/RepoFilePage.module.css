@@ -15,7 +15,7 @@
   }
 }
 
-:global(.ice-list[data-tall] .ice-open) > .file {
+.file.file {
   /* «Зорич… Часть 1» и «Часть 2» различаются только концом названия */
   white-space: normal;
   overflow-wrap: anywhere;
@@ -29,7 +29,7 @@
 }
 
 /* Формат файла — словом на одной вертикали, без плашек */
-:global(.ice-list[data-tall] .ice-open) > .kind {
+.kind {
   display: grid;
   flex: none;
   place-items: center start;

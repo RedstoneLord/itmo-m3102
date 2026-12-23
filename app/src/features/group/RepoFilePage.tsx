@@ -177,9 +177,9 @@ export function FolderRows({ files, folder, sheet = false }: { files: RepoFile[]
       {inside.folders.map((name) => (
         <li key={name} className={rowClass}>
           <Link className="ice-open" to={filePath(`${folder}/${name}`)}>
-            <span className={styles.kind}>
+            <div className={styles.kind}>
               <LiveIcon icon={Folder} size={18} />
-            </span>
+            </div>
             <span>
               <strong>{name}</strong>
             </span>
@@ -200,7 +200,7 @@ function FileRow({ file }: { file: RepoFile }) {
   const readable = ext === 'pdf' || ext === 'md' || AUDIO.has(ext);
   const body = (
     <>
-      <span className={styles.kind}>{EXT_LABELS[ext] ?? 'Файл'}</span>
+      <div className={styles.kind}>{EXT_LABELS[ext] ?? 'Файл'}</div>
       <span className={styles.file}>
         <strong>{fileTitle(name)}</strong>
         <small>{formatSize(file.size)}</small>

@@ -95,10 +95,10 @@ export function QueuesPanel() {
                         {tag && `${tag} · `}до {dayMonth(item.deadline)}
                       </small>
                     </span>
-                    <span className={styles.when}>
+                    <div className={styles.when}>
                       <strong>№{place}</strong>
                       <small>из {total}</small>
-                    </span>
+                    </div>
                   </Link>
                 </li>
               );

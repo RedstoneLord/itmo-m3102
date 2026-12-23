@@ -52,23 +52,18 @@
 
 .cell {
   --ice-row: 34px;
+  --ice-sheet-pad: 8px;
 
   grid-column: 1 / -1;
   min-width: 0;
   margin-left: -6px;
 }
 
-.cell > li:global(.ice-row) {
-  --ice-level: 0;
-
-  padding-inline: 8px;
-}
-
 .link > span {
   white-space: normal;
 }
 
-.link.link > .kind.kind {
+.kind {
   display: grid;
   flex: none;
   place-items: center;

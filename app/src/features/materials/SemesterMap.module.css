@@ -39,14 +39,12 @@
   min-width: 0;
 }
 
-:global(.ice-ui) .map .about > button:global(.ice-open) {
+.about > button {
   justify-self: start;
-  padding: 0;
   font-size: calc(var(--ice-text) + 1px);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  text-align: left;
   white-space: normal;
   text-wrap: balance;
 }
