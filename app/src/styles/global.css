@@ -32,7 +32,7 @@ body {
   font-size: var(--text-base);
   line-height: var(--leading-normal);
   color: var(--color-text);
-  background: var(--color-bg-subtle);
+  background: var(--side-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -133,7 +133,8 @@ a {
   color: inherit;
 }
 
-:focus-visible {
+/* Ползунок набора показывает фокус на самой ручке — вторая рамка вокруг всей полосы лишняя */
+:where(:not(.ice-range)):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -190,7 +191,7 @@ html {
 /* «Анимации» (Настройки → Оформление, data-motion на <html>). Спокойные — без фонового и каскадов; Минимум — без
    keyframe-анимаций (остаются короткие переходы цвета); Выкл — как «уменьшить движение» в системе. Бесконечные анимации
    при сжатых длительностях иначе мигали бы — поэтому iteration-count: 1 */
-:root[data-motion='calm'] :is(.stagger > *, .aurora i) {
+:root[data-motion='calm'] .stagger > * {
   animation: none;
 }
 
@@ -210,6 +211,25 @@ html {
 
 :root:is([data-motion='minimal'], [data-motion='off']) {
   scroll-behavior: auto;
+}
+
+/* В конспекте всё сразу: и колесо, и переход к разделу — глаз не ждёт, пока страница доедет. --anchor-gap — куда под шапкой
+   встают разделы. Не scroll-padding: с ним браузер прокручивал бы страницу к кнопкам самой закреплённой шапки */
+:root[data-reading] {
+  --anchor-gap: calc(var(--topbar-bottom) + 16px);
+
+  scroll-behavior: auto;
+}
+
+@media (max-width: 1023px) {
+  /* ещё полоска с названием раздела (NoteWhere) */
+  :root[data-reading] {
+    --anchor-gap: calc(var(--topbar-bottom) + 60px);
+  }
+}
+
+:root[data-chrome='away'] {
+  --topbar-bottom: 0px;
 }
 
 /* Плавное колесо (lib/smoothScroll.ts, класс .lenis ставит Lenis): он сам двигает страницу каждый кадр —
@@ -421,6 +441,10 @@ html {
   view-transition-name: morph-title;
 }
 
+:root:not(.morph-from) [data-morph-art-target] {
+  view-transition-name: morph-art;
+}
+
 /* Переход по ссылке должен ощущаться мгновенным: заголовок перетекает быстро, страница меняется ещё быстрее
    (420 мс у смены темы здесь давали «залипание» на телефоне) */
 :root.morphing::view-transition-old(root),
@@ -428,7 +452,8 @@ html {
   animation-duration: 160ms;
 }
 
-::view-transition-group(morph-title) {
+::view-transition-group(morph-title),
+::view-transition-group(morph-art) {
   animation-duration: 280ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -438,6 +463,11 @@ html {
 ::view-transition-new(morph-title) {
   width: auto;
   height: 100%;
+}
+
+/* Лист или картинка, из которой выросло окно (lib/unfold.ts): на странице её сейчас нет */
+[data-lifted] {
+  visibility: hidden;
 }
 
 /* Искры и конфетти за «сделано» (lib/celebrate.ts) — поверх всего, не ловят клики */
@@ -462,18 +492,18 @@ html {
 
 /* Нажатие: почти всё нажимаемое чуть «проседает» под пальцем — на телефоне отклик виден сразу (без вибрации). Только на сенсорных экранах: на ПК (мышь) эффекта нет — там отклик даёт наведение.
    Через `scale`, а не `transform`: он складывается с transform от framer-motion и CSS-эффектов, а не перебивает их.
-   Кнопки (Button, IconButton) уже сами пружинят через framer-motion, карточки `data-spot` — свой transform выше.
+   Части набора Ice (кнопки, вкладки, меню) пружинят сами, карточки `data-spot` — свой transform выше.
    Растянутые на строку ссылки (data-row-action) и всё внутри строк (data-lit) и карточек (data-spot) не трогаем: проседает вся
    строка или карточка. Иначе кнопка-«папка» с растянутым ::after на время нажатия становилась контейнером для него (scale создаёт
    containing block), область сжималась до текста, палец оказывался мимо — и клик терялся (баг «папки жмутся со второго раза») */
 @media (pointer: coarse), (hover: none) {
   :root
     :is(button:not(:disabled), [role='button'], [role='tab'], [role='radio'], [role='menuitem'], summary, a[href]):not(
-      [class*='_button_'],
       [data-spot],
       [data-row-action],
       [data-lit] *,
-      [data-spot] *
+      [data-spot] *,
+      :where(.ice-button, .ice-quiet, .ice-open, :is(.ice-tabs, .ice-popover, .ice-ui .ice-ui) *)
     ):active {
     scale: 0.96;
   }
@@ -483,7 +513,12 @@ html {
   }
 
   /* Широкие нажимаемые (варианты ответа в тесте, пункты меню): 4% от их ширины — слишком глубокий «провал», им — как карточкам */
-  :root:root :is([role='radio'], [role='menuitem'], [role='option']):not([class*='_button_'], [data-spot], [data-row-action]):active {
+  :root:root
+    :is([role='radio'], [role='menuitem'], [role='option']):not(
+      [data-spot],
+      [data-row-action],
+      :where(.ice-button, .ice-quiet, .ice-open, :is(.ice-tabs, .ice-popover, .ice-ui .ice-ui) *)
+    ):active {
     scale: 0.985;
   }
 }
@@ -507,6 +542,29 @@ html {
   left: auto;
   right: var(--space-3);
   animation: rw-calm 0.5s var(--ease) 6s forwards;
+}
+
+/* Телефон: плашка закрывала последние строки. Остаётся полоска на верхней кромке нижнего меню, текста она не касается */
+@media (max-width: 767px) {
+  :root .rw-pill {
+    right: 0;
+    bottom: calc(var(--ice-tabbar) + env(safe-area-inset-bottom));
+    left: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    animation: none;
+  }
+
+  :root[data-chrome='away'] .rw-pill {
+    bottom: 0;
+  }
+
+  /* .rw-pill дважды — сильнее общего правила ниже */
+  :root .rw-pill.rw-pill > span {
+    display: none;
+  }
 }
 
 /* На компьютере радио стоит справа внизу, поэтому плашка — слева, у края текста (правее меню); на телефоне радио слева, плашка справа */

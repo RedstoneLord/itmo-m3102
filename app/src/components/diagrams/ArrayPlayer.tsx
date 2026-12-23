@@ -1,9 +1,14 @@
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { cn } from '../../lib/cn';
+import { Button } from '../ui/Button';
+import { IconButton } from '../ui/IconButton';
+import { Select } from '../ui/Select';
 import type { ArrayStep } from './arrayCode.js';
 import type { ArrayModel } from './TreeArrayChart';
+import '../../ice/sheet.css';
 import styles from './ArrayPlayer.module.css';
+import controls from './Controls.module.css';
 
 /** Цвета указателей — по порядку в pointers: */
 const POINTER_COLORS = ['var(--d-blue)', 'var(--d-orange)', 'var(--d-green)', 'var(--d-purple)', 'var(--d-red)', 'var(--d-gray)'];
@@ -43,6 +48,9 @@ function describe(step: ArrayStep): { kind: string; detail: string; result?: boo
   }
 }
 
+/** Длинное число («−1448») мельче, а не обрезано: знак моноширинного шрифта — 0,6 размера, по краям фишки поля */
+const chipFont = (value: string, cell: number) => Math.min(15, Math.max(9, (cell - 12) / (value.length * 0.6)));
+
 interface Row {
   key: string;
   kind: 'main' | 'buf' | 'tmp';
@@ -68,7 +76,7 @@ export function ArrayPlayer({ model }: { model: ArrayModel }) {
   const [speed, setSpeed] = useState(1);
   const [width, setWidth] = useState(600);
   const stageRef = useRef<HTMLDivElement>(null);
-  const codeRef = useRef<HTMLDivElement>(null);
+  const codeRef = useRef<HTMLPreElement>(null);
   const step = steps[index]!;
 
   // Все строки, что встречаются за показ, — места под них резервируются заранее, чтобы ничего не прыгало
@@ -151,6 +159,8 @@ export function ArrayPlayer({ model }: { model: ArrayModel }) {
   const marksOf = (row: Row, kind: 'cmp' | 'write' | 'swap' | 'read') => (row.kind === 'main' ? step[kind] : step.marks?.[row.key]?.[kind]) ?? [];
   const rows = rowsOf(step, model.watch);
   const said = describe(step);
+  // Самое длинное пояснение держит высоту строки: на телефоне оно в две строки, и без запаса пульт под ним подпрыгивал бы
+  const longest = useMemo(() => steps.map((item) => describe(item).detail).reduce((a, b) => (b.length > a.length ? b : a), ''), [steps]);
 
   return (
     <div
@@ -162,7 +172,7 @@ export function ArrayPlayer({ model }: { model: ArrayModel }) {
       onKeyDown={onKeyDown}
     >
       <div className={styles.main}>
-        <div ref={stageRef} className={styles.stageWrap}>
+        <div ref={stageRef} className={styles.stageWrap} data-fade-x>
           <div className={styles.stage} style={{ width: gutter + columns * cell, height: y, '--cell': `${cell}px` } as CSSProperties}>
             {rowKeys.map((key) => {
               const top = rowTop.get(key)!;
@@ -207,7 +217,7 @@ export function ArrayPlayer({ model }: { model: ArrayModel }) {
                   <div
                     key={id}
                     className={cn(styles.chip, highlight, value === '·' && styles.isEmpty)}
-                    style={{ transform: `translate(${x(slot)}px, ${rowTop.get(row.key)!.cells}px)` }}
+                    style={{ transform: `translate(${x(slot)}px, ${rowTop.get(row.key)!.cells}px)`, fontSize: chipFont(value, cell) }}
                   >
                     {value}
                   </div>
@@ -252,78 +262,90 @@ export function ArrayPlayer({ model }: { model: ArrayModel }) {
         </div>
 
         <div className={styles.status} aria-live="polite">
-          <span className={styles.kind}>{said.kind}</span>
-          <span className={styles.detail}>{said.detail}</span>
-          {said.result !== undefined && (
-            <span className={cn(styles.result, said.result ? styles.true : styles.false)}>{said.result ? 'истина' : 'ложь'}</span>
-          )}
+          <p className={styles.kind}>
+            {said.kind}
+            {said.result !== undefined && (
+              <span className="ice-tag" data-ice-tone={said.result ? 'success' : 'error'}>
+                {said.result ? 'истина' : 'ложь'}
+              </span>
+            )}
+          </p>
+          <p className={styles.detail} data-longest={longest}>
+            <span>{said.detail}</span>
+          </p>
+        </div>
+
+        {/* Пульт — выше переменных: их то одна строка, то две, и кнопка уезжала бы из-под пальца на каждом шаге */}
+        <div className={controls.controls}>
+          <div className={controls.line}>
+            <input
+              type="range"
+              className="ice-range"
+              min={0}
+              max={last}
+              value={index}
+              aria-label="Номер шага"
+              onChange={(event) => go(Number(event.target.value))}
+              style={{ '--ice-at': index / last } as CSSProperties}
+            />
+            <span className={cn(controls.count, styles.count)} style={{ '--digits': String(last).length } as CSSProperties}>
+              {index} / {last}
+            </span>
+            <Select className={styles.speed} aria-label="Скорость" value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+              {SPEEDS.map((value) => (
+                <option key={value} value={value}>
+                  {value}×
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className={controls.buttons}>
+            <IconButton icon={ChevronFirst} label="В начало" disabled={index === 0} onClick={() => go(0)} />
+            <IconButton icon={ChevronLeft} label="Шаг назад" disabled={index === 0} onClick={() => go(index - 1)} />
+            <Button variant="primary" className={styles.play} icon={playing ? Pause : Play} onClick={togglePlay}>
+              {playing ? 'Пауза' : 'Пуск'}
+            </Button>
+            <IconButton icon={ChevronRight} label="Шаг вперёд" disabled={index === last} onClick={() => go(index + 1)} />
+            <IconButton icon={ChevronLast} label="В конец" disabled={index === last} onClick={() => go(last)} />
+          </div>
         </div>
 
         <div className={styles.meta}>
-          <div className={styles.vars}>
-            {[
-              ...step.vars,
-              ...step.hand.filter((hand) => !step.vars.some(([name]) => name === hand.name)).map((hand) => [hand.name, hand.val] as [string, string]),
-            ].map(([name, value]) => (
-              <span
-                key={name}
-                className={cn(styles.var, model.pointerNames.includes(name) && styles.varPointer)}
-                style={{ '--pc': colorOf(name) } as CSSProperties}
-              >
-                {name} = {value}
-              </span>
-            ))}
-          </div>
+          {[
+            ...step.vars,
+            ...step.hand.filter((hand) => !step.vars.some(([name]) => name === hand.name)).map((hand) => [hand.name, hand.val] as [string, string]),
+          ].map(([name, value]) => (
+            <span key={name} className={cn('ice-tag', styles.var)}>
+              {model.pointerNames.includes(name) && <i style={{ '--ice-tint': colorOf(name) } as CSSProperties} />}
+              {name} = {value}
+            </span>
+          ))}
           <span className={styles.stats}>
             Сравнений: {step.stats.cmp}
             {step.stats.swp > 0 && ` · Обменов: ${step.stats.swp}`}
             {step.stats.wr > 0 && ` · Записей: ${step.stats.wr}`}
           </span>
         </div>
-
-        <div className={styles.controls}>
-          <button type="button" aria-label="В начало" disabled={index === 0} onClick={() => go(0)}>
-            <ChevronFirst size={16} aria-hidden />
-          </button>
-          <button type="button" aria-label="Шаг назад" disabled={index === 0} onClick={() => go(index - 1)}>
-            <ChevronLeft size={16} aria-hidden />
-          </button>
-          <button type="button" className={styles.play} onClick={togglePlay}>
-            {playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}
-            {playing ? 'Пауза' : 'Пуск'}
-          </button>
-          <button type="button" aria-label="Шаг вперёд" disabled={index === last} onClick={() => go(index + 1)}>
-            <ChevronRight size={16} aria-hidden />
-          </button>
-          <button type="button" aria-label="В конец" disabled={index === last} onClick={() => go(last)}>
-            <ChevronLast size={16} aria-hidden />
-          </button>
-          <input type="range" min={0} max={last} value={index} aria-label="Номер шага" onChange={(event) => go(Number(event.target.value))} />
-          <span className={styles.count}>
-            {index} / {last}
-          </span>
-          <select aria-label="Скорость" value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
-            {SPEEDS.map((value) => (
-              <option key={value} value={value}>
-                {value}×
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {!model.hideCode && (
-        <div className={styles.code}>
-          <div className={styles.codeHead}>Код</div>
-          <div ref={codeRef} className={styles.codeBody}>
-            {model.codeLines!.map((line, number) => (
-              <div key={number} data-line={number + 1} className={cn(styles.codeLine, step.line === number + 1 && styles.current)}>
-                <span className={styles.lineNumber}>{number + 1}</span>
-                <span>{line || ' '}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <figure className={cn('ice-source', styles.code)}>
+          <figcaption>Код</figcaption>
+          <pre ref={codeRef}>
+            <code>
+              {model.codeLines!.map((line, number) => (
+                <span
+                  key={number}
+                  data-number={number + 1}
+                  data-line={number + 1}
+                  className={cn('ice-line', step.line === number + 1 && styles.current)}
+                >
+                  {line || ' '}
+                </span>
+              ))}
+            </code>
+          </pre>
+        </figure>
       )}
     </div>
   );

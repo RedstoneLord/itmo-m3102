@@ -5,13 +5,12 @@ import { LazyMarkdown as Markdown } from '../../components/markdown/LazyMarkdown
 import { Checkbox } from '../../components/ui/Checkbox';
 import { IconButton } from '../../components/ui/IconButton';
 import { cn } from '../../lib/cn';
-import { useCursorGlow } from '../../lib/useCursorGlow';
 import { daysBetween } from '../../lib/dates';
 import type { ISODate } from '../../types/models';
 import { useHomeworkStore, type HomeworkItem } from './homeworkStore';
 import styles from './Homework.module.css';
 
-/** Срочность задания — от неё цвет карточки и значка срока */
+/** Срочность задания — от неё цвет метки срока */
 export type DueTone = 'overdue' | 'today' | 'soon' | 'later' | 'none';
 
 export function dueTone(due: string, today: ISODate): DueTone {
@@ -25,6 +24,9 @@ export function dueStatus(due: string, today: ISODate): string {
   const days = daysBetween(today, due);
   return days < 0 ? 'Просрочено' : days === 0 ? 'Сегодня' : days === 1 ? 'Завтра' : `Через ${days} дн.`;
 }
+
+/** Срочность → тон метки набора; у остальных метка обычная */
+const TAG_TONES: Partial<Record<DueTone, string>> = { overdue: 'error', today: 'warning', soon: 'info', later: 'info' };
 
 const shortDate = (key: string) => (key ? `${key.slice(8, 10)}.${key.slice(5, 7)}` : '');
 
@@ -40,16 +42,10 @@ interface HomeworkCardProps {
 export function HomeworkCard({ item, today, compact = false, onEdit, onDelete }: HomeworkCardProps) {
   const done = useHomeworkStore((state) => Boolean(state.done[item.id]));
   const toggleDone = useHomeworkStore((state) => state.toggleDone);
-  const glow = useCursorGlow();
   const tone = done ? 'none' : dueTone(item.due, today);
 
   return (
-    <article
-      className={cn(styles.card, styles[tone], done && styles.done)}
-      data-lit=""
-      onPointerMove={glow.onPointerMove}
-      onPointerLeave={glow.onPointerLeave}
-    >
+    <article className={cn('ice-row', styles.card, compact && styles.compact, done && styles.done)}>
       <Checkbox
         celebrate
         className={styles.check}
@@ -66,14 +62,14 @@ export function HomeworkCard({ item, today, compact = false, onEdit, onDelete }:
               <strong>{item.subject}</strong>
             </Link>
           )}
-          <span className={styles.due}>
+          <span className={cn('ice-tag', styles.due)} data-ice-tone={TAG_TONES[tone]}>
             {dueStatus(item.due, today)}
-            {item.due && !compact && <span className={styles.dueDate}> · {shortDate(item.due)}</span>}
+            {item.due && !compact && ` · ${shortDate(item.due)}`}
           </span>
         </div>
         <Markdown content={item.text} className={styles.text} />
         {item.links.map((link) => (
-          <a key={link.url} className={styles.link} href={link.url} target="_blank" rel="noopener noreferrer">
+          <a key={link.url} className={cn('ice-tag', styles.link)} data-ice-tone="info" href={link.url} target="_blank" rel="noopener noreferrer">
             {link.title} ↗
           </a>
         ))}

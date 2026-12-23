@@ -1,0 +1,102 @@
+.study {
+  font-size: var(--text-sm);
+}
+
+/* Палец ведёт по сцене вниз — листается конспект, вбок — поворачивается сцена: иначе на телефоне страница застревает на схеме.
+   Классы повторены, чтобы пересилить study.css — он общий с классической версией */
+@media (pointer: coarse) {
+  .study.study.study[data-study-kind='geometry3d'] :global(.study-stage) {
+    touch-action: pan-y;
+  }
+}
+
+.steps {
+  margin-top: var(--space-3);
+}
+
+.scene {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.bar,
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.panel {
+  gap: var(--space-2) var(--space-3);
+}
+
+.scene [hidden] {
+  display: none;
+}
+
+.toggle[aria-expanded='true'] {
+  color: var(--color-text);
+}
+
+.chevron {
+  transition: rotate var(--duration-base) var(--ease);
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  rotate: 180deg;
+}
+
+/* На телефоне вся строка пульта должна встать в один ряд */
+@media (max-width: 480px) {
+  .bar {
+    gap: var(--space-1);
+  }
+
+  .chevron {
+    display: none;
+  }
+}
+
+.objects.objects {
+  display: grid;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objects.objects li {
+  display: grid;
+  grid-template-columns: 8px auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.objects.objects li:first-child {
+  border-top: 0;
+}
+
+.objects i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.objects strong {
+  font-weight: var(--weight-medium);
+}
+
+.objects span {
+  color: var(--color-text-secondary);
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}

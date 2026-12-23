@@ -1,5 +1,5 @@
 import { Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '../../components/ui/Button';
 import { IconButton } from '../../components/ui/IconButton';
 import { storageKey } from '../../lib/storage';
@@ -120,7 +120,7 @@ export function AudioPlayer({ src, path }: { src: string; path: string }) {
         <span className={styles.time}>{formatTime(time)}</span>
         <input
           type="range"
-          className={styles.range}
+          className="ice-range"
           min={0}
           max={duration || 0}
           step={1}
@@ -128,7 +128,7 @@ export function AudioPlayer({ src, path }: { src: string; path: string }) {
           onChange={(event) => seek(Number(event.target.value))}
           aria-label="Перемотка"
           aria-valuetext={`${formatTime(time)} из ${formatTime(duration)}`}
-          style={{ '--progress': `${duration ? (time / duration) * 100 : 0}%` } as React.CSSProperties}
+          style={{ '--ice-at': duration ? time / duration : 0 } as CSSProperties}
         />
         <span className={styles.time}>{formatTime(duration)}</span>
       </div>

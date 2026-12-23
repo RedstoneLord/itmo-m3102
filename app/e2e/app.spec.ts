@@ -90,13 +90,13 @@ test('«Для ИИ»: ссылка на предмет копируется и 
   expect(await part.text()).toContain('# Дискретная математика — ');
 });
 
-test('неделя расписания — сеткой по часам', async ({ page }) => {
+test('неделя расписания — сеткой по времени пар', async ({ page }) => {
   // Первое открытие стартует со снимка данных группы и потом меняет расписание на синхронизированное — ждём, пока оно устоится
   await openSynced(page, './#/schedule?date=2026-10-01');
-  const card = page.getByText('09:50–11:20').first();
+  const card = page.getByRole('button', { name: /09:50–11:20/ }).first();
   await expect(card).toBeVisible();
   // Высота карточки — длительность пары (90 мин), а не высота текста
-  expect((await card.locator('xpath=../..').boundingBox())?.height).toBeGreaterThan(90);
+  expect((await card.boundingBox())?.height).toBeGreaterThan(90);
 });
 
 test('календарь — месяц расписания: старый адрес открывает месяц, нажатие на число — день', async ({ page }) => {
@@ -158,7 +158,10 @@ test('холодный старт: пока GitHub не ответил, нет �
   await expect(page.getByLabel('Загружаем дедлайны')).toBeAttached();
   await expect(page.getByLabel('Загружаем задания')).toBeAttached();
   await expect(page.getByLabel('Загружаем конспекты')).toBeAttached();
-  await expect(page.getByRole('link', { name: /^—\s*конспектов/ })).toBeVisible();
+  // Полка конспектов на главной: места предметов уже есть, вместо числа — прочерк
+  const shelf = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Конспекты', exact: true }) });
+  await expect(shelf.getByText('—', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^0 конспектов$/)).toHaveCount(0);
   for (const text of ['Сроков пока нет', 'Актуальных заданий пока нет', 'Пока нет конспектов']) await expect(page.getByText(text)).toHaveCount(0);
 
   await go('#/deadlines');
@@ -182,7 +185,7 @@ test('холодный старт: пока GitHub не ответил, нет �
   await go('#/today');
   await expect(page.getByText('Сроков пока нет.')).toBeVisible();
   await expect(page.getByText('Актуальных заданий пока нет.')).toBeVisible();
-  await expect(page.getByRole('link', { name: /^2\s*конспекта/ })).toBeVisible();
+  await expect(shelf.getByText('2 конспекта', { exact: true })).toBeVisible();
 });
 
 test('со старыми данными видна дата последнего обновления, пока идёт новая синхронизация', async ({ page }) => {
@@ -204,16 +207,17 @@ test('со старыми данными видна дата последнег�
 test('стиль «Liquid Glass» включается из меню «Оформление», переживает перезагрузку, Minimalism его выключает', async ({ page }) => {
   await openSynced(page);
   const root = page.locator('html');
-  const hero = page.locator('main section').first();
+  // Боковая панель: обычные карточки не размывают фон ни в одном стиле, а панели на пейзаже — стекло почти везде
+  const side = page.locator('.ice-side');
   await expect(root).toHaveAttribute('data-style', 'aurora');
-  await expect(hero).toHaveCSS('backdrop-filter', 'none');
+  await expect(side).toHaveCSS('backdrop-filter', 'none');
 
   await page.getByRole('button', { name: 'Оформление' }).click();
   await page.getByRole('menuitemradio', { name: 'Liquid Glass' }).click();
   await expect(root).toHaveAttribute('data-style', 'glass');
-  // Стекло — это размытие под карточкой и слой света за страницей
-  await expect(hero).toHaveCSS('backdrop-filter', /blur/);
-  await expect(page.locator('.aurora')).toBeVisible();
+  // Стекло — это размытие под панелью и холмы за страницей
+  await expect(side).toHaveCSS('backdrop-filter', /blur/);
+  await expect(page.locator('.horizon')).toBeVisible();
 
   await page.reload();
   await expect(root).toHaveAttribute('data-style', 'glass');
@@ -221,7 +225,7 @@ test('стиль «Liquid Glass» включается из меню «Офор�
   await page.getByRole('button', { name: 'Оформление' }).click();
   await page.getByRole('menuitemradio', { name: 'Minimalism' }).click();
   await expect(root).toHaveAttribute('data-aurora', 'off');
-  await expect(hero).toHaveCSS('backdrop-filter', 'none');
+  await expect(side).toHaveCSS('backdrop-filter', 'none');
 });
 
 test('PDF: страницы под тему сайта, тёмные по кнопке, «Продолжить» с прошлого места', async ({ page }) => {
@@ -241,7 +245,12 @@ test('PDF: страницы под тему сайта, тёмные по кно
 
   await canvases.nth(4).scrollIntoViewIfNeeded();
   await expect(page.getByText(`5 / ${PDF_PAGES}`)).toBeVisible();
+  // Обновили — открывается на той же странице
   await page.reload();
+  await expect(page.getByText(`5 / ${PDF_PAGES}`)).toBeVisible();
+  // Зашли заново — сверху, но с кнопкой к прошлому месту
+  await page.goto('./#/materials');
+  await page.goto(`./${noteUrl(NOTE_PDF)}`);
   await page.getByRole('button', { name: /5 стр/ }).click();
   await expect(page.getByText(`5 / ${PDF_PAGES}`)).toBeVisible();
 });
@@ -278,6 +287,22 @@ test('переключатель стиля: на классический са�
   await expect(page).toHaveURL(/\/app\/(#.*)?$/);
   await expect(page.getByRole('link', { name: 'Классическая версия' }).first()).toBeVisible();
   await expect(page.locator('[data-site-veil]')).toHaveCount(0, { timeout: 5000 });
+});
+
+test('главная: дни переключаются в полосе, пара ведёт к подробностям, блок можно скрыть', async ({ page }) => {
+  await openSynced(page);
+  await expect(page.getByRole('region', { name: 'Ближайшая пара' })).toBeVisible();
+  const days = page.getByRole('tablist', { name: 'Учебный день' }).getByRole('tab');
+  await expect(days.first()).toHaveAttribute('aria-selected', 'true');
+  await days.nth(1).click();
+  await expect(days.nth(1)).toHaveAttribute('aria-selected', 'true');
+
+  await page.getByRole('button', { name: 'Настроить главную' }).click();
+  await page.getByRole('checkbox', { name: 'Сейчас и следующая пара' }).click();
+  await page.getByRole('button', { name: 'Готово' }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Ближайшая пара' })).toHaveCount(0);
 });
 
 test('телефон: свайп листает дни, страницы не шире экрана @phone', async ({ page }) => {

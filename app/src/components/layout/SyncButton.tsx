@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
 import { Check, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { cn } from '../../lib/cn';
 import { useSyncStore } from '../../services/syncStore';
-import { HedgehogSvg } from '../hedgehog/Hedgehog';
+import { HogBall } from '../hedgehog/HogFigure';
+import { buttonClass } from '../ui/Button';
+import { LiveIcon } from '../ice/LiveIcon';
 import styles from './SyncButton.module.css';
 
 /** Синхронизация с репозиторием группы (и описаниями курсов потока) — из любой страницы. Пока идёт, катится ёжик. */
@@ -30,27 +33,28 @@ export function SyncButton() {
   return (
     <button
       type="button"
-      className={styles.button}
+      className={cn(buttonClass('secondary', 'sm'), styles.button)}
       onClick={() => {
         void import('../../services/liveTimetable').then(({ refreshLiveTimetable }) => refreshLiveTimetable());
         void run();
       }}
       disabled={status === 'syncing'}
+      aria-busy={status === 'syncing' || undefined}
       aria-label={label}
       title={label}
     >
       {status === 'syncing' ? (
         <motion.span className={styles.rolling} animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}>
-          <HedgehogSvg size={22} />
+          <HogBall size={8} className={styles.ball} />
         </motion.span>
       ) : status === 'error' ? (
-        <TriangleAlert size={16} strokeWidth={1.75} className={styles.error} aria-hidden />
+        <LiveIcon icon={TriangleAlert} size={16} className={styles.error} />
       ) : flash ? (
         <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={styles.ok}>
           <Check size={16} strokeWidth={2} aria-hidden />
         </motion.span>
       ) : (
-        <RefreshCw size={15} strokeWidth={1.75} aria-hidden />
+        <LiveIcon icon={RefreshCw} size={15} />
       )}
       <span className={styles.text}>{status === 'syncing' ? 'Синхронизация…' : 'Синхронизировать'}</span>
     </button>

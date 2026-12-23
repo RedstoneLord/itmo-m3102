@@ -24,7 +24,7 @@ export function SubjectTasksTab({ tasks, today, onAdd, onEdit }: SubjectTasksTab
       {sorted.length === 0 ? (
         <EmptyState icon={SquareCheck} title="Пока нет задач" description="Здесь появятся задачи этого предмета." />
       ) : (
-        <List>
+        <List sheet>
           {sorted.map((task) => (
             <TaskRow key={task.id} task={task} today={today} onEdit={onEdit} />
           ))}

@@ -1,3 +1,4 @@
+import { useIsPresent } from 'framer-motion';
 import { Eye } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LazyMarkdown } from '../../components/markdown/LazyMarkdown';
@@ -38,8 +39,11 @@ const isTyping = (target: EventTarget | null) =>
  */
 export function StudyCard({ card, file, state, position, writeFirst, revealed, onReveal, onRate }: StudyCardProps) {
   const [written, setWritten] = useState('');
+  // Улетающая карточка ещё на экране, но клавиши уже не её: иначе вторая цифра подряд оценила бы дважды
+  const present = useIsPresent();
 
   useEffect(() => {
+    if (!present) return undefined;
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
       if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
@@ -49,10 +53,20 @@ export function StudyCard({ card, file, state, position, writeFirst, revealed, o
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [revealed, onReveal, onRate]);
+  }, [present, revealed, onReveal, onRate]);
 
   return (
     <article className={styles.study} style={typeStyle(card.type)} aria-live="polite">
+      <div
+        className={styles.progress}
+        role="progressbar"
+        aria-label="Занятие"
+        aria-valuemin={0}
+        aria-valuemax={position.of}
+        aria-valuenow={position.at - 1}
+      >
+        <span style={{ width: `${((position.at - 1) / position.of) * 100}%` }} />
+      </div>
       <header className={styles.studyHead}>
         <CardTypeChip type={card.type} />
         <span className={styles.studyCount}>

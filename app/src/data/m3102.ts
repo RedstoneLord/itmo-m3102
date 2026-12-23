@@ -26,6 +26,9 @@ export const SUBJECT_FOLDERS: Record<string, string> = {
   ОП: 'op',
 };
 
+/** id предмета → как его называет группа: «Матан», «ДМ» */
+export const SUBJECT_SHORT_NAMES: Record<string, string> = Object.fromEntries(Object.entries(SUBJECT_FOLDERS).map(([name, id]) => [id, name]));
+
 const normalizeName = (value: string) => value.replace(/_/g, ' ').trim().toLowerCase().replace(/ё/g, 'е');
 
 /**

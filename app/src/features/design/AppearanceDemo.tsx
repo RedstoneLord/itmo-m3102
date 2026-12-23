@@ -12,7 +12,7 @@ export function AppearanceDemo() {
 
   return (
     <Section title="Оформление и свет">
-      <Demo label="Акцент · --accent-base, оттенки считаются в tokens.css через color-mix">
+      <Demo label="Акцент · --accent-base; оттенки из него считает tokens.css">
         <div className={styles.accentRow}>
           {ACCENTS.map((item) => (
             <button
@@ -29,7 +29,7 @@ export function AppearanceDemo() {
           ))}
         </div>
       </Demo>
-      <Demo label="Второй акцент · --accent-base-2: вместе с первым даёт градиент (--accent-gradient — кнопки primary, полосы прогресса, отметки; --accent-soft-gradient — выбранный пункт меню). «Авто» — первый цвет, повёрнутый по оттенку; «Нет» — сплошной цвет">
+      <Demo label="Второй акцент · --pen-2: поля тетради, отметки сдач, рисунки предметов. «Авто» — первый цвет, повёрнутый по оттенку">
         <div className={styles.accentRow}>
           <button
             type="button"
@@ -68,10 +68,10 @@ export function AppearanceDemo() {
         <div className={styles.gradientStrip} />
         <div className={styles.gradientSoft} />
         <div className={styles.glowRow}>
-          <Button variant="primary">Кнопка с градиентом</Button>
+          <Button variant="primary">Главная кнопка</Button>
         </div>
       </Demo>
-      <Demo label="Динамическая тема · settings/appearance.ts: новая пара акцентов (OKLCH, оттенки на 35–90° друг от друга) при запуске, раз в 15 минут или раз в час; переход плавный (@property). Пока включена, выбор акцентов в настройках не действует (строки тускнеют — SettingsRow lockedNote)">
+      <Demo label="Динамическая тема · новая пара акцентов при запуске, раз в 15 минут или раз в час. Пока включена, свой выбор не действует">
         <div className={styles.glowRow}>
           <Button
             variant="secondary"
@@ -89,26 +89,20 @@ export function AppearanceDemo() {
           )}
         </div>
       </Demo>
-      <Demo label="Свечение · data-spot: подсветка под курсором и граница в цвет акцента (наведите)">
+      <Demo label="Свечение · data-spot: наведите — край загорится под курсором">
         <div className={styles.glowRow}>
-          {['Конспекты', 'Записи лекций', 'Лабораторные'].map((name, index) => (
+          {['Конспекты', 'Записи лекций', 'Лабораторные'].map((name) => (
             <div key={name} className={styles.glowCard} data-spot>
-              <span className={styles.glowIndex}>{String(index + 1).padStart(2, '0')}</span>
               <strong>{name}</strong>
               <small>Карточка с подсветкой</small>
             </div>
           ))}
         </div>
       </Demo>
-      <Demo label="Кнопки · главная — объёмный градиент с бликом и свечением">
+      <Demo label="Кнопки · главная — первым акцентом">
         <Button variant="primary">Главное действие</Button>
         <Button variant="secondary">Обычное</Button>
         <Button variant="ghost">Тихое</Button>
-      </Demo>
-      <Demo label="Фон-сияние · пятна света, сетка и зерно за страницей (styles/aurora.css), заголовок главной — .hero-title">
-        <p className={`${styles.heroDemo} hero-title`}>
-          Архимедовость достигнута<span>.</span>
-        </p>
       </Demo>
     </Section>
   );

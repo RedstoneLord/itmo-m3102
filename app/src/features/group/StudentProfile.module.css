@@ -1,191 +1,139 @@
-.profile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+/* Сцена: солнце кольцами в акцентах сайта, пригорок и ёжик со своей вещью */
+.scene {
+  --sun: color-mix(in oklab, var(--pen) 62%, var(--panel));
+  --hill: color-mix(in oklab, var(--pen-2) 34%, var(--panel));
+
+  position: relative;
+  flex: none;
+  height: 236px;
+  border-radius: var(--ice-r-pane) var(--ice-r-pane) 0 0;
+  cursor: pointer;
 }
 
-/* Шапка профиля: фото слева, имя, ник и факт справа — как профиль, а не визитка по центру */
-.head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      circle at 57% 78%,
+      var(--sun) 0 74px,
+      color-mix(in oklab, var(--sun) 46%, transparent) 74.6px 112px,
+      color-mix(in oklab, var(--sun) 20%, transparent) 112.6px 158px,
+      transparent 158.6px
+    ),
+    linear-gradient(color-mix(in oklab, var(--pen-2) 24%, var(--panel)), color-mix(in oklab, var(--pen) 24%, var(--panel)) 84%, transparent);
+  mask: linear-gradient(#000 76%, transparent 97%);
 }
 
-/* Аватарка «вырастает» из маленькой, как на карточке, — когда фото загрузилось (иначе росла бы пустая) */
+.scene + header h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 46px;
+  background: linear-gradient(var(--hill), transparent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 9C18 9 24 1.500 40 1.500S70 2 100 7V20H0Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+
+.hog {
+  position: absolute;
+  right: 6px;
+  bottom: 21px;
+  z-index: 1;
+  width: min(304px, 82%);
+  height: 208px;
+}
+
 .avatar {
-  flex-shrink: 0;
-  width: 96px;
-  height: 96px;
+  position: absolute;
+  bottom: -14px;
+  left: 20px;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background: var(--color-bg-subtle);
+  background: var(--panel);
+  box-shadow: 0 0 0 4px var(--panel);
   object-fit: cover;
 }
 
-.avatar[data-loaded] {
-  animation: avatar-grow 380ms var(--ease-luxury-out) both;
-}
-
-@keyframes avatar-grow {
-  from {
-    opacity: 0.4;
-    transform: scale(0.6);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .avatar[data-loaded] {
-    animation: none;
-  }
-}
-
-.who {
+.profile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  gap: 16px;
 }
 
-.name {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  line-height: 1.25;
-}
-
-.chips {
+.fact {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1-5);
-  margin-top: var(--space-1-5);
-}
-
-.fact,
-.role {
-  padding: 2px var(--space-2);
-  border-radius: 999px;
-  background: var(--color-bg-subtle);
-  font-size: var(--text-xs);
-}
-
-.role {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+  align-items: center;
+  gap: 8px;
+  margin: -12px 0 0;
+  color: var(--faint);
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 8px;
 }
 
-.section {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-}
-
-.heading {
-  margin: 0 0 var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* Заглушка: тихий моно-текст, без цветных плашек */
-.soon {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
-  margin: 0 0 var(--space-2);
-}
-
-/* Настоящие числа — сплошной рамкой, то, что появится после бэкенда, — пунктиром */
-.stat {
+/* Столько, сколько съел: число видно раньше, чем прочитано */
+.khinkali {
   display: flex;
-  flex-direction: column-reverse;
-  padding: var(--space-2) var(--space-2-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.statSoon {
-  border-style: dashed;
-  border-color: var(--color-border-strong);
-}
-
-.stat dd {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-.stat dt {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
-/* Места в очередях — слева дедлайн, справа тихое «2-й из 5» */
-.rows {
-  display: grid;
-  /* minmax(0, …): иначе строка растягивается по длинному тексту и вылезает за окно */
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-
-.rows li {
-  display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.rows a {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-1-5);
-  min-width: 0;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-/* Длинное название дедлайна — в одну строку с многоточием, место справа остаётся видно */
-.rowText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 16px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.rows a svg {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
+.plate {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  row-gap: 2px;
+  max-width: 226px;
 }
 
-@media (hover: hover) {
-  .rows a:hover {
-    color: var(--color-accent-text);
+.plate > span {
+  display: grid;
+  width: 15px;
+  animation: land 340ms calc(420ms + var(--i) * 22ms) var(--ease-luxury-out) both;
+}
+
+.plate svg {
+  margin-left: -2px;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
   }
 }
 
-.rows li > span {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
+@media (prefers-reduced-motion: reduce) {
+  .plate > span {
+    animation: none;
+  }
+}
+
+:global([data-motion='minimal']) .plate > span,
+:global([data-motion='off']) .plate > span {
+  animation: none;
+}
+
+.facts {
+  margin: 0;
 }
 
 /* Лимит GitHub или нет сети — мелко внизу, сохранённое показано */

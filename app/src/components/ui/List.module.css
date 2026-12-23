@@ -1,23 +1,32 @@
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* Вид строки — .ice-row набора; здесь — раскладка, разделители и строка-ссылка */
 
 /*
  * Строка шире колонки на 8px с каждой стороны: фон при наведении
  * не прилипает к тексту, а сам текст стоит ровно по краю контента.
+ * На листе (Section.module.css) — от края до края: --row-out, --row-in, --row-r.
  */
 .item {
-  position: relative;
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
-  min-height: 52px;
-  margin: 0 calc(-1 * var(--space-2));
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  transition: background-color var(--duration-fast) var(--ease);
+  min-height: calc(var(--ice-row) + 10px);
+  margin: 0 calc(-1 * var(--row-out, 8px));
+  padding: var(--space-2) var(--row-in, 8px);
+  border-radius: var(--row-r, var(--ice-r));
+}
+
+/* Свой лист: строки от края до края */
+.sheet {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+}
+
+.sheet.sheet {
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .sheet.sheet {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
 }
 
 /* Разделитель между строками — ровно по ширине контента */
@@ -25,16 +34,10 @@
   content: '';
   position: absolute;
   top: 0;
-  right: var(--space-2);
-  left: var(--space-2);
+  right: var(--row-out, 8px);
+  left: var(--row-out, 8px);
   height: 1px;
-  background: var(--color-border);
-}
-
-@media (hover: hover) {
-  .item:hover {
-    background: var(--color-bg-hover);
-  }
+  background: var(--line);
 }
 
 .highlighted {
@@ -45,6 +48,11 @@
   .highlighted:hover {
     background: var(--accent-soft-gradient);
   }
+}
+
+/* Фокус с клавиатуры: строка скруглена, полоска набора слева превратилась бы в дужку — рамка целиком */
+.item:has(:global(.ice-open):focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--focus);
 }
 
 /* Рядом с подсвеченной строкой линии не нужны */
@@ -64,7 +72,7 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  color: var(--color-text-muted);
+  color: var(--faint);
 }
 
 .body {
@@ -75,8 +83,8 @@
 .title {
   overflow: hidden;
   /* --list-title-size / --list-meta-size — крупные списки (папки и конспекты в «Материалах») */
-  font-size: var(--list-title-size, var(--text-base));
-  color: var(--color-text);
+  font-size: var(--list-title-size, var(--ice-text));
+  color: var(--ink);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -84,8 +92,8 @@
 .meta {
   margin-top: 1px;
   overflow: hidden;
-  font-size: var(--list-meta-size, var(--text-xs));
-  color: var(--color-text-muted);
+  font-size: var(--list-meta-size, var(--ice-small));
+  color: var(--faint);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -95,13 +103,13 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
+  font-size: var(--ice-small);
+  color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 
 .muted .title {
-  color: var(--color-text-muted);
+  color: var(--faint);
 }
 
 /*
@@ -111,7 +119,7 @@
  */
 .item:has([data-row-action]) {
   --list-title-size: var(--text-md);
-  min-height: 64px;
+  min-height: calc(var(--ice-row) + 22px);
   cursor: pointer;
 }
 
@@ -126,7 +134,8 @@
   border-radius: inherit;
 }
 
-.item:has([data-row-action]) :is(.leading, .trailing, .meta) :is(a, button, input, label, select, [role='button'], [tabindex]) {
+/* Поле внутри label не трогаем: у флажка оно лежит поверх квадрата, и relative сдвигал квадрат вправо */
+.item:has([data-row-action]) :is(.leading, .trailing, .meta) :is(a, button, input:not(label input), label, select, [role='button'], [tabindex]) {
   position: relative;
   z-index: 1;
 }

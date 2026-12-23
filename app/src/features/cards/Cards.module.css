@@ -1,8 +1,22 @@
-.page {
+/* Стол: колода посередине, под ней — ход занятия и настройка */
+.session {
+  display: grid;
+  gap: 6px;
+}
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  display: grid;
-  gap: var(--space-4);
+}
+
+.side .mastery {
+  flex: 1 1 260px;
 }
 
 /* ---------- прогресс ---------- */
@@ -21,7 +35,7 @@
 }
 
 .barDone {
-  background: var(--accent-gradient);
+  background: var(--solid);
 }
 
 .barStarted {
@@ -30,49 +44,58 @@
 
 .masteryText {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
+.compact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.compact .bar {
+  flex: none;
+  width: 120px;
+}
+
+.compact .masteryText {
+  min-width: 4.5em;
+  color: inherit;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* По верхнему краю карточки: сколько занятия уже позади */
 .progress {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
   background: var(--color-bg-hover);
 }
 
 .progress span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--accent-gradient);
+  background: var(--solid);
   transition: width 0.3s var(--ease);
 }
 
 /* ---------- карточка занятия ---------- */
 .study {
   --hue: var(--color-accent);
-  position: relative;
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-6);
-  overflow: hidden;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  background: radial-gradient(120% 70% at 0% 0%, color-mix(in oklab, var(--hue) 14%, transparent), transparent 62%), var(--surface);
-  box-shadow: var(--shadow-card);
-}
 
-/* Цветная полоса — капсула внутри карточки, а не рамка слева: на скруглённом блоке рамка гнётся скобкой */
-.study::before {
-  position: absolute;
-  top: var(--space-6);
-  left: 0;
-  width: 4px;
-  height: 44px;
-  border-radius: 0 4px 4px 0;
-  background: var(--hue);
-  content: '';
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 400px;
+  padding: 26px 32px 28px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--sheet-edge);
 }
 
 .studyHead {
@@ -106,11 +129,26 @@
   color: var(--hue);
 }
 
+/* Вопрос держит середину карточки; открылся ответ — отъезжает наверх */
 .question {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  font-size: clamp(19px, 1.9vw, 25px);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.question :is(pre, ul, ol, table) {
+  text-align: left;
+}
+
+.study:has(.answer) :is(.question, .source) {
+  flex: none;
+  text-align: left;
 }
 
 .question > * > :first-child {
@@ -122,7 +160,8 @@
 }
 
 .source {
-  margin: calc(var(--space-2) * -1) 0 0;
+  margin: 0;
+  text-align: center;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
 }
@@ -155,6 +194,7 @@
 .reveal {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
 }
 
@@ -171,13 +211,8 @@
 }
 
 .answerLabel {
-  justify-self: start;
-  padding: 2px var(--space-2);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--hue) 18%, transparent);
-  color: var(--color-text);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 
 .appear {
@@ -187,7 +222,7 @@
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(16px);
   }
 }
 
@@ -265,21 +300,10 @@
 }
 
 @media (pointer: coarse) {
-  .rate kbd {
+  .rate kbd,
+  .reveal kbd {
     display: none;
   }
-}
-
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-}
-
-.tools .mastery {
-  flex: 0 1 180px;
 }
 
 /* ---------- итог занятия ---------- */
@@ -288,10 +312,9 @@
   justify-items: center;
   gap: var(--space-3);
   padding: var(--space-8) var(--space-6);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
   text-align: center;
 }
 
@@ -379,30 +402,12 @@
 /* ---------- блок под конспектом ---------- */
 .block {
   display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-10);
-  padding: var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 62%), var(--surface);
-  box-shadow: var(--surface-shadow);
-}
-
-.blockHead {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.blockIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+  gap: 14px;
+  margin-top: 56px;
+  padding: 20px 22px;
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
 }
 
 .blockTitle {
@@ -447,80 +452,31 @@
 }
 
 /* ---------- вкладка предмета ---------- */
-.subject {
-  display: grid;
-  gap: var(--space-4);
-}
-
 .subjectTop {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 62%), var(--surface);
-  box-shadow: var(--surface-shadow);
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .subjectTop > div:first-child {
   display: grid;
-  flex: 1 1 18rem;
+  flex: 0 1 20rem;
   gap: var(--space-2);
 }
 
-.lectures {
-  display: grid;
-  gap: var(--space-2);
+.count {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
 }
 
-.lecture {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+/* В строке — полоса с числом */
+.lecture a {
   color: inherit;
   text-decoration: none;
-}
-
-.lecture:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) {
-  .lecture:hover {
-    border-color: var(--color-border-hover);
-  }
-}
-
-.lectureText {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.lectureText small {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
-.lecture .mastery {
-  flex: 0 0 140px;
-}
-
-.loading {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 @media (max-width: 560px) {
@@ -528,21 +484,25 @@
     padding: var(--space-5) var(--space-4);
   }
 
-  .study::before {
-    top: var(--space-5);
-  }
-
   .rates {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .lecture {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
+  /* Полоса отнимала ширину у названия — остаётся число */
+  .compact .bar {
+    display: none;
   }
+}
 
-  .lecture .mastery {
-    flex: none;
+/* Liquid Glass: листы — стекло сайта */
+:global(:root[data-style='glass']) :is(.study, .side, .done, .block) {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
+}
+
+@media (max-width: 767px) {
+  .study {
+    min-height: 360px;
+    padding: 20px 18px 20px;
   }
 }

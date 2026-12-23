@@ -1,0 +1,16 @@
+/* Фон у страницы свой. Размеры, шрифт и скругления — в site.css, общие для всего набора */
+.root {
+  background: transparent;
+}
+
+/* «Анимации: Выкл» и «уменьшить движение» дают каждому свойству переход в 0,01 мс (global.css). Набор меряет вкладки сразу
+   после вставки и застал бы ещё не доехавшие отступы — здесь переходов нет совсем */
+:global(:root[data-motion='off']) .root * {
+  transition-property: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    transition-property: none !important;
+  }
+}

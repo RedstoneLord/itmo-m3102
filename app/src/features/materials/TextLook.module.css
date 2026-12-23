@@ -1,0 +1,36 @@
+.panel {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  display: grid;
+  gap: 12px;
+  width: 264px;
+  padding: 12px 14px;
+  font-size: var(--ice-text);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.row > span {
+  flex: 1;
+}
+
+.row output {
+  width: 44px;
+  text-align: center;
+}
+
+.width {
+  display: grid;
+  gap: 8px;
+}
+
+/* На телефоне и планшете колонка и так во всю ширину */
+@media (max-width: 1023px) {
+  .width {
+    display: none;
+  }
+}

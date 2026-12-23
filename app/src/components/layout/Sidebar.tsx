@@ -1,15 +1,19 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useEffect, useLayoutEffect } from 'react';
-import { SECTIONS, SIDEBAR_PRIMARY, SIDEBAR_SECONDARY, type Section } from '../../app/navigation';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { SECTIONS, SIDEBAR_GAMES, SIDEBAR_GROUP, SIDEBAR_PRIMARY, type Section } from '../../app/navigation';
 import { useChangelogUnseen } from '../../features/changelog/changelogStore';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { cn } from '../../lib/cn';
+import { useIceHighlight } from '../ice/useIceHighlight';
 import { IconButton } from '../ui/IconButton';
 import { Tooltip } from '../ui/Tooltip';
 import { Brand } from './Brand';
 import { NavItem } from './NavItem';
 import { AppearanceMenu } from './AppearanceMenu';
 import styles from './Sidebar.module.css';
+
+/** Плашка набора стоит под открытым разделом и переезжает к следующему */
+const CURRENT = { items: 'a', selected: '[aria-current]' };
 
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
@@ -19,27 +23,31 @@ const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
  */
 export function Sidebar() {
   const changelogUnseen = useChangelogUnseen();
+  const navRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  useIceHighlight(navRef, CURRENT);
+  useIceHighlight(footerRef, CURRENT);
   // inert и видимость кнопок ставит useSidebarAttribute без React — см. там же
   return (
     <aside id="sidebar" className={styles.sidebar}>
-      <div className={cn(styles.inner, 'glass-edge')}>
+      <div className={cn('ice-side', styles.inner, 'glass-edge')}>
         <div className={styles.brand}>
           <Brand />
           <SidebarToggle action="close" />
         </div>
 
-        <nav className={styles.nav} aria-label="Основное меню">
+        <nav ref={navRef} className={cn('ice-nav', styles.nav)} aria-label="Основное меню">
           <NavGroup sections={SIDEBAR_PRIMARY} />
-          <hr className={styles.divider} />
-          <NavGroup sections={SIDEBAR_SECONDARY} />
+          <NavGroup title="Группа" sections={SIDEBAR_GROUP} />
+          <NavGroup title="Игры" sections={SIDEBAR_GAMES} />
         </nav>
 
-        <div className={styles.footer}>
-          <div className={styles.footerLink}>
+        <footer className={styles.footer}>
+          <div ref={footerRef} className={cn('ice-nav', styles.footerLink)}>
             <NavItem section={SECTIONS.settings} dot={changelogUnseen} />
           </div>
           <AppearanceMenu />
-        </div>
+        </footer>
       </div>
     </aside>
   );
@@ -163,17 +171,27 @@ export function useSidebarShortcut() {
 }
 
 interface NavGroupProps {
+  /** Первая группа — без названия */
+  title?: string;
   sections: Section[];
 }
 
-function NavGroup({ sections }: NavGroupProps) {
-  return (
-    <ul className={styles.group}>
+function NavGroup({ title, sections }: NavGroupProps) {
+  const id = useId();
+  const list = (
+    <ul className={styles.group} aria-labelledby={title && id}>
       {sections.map((section) => (
         <li key={section.path}>
           <NavItem section={section} />
         </li>
       ))}
     </ul>
+  );
+  if (!title) return list;
+  return (
+    <section>
+      <h2 id={id}>{title}</h2>
+      {list}
+    </section>
   );
 }

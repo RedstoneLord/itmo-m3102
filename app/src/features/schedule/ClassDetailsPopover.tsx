@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import { useFloatingPosition } from '../../lib/useFloatingPosition';
 import { HomeworkCard } from '../homework/HomeworkCard';
@@ -137,7 +138,7 @@ export function ClassDetailsPopover({ occurrence, onClose, onEdit, anchorRef, al
           {lessonNotes.length > 0 ? (
             lessonNotes.map((note) => (
               <Link key={note.id} to={`/materials/notes/${note.id}`} className={styles.noteLink} onClick={onClose}>
-                <NotebookText size={14} strokeWidth={1.75} aria-hidden />
+                <LiveIcon icon={NotebookText} size={14} />
                 {note.title}
               </Link>
             ))

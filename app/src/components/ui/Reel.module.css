@@ -1,0 +1,51 @@
+.reel {
+  display: inline-flex;
+  white-space: pre;
+}
+
+.digit {
+  /* По бокам — запас: со сжатым интервалом цифра шире своего места, и край окошка её бы срезал */
+  margin-inline: -0.12em;
+  padding-inline: 0.12em;
+  overflow: hidden;
+  /* запас сверху и снизу: у крупных цифр глифы чуть выше строки */
+  height: 1.08em;
+  line-height: 1.08;
+  mask: linear-gradient(transparent, #000 0.1em calc(100% - 0.1em), transparent);
+}
+
+.digit > span {
+  position: relative;
+  display: block;
+  animation: reel 1.15s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--at) * 0.07s) backwards;
+}
+
+.digit > span::before {
+  content: attr(data-before);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  white-space: pre;
+}
+
+.char {
+  line-height: 1.08;
+}
+
+@keyframes reel {
+  from {
+    translate: 0 5.4em;
+  }
+}
+
+:global(:root:is([data-motion='minimal'], [data-motion='off'])) .digit > span {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digit > span {
+    animation: none;
+  }
+}

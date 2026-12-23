@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { Swap, useDirection } from '../../components/ui/Swap';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
-import { PageHeader } from '../../components/ui/PageHeader';
 import { addDays, addMonths, formatMonthLabel, formatWeekRange, getWeekDates, startOfWeek } from '../../lib/dates';
 import { getStudyWeek, WEEK_PARITY_LABELS } from '../../lib/studyWeek';
 import { useClock } from '../../lib/useClock';
@@ -19,13 +18,14 @@ import { ClassDialog } from './ClassDialog';
 import { DayView } from './DayView';
 import { ExceptionDialog } from './ExceptionDialog';
 import { getOccurrencesForDate, type DaySchedule } from './occurrences';
-import { SCHEDULE_VIEWS, ScheduleToolbar, type ScheduleView } from './ScheduleToolbar';
-import { ScheduleMonth } from './ScheduleMonth';
+import { SCHEDULE_VIEWS, ScheduleHeader, type ScheduleView } from './ScheduleHeader';
+import { DayDues, ScheduleMonth } from './ScheduleMonth';
 import { useEditMode } from '../settings/EditModeContext';
 import { useScheduleData } from './scheduleStore';
 import { useScheduleDialogs } from './useScheduleDialogs';
 import { WeekView } from './WeekView';
-import { ScheduleSource } from './ScheduleSource';
+import styles from './SchedulePage.module.css';
+import { ScheduleSource, useSourceStale } from './ScheduleSource';
 
 /**
  * Расписание: день, неделя и месяц. Месяц — бывший «Календарь»: к парам добавлены личные задачи и события, дедлайны группы и ДЗ.
@@ -39,6 +39,8 @@ export function SchedulePage() {
   const dialogs = useScheduleDialogs();
   const taskDialog = useTaskDialog();
   const eventDialog = useEventDialog();
+
+  const stale = useSourceStale();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedView = searchParams.get('view');
@@ -89,18 +91,24 @@ export function SchedulePage() {
     changeView('day');
   }
 
-  const subtitle =
+  const shown =
     view === 'month'
       ? formatMonthLabel(selectedDate)
       : week.number >= 1
         ? `${WEEK_PARITY_LABELS[week.weekInCycle]} · ${formatWeekRange(weekStart)}`
         : `${formatWeekRange(weekStart)} · До начала семестра`;
 
+  const addLabel = view === 'month' ? 'Добавить событие' : 'Добавить пару';
+
   return (
     <>
-      <PageHeader
-        title="Расписание"
-        subtitle={subtitle}
+      <ScheduleHeader
+        period={shown}
+        view={view}
+        awayFromToday={awayFromToday}
+        onMove={move}
+        onToday={goToday}
+        onViewChange={changeView}
         actions={
           <>
             <CalendarSyncButton />
@@ -108,25 +116,17 @@ export function SchedulePage() {
               <Button
                 variant="primary"
                 icon={Plus}
+                aria-label={addLabel}
                 onClick={() => (view === 'month' ? eventDialog.openCreate(selectedDate) : dialogs.openNewClass(selectedDate))}
               >
-                {view === 'month' ? 'Добавить событие' : 'Добавить пару'}
+                <span data-label>{addLabel}</span>
               </Button>
             )}
           </>
         }
       />
-
-      <ScheduleSource date={selectedDate} />
-      <ScheduleToolbar
-        weekInCycle={week.weekInCycle}
-        view={view}
-        awayFromToday={awayFromToday}
-        onPrevious={() => move(-1)}
-        onNext={() => move(1)}
-        onToday={goToday}
-        onViewChange={changeView}
-      />
+      {/* Данные устарели — это важно знать до пар; всё в порядке — строка тихо стоит под расписанием */}
+      {stale && <ScheduleSource date={selectedDate} />}
 
       <Swap id={`${view}-${period}`} direction={direction}>
         {view === 'month' ? (
@@ -140,11 +140,22 @@ export function SchedulePage() {
             onAddEvent={eventDialog.openCreate}
           />
         ) : view === 'week' ? (
-          <WeekView days={days} today={today} time={time} onAddDate={dialogs.openNewClass} onAction={dialogs.handleAction} />
+          <WeekView days={days} today={today} time={time} onOpenDay={openDay} onAddDate={dialogs.openNewClass} onAction={dialogs.handleAction} />
         ) : (
-          <DayView days={days} selectedDate={selectedDate} today={today} time={time} onSelectDate={setSelectedDate} onAction={dialogs.handleAction} />
+          <>
+            <DayView
+              days={days}
+              selectedDate={selectedDate}
+              today={today}
+              time={time}
+              onSelectDate={setSelectedDate}
+              onAction={dialogs.handleAction}
+            />
+            <DayDues date={selectedDate} schedule={scheduleData} onEditTask={taskDialog.openEdit} onEditEvent={eventDialog.openEdit} />
+          </>
         )}
       </Swap>
+      {!stale && <ScheduleSource date={selectedDate} className={styles.source} />}
 
       <ClassDialog target={dialogs.classTarget} onClose={dialogs.closeClassDialog} />
       <ExceptionDialog target={dialogs.exceptionTarget} onClose={dialogs.closeExceptionDialog} />

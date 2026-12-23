@@ -22,46 +22,55 @@
 }
 
 .figure {
+  --pad: var(--space-4);
+
   position: relative;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--pad) var(--pad);
+  border-radius: var(--ice-r-pane);
   background: var(--color-bg-elevated);
+  box-shadow: var(--sheet-edge);
 }
 
-.figure:has(.corner):not(:has(.title)) {
-  padding-top: 36px;
-}
-
-@media (pointer: coarse) {
-  .figure:has(.corner):not(:has(.title)) {
-    padding-top: 44px;
+@media (max-width: 480px) {
+  .figure {
+    --pad: var(--space-3);
   }
 }
 
-.figure:has(.corner) .title {
-  min-height: 28px;
-  padding-inline: 65px;
+/* Название — слева, как у текста вокруг: на телефоне ему достаётся вся строка до кнопок, а не узкая середина */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .title {
-  margin-bottom: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  padding-block: 6px;
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  text-align: center;
+  line-height: 20px;
+  text-wrap: pretty;
 }
 
+/* Подписи — одно-два предложения: по центру строки прыгают, слева читаются как обычный текст */
 .caption {
   margin-top: var(--space-3);
   font-size: var(--text-sm);
+  line-height: 1.5;
   color: var(--color-text-secondary);
-  text-align: center;
+  text-wrap: pretty;
 }
 
-/* Широкое дерево или граф не ужимается мельче 70% (иначе подписи не прочитать на телефоне) — а прокручивается.
+/* Поля сверху и снизу — тени и обводке кнопок внутри: прокрутка обрезает всё, что за краем.
+   Широкое дерево или граф не ужимается мельче 70% (иначе подписи не прочитать на телефоне) — а прокручивается.
    Центрирование через margin, а не justify-content: у переполненного flex-центра не видно левый край */
 .canvas {
   display: flex;
+  margin: -6px calc(-1 * var(--pad));
+  padding: 6px var(--pad);
   overflow-x: auto;
 }
 
@@ -99,11 +108,6 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* Кривые «прорисовываются», когда диаграмма появляется на экране */
-.figure[data-lang='plot'] .curve {
-  stroke-dasharray: none;
 }
 
 .area {
@@ -312,37 +316,11 @@
   margin-top: var(--space-2);
 }
 
+/* Кнопки тише названия и своими полями встают к краю рамки */
 .corner {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  z-index: 1;
   display: flex;
-  gap: 4px;
-}
-
-.editLink {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--control-bg);
-  color: var(--color-text-muted);
-}
-
-.figure .editLink:hover,
-.figure .editLink:focus-visible {
-  color: var(--color-text);
-  background: var(--color-bg-hover);
-}
-
-@media (pointer: coarse) {
-  .editLink {
-    width: 36px;
-    height: 36px;
-  }
+  flex: none;
+  margin-right: calc(var(--space-2) - var(--pad));
 }
 
 /* ---------- панель под диаграммой ---------- */
@@ -356,31 +334,6 @@
   border-top: 1px solid var(--color-border);
 }
 
-.tools button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--text-xs);
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .tools button:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text);
-  }
-}
-
 @media print {
   .tools,
   .corner {
@@ -389,14 +342,10 @@
 
   /* Схема появляется при прокрутке (whileInView): не долистанная до неё стоит невидимой — в печати показать все */
   .figure {
-    padding-top: var(--space-3) !important;
+    border: 1px solid var(--color-border);
+    box-shadow: none;
     opacity: 1 !important;
     transform: none !important;
-  }
-
-  .figure .title {
-    padding-inline: 0;
-    min-height: 0;
   }
 
   .figure .canvas > svg {

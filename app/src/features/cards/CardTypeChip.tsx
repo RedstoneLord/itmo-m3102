@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { CARD_TYPE_LABELS, type CardType } from './parse';
 import styles from './Cards.module.css';
 
@@ -46,10 +47,9 @@ export const typeStyle = (type: CardType) => ({ '--hue': TYPE_HUE[type] }) as CS
 
 /** Метка типа карточки: значок и слово («Теорема», «Алгоритм») — по ним сразу ясно, что от тебя ждут */
 export function CardTypeChip({ type }: { type: CardType }) {
-  const Icon = ICONS[type];
   return (
-    <span className={styles.chip} style={typeStyle(type)}>
-      <Icon size={14} strokeWidth={1.75} aria-hidden />
+    <span className={styles.chip} style={typeStyle(type)} data-ice-icons>
+      <LiveIcon icon={ICONS[type]} size={14} />
       {CARD_TYPE_LABELS[type]}
     </span>
   );

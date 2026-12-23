@@ -1,0 +1,412 @@
+/* ice-own-file: сад игры — рисунок этого сайта */
+.orchard {
+  --wood: #8b5e3f;
+  --leaf: #4d9a52;
+  --red: #cf2f3d;
+  --red-deep: #a81f30;
+
+  position: relative;
+  height: 520px;
+  overflow: hidden;
+  border-radius: var(--ice-r-pane);
+  background: linear-gradient(color-mix(in oklab, var(--pen) 26%, var(--color-bg)), color-mix(in oklab, var(--pen-2) 14%, var(--color-bg)) 82%);
+  isolation: isolate;
+}
+
+:global(:root[data-theme='dark']) .orchard {
+  --wood: #9b6c4b;
+  --leaf: #3f8a4c;
+
+  background: linear-gradient(color-mix(in oklab, var(--pen) 24%, #0d0e1a), color-mix(in oklab, var(--pen-2) 26%, #141527) 82%);
+}
+
+.bough {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 44px;
+  fill: var(--wood);
+}
+
+/* Листва вдоль ветки: плитка из семнадцати листьев, поверх — она же со сдвигом, чтобы повтор не читался */
+.leaves {
+  --one: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='310' height='64'%3E%3Cpath transform='translate(5 12) rotate(75) scale(0.68)' fill='%233f8a4c' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(20 21) rotate(61) scale(1.02)' fill='%233f8a4c' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(40 21) rotate(59) scale(0.69)' fill='%233f8a4c' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(58 29) rotate(24) scale(0.88)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(82 14) rotate(63) scale(0.87)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(91 22) rotate(114) scale(0.82)' fill='%2357a65a' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(110 16) rotate(152) scale(0.95)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(125 16) rotate(119) scale(0.74)' fill='%2357a65a' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(147 22) rotate(80) scale(0.68)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(163 26) rotate(31) scale(0.81)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(183 23) rotate(118) scale(0.68)' fill='%2357a65a' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(195 28) rotate(109) scale(0.80)' fill='%2357a65a' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(216 25) rotate(65) scale(0.84)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(231 11) rotate(52) scale(0.93)' fill='%2357a65a' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(248 29) rotate(61) scale(0.63)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(273 28) rotate(154) scale(0.91)' fill='%232f7440' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3Cpath transform='translate(282 16) rotate(155) scale(0.93)' fill='%236db868' d='M0 0C7-9 20-10 29-3C22 6 9 8 0 0Z'/%3E%3C/svg%3E");
+
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 64px;
+  background:
+    var(--one) 0 0 repeat-x,
+    var(--one) 137px -16px repeat-x;
+}
+
+/* Начало координат дерева — под веткой, посередине */
+.tree {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  z-index: 2;
+}
+
+.twigs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  stroke: var(--wood);
+  stroke-linecap: round;
+}
+
+.twigs line {
+  transition:
+    stroke-width 300ms var(--ease),
+    opacity 160ms var(--ease);
+}
+
+.twigs [data-off] {
+  opacity: 0;
+}
+
+.twigs .shoot {
+  stroke: var(--leaf);
+  stroke-width: 2.5;
+  stroke-dasharray: 1 6;
+}
+
+.spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.apple {
+  position: absolute;
+  top: calc(var(--apple) / -2);
+  left: calc(var(--apple) / -2);
+}
+
+.fruit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--apple);
+  height: var(--apple);
+  padding: 2px 0 0;
+  border: 0;
+  /* Плечи шире низа — яблоко, а не шарик */
+  border-radius: 46% 46% 50% 50% / 42% 42% 58% 58%;
+  background:
+    radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.42) 0 9%, transparent 22%), linear-gradient(150deg, var(--red) 40%, var(--red-deep));
+  box-shadow: 0 5px 12px -4px rgb(30 8 20 / 0.5);
+  color: #fff;
+  font: inherit;
+  font-size: calc(var(--apple) * 0.38);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  opacity: 1;
+}
+
+.fruit.apple {
+  position: absolute;
+}
+
+/* Листик у черенка */
+.fruit::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 54%;
+  width: 12px;
+  height: 7px;
+  border-radius: 0 100% 0 100%;
+  background: var(--leaf);
+  rotate: -14deg;
+}
+
+.apple:not(:disabled) {
+  cursor: pointer;
+}
+
+.apple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--color-text);
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 140ms var(--ease),
+    scale 220ms var(--ease);
+}
+
+.apple[data-heavy] {
+  --red: #ffc53d;
+  --red-deep: #ef9a1a;
+
+  color: #3b2205;
+}
+
+.apple[aria-pressed='true']::after {
+  opacity: 1;
+  scale: 1.12;
+}
+
+.apple:focus-visible,
+.slot:focus-visible span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.delta {
+  position: absolute;
+  top: calc(var(--apple) / 2 - 4px);
+  left: 0;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+  translate: -50%;
+  pointer-events: none;
+}
+
+.delta[data-heavy] {
+  background: #ffc53d;
+  color: #3b2205;
+}
+
+/* По бокам от яблока: сверху и снизу висят соседи, а их как раз и надо видеть, чтобы выбрать сторону */
+.turns {
+  position: absolute;
+  top: -21px;
+  left: calc(var(--apple) / -2 - 50px);
+  display: flex;
+  justify-content: space-between;
+  width: calc(var(--apple) + 100px);
+  pointer-events: none;
+  animation: rise 180ms var(--ease);
+}
+
+.turns[data-side] {
+  gap: 4px;
+  width: auto;
+}
+
+.turns[data-side='right'] {
+  left: calc(var(--apple) / 2 + 8px);
+}
+
+.turns[data-side='left'] {
+  right: calc(var(--apple) / 2 + 8px);
+  left: auto;
+}
+
+.turns button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 8px 20px -6px rgb(10 10 30 / 0.6);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+/* Нажимается вся колонка между соседними числами, а не только почка: пальцем в неё не промахнуться */
+.slot {
+  position: absolute;
+  top: -24px;
+  left: calc(var(--gap) / -2);
+  display: grid;
+  place-items: center;
+  width: var(--gap);
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 1;
+}
+
+/* Почки не пропадают разом: пока дерево поворачивают, они просто прячутся */
+.spot[data-off] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.spot {
+  transition:
+    opacity 160ms var(--ease),
+    visibility 160ms;
+}
+
+@keyframes bud {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+
+.slot span {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--leaf);
+  border-radius: 50%;
+  background: var(--color-bg-elevated);
+  color: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  animation: bud 260ms 140ms var(--ease) backwards;
+  transition:
+    width 160ms var(--ease),
+    height 160ms var(--ease),
+    color 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .slot:hover span {
+    width: 36px;
+    height: 36px;
+    color: var(--color-text);
+  }
+
+  .turns button:hover {
+    background: var(--color-accent-hover, var(--color-accent));
+  }
+}
+
+.slot:focus-visible {
+  outline: none;
+}
+
+.slot:focus-visible span {
+  width: 36px;
+  height: 36px;
+  color: var(--color-text);
+}
+
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  width: 100%;
+  height: 104px;
+  fill: color-mix(in oklab, var(--leaf) 62%, var(--color-bg));
+}
+
+.ground [data-far] {
+  fill: color-mix(in oklab, var(--leaf) 34%, var(--color-bg));
+}
+
+.keeper {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 620px;
+  pointer-events: none;
+}
+
+.hog {
+  flex: none;
+  transform-origin: 50% 66%;
+}
+
+.say {
+  position: relative;
+  margin-bottom: 26px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--color-bg-elevated);
+  box-shadow: 0 8px 24px -10px rgb(10 10 30 / 0.5);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease);
+}
+
+.say > span {
+  display: block;
+  animation: say 220ms var(--ease);
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.say::before {
+  content: '';
+  position: absolute;
+  bottom: 12px;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.say[data-wrong] {
+  background: #ffc53d;
+  color: #3b2205;
+}
+
+.say[data-end] {
+  padding: 12px 16px;
+  pointer-events: auto;
+}
+
+.say[data-end] > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+@media (max-width: 767px) {
+  .orchard {
+    height: 500px;
+  }
+
+  .say {
+    margin-bottom: 20px;
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot span,
+  .say > span,
+  .turns {
+    animation: none;
+  }
+}

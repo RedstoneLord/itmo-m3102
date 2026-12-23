@@ -1,20 +1,29 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { buttonClass } from '../../components/ui/Button';
 import { GithubMark } from '../../components/ui/GithubMark';
 import { Modal } from '../../components/ui/Modal';
 import { TelegramMark } from '../../components/ui/TelegramMark';
 import { M3102_STUDENTS, type Student } from '../../data/m3102';
+import { cn } from '../../lib/cn';
+import { reducedMotionNow } from '../../lib/motion';
+import { REPO_URL } from '../../services/github';
 import { useQueueStore } from '../deadlines/queueStore';
 import { useGroupStore } from './groupStore';
+import { HogStage } from './hogs/HogStage';
+import { leap, roster, type Actor } from './hogs/stage';
+import { KHINKALI, studentKhinkaliCount, useKhinkali } from './khinkali';
+import { KhinkaliMark } from './KhinkaliHeap';
+import { useMeStore } from './meStore';
 import { useProfileStore } from './profileStore';
+import { pluralize } from '../../lib/pluralize';
+import type { GameArt } from '../../components/hedgehog/hogArt';
+import '../../ice/sheet.css';
 import styles from './StudentProfile.module.css';
-
-const SOON = '#появится после бэкенда';
 
 /**
  * Профиль студента — одно окно на всё приложение (AppShell), открывается из «Студентов» и из очереди дедлайнов.
  * Что есть в открытых данных GitHub — уже настоящее: число коммитов и места в очередях сдачи.
- * «О себе» и пройденные тесты — после бэкенда. Листания между студентами нет — владелец попросил убрать.
+ * Листания между студентами нет — владелец попросил убрать.
  */
 export function StudentProfile() {
   const login = useProfileStore((state) => state.login);
@@ -26,15 +35,66 @@ export function StudentProfile() {
   const shown = student ?? last.current;
 
   return (
-    <Modal open={Boolean(student)} onClose={close} title="Профиль студента" size="sm">
+    <Modal
+      open={Boolean(student)}
+      onClose={close}
+      title={shown?.name ?? 'Профиль студента'}
+      size="sm"
+      cover={shown && <Scene key={shown.github} student={shown} open={Boolean(student)} />}
+    >
       {shown && <ProfileBody key={shown.github} student={shown} />}
     </Modal>
+  );
+}
+
+/** Сцена над именем: ёжик запрыгивает сюда из списка и сразу берётся за своё */
+function Scene({ student, open }: { student: Student; open: boolean }) {
+  const actor = useRef<Actor | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  // Закрыли — ёжик возвращается на своё место в списке
+  useEffect(() => (open ? () => roster.get(student.github)?.enter(0.12) : undefined), [open, student.github]);
+
+  async function arrive(stage: Actor, art: GameArt) {
+    actor.current = stage;
+    const home = roster.get(student.github);
+    if (home && !reducedMotionNow()) {
+      const from = home.spot();
+      home.play(false);
+      home.leave();
+      // Окно ещё растёт, поэтому место приземления — функцией
+      await leap(art, from, () => stage.spot());
+      if (!alive.current) return;
+      stage.enter(0, true);
+    } else stage.enter(0.1);
+    setTimeout(() => alive.current && stage.play(true), 620);
+  }
+
+  return (
+    <div className={styles.scene} onClick={() => actor.current?.play(!actor.current.playing())}>
+      <HogStage login={student.github} className={styles.hog} onReady={(stage, art) => void arrive(stage, art)} />
+      {/* Тот же адрес фото, что в списке (?size=160): другой размер — другой файл, и уже видное фото качалось заново */}
+      <img
+        className={styles.avatar}
+        src={`https://github.com/${encodeURIComponent(student.github)}.png?size=160`}
+        alt=""
+        onError={(event) => event.currentTarget.remove()}
+      />
+    </div>
   );
 }
 
 function ProfileBody({ student }: { student: Student }) {
   const login = student.github.toLowerCase();
   const github = `https://github.com/${encodeURIComponent(student.github)}`;
+  const isMe = useMeStore((state) => state.login === student.github);
+  const khinkali = useKhinkali();
+  const eaten = studentKhinkaliCount(khinkali, student);
   const commits = useProfileStore((state) => state.commits?.[login]);
   const commitsLoaded = useProfileStore((state) => state.commits !== null);
   const error = useProfileStore((state) => state.error);
@@ -53,24 +113,17 @@ function ProfileBody({ student }: { student: Student }) {
 
   return (
     <div className={styles.profile}>
-      <div className={styles.head}>
-        {/* Тот же адрес фото, что у карточки (?size=160): другой размер — другой файл, и уже видное фото качалось
-            заново. Растёт, когда фото пришло: иначе анимация проходила на пустом круге */}
-        <img className={styles.avatar} src={`${github}.png?size=160`} alt="" onLoad={(event) => (event.currentTarget.dataset.loaded = '')} />
-        <div className={styles.who}>
-          <h3 className={styles.name}>{student.name}</h3>
-          <span className={styles.chips}>
-            <span className={styles.fact}>{student.fact}</span>
-            {student.role && <span className={styles.role}>{student.role}</span>}
+      <p className={styles.fact}>
+        {student.fact}
+        {student.role && <span className="ice-tag">{student.role}</span>}
+        {isMe && (
+          <span className="ice-tag" data-ice-tone="info">
+            Это вы
           </span>
-        </div>
-      </div>
+        )}
+      </p>
 
-      {/* Контакты — кнопки-таблетки сайта (buttonClass): нажимаются целиком, свечение и отклик — как у всех кнопок */}
       <div className={styles.links}>
-        <a className={buttonClass('secondary', 'sm')} href={github} target="_blank" rel="noopener noreferrer">
-          <GithubMark size={16} />@{student.github}
-        </a>
         {student.telegram && (
           <a
             className={buttonClass('secondary', 'sm')}
@@ -81,46 +134,56 @@ function ProfileBody({ student }: { student: Student }) {
             <TelegramMark size={16} />@{student.telegram}
           </a>
         )}
+        <a className={buttonClass('secondary', 'sm')} href={github} target="_blank" rel="noopener noreferrer">
+          <GithubMark size={16} />@{student.github}
+        </a>
       </div>
 
-      <section className={styles.section}>
-        <h3 className={styles.heading}>Активность</h3>
-        <dl className={styles.stats}>
-          <div className={styles.stat}>
-            <dt>Коммитов в репозиторий</dt>
-            <dd>{commits ?? (commitsLoaded ? 0 : '—')}</dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>В очереди сдачи</dt>
-            <dd>{queueLoaded ? places.length : '—'}</dd>
-          </div>
-          <div className={`${styles.stat} ${styles.statSoon}`}>
-            <dt>Тестов пройдено</dt>
-            <dd>—</dd>
-          </div>
-        </dl>
-        {places.length > 0 && (
-          <ul className={styles.rows}>
-            {places.map(({ deadline, place, total, url }) => (
-              <li key={deadline.id}>
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  <span className={styles.rowText}>{deadline.name}</span>
-                </a>
-                <span>
-                  {place}-й из {total}
-                </span>
-              </li>
+      {eaten > 0 && (
+        <div className={styles.khinkali}>
+          <span className={styles.plate} aria-hidden>
+            {Array.from({ length: eaten }, (_, index) => (
+              <span key={index} style={{ '--i': index } as CSSProperties}>
+                <KhinkaliMark size={20} />
+              </span>
             ))}
-          </ul>
-        )}
-      </section>
+          </span>
+          <span>{pluralize(eaten, KHINKALI)}</span>
+        </div>
+      )}
 
-      <section className={styles.section}>
-        <h3 className={styles.heading}>О себе</h3>
-        <p className={styles.soon}>{SOON} — и пройденные тесты тоже</p>
-      </section>
+      <dl className={cn('ice-facts', styles.facts)} data-lines data-ends>
+        <dt>Коммиты</dt>
+        <dd>
+          <a href={`${REPO_URL}/commits?author=${encodeURIComponent(student.github)}`} target="_blank" rel="noopener noreferrer">
+            {commits ?? (commitsLoaded ? 0 : '…')}
+          </a>
+        </dd>
+        {places.length === 0 && (
+          <>
+            <dt>Очереди на сдачу</dt>
+            <dd>{queueLoaded ? 'нигде не стоит' : '…'}</dd>
+          </>
+        )}
+        {places.map(({ deadline, place, total, url }) => (
+          <PlaceRow key={deadline.id} name={deadline.name} place={place} total={total} url={url} />
+        ))}
+      </dl>
 
       {error && <p className={styles.stale}>Показаны сохранённые данные: {error}.</p>}
     </div>
+  );
+}
+
+function PlaceRow({ name, place, total, url }: { name: string; place: number; total: number; url: string }) {
+  return (
+    <>
+      <dt>Очередь: {name}</dt>
+      <dd>
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          {place}-й из {total}
+        </a>
+      </dd>
+    </>
   );
 }

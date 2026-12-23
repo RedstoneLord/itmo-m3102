@@ -1,21 +1,16 @@
 import { CloudDownload, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
-import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { pluralize } from '../../lib/pluralize';
 import { offlineFiles, offlineFolder, offlinePlan, useOfflineStore } from '../../services/offline';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { useGroupStore } from '../group/groupStore';
-import { SettingsRow } from './SettingsRow';
-import styles from './settings.module.css';
+import { SettingsGroup, SettingsRow, SettingsSwitch } from './SettingsRow';
+import styles from './DataSettings.module.css';
 
 const FILE_FORMS: [string, string, string] = ['файл', 'файла', 'файлов'];
-const ON_OFF = [
-  { value: 'on', label: 'Вкл' },
-  { value: 'off', label: 'Выкл' },
-] as const;
 
-const mb = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('ru-RU', { maximumFractionDigits: bytes < 10 * 1024 * 1024 ? 1 : 0 })} МБ`;
+const mb = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('ru-RU', { maximumFractionDigits: bytes < 10 * 1024 * 1024 ? 1 : 0 })}\u00a0МБ`;
 
 /** Сколько места занято и доступно сайту — меняется после скачивания и очистки */
 function useStorageEstimate(deps: unknown) {
@@ -42,63 +37,73 @@ export function OfflineSettings() {
   const upToDate = savedCount > 0 && plan.missing.length === 0 && plan.stale.length === 0;
 
   const state = running
-    ? `Скачано ${progress?.files ?? 0} из ${pluralize(progress?.totalFiles ?? 0, FILE_FORMS)} · ${mb(progress?.bytes ?? 0)} из ${mb(progress?.totalBytes ?? 0)}`
+    ? `Скачано ${progress?.files ?? 0} из ${pluralize(progress?.totalFiles ?? 0, FILE_FORMS)}`
+    : files.length === 0
+      ? 'Сначала обновите данные группы — так сайт узнает, какие есть файлы'
+      : savedCount === 0
+        ? 'Файлы ещё не скачаны'
+        : upToDate
+          ? 'Всё скачано'
+          : `Есть новое: ${pluralize(plan.missing.length, FILE_FORMS)}`;
+  const amount = running
+    ? `${mb(progress?.bytes ?? 0)} из ${mb(progress?.totalBytes ?? 0)}`
     : savedCount > 0
-      ? `Сохранено ${pluralize(savedCount, FILE_FORMS)}, ${mb(savedBytes)}${upToDate ? ' — всё актуально' : ` · новых и изменённых: ${plan.missing.length} (${mb(missingBytes)})`}.`
-      : files.length === 0
-        ? 'Сначала синхронизируйтесь с GitHub — так сайт узнает, какие файлы есть у группы.'
-        : `Конспекты и PDF пока не сохранены: ${pluralize(plan.missing.length, FILE_FORMS)}, ${mb(missingBytes)}.`;
+      ? `${pluralize(savedCount, FILE_FORMS)}, ${mb(savedBytes)}${upToDate ? '' : ` · докачать ${mb(missingBytes)}`}`
+      : files.length > 0
+        ? `${pluralize(plan.missing.length, FILE_FORMS)}, ${mb(missingBytes)}`
+        : '';
 
   return (
-    <>
-      <SettingsRow
-        label="Работа без интернета"
-        description={`PDF и картинки конспектов, учебники и лабораторные группы — на это устройство, читалка PDF и схемы — тоже. Тексты конспектов, расписание и ДЗ сохраняются и так. Аудио, docx и djvu не сохраняются. ${state}`}
-      >
-        <div className={styles.offlineButtons}>
-          {savedCount > 0 && !running && (
-            <Button variant="ghost" icon={Trash} onClick={() => void clear()}>
-              Очистить
-            </Button>
-          )}
-          <Button variant="secondary" icon={CloudDownload} disabled={running || files.length === 0 || upToDate} onClick={() => void download()}>
+    <SettingsGroup title="Без интернета">
+      <SettingsRow label={state} description={amount}>
+        {savedCount > 0 && !running && (
+          <Button variant="ghost" icon={Trash} onClick={() => void clear()}>
+            Очистить
+          </Button>
+        )}
+        {!(upToDate && !running) && (
+          <Button
+            variant={savedCount > 0 ? 'secondary' : 'primary'}
+            icon={CloudDownload}
+            disabled={running || files.length === 0}
+            onClick={() => void download()}
+          >
             {running ? 'Скачивание…' : savedCount > 0 ? 'Обновить' : 'Скачать'}
           </Button>
-        </div>
+        )}
       </SettingsRow>
 
       {running && progress && (
-        <progress
-          className={styles.offlineProgress}
-          value={progress.bytes}
-          max={progress.totalBytes || 1}
-          aria-label="Скачивание для работы без интернета"
-        />
+        <div data-part>
+          <progress
+            className={styles.progress}
+            value={progress.bytes}
+            max={progress.totalBytes || 1}
+            aria-label="Скачивание для работы без интернета"
+          />
+        </div>
       )}
-      {error && <p className={styles.importError}>{error}</p>}
-      {estimate && estimate.quota > 0 && (
-        <p className={styles.offlineUsage}>
-          На устройстве занято {mb(estimate.usage)} из {mb(estimate.quota)}.
+      {error && (
+        <p data-part className={styles.error}>
+          {error}
         </p>
       )}
 
+      <SettingsSwitch label="Обновлять автоматически" description="Новые и изменённые файлы докачаются сами." checked={auto} onChange={setAuto} />
+
       {files.length > 0 && <OfflineFolders />}
 
-      <SettingsRow label="Обновлять автоматически" description="После каждой синхронизации докачивать новые и изменённые файлы и удалять пропавшие.">
-        <SegmentedControl
-          label="Обновлять автоматически"
-          options={[...ON_OFF]}
-          value={auto ? 'on' : 'off'}
-          onChange={(value) => setAuto(value === 'on')}
-        />
-      </SettingsRow>
-    </>
+      <p className={styles.note}>
+        Скачиваются PDF, картинки, учебники и лабораторные. Тексты конспектов, расписание и ДЗ сохраняются и так, аудио, docx и djvu — нет.
+        {estimate && estimate.quota > 0 && ` На устройстве занято ${mb(estimate.usage)} из ${mb(estimate.quota)}.`}
+      </p>
+    </SettingsGroup>
   );
 }
 
 /**
  * Какие папки держать на устройстве: предмет конспектов, учебники, лабораторные — у каждой размер и состояние
- * («сохранено», «есть обновление», «не скачано»). Выключенную папку следующее «Обновить» удалит с устройства.
+ * («скачано», «есть новое»). Выключенную папку следующее «Обновить» удалит с устройства.
  */
 function OfflineFolders() {
   const files = useGroupStore((state) => state.files);
@@ -106,24 +111,28 @@ function OfflineFolders() {
   const all = offlineFiles(files);
   const folders = [...new Set(all.map((file) => offlineFolder(file.path)))];
   return (
-    <details className={styles.more}>
-      <summary className={styles.moreSummary}>Выбрать папки</summary>
-      <ul className={styles.offlineFolders}>
+    <details className={styles.folders} open={innerWidth >= 1280 || undefined}>
+      <summary>
+        Что скачивать
+        <span>{folders.length - skip.length === folders.length ? 'всё' : `${folders.length - skip.length} из ${folders.length}`}</span>
+      </summary>
+      <ul>
         {folders.map((folder) => {
           const inside = all.filter((file) => offlineFolder(file.path) === folder);
           const bytes = inside.reduce((sum, file) => sum + file.size, 0);
           const done = inside.filter((file) => saved[file.path] !== undefined && (file.sha === undefined || saved[file.path] === file.sha)).length;
-          const state = skip.includes(folder) ? 'не скачивается' : done === inside.length ? 'сохранено' : done > 0 ? 'есть обновление' : 'не скачано';
+          const state = skip.includes(folder) ? '' : done === inside.length ? 'скачано' : done > 0 ? 'есть новое' : '';
           return (
-            <li key={folder} className={styles.offlineFolder}>
+            <li key={folder}>
               <Checkbox
                 label={folder.replace('/', ' · ').replace(/_/g, ' ')}
                 checked={!skip.includes(folder)}
                 disabled={status === 'running'}
                 onChange={() => toggleFolder(folder)}
               />
-              <span className={styles.offlineFolderMeta}>
-                {mb(bytes)} · {state}
+              <span>
+                {state && `${state} · `}
+                {mb(bytes)}
               </span>
             </li>
           );

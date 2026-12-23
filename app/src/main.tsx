@@ -3,11 +3,16 @@ import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/onest';
 import '@fontsource-variable/unbounded';
+// Редкие части набора (sheet.css, calendar.css…) подключает тот, кому они нужны: в первой загрузке им не место
+import './ice/core.css';
+import './components/ice/site.css';
 import './styles/tokens.css';
 import './styles/global.css';
+import './styles/horizon.css';
 import './styles/aurora.css';
 import './styles/glass.css';
 import { App } from './app/App';
+import { startIce } from './components/ice/look';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { startClassicMarksSync } from './features/settings/classicMarksSync';
 import { startClassicSync } from './features/settings/classicSync';
@@ -17,6 +22,8 @@ import { useSettingsStore } from './features/settings/settingsStore';
 startClassicSync();
 // Выполненные ДЗ и дедлайны из классической версии тоже подхватываются сами (только чтение её ключей)
 startClassicMarksSync();
+// Цвета и материал набора — до первой отрисовки, дальше — вслед за настройками
+startIce();
 // Загружается отдельно: сайт читает только публичный снимок, личный токен остаётся в Actions.
 void import('./services/liveTimetable').then(({ startLiveTimetableSync }) => startLiveTimetableSync());
 

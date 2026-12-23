@@ -1,0 +1,113 @@
+.root {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  container-type: inline-size;
+}
+
+.daily.daily {
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.scenes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* запас под кольцо выбранного: ряд обрезает края (data-fade-x) */
+  margin: -5px -5px 0;
+  padding: 5px;
+  gap: var(--space-4) var(--space-3);
+}
+
+.scene {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.scene[aria-checked='true'] {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--radius-md);
+  transition: box-shadow 160ms var(--ease);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.picture svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.scene[aria-checked='true'] .picture {
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 4px var(--color-accent);
+}
+
+.scene:focus-visible {
+  outline: none;
+}
+
+.scene:focus-visible .picture {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 5px;
+}
+
+@media (hover: hover) {
+  .scene:hover {
+    color: var(--color-text);
+  }
+
+  .scene:not([aria-checked='true']):hover .picture {
+    box-shadow:
+      0 0 0 2px var(--color-bg),
+      0 0 0 4px var(--color-border-strong);
+  }
+}
+
+/* Узко — лента: картинки сеткой заняли бы весь экран */
+@container (max-width: 440px) {
+  .scenes {
+    grid-template-columns: none;
+    grid-auto-columns: 128px;
+    grid-auto-flow: column;
+    /* лента уходит под самый край листа, а не обрывается у его полей */
+    margin-inline: calc(-1 * var(--sheet-pad, 5px));
+    padding-inline: var(--sheet-pad, 5px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding: var(--sheet-pad, 5px);
+    scrollbar-width: none;
+  }
+
+  .scene {
+    scroll-snap-align: start;
+  }
+}

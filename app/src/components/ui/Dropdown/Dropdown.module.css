@@ -1,16 +1,31 @@
+/* Вид — .ice-field, .ice-select и .ice-avatar набора; здесь — расстановка и шторка на телефоне */
 .root {
   position: relative;
   width: 100%;
 }
 
-/* Триггер — окаймлённое поле (замена нативного <select>) */
-.fieldTrigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+.field {
   width: 100%;
   cursor: pointer;
+}
+
+/* Кнопка занимает всё поле вместе с его краями: нажимается любое место */
+.trigger {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 -12px;
+  padding: 0 12px;
+  font-size: var(--ice-text);
+  color: var(--ink);
+}
+
+/* Кольцо фокуса рисует само поле */
+.trigger:focus-visible {
+  outline: none;
 }
 
 .value {
@@ -22,135 +37,68 @@
   text-align: left;
 }
 
-.placeholder {
-  color: var(--color-text-muted);
-}
-
+.placeholder,
 .chevron {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
+  color: var(--faint);
 }
 
-/* Триггер — компактная кнопка для фильтров тулбара; на сенсорном экране — с нормальной целью нажатия */
+.chevron,
+.check {
+  flex-shrink: 0;
+}
+
+.check {
+  margin-left: auto;
+  color: var(--mark);
+}
+
+/* Триггер — компактная кнопка для фильтров тулбара */
 .ghostTrigger {
   width: auto;
 }
 
-@media (pointer: coarse) {
-  .ghostTrigger {
-    min-height: 40px;
-    padding-inline: var(--space-3);
-  }
-}
-
-/*
- * Меню: наследует вид от DropdownMenu (.menu), здесь — только собственные поля.
- * Блочная раскладка, а не flex-column: с position:fixed + bottom (открытие вверх)
- * flex-контейнер с auto-высотой схлопывает дочерний .list с overflow:auto до 0 —
- * известная особенность flex (auto-min-size у элемента с overflow не visible).
- */
 .menu {
-  display: block;
+  z-index: var(--z-dropdown);
   max-width: min(360px, calc(100vw - var(--space-4)));
 }
 
-.searchRow {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1-5);
-  padding: var(--space-1) var(--space-1-5);
-  margin-bottom: var(--space-1);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.searchIcon {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-}
-
-.searchInput {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--text-sm);
-  color: var(--color-text);
-}
-
-.searchInput::placeholder {
-  color: var(--color-text-muted);
-}
-
-/* Поле поиска растянуто на всю строку меню: кольцо вокруг него — лишняя рамка в рамке, фокус показывает линия под строкой */
-.searchInput:focus-visible {
-  outline: none;
-}
-
-.searchRow:focus-within {
-  border-bottom-color: var(--color-accent);
-}
-
-.list {
-  overflow-y: auto;
+/* Не сжимается: в списке, открытом вверх (position: fixed и bottom), высота колонки — от содержимого, и он схлопнулся бы до нуля */
+.menu .list {
+  flex: none;
   max-height: min(320px, 50vh);
 }
 
 .option {
-  min-height: 30px;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
 }
 
-.checkSlot {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 14px;
-}
-
-.highlighted {
-  background: var(--color-bg-hover);
-}
-
-/* Строка человека: фото, имя и @логин двумя строками, галочка справа. Селекторы удвоены (.menu/.sheet + класс): базовая
-   высота пункта лежит в другом модуле, порядок файлов в сборке не гарантирован */
-.menu .person,
-.sheet .person {
+/* Строка человека: фото, имя и @логин двумя строками */
+.menu.menu .person.person,
+.sheet.sheet .person.person {
   height: auto;
   min-height: 48px;
-  padding-block: var(--space-1-5);
-  gap: var(--space-3);
+  padding-block: 6px;
+  gap: 12px;
 }
 
 .optionText {
-  display: grid;
   min-width: 0;
 }
 
-.optionLabel {
+.optionText small {
+  display: block;
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.optionHint {
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--ice-small);
+  color: var(--faint);
   text-overflow: ellipsis;
 }
 
 .avatar {
-  position: relative;
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+  --ice-tint: var(--accent);
+
   overflow: hidden;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
 }
 
 .avatar img {
@@ -162,19 +110,10 @@
 }
 
 .avatarSmall {
-  width: 22px;
-  height: 22px;
-  font-size: var(--text-2xs);
+  --ice-avatar-size: 22px;
 }
 
-.empty {
-  padding: var(--space-3) var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-/* Мобильный bottom sheet вместо popover */
+/* Телефон: шторка снизу вместо списка под полем */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -183,23 +122,12 @@
   animation: backdrop-in var(--duration-base) var(--ease);
 }
 
-.sheet {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
+.sheet.sheet {
+  inset: auto 0 0;
   max-height: 70vh;
   max-height: 70dvh;
-  padding: var(--space-2) var(--space-2) calc(var(--space-3) + env(safe-area-inset-bottom));
-  border-top-left-radius: var(--radius-lg);
-  border-top-right-radius: var(--radius-lg);
-  background: var(--surface-overlay);
-  -webkit-backdrop-filter: var(--surface-filter-overlay);
-  backdrop-filter: var(--surface-filter-overlay);
-
-  box-shadow: var(--shadow-modal);
+  padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+  border-radius: var(--ice-r-pane) var(--ice-r-pane) 0 0;
   animation: sheet-in var(--duration-base) var(--ease);
 }
 
@@ -208,12 +136,13 @@
   align-self: center;
   width: 32px;
   height: 4px;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-border-strong);
+  margin-bottom: 8px;
+  border-radius: 4px;
+  background: var(--idle);
 }
 
-.sheet .option {
+.sheet.sheet .option.option {
+  height: auto;
   min-height: 44px;
 }
 

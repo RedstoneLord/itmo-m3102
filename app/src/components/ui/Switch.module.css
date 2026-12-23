@@ -1,0 +1,16 @@
+/* Вид и движение — .control.switch набора. Палец: крупнее сам переключатель, а не невидимая зона вокруг */
+.root:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.root:disabled {
+  opacity: 0.5;
+}
+
+@media (pointer: coarse) {
+  .root {
+    --switch: 46px;
+    --knob: 22px;
+  }
+}

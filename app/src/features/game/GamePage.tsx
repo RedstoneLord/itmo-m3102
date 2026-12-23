@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { buttonLook } from '../../components/ui/Button';
+import header from '../../components/ui/PageHeader.module.css';
+import { icon } from '../../ice/icons.js';
 import { HedgehogGame } from './hedgehogGame.js';
 import './hedgehogGame.css';
 import styles from './GamePage.module.css';
@@ -9,7 +12,7 @@ export default function GamePage() {
 
   useEffect(() => {
     if (!ref.current) return;
-    return HedgehogGame.mount(ref.current);
+    return HedgehogGame.mount(ref.current, { icon, look: buttonLook, head: { header: header.header!, actions: header.actions! } });
   }, []);
 
   return (

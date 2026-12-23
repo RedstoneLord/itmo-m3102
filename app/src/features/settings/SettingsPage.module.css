@@ -1,0 +1,9 @@
+/* Строки и колонки смотрят на ширину самой страницы: её меняют и окно, и свёрнутое меню */
+.panel {
+  padding-top: 24px;
+  container: settings / inline-size;
+}
+
+.dateInput {
+  width: 180px;
+}

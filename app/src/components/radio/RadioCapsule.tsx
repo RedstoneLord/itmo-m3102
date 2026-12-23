@@ -1,14 +1,19 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Loader2, Pause, Play, Radio, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { LiveIcon } from '../ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import { storageKey } from '../../lib/storage';
 import { useDismiss } from '../../lib/useDismiss';
+import { useIceHighlight } from '../ice/useIceHighlight';
+import { buttonLook } from '../ui/Button';
+import { IconButton } from '../ui/IconButton';
 import { STATIONS } from './stations';
 import styles from './RadioCapsule.module.css';
 
 const PREFS_KEY = storageKey('radio');
+const CURRENT = { items: 'button', selected: '[aria-current]' };
 
 type Status = 'idle' | 'loading' | 'playing' | 'error';
 
@@ -53,6 +58,8 @@ export function RadioCapsule() {
   }, [muted]);
 
   useDismiss(rootRef, open, setOpen);
+  const stationsRef = useRef<HTMLUListElement>(null);
+  useIceHighlight(stationsRef, CURRENT, station.id, open);
 
   function audio(): HTMLAudioElement {
     if (!audioRef.current) {
@@ -104,7 +111,7 @@ export function RadioCapsule() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className={styles.panel}
+            className={cn('ice-popover', styles.panel)}
             initial={{ opacity: 0, y: 8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
@@ -112,53 +119,50 @@ export function RadioCapsule() {
             role="dialog"
             aria-label="Радио"
           >
-            <div className={styles.panelHead}>
-              <span className={styles.panelTitle}>
-                <Radio size={14} strokeWidth={2} aria-hidden /> Радио для учёбы
-              </span>
-              <button type="button" className={styles.iconButton} onClick={() => setOpen(false)} aria-label="Свернуть">
-                <ChevronDown size={16} strokeWidth={2} aria-hidden />
-              </button>
+            <div className={styles.head}>
+              <strong>Радио для учёбы</strong>
+              <IconButton icon={ChevronDown} label="Свернуть" size="sm" onClick={() => setOpen(false)} />
             </div>
 
-            <ul className={styles.stations}>
+            <ul ref={stationsRef} className={cn('ice-nav', styles.stations)} data-tall>
               {STATIONS.map((item, itemIndex) => (
                 <li key={item.id}>
                   <button
                     type="button"
-                    className={cn(styles.station, item.id === station.id && styles.current)}
+                    aria-current={item.id === station.id || undefined}
                     onClick={() => (item.id === station.id ? toggle() : choose(itemIndex))}
                   >
-                    <span className={styles.stationName}>
-                      {item.name}
-                      {item.id === station.id && active && <Bars playing={status === 'playing'} />}
+                    <span>
+                      <strong>
+                        {item.name}
+                        {item.id === station.id && active && <Bars playing={status === 'playing'} />}
+                      </strong>
+                      <small>{item.description}</small>
                     </span>
-                    <span className={styles.stationDescription}>{item.description}</span>
                   </button>
                 </li>
               ))}
             </ul>
 
             <div className={styles.controls}>
-              <button type="button" className={styles.iconButton} onClick={() => choose(index - 1)} aria-label="Предыдущая станция">
-                <SkipBack size={16} strokeWidth={2} aria-hidden />
-              </button>
-              <button type="button" className={styles.playBig} onClick={toggle} aria-label={active ? 'Пауза' : 'Играть'}>
-                <PlayIcon status={status} size={18} />
-              </button>
-              <button type="button" className={styles.iconButton} onClick={() => choose(index + 1)} aria-label="Следующая станция">
-                <SkipForward size={16} strokeWidth={2} aria-hidden />
-              </button>
+              <IconButton icon={SkipBack} label="Предыдущая станция" onClick={() => choose(index - 1)} />
               <button
                 type="button"
-                className={styles.iconButton}
-                onClick={() => setMuted((value) => !value)}
-                aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+                {...buttonLook('primary')}
+                className={cn(buttonLook('primary').className, 'ice-square')}
+                onClick={toggle}
+                aria-label={active ? 'Пауза' : 'Играть'}
               >
-                {muted || prefs.volume === 0 ? <VolumeX size={16} strokeWidth={2} aria-hidden /> : <Volume2 size={16} strokeWidth={2} aria-hidden />}
+                <PlayIcon status={status} size={18} />
               </button>
+              <IconButton icon={SkipForward} label="Следующая станция" onClick={() => choose(index + 1)} />
+              <IconButton
+                icon={muted || prefs.volume === 0 ? VolumeX : Volume2}
+                label={muted ? 'Включить звук' : 'Выключить звук'}
+                onClick={() => setMuted((value) => !value)}
+              />
               <input
-                className={styles.volume}
+                className="ice-range"
                 type="range"
                 min={0}
                 max={1}
@@ -169,7 +173,7 @@ export function RadioCapsule() {
                   setPrefs((current) => ({ ...current, volume: Number(event.target.value) }));
                 }}
                 aria-label="Громкость"
-                style={{ '--fill': `${prefs.volume * 100}%` } as React.CSSProperties}
+                style={{ '--ice-at': prefs.volume } as React.CSSProperties}
               />
             </div>
 
@@ -184,29 +188,33 @@ export function RadioCapsule() {
         )}
       </AnimatePresence>
 
-      <motion.div className={cn(styles.capsule, active && styles.on)} layout transition={SPRING_SNAPPY}>
-        <button type="button" className={styles.play} onClick={toggle} aria-label={active ? 'Пауза' : `Включить радио «${station.name}»`}>
-          <PlayIcon status={status} size={15} />
+      <div className="ice-group">
+        <button
+          type="button"
+          className={cn(buttonLook('secondary', 'sm').className, 'ice-square', styles.play)}
+          onClick={toggle}
+          aria-label={active ? 'Пауза' : `Включить радио «${station.name}»`}
+        >
+          <PlayIcon status={status} size={14} />
         </button>
         <button
           type="button"
-          className={styles.label}
+          className={cn(buttonLook('secondary', 'sm').className, 'ice-square', styles.open)}
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-label="Радио: станции и громкость"
         >
-          {active ? <Bars playing={status === 'playing'} /> : <Radio size={14} strokeWidth={2} aria-hidden />}
+          {active ? <Bars playing={status === 'playing'} /> : <LiveIcon icon={Radio} size={14} />}
           <span className="sr-only">{status === 'error' ? 'Нет связи' : station.name}</span>
         </button>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
 function PlayIcon({ status, size }: { status: Status; size: number }) {
   if (status === 'loading') return <Loader2 size={size} strokeWidth={2.2} className={styles.spin} aria-hidden />;
-  if (status === 'playing') return <Pause size={size} strokeWidth={2.2} aria-hidden />;
-  return <Play size={size} strokeWidth={2.2} aria-hidden />;
+  return <LiveIcon icon={status === 'playing' ? Pause : Play} size={size} />;
 }
 
 /** Эквалайзер: три столбика, «танцуют», пока идёт звук */

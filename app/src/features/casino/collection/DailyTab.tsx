@@ -1,5 +1,6 @@
 import { Dices, Gift } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { LiveIcon } from '../../../components/ice/LiveIcon';
 import { Button } from '../../../components/ui/Button';
 import { cn } from '../../../lib/cn';
 import { pluralize } from '../../../lib/pluralize';
@@ -115,9 +116,7 @@ export function DailyTab({ c }: { c: Collection }) {
     const result = dailyClaim(S, new Date(), perks);
     if (!result) return;
     c.audio.win('good');
-    toast(
-      `+${result.spins} ${pluralize(result.spins, ['бесплатный спин', 'бесплатных спина', 'бесплатных спинов'])}${result.capsule ? ' и капсула' : ''}`,
-    );
+    toast(`+${pluralize(result.spins, ['бесплатный спин', 'бесплатных спина', 'бесплатных спинов'])}${result.capsule ? ' и капсула' : ''}`);
     if (result.streak === 7) {
       c.award('meow');
       toast('Мяу. Семь дней подряд — кот одобряет.');
@@ -173,7 +172,7 @@ export function DailyTab({ c }: { c: Collection }) {
             <li key={index} className={cn(index < chain && styles.dayDone, preview.can && index + 1 === preview.streak && styles.dayNext)}>
               <span>День {index + 1}</span>
               <b>
-                {index === 6 ? <Gift size={14} aria-hidden /> : <Dices size={14} aria-hidden />}
+                {index === 6 ? <LiveIcon icon={Gift} size={14} /> : <LiveIcon icon={Dices} size={14} />}
                 {spins + extra}
                 {perks.crown && index === 6 ? '+1' : ''}
               </b>

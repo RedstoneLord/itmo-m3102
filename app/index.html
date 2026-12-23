@@ -27,10 +27,19 @@
           document.documentElement.dataset.theme = theme;
           // Стиль и слои — тоже до React: иначе стекло или сияние «включались» бы уже после первой отрисовки
           var s = saved.state || {};
-          var style = s.style === 'minimal' || s.style === 'glass' ? s.style : s.style ? 'aurora' : s.aurora === false && s.glow === false ? 'minimal' : 'aurora';
+          var style =
+            s.style === 'minimal' || s.style === 'glass'
+              ? s.style
+              : s.style
+                ? 'aurora'
+                : s.aurora === false && s.glow === false
+                  ? 'minimal'
+                  : 'aurora';
           document.documentElement.dataset.style = style;
           document.documentElement.dataset.aurora = style === 'glass' || (style === 'aurora' && s.aurora !== false) ? 'on' : 'off';
           document.documentElement.dataset.glow = style !== 'minimal' && s.glow !== false ? 'on' : 'off';
+          // «Каждый день новый» ('daily') решит appearance.ts: порядок видов знает только приложение
+          if (s.scenery && s.scenery !== 'daily') document.documentElement.dataset.scenery = s.scenery;
           if (s.motion) document.documentElement.dataset.motion = s.motion;
           if (s.textSize) document.documentElement.dataset.text = s.textSize;
         } catch (e) {}

@@ -1,30 +1,25 @@
+/* Полоса — .ice-bar набора, но во всю ширину колонки, а не по центральной колонке страницы: название раздела — сразу у боковой
+   панели, кнопки — у правого края (на широком экране иначе между панелью и названием большая пустота) */
 .bar {
+  --ice-bar: var(--topbar-height);
+
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+  gap: 12px;
+  padding: var(--pane-gap) 24px 0;
   background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
-}
-
-/* На всю ширину колонки, а не по центральной колонке страницы: название раздела — сразу у боковой панели,
-   кнопки — у правого края (на широком экране иначе между панелью и названием большая пустота) */
-.inner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--topbar-height);
-  padding: 0 var(--space-6);
 }
 
 .mobileBrand {
   display: none;
-  margin-left: calc(-1 * var(--space-2));
+  margin-left: -8px;
 }
 
 /* «Открыть боковую панель»: иконка по левому краю содержимого, как текст под ней */
 .sidebarToggle {
   display: none;
-  margin-left: calc(-1 * var(--space-2));
+  margin-left: -8px;
 }
 
 /* Только когда меню свёрнуто (атрибут — useSidebarAttribute в Sidebar.tsx) */
@@ -32,28 +27,52 @@
   display: inline-flex;
 }
 
+/* Не хватает места (планшет) — сжимается название, а не кнопки */
 .section {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--ice-small);
+  white-space: nowrap;
+  color: var(--faint);
+}
+
+.section > svg {
+  flex: none;
+}
+
+.section > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .actions {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
+  gap: 8px;
 }
 
 @media (max-width: 767px) {
-  .inner {
-    padding: 0 var(--space-4);
+  .bar {
+    gap: 4px;
+    padding: 0 12px 0 16px;
+  }
+
+  .actions {
+    gap: 4px;
   }
 
   .mobileBrand {
     display: block;
+  }
+
+  /* Самый узкий экран: иначе кнопка меню справа уходит за край */
+  @media (max-width: 339px) {
+    .mobileBrand {
+      zoom: 0.84;
+    }
   }
 
   .section,
@@ -63,9 +82,10 @@
   }
 }
 
-/* Под сиянием шапка сливается с фоном: вверху страницы без подложки и линии, при прокрутке (data-scrolled) — полупрозрачная
-   подложка и тонкая линия. Без backdrop-filter: он дорог на прокрутке (и в «Стекле» тоже — там просто плотнее заливка) */
-:global(:root[data-aurora='on']) .bar {
+/* Под сиянием шапка сливается с фоном: вверху страницы без подложки и линии, при прокрутке (data-scrolled) —
+   подложка и тонкая линия. Без backdrop-filter: он дорог на прокрутке. Поэтому заливка плотная: сквозь прозрачную читались бы
+   строки, которые проходят под кнопками */
+:global(:root[data-aurora='on']) .bar:not(.floating) {
   border-bottom-color: transparent;
   background: transparent;
   transition:
@@ -73,17 +93,90 @@
     border-color var(--duration-base) var(--ease);
 }
 
-:global(:root[data-style='glass'][data-scrolled]) .bar {
+:global(:root[data-style='glass'][data-scrolled]) .bar:not(.floating) {
   border-bottom-color: var(--glass-bar-line);
   background: var(--glass-bar);
 }
 
-:global(:root[data-aurora='on'][data-scrolled]) .bar {
-  border-bottom-color: color-mix(in srgb, var(--color-border) 70%, transparent);
-  background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+:global(:root[data-aurora='on'][data-scrolled]) .bar:not(.floating) {
+  border-bottom-color: var(--line);
+  background: var(--color-bg);
+}
+
+/* Телефон, читают вниз (lib/useHideChrome.ts): шапка уезжает и отдаёт место тексту */
+@media (max-width: 767px) {
+  :global(:root[data-reading]) .bar.bar {
+    transition:
+      transform 220ms var(--ease),
+      background-color var(--duration-base) var(--ease);
+  }
+
+  :global(:root[data-chrome='away']) .bar {
+    transform: translateY(-102%);
+  }
 }
 
 /* Liquid Glass: хлебная крошка лежит прямо на ярком фоне — вторичным цветом, а не приглушённым */
 :global(:root[data-style='glass']) .section {
   color: var(--color-text-secondary);
+}
+
+/* Главная с пейзажем: вверху страницы полосы нет, кнопки стоят прямо на небе; при прокрутке под ними — стеклянная панель набора */
+.floating {
+  isolation: isolate;
+  top: calc(var(--pane-gap) + 6px);
+  height: 52px;
+  margin: calc(var(--pane-gap) + 6px) 12px -6px;
+  padding: 0 10px 0 16px;
+  border: 0;
+  background: none;
+}
+
+.glass {
+  /* полоса спокойнее неба за ней: без этого голубое небо красит её ядовито-сиреневым */
+  --ice-glass-text: 74%;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(var(--ice-r-pane) + 4px);
+  transition: opacity var(--duration-base) var(--ease);
+}
+
+/* Вверху страницы — белым по небу. Окно станций радио открывается отсюда же, но оно на своём листе: его цвета не трогаем */
+:global(:root:not([data-scrolled])) .floating .glass {
+  opacity: 0;
+}
+
+:global(:root:not([data-scrolled])) .floating :is(.section, .mobileBrand),
+:global(:root:not([data-scrolled])) .floating :global(:is(.ice-button, .ice-quiet, .ice-field):not(.ice-popover *)) {
+  --ink: #fff;
+  --faint: rgb(255 255 255 / 0.9);
+  --focus: #fff;
+
+  color: var(--ink);
+}
+
+:global(:root:not([data-scrolled])) .floating :global(:is(.ice-button, .ice-field):not(.ice-popover *)) {
+  background: rgb(24 12 48 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+@media (hover: hover) {
+  :global(:root:not([data-scrolled])) .floating :global(:is(.ice-button, .ice-field):not(.ice-popover *)):hover {
+    background: rgb(24 12 48 / 0.36);
+  }
+}
+
+@media (max-width: 767px) {
+  .floating {
+    top: 0;
+    margin: 0;
+    padding: 0 12px 0 16px;
+  }
+
+  .glass {
+    border-width: 0;
+    border-radius: 0;
+  }
 }

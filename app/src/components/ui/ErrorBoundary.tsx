@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { buttonClass } from './Button';
+import { buttonClass, buttonLook } from './Button';
 import { EmptyState } from './EmptyState';
 import styles from './ErrorBoundary.module.css';
 
@@ -77,7 +77,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { error: Error 
           }
           action={
             <div className={styles.actions}>
-              <button type="button" className={buttonClass('primary', 'md')} onClick={() => location.reload()}>
+              <button type="button" {...buttonLook('primary', 'md')} onClick={() => location.reload()}>
                 Обновить страницу
               </button>
               {!stale && (

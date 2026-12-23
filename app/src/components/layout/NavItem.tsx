@@ -1,8 +1,6 @@
-import { motion } from 'framer-motion';
 import { NavLink } from 'react-router';
 import type { Section } from '../../app/navigation';
-import { cn } from '../../lib/cn';
-import { SPRING_SNAPPY } from '../../lib/motion';
+import { LiveIcon } from '../ice/LiveIcon';
 import styles from './NavItem.module.css';
 
 interface NavItemProps {
@@ -11,20 +9,13 @@ interface NavItemProps {
   dot?: boolean;
 }
 
-/** Пункт бокового меню. Подсветка активного пункта — одна на всё меню и плавно переезжает между пунктами. */
+/** Пункт бокового меню. Вид — .ice-nav набора, открытый раздел отмечен aria-current (его ставит NavLink). */
 export function NavItem({ section, dot }: NavItemProps) {
-  const Icon = section.icon;
-
   return (
-    <NavLink to={section.path} className={({ isActive }) => cn(styles.link, isActive && styles.active)}>
-      {({ isActive }) => (
-        <>
-          {isActive && <motion.span layoutId="sidebar-active" className={styles.pill} transition={SPRING_SNAPPY} />}
-          <Icon size={16} strokeWidth={1.75} className={styles.icon} aria-hidden />
-          <span className={styles.label}>{section.label}</span>
-          {dot && <span className={styles.dot} role="img" aria-label="есть новое" />}
-        </>
-      )}
+    <NavLink to={section.path}>
+      <LiveIcon icon={section.icon} size={18} />
+      <span className={styles.label}>{section.label}</span>
+      {dot && <span className={styles.dot} role="img" aria-label="есть новое" />}
     </NavLink>
   );
 }

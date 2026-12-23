@@ -2,6 +2,7 @@ import { ArrowLeft, Download, Folder, Printer } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { LazyMarkdown } from '../../components/markdown/LazyMarkdown';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { groupRawUrl } from '../../services/github';
@@ -10,6 +11,10 @@ import { downloadUrl } from '../../lib/download';
 import { quizPageToMarkdown } from '../../components/quiz/parseQuiz';
 import { filePath, isHiddenPath, useGroupStore, type RepoFile } from './groupStore';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
+import { List, rowClass } from '../../components/ui/List';
+import { Section } from '../../components/ui/Section';
+import { M3102_SUBJECTS, resolveSubjectFolder } from '../../data/m3102';
+import { pluralize } from '../../lib/pluralize';
 import { AudioPlayer } from './AudioPlayer';
 import styles from './RepoFilePage.module.css';
 
@@ -32,6 +37,12 @@ const EXT_LABELS: Record<string, string> = {
 const AUDIO = new Set(['mp3', 'wav', 'm4a', 'ogg', 'opus', 'flac', 'aac']);
 
 const extension = (name: string) => (name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '');
+
+/** Имя файла для людей: без подчёркиваний и расширения (формат стоит рядом), «Зорич В А» → «Зорич В. А.» */
+export const fileTitle = (name: string) =>
+  (EXT_LABELS[extension(name)] ? name.slice(0, name.lastIndexOf('.')) : name)
+    .replace(/_/g, ' ')
+    .replace(/(?<=\p{Ll} )(\p{Lu}) (\p{Lu})(?= |$)/gu, '$1. $2.');
 
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} Б`;
@@ -57,8 +68,8 @@ export function listFolder(files: RepoFile[], folder: string): { folders: string
   };
 }
 
-/** Папки репозитория, у которых есть своя вкладка в «Материалах»: корень файлов группы показываем только через них */
-const ROOT_TABS: Record<string, string> = { Материалы: 'materials', Лабораторные: 'labs', 'Записи лекций': 'recordings' };
+/** Папки репозитория с файлами группы и что в них лежит. Корень показываем только через вкладку «Файлы» */
+const ROOTS: Record<string, string> = { Материалы: 'учебники и файлы', Лабораторные: 'лабораторные', 'Записи лекций': 'записи лекций' };
 
 /**
  * Файлы группы — браузер по репозиторию RedstoneLord/itmo-m3102, как «Материалы» на их сайте:
@@ -71,19 +82,17 @@ export function RepoFilePage() {
   const file = files.find((entry) => entry.path === path);
 
   if (file) return <FileView file={file} />;
-  // Корня «Файлы группы» нет: папки открываются из вкладок «Материалы», «Лабораторные» и «Записи лекций»
+  // Корня «Файлы группы» нет: папки открываются из вкладки «Файлы»
   const root = path.split('/')[0] ?? '';
-  if (!ROOT_TABS[root]) return <Navigate to="/materials?tab=materials" replace />;
+  if (!ROOTS[root]) return <Navigate to="/materials?tab=files" replace />;
   return <FolderView files={files} folder={path} />;
 }
 
 function Breadcrumbs({ path }: { path: string }) {
   const parts = path ? path.split('/') : [];
-  const root = parts[0];
-  const rootTab = root ? ROOT_TABS[root] : undefined;
   return (
     <nav className={styles.crumbs} aria-label="Путь">
-      <Link to={rootTab ? `/materials?tab=${rootTab}` : '/materials'}>{root ?? 'Материалы'}</Link>
+      <Link to="/materials?tab=files">{parts[0] ?? 'Файлы'}</Link>
       {parts.slice(1).map((part, index) => (
         <span key={index}>
           {' / '}
@@ -94,84 +103,123 @@ function Breadcrumbs({ path }: { path: string }) {
   );
 }
 
-/** Одна папка репозитория внутри вкладки, например «Материалы» — учебники по предметам */
-export function GroupFolder({ folder }: { folder: string }) {
+/** Вкладка «Файлы»: учебники, лабораторные и записи лекций по предметам. Файлов у предмета единицы, поэтому папки сразу раскрыты */
+export function GroupFiles() {
   const files = useGroupStore((state) => state.files);
-  return <FolderView files={files} folder={folder} embedded />;
+  const ready = useSyncReady();
+  const roots = Object.entries(ROOTS).map(([root, kind]) => ({ root, kind, ...listFolder(files, root) }));
+  const groups = roots
+    .flatMap(({ root, kind, folders }) =>
+      folders.map((name) => ({
+        kind,
+        folder: `${root}/${name}`,
+        name: M3102_SUBJECTS.find((subject) => subject.id === resolveSubjectFolder(name))?.name ?? name,
+      })),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  const loose = roots.flatMap((root) => root.files);
+
+  if (!groups.length && !loose.length)
+    return ready || files.length ? <NoFiles loaded={files.length > 0} /> : <LinesSkeleton label="Загружаем файлы" />;
+  return (
+    <div className={styles.groups}>
+      {groups.map(({ folder, kind, name }) => (
+        <Section key={folder} title={name} meta={kind}>
+          <FolderRows files={files} folder={folder} />
+        </Section>
+      ))}
+      {loose.length > 0 && (
+        <Section title="Остальное">
+          <List tall>
+            {loose.map((file) => (
+              <FileRow key={file.path} file={file} />
+            ))}
+          </List>
+        </Section>
+      )}
+    </div>
+  );
 }
 
-interface FolderViewProps {
-  files: RepoFile[];
-  folder: string;
-  embedded?: boolean;
-}
+const NoFiles = ({ loaded, description }: { loaded: boolean; description?: string }) => (
+  <EmptyState
+    title={!loaded ? 'Файлы ещё не загружены' : description ? 'Такой папки или файла нет' : 'Файлов пока нет'}
+    description={loaded ? description : 'Они появятся после синхронизации с GitHub.'}
+  />
+);
 
-function FolderView({ files, folder, embedded = false }: FolderViewProps) {
+/** Папка внутри предмета — своим экраном */
+function FolderView({ files, folder }: { files: RepoFile[]; folder: string }) {
   const listing = listFolder(files, folder);
   const ready = useSyncReady();
-
   return (
     <>
-      {!embedded && <Breadcrumbs path={folder} />}
-
+      <Breadcrumbs path={folder} />
       {!ready && files.length === 0 ? (
         <LinesSkeleton label="Загружаем файлы" />
       ) : listing.folders.length === 0 && listing.files.length === 0 ? (
-        <EmptyState
-          title={files.length ? (embedded ? 'Папка пуста' : 'Такой папки или файла нет') : 'Файлы ещё не загружены'}
-          description={
-            files.length
-              ? embedded
-                ? undefined
-                : 'Возможно, файл переименовали или удалили. Нужный раздел — в крошках выше или во вкладке «Материалы».'
-              : 'Они появятся после синхронизации с GitHub.'
-          }
+        <NoFiles
+          loaded={files.length > 0}
+          description="Возможно, файл переименовали или удалили. Нужный раздел — в крошках выше или во вкладке «Файлы»."
         />
       ) : (
-        <div className={`${styles.grid} stagger`}>
-          {listing.folders.map((name) => (
-            <Link key={name} className={styles.card} data-spot to={filePath(folder ? `${folder}/${name}` : name)}>
-              <span className={styles.icon}>
-                <Folder size={18} strokeWidth={1.75} aria-hidden />
-              </span>
-              <span className={styles.meta}>
-                <span className={styles.name}>{name}</span>
-                <span className={styles.desc}>Папка</span>
-              </span>
-            </Link>
-          ))}
-          {listing.files.map((entry) => {
-            const name = entry.path.slice(entry.path.lastIndexOf('/') + 1);
-            const ext = extension(name);
-            const readable = ext === 'pdf' || ext === 'md' || AUDIO.has(ext);
-            const body = (
-              <>
-                <span className={styles.icon}>{EXT_LABELS[ext] ?? 'ФАЙЛ'}</span>
-                <span className={styles.meta}>
-                  <span className={styles.name}>{name.replace(/_/g, ' ')}</span>
-                  <span className={styles.desc}>
-                    {formatSize(entry.size)}
-                    {ext === 'pdf' && ' · читать в браузере'}
-                    {ext === 'md' && ' · читать конспект'}
-                    {AUDIO.has(ext) && ' · слушать'}
-                  </span>
-                </span>
-              </>
-            );
-            return readable ? (
-              <Link key={entry.path} className={styles.card} data-spot to={filePath(entry.path)}>
-                {body}
-              </Link>
-            ) : (
-              <a key={entry.path} className={styles.card} data-spot href={groupRawUrl(entry.path)} target="_blank" rel="noopener noreferrer" download>
-                {body}
-                <Download size={14} strokeWidth={1.75} className={styles.download} aria-label="Скачать" />
-              </a>
-            );
-          })}
-        </div>
+        <FolderRows files={files} folder={folder} sheet />
       )}
     </>
+  );
+}
+
+/** Папки и файлы внутри folder строками. sheet — список стоит на странице сам, без листа блока */
+export function FolderRows({ files, folder, sheet = false }: { files: RepoFile[]; folder: string; sheet?: boolean }) {
+  const inside = listFolder(files, folder);
+  return (
+    <List tall sheet={sheet}>
+      {inside.folders.map((name) => (
+        <li key={name} className={rowClass}>
+          <Link className="ice-open" to={filePath(`${folder}/${name}`)}>
+            <div className={styles.kind}>
+              <LiveIcon icon={Folder} size={18} />
+            </div>
+            <span>
+              <strong>{name}</strong>
+            </span>
+            <small>{pluralize(files.filter((file) => file.path.startsWith(`${folder}/${name}/`)).length, ['файл', 'файла', 'файлов'])}</small>
+          </Link>
+        </li>
+      ))}
+      {inside.files.map((file) => (
+        <FileRow key={file.path} file={file} />
+      ))}
+    </List>
+  );
+}
+
+function FileRow({ file }: { file: RepoFile }) {
+  const name = file.path.slice(file.path.lastIndexOf('/') + 1);
+  const ext = extension(name);
+  const readable = ext === 'pdf' || ext === 'md' || AUDIO.has(ext);
+  const body = (
+    <>
+      <div className={styles.kind}>{EXT_LABELS[ext] ?? 'Файл'}</div>
+      <span className={styles.file}>
+        <strong>{fileTitle(name)}</strong>
+        <small>{formatSize(file.size)}</small>
+      </span>
+      <small>{AUDIO.has(ext) ? 'Слушать' : readable ? 'Читать' : 'Скачать'}</small>
+    </>
+  );
+  return (
+    <li className={rowClass}>
+      {readable ? (
+        <Link className="ice-open" to={filePath(file.path)}>
+          {body}
+        </Link>
+      ) : (
+        <a className="ice-open" href={groupRawUrl(file.path)} target="_blank" rel="noopener noreferrer" download>
+          {body}
+        </a>
+      )}
+    </li>
   );
 }
 

@@ -1,62 +1,38 @@
-.top {
+/* Вид — .ice-button набора; здесь — место и появление */
+.top.top.top {
   position: fixed;
-  bottom: var(--space-5);
+  bottom: 20px;
   left: 50%;
   z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 36px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--surface-border);
-  border-radius: 999px;
-  /* Под кнопкой едет текст: без размытия, в стекле почти плотная заливка, как у нижней панели */
-  background: var(--glass-bar, var(--color-bg-elevated));
-  box-shadow: var(--shadow-popover);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
+  gap: 8px;
   opacity: 0;
   pointer-events: none;
   translate: -50% 12px;
   transition:
     opacity 220ms var(--ease),
-    translate 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 150ms var(--ease);
+    translate 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.top[data-shown] {
+.top.top.top[data-shown] {
   opacity: 1;
   pointer-events: auto;
   translate: -50% 0;
 }
 
-.top svg {
-  color: var(--color-accent);
-}
-
-@media (hover: hover) {
-  .top:hover {
-    border-color: var(--color-border-hover);
-  }
-}
-
-.top:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+/* Liquid Glass: под кнопкой едет текст — заливка почти плотная, как у нижней панели */
+:global(:root[data-style='glass']) .top.top.top {
+  background: var(--glass-bar);
 }
 
 /* Телефон: над нижним меню */
 @media (max-width: 767px) {
-  .top {
-    bottom: calc(var(--mobile-nav-height) + var(--space-3) + env(safe-area-inset-bottom));
+  .top.top.top {
+    bottom: calc(var(--ice-tabbar) + var(--space-3) + env(safe-area-inset-bottom));
   }
 }
 
 @media print {
-  .top {
+  .top.top.top {
     display: none;
   }
 }

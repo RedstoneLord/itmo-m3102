@@ -74,7 +74,7 @@ export function TaskRow({ task, today, onEdit }: TaskRowProps) {
           />
         }
         title={
-          <button type="button" className={styles.titleButton} onClick={() => onEdit(task)} data-row-action>
+          <button type="button" className={styles.titleButton} onClick={() => onEdit(task)} data-row-action data-day-row={task.id}>
             <span className={cn(styles.titleText, isDone && styles.doneTitle)}>{task.title}</span>
           </button>
         }

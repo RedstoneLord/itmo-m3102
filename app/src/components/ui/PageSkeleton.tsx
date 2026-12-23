@@ -7,12 +7,12 @@ import styles from './PageSkeleton.module.css';
 export function PageSkeleton() {
   return (
     <div className={styles.skeleton} aria-busy="true" aria-label="Страница загружается">
-      <span className={styles.title} />
-      <span className={styles.subtitle} />
+      <span className={`ice-skeleton ${styles.title}`} />
+      <span className={`ice-skeleton ${styles.subtitle}`} />
       <div className={styles.grid}>
-        <span className={styles.block} />
-        <span className={styles.block} />
-        <span className={styles.wide} />
+        <span className={`ice-skeleton ${styles.block}`} />
+        <span className={`ice-skeleton ${styles.block}`} />
+        <span className={`ice-skeleton ${styles.wide}`} />
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
-import { useNavigate } from 'react-router';
-import { SECTIONS } from '../../app/navigation';
-import type { Event, ISODate, Task } from '../../types/models';
-import { getCalendarEntriesForDate, type CalendarData, type CalendarEntry } from './calendarEntries';
-import { MonthCell } from './MonthCell';
-import { getMonthGridDates } from './monthGrid';
-import styles from './CalendarMonthView.module.css';
+import type { CSSProperties } from 'react';
+import { cn } from '../../lib/cn';
+import type { ISODate } from '../../types/models';
 import { getOccurrencesForDate, takesPlace } from '../schedule/occurrences';
+import { getCalendarEntriesForDate, type CalendarData, type DueEntry } from './calendarEntries';
+import { MonthCell } from './MonthCell';
+import { chunkIntoWeeks, getMonthGridDates } from './monthGrid';
+import styles from './CalendarMonthView.module.css';
 
 const WEEKDAY_HEADERS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
@@ -15,60 +15,43 @@ interface CalendarMonthViewProps {
   today: ISODate;
   data: CalendarData;
   onOpenDay: (date: ISODate) => void;
-  onEditTask: (task: Task) => void;
-  onEditEvent: (event: Event) => void;
+  onSelectEntry: (entry: DueEntry) => void;
   onAddEvent: (date: ISODate) => void;
 }
 
-/**
- * Месяц сеткой 6×7. Классы показываются компактной строкой — за полным набором действий
- * (перенос, отмена, замена) нужно открыть день. У задач и событий действие одно — редактирование,
- * поэтому их чипы открывают нужный диалог сразу, без перехода.
- */
-export function CalendarMonthView({ anchor, today, data, onOpenDay, onEditTask, onEditEvent, onAddEvent }: CalendarMonthViewProps) {
-  const currentMonth = anchor.slice(0, 7);
-  const dates = getMonthGridDates(anchor);
-  const navigate = useNavigate();
-
-  function selectEntry(entry: CalendarEntry) {
-    if (entry.kind === 'class') onOpenDay(entry.date);
-    else if (entry.kind === 'deadline') onEditTask(entry.task);
-    else if (entry.kind === 'groupDeadline') navigate(SECTIONS.deadlines.path);
-    else if (entry.kind === 'homework') navigate(SECTIONS.homework.path);
-    else onEditEvent(entry.event);
-  }
+/** Месяц сеткой. Недели, где нет ни одного дня этого месяца, не показываем */
+export function CalendarMonthView({ anchor, today, data, onOpenDay, onSelectEntry, onAddEvent }: CalendarMonthViewProps) {
+  const month = anchor.slice(0, 7);
+  const weeks = chunkIntoWeeks(getMonthGridDates(anchor)).filter((week) => week.some((date) => date.startsWith(month)));
 
   return (
-    <div className={styles.month}>
-      <div className={styles.weekdayRow}>
+    <div className={cn('glass-edge', styles.month)} style={{ '--weeks': weeks.length } as CSSProperties}>
+      <div className={styles.weekdays} aria-hidden>
         {WEEKDAY_HEADERS.map((label) => (
-          <div key={label} className={styles.weekdayHeader}>
-            {label}
-          </div>
+          <span key={label}>{label}</span>
         ))}
       </div>
 
       <div className={styles.grid}>
-        {dates.map((date, index) => (
-          <MonthCell
-            key={date}
-            date={date}
-            index={index}
-            isCurrentMonth={date.slice(0, 7) === currentMonth}
-            isToday={date === today}
-            entries={getCalendarEntriesForDate(date, data)}
-            scheduleChange={
-              getOccurrencesForDate(date, data.schedule).some((item) => item.sourceChange && !takesPlace(item))
-                ? 'cancelled'
-                : getOccurrencesForDate(date, data.schedule).some((item) => item.sourceChange)
-                  ? 'changed'
-                  : undefined
-            }
-            onOpenDay={onOpenDay}
-            onSelectEntry={selectEntry}
-            onAddEvent={onAddEvent}
-          />
-        ))}
+        {weeks.flat().map((date, index) => {
+          const occurrences = getOccurrencesForDate(date, data.schedule);
+          const changed = occurrences.filter((item) => item.sourceChange);
+          return (
+            <MonthCell
+              key={date}
+              date={date}
+              index={index}
+              isCurrentMonth={date.startsWith(month)}
+              isToday={date === today}
+              pairs={occurrences.filter(takesPlace)}
+              dues={getCalendarEntriesForDate(date, data).filter((entry) => entry.kind !== 'class')}
+              scheduleChange={changed.length === 0 ? undefined : changed.every(takesPlace) ? 'changed' : 'cancelled'}
+              onOpenDay={onOpenDay}
+              onSelectEntry={onSelectEntry}
+              onAddEvent={onAddEvent}
+            />
+          );
+        })}
       </div>
     </div>
   );

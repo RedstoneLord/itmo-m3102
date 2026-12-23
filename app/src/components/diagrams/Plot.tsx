@@ -11,7 +11,7 @@ type PlotItem =
   | { kind: 'parametric'; fx: Expression; fy: Expression; range: Range; options: DrawOptions; color: string }
   | { kind: 'point'; x: number; y: number; label: string }
   | { kind: 'area'; top: Expression; bottom: Expression; range: Range }
-  | { kind: 'tangent'; fn: Expression; at: number; color: string };
+  | { kind: 'tangent'; fn: Expression; at: number; options: DrawOptions; color: string };
 
 export interface PlotModel {
   x: Range;
@@ -52,13 +52,16 @@ export function parsePlot({ body }: DiagramLines): PlotModel {
         continue;
       }
 
-      const point = /^point\s*\(([^,]+),([^)]+)\)\s*(.*)$/.exec(text);
+      // Цвет и подпись в фигурных скобках бывают у любой команды: классика их принимает, значит и здесь это не ошибка
+      const { rest, options } = takeOptions(text);
+
+      const point = /^point\s*\(([^,]+),([^)]+)\)\s*(.*)$/.exec(rest);
       if (point) {
         model.items.push({ kind: 'point', x: num(point[1]!), y: num(point[2]!), label: unquote(point[3] ?? '') });
         continue;
       }
 
-      const area = /^area\s+between\s+y\s*=\s*(.+?)\s+and\s+y\s*=\s*(.+?)\s+from\s+(\S+)\s+to\s+(\S+)$/.exec(text);
+      const area = /^area\s+between\s+y\s*=\s*(.+?)\s+and\s+y\s*=\s*(.+?)\s+from\s+(\S+)\s+to\s+(\S+)$/.exec(rest);
       if (area) {
         model.items.push({
           kind: 'area',
@@ -68,19 +71,23 @@ export function parsePlot({ body }: DiagramLines): PlotModel {
         });
         continue;
       }
-      const areaUnder = /^area\s+y\s*=\s*(.+?)\s+from\s+(\S+)\s+to\s+(\S+)$/.exec(text);
+      const areaUnder = /^area\s+y\s*=\s*(.+?)\s+from\s+(\S+)\s+to\s+(\S+)$/.exec(rest);
       if (areaUnder) {
         model.items.push({ kind: 'area', top: compileExpression(areaUnder[1]!), bottom: () => 0, range: [num(areaUnder[2]!), num(areaUnder[3]!)] });
         continue;
       }
 
-      const tangent = /^tangent\s+y\s*=\s*(.+?)\s+at\s+(\S+)$/.exec(text);
+      const tangent = /^tangent\s+y\s*=\s*(.+?)\s+at\s+(\S+)$/.exec(rest);
       if (tangent) {
-        model.items.push({ kind: 'tangent', fn: compileExpression(tangent[1]!), at: num(tangent[2]!), color: 'var(--d-gray)' });
+        model.items.push({
+          kind: 'tangent',
+          fn: compileExpression(tangent[1]!),
+          at: num(tangent[2]!),
+          options: { ...options, dashed: true },
+          color: resolveColor(options.color ?? 'gray'),
+        });
         continue;
       }
-
-      const { rest, options } = takeOptions(text);
 
       const parametric = /^\((.+)\)\s*t:\s*(\S+?)\.\.(\S+)$/.exec(rest);
       if (parametric) {

@@ -1,0 +1,383 @@
+/* ice-own-file: столы зала — рисунок этого сайта */
+.hall {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+/* Столы тёмные в обеих темах: это сукно под лампой, а не карточка */
+.table {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--ice-r-pane);
+  background:
+    radial-gradient(80% 90% at 70% 0, color-mix(in oklab, var(--felt) 24%, transparent), transparent),
+    linear-gradient(170deg, var(--table-a), var(--table-b));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--felt) 30%, rgb(255 255 255 / 0.12));
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+  transition: box-shadow 200ms var(--ease);
+}
+
+.table[data-table='slots'] {
+  --felt: var(--color-accent);
+
+  grid-row: 1 / 3;
+  flex-direction: column;
+}
+
+.table[data-table='blackjack'] {
+  --felt: var(--color-accent-2);
+}
+
+.table[data-table='roulette'] {
+  --felt: color-mix(in oklab, var(--color-accent) 50%, var(--color-accent-2));
+}
+
+.table:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  align-content: end;
+  max-width: 23rem;
+  padding: 20px 22px;
+}
+
+.text strong {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.table[data-table='slots'] .text strong {
+  font-size: 1.75rem;
+}
+
+/* Справа на столе лежат карты и колесо — слова их не касаются */
+.table:not([data-table='slots']) .text {
+  max-width: min(23rem, 52%);
+}
+
+.text span,
+.text small {
+  color: rgb(255 255 255 / 0.78);
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+.text small {
+  color: rgb(255 255 255 / 0.66);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table[data-table='slots'] .art {
+  flex: 1;
+  padding: 22px 22px 0;
+}
+
+.table:not([data-table='slots']) .art {
+  position: absolute;
+  inset: 0;
+}
+
+.reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 100%;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(#2b283a, #1a1823);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.reel {
+  position: relative;
+  overflow: hidden;
+}
+
+.reel + .reel {
+  border-left: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.strip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-auto-rows: 25%;
+  height: 400%;
+  transition: transform 900ms cubic-bezier(0.25, 0.9, 0.3, 1.04);
+  animation: arrive 900ms cubic-bezier(0.2, 0.85, 0.3, 1.03) backwards;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateY(-50%);
+  }
+}
+
+.strip i {
+  display: grid;
+  place-items: center;
+}
+
+.strip svg {
+  width: min(68%, 128px);
+  height: auto;
+  max-height: 76%;
+  filter: drop-shadow(0 4px 4px rgb(40 30 70 / 0.26));
+}
+
+.cards {
+  position: absolute;
+  right: 34px;
+  bottom: -26px;
+  width: 172px;
+  height: 172px;
+}
+
+.cards span {
+  position: absolute;
+  bottom: 0;
+  left: 22px;
+  width: 112px;
+  height: 158px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.65);
+  color: #1a1a24;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  transform-origin: 50% 120%;
+  transition: transform 480ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.cards span::before {
+  content: attr(data-suit) / '';
+  display: block;
+  margin-top: 2px;
+  font-size: 1.375rem;
+}
+
+.cards span::after {
+  content: attr(data-suit) / '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 3.75rem;
+  translate: -50% -40%;
+}
+
+.cards [data-red] {
+  color: #c4232f;
+}
+
+.cards span:first-child {
+  transform: rotate(-13deg);
+}
+
+.cards span:last-child {
+  transform: rotate(9deg);
+}
+
+.wheel {
+  position: absolute;
+  right: -34px;
+  bottom: -92px;
+  width: 268px;
+  height: 268px;
+  border-radius: 50%;
+  background: #c9a24a;
+  box-shadow: 0 20px 44px -14px rgb(0 0 0 / 0.7);
+}
+
+.wheel i {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background:
+    radial-gradient(#14181f 0 12%, #c9a24a 12.5% 30%, #14181f 30.5% 62%, transparent 62.5%), conic-gradient(#188038 0 9.73deg, transparent 9.73deg),
+    repeating-conic-gradient(from 9.73deg, #c4232f 0 9.73deg, #1a1a24 9.73deg 19.46deg);
+  transition: transform 1400ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  animation: settle 1300ms cubic-bezier(0.15, 0.8, 0.25, 1) backwards;
+}
+
+@keyframes settle {
+  from {
+    transform: rotate(-260deg);
+  }
+}
+
+/* Стол отвечает на наведение тем, что на нём происходит: семёрки, веер карт, вращение */
+@media (hover: hover) {
+  .table:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--felt) 90%, #fff);
+  }
+
+  .table:hover .strip {
+    transform: translateY(-75%);
+  }
+
+  .table:hover .cards span:first-child {
+    transform: rotate(-24deg) translateY(-8px);
+  }
+
+  .table:hover .cards span:last-child {
+    transform: rotate(17deg) translateY(-14px);
+  }
+
+  .table:hover .wheel i {
+    transform: rotate(320deg);
+  }
+}
+
+.hall[data-paused] .art {
+  filter: saturate(0.35) brightness(0.7);
+}
+
+.more {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  padding: 12px 18px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--ice-r-pane);
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 160ms var(--ease);
+}
+
+.link > span:not([aria-hidden], [class]) {
+  flex: 1;
+  min-width: 0;
+}
+
+.link strong {
+  display: block;
+  font-weight: 600;
+}
+
+.link small {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.hats {
+  display: flex;
+}
+
+.hats canvas {
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.hats canvas + canvas {
+  margin-left: -26px;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  .link:hover .hats canvas {
+    transform: translateY(-5px);
+  }
+
+  .link:hover .hats canvas:nth-child(2) {
+    transform: translateY(-9px);
+    transition-delay: 60ms;
+  }
+
+  .link:hover .hats canvas:nth-child(3) {
+    transition-delay: 120ms;
+  }
+}
+
+@media (max-width: 860px) {
+  .hall,
+  .more {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .more {
+    margin-top: 12px;
+  }
+
+  .table[data-table='slots'] {
+    grid-row: auto;
+  }
+
+  .table:not([data-table='slots']) {
+    min-height: 158px;
+  }
+
+  .table[data-table='slots'] .art {
+    padding: 14px 14px 0;
+  }
+
+  .reels {
+    min-height: 132px;
+  }
+
+  .text {
+    max-width: 15.5rem;
+    padding: 16px 18px;
+  }
+
+  .cards {
+    right: 6px;
+    scale: 0.8;
+    transform-origin: 100% 100%;
+  }
+
+  .wheel {
+    right: -84px;
+    bottom: -84px;
+    scale: 0.86;
+  }
+
+  .link {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip,
+  .wheel i {
+    animation: none;
+  }
+
+  .strip,
+  .wheel i,
+  .cards span,
+  .hats canvas {
+    transition: none;
+  }
+}

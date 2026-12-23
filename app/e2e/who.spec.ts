@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 
 test('первый вход без вопросов; выбор гостя и студента доступен в настройках', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Сегодня', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Ближайшая пара' })).toBeVisible();
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Кто вы', exact: true })).toHaveCount(0);
   await page.goto('./#/settings?tab=appearance');

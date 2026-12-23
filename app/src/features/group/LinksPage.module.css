@@ -4,162 +4,145 @@
   margin-bottom: var(--space-6);
 }
 
-.toolbar > :first-child {
+.toolbar > label {
   flex: 1;
   max-width: 360px;
 }
 
-.group {
-  margin-bottom: var(--space-8);
-}
-
-/* Папка предмета: заголовок сворачивает и раскрывает её карточки */
-.folderToggle {
-  display: flex;
+/* ice-own: предметы на назначения ссылок — колонок с пустыми местами у списка набора нет. Лист и строки внутри — из набора */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 4px 14px;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 32px;
-  margin: 0 0 var(--space-3) calc(-1 * var(--space-2));
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  padding: 14px 8px 8px 14px;
 }
 
-.folderToggle h2 {
+.row + .row::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.drawing.drawing {
+  width: 56px;
+  border-radius: calc(var(--ice-r-pane) - 5px);
+}
+
+.row h2 {
   margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
+  font-size: calc(var(--ice-text) + 1px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-.folderToggle span {
-  flex: none;
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  color: var(--color-text-muted);
-}
-
-@media (hover: hover) {
-  .folderToggle:hover {
-    background: var(--color-bg-hover);
-  }
-}
-
-.folderToggle:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.chevron {
-  flex: none;
-  color: var(--color-text-muted);
-  transition: transform var(--duration-fast) var(--ease);
-}
-
-.chevronClosed {
-  transform: rotate(-90deg);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-3);
-}
-
-/* Личные ссылки предмета под карточками группы */
-.grid + * {
-  margin-top: var(--space-4);
-}
-
-/* Один акцент на весь сайт: цвет по предмету не нужен (предмет — словом), значок — по типу ссылки */
-.card {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-inner);
-  color: var(--color-text);
+.row h2 a {
+  color: inherit;
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease);
 }
 
-@media (hover: hover) {
-  .card:hover {
-    border-color: var(--color-border-hover);
-  }
+.heads {
+  display: none;
 }
 
-.badge {
-  display: grid;
-  flex-shrink: 0;
-  align-self: flex-start;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
+.cell {
+  --ice-row: 34px;
+  --ice-sheet-pad: 8px;
 
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
+  grid-column: 1 / -1;
   min-width: 0;
+  margin-left: -6px;
 }
 
-/* Название и описание — не больше двух строк, чтобы карточки в ряду не разъезжались по высоте */
-.body strong,
-.body small {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.body strong {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  line-height: 1.35;
-}
-
-.body small {
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--color-text-secondary);
-}
-
-/* Тип и сайт — одной строкой внизу карточки, у всех на одной линии */
-.meta {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: auto;
-  padding-top: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+.link > span {
+  white-space: normal;
 }
 
 .kind {
+  display: grid;
   flex: none;
-  color: var(--color-text-secondary);
+  place-items: center;
+  width: 24px;
+  color: var(--faint);
 }
 
-.host {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@media (min-width: 1024px) {
+  .board[data-columns] .row {
+    grid-template-columns: 72px minmax(140px, 0.62fr) repeat(var(--columns), minmax(0, 1fr));
+    gap: 0 12px;
+    padding: 12px 10px 12px 14px;
+  }
+
+  .board[data-columns] .drawing {
+    width: 72px;
+  }
+
+  .board[data-columns] .cell {
+    grid-column: var(--at);
+    margin: 0;
+  }
+
+  /* Названия колонок — над ссылками, а не над значками */
+  .board[data-columns] .heads {
+    display: grid;
+    grid-template-columns: 72px minmax(140px, 0.62fr) repeat(var(--columns), minmax(0, 1fr));
+    column-gap: 12px;
+    padding: 12px 10px 10px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--ice-small);
+    color: var(--faint);
+  }
+
+  .heads > :first-child {
+    grid-column: 3;
+  }
+
+  .heads > span {
+    padding-left: 8px;
+  }
 }
 
-.kind + .host::before {
-  content: '·';
-  margin-right: var(--space-2);
+/* На телефоне пояснение — одной строкой: тогда все предметы видны за полтора экрана */
+@media (max-width: 767px) {
+  .cell .link small {
+    white-space: nowrap;
+  }
+}
+
+@media (hover: hover) {
+  .row h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--faint);
+    text-underline-offset: 3px;
+  }
+}
+
+/* Личные ссылки предмета — под ссылками группы */
+.links + * {
+  margin-top: 16px;
+}
+
+.links > li {
+  min-height: calc(var(--ice-row) + 16px);
+}
+
+.links .where {
+  flex: none;
+  text-align: right;
+}
+
+.where span {
+  margin-left: 6px;
+  color: color-mix(in srgb, var(--faint) 80%, transparent);
+}
+
+@media (max-width: 767px) {
+  .where span {
+    display: none;
+  }
 }

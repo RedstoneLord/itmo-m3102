@@ -1,6 +1,7 @@
 import { BookmarkCheck, ChevronDown, ChevronUp, ExternalLink, Expand, Maximize2, Minus, Moon, Plus, Shrink, Sun } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { pdfjs } from 'react-pdf';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { IconButton } from '../../components/ui/IconButton';
 import { cn } from '../../lib/cn';
 import { useSettingsStore } from '../settings/settingsStore';
@@ -196,18 +197,18 @@ export function PdfViewer({ file }: PdfViewerProps) {
     };
   }, [pdf, width, baseWidth]);
 
-  const scrollToPage = useCallback((page: number, behavior: ScrollBehavior = 'smooth') => {
-    pagesRef.current?.children[page - 1]?.scrollIntoView({ behavior, block: 'start' });
+  const scrollToPage = useCallback((page: number) => {
+    pagesRef.current?.children[page - 1]?.scrollIntoView({ behavior: 'instant', block: 'start' });
   }, []);
 
-  // К далёкой странице — сразу, без плавной прокрутки через сотню страниц. Высоты страниц выше
+  // Высоты страниц выше
   // уточняются асинхронно, поэтому ждём их, иначе остановимся на соседней
   async function resumeReading() {
     if (!pdf) return;
     const target = resume;
     setResume(0);
     await Promise.all(Array.from({ length: target }, (_, index) => pdf.getPage(index + 1)));
-    requestAnimationFrame(() => scrollToPage(target, 'instant'));
+    requestAnimationFrame(() => scrollToPage(target));
   }
 
   if (failed) {
@@ -245,7 +246,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
           />
           {pdf && resume > 1 && resume <= numPages && (
             <button type="button" className={styles.resume} onClick={() => void resumeReading()}>
-              <BookmarkCheck size={14} strokeWidth={1.75} aria-hidden />
+              <LiveIcon icon={BookmarkCheck} size={14} />
               <span className={styles.resumeText}>Продолжить с</span> {resume} стр.
             </button>
           )}
@@ -277,7 +278,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
             onClick={() => setAppearance({ pdfDark: !dark })}
           />
           <a className={styles.open} href={file} target="_blank" rel="noopener noreferrer" title="Открыть файл в новой вкладке">
-            <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={ExternalLink} size={14} />
           </a>
         </div>
       </div>

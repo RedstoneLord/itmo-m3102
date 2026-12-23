@@ -10,9 +10,9 @@ import { Demo } from './Demo';
 import styles from './DesignSystemPage.module.css';
 
 const SPRINGS = [
-  { name: 'SPRING_SNAPPY', spring: SPRING_SNAPPY, usage: 'кнопки, подсветки меню и вкладок, поповеры' },
-  { name: 'SPRING_SMOOTH', spring: SPRING_SMOOTH, usage: 'появление страниц, панелей, перелистывание' },
-  { name: 'SPRING_PLAYFUL', spring: SPRING_PLAYFUL, usage: 'игривые акценты — ёжик, отметки' },
+  { name: 'SPRING_SNAPPY', spring: SPRING_SNAPPY, usage: 'Быстрая · кнопки, подсветка меню и вкладок, всплывающие окна' },
+  { name: 'SPRING_SMOOTH', spring: SPRING_SMOOTH, usage: 'Мягкая · появление страниц и панелей, перелистывание' },
+  { name: 'SPRING_PLAYFUL', spring: SPRING_PLAYFUL, usage: 'Игривая · ёжик и отметки' },
 ];
 
 type Week = 'prev' | 'now' | 'next';

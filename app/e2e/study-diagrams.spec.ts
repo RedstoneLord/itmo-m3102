@@ -2,13 +2,16 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { mockGithub } from './github';
 
-const notePath = 'Конспекты/Линейная_Алгебра/Лекция_11/Матрица_перехода_СЛАУ_и_векторы_в_пространстве.md';
+/** Адрес как у лекции, а текст свой (fixtures/study-note.md): настоящие лекции группа делит и переименовывает */
+const notePath = 'Конспекты/Линейная_Алгебра/Лекция_99/Проверка_схем.md';
+const noteFile = 'app/e2e/fixtures/study-note.md';
 const classicNote = '#/note/' + notePath.split('/').map(encodeURIComponent).join('/');
 const modernNote = '#/materials/notes/' + encodeURIComponent('gh:' + notePath);
 
 async function prepare(page: Page, classic: boolean, theme: 'light' | 'dark' = 'light', path = notePath) {
   await mockGithub(page);
-  const note = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+  const file = path === notePath ? noteFile : path;
+  const note = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
   const entry = { path, type: 'blob', sha: '11' };
   const context = page.context();
   const tree = { truncated: false, tree: [entry] };
@@ -140,6 +143,35 @@ test('матрица прокручивается внутри конспект�
   await expect.poll(() => stage.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await rotateScene(page);
+});
+
+test('палец по 3D-сцене: вниз листается конспект, вбок поворачивается сцена @phone', async ({ page }) => {
+  await prepare(page, false);
+  await page.goto('./' + modernNote);
+  const stage = page.locator('[data-study-kind="geometry3d"] [data-study-stage]').last();
+  await stage.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(stage).toBeInViewport({ ratio: 0.9 });
+  const picture = () => stage.locator('[data-study-current]').innerHTML();
+  const top = async () => (await stage.boundingBox())!.y;
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (dx: number, dy: number) => {
+    const box = (await stage.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+
+  const [initial, start] = [await picture(), await top()];
+  await swipe(90, 0);
+  const turned = await picture();
+  expect(turned).not.toBe(initial);
+  expect(Math.abs((await top()) - start)).toBeLessThan(2);
+  // Вверх: ниже сцены в проверочном конспекте места может не быть
+  await swipe(0, 120);
+  await expect.poll(async () => Math.abs((await top()) - start)).toBeGreaterThan(40);
+  expect(await picture()).toBe(turned);
 });
 
 for (const view of ['legacy', 'classic']) {

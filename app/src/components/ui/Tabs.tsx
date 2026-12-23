@@ -1,9 +1,8 @@
-import { motion } from 'framer-motion';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
 import { onRovingKeyDown } from '../../lib/rovingKeys';
 import { revealInRow } from '../../lib/revealInRow';
-import { SPRING_SNAPPY } from '../../lib/motion';
+import { useIceHighlight } from '../ice/useIceHighlight';
 import styles from './Tabs.module.css';
 
 export interface TabItem<T extends string> {
@@ -24,11 +23,13 @@ interface TabsProps<T extends string> {
   className?: string;
 }
 
+const HIGHLIGHT = { items: ':scope > [role=tab]', selected: '[aria-selected=true]' };
+
 /** Вкладки с тонким подчёркиванием активной. Содержимое вкладок рисует сама страница. */
 export function Tabs<T extends string>({ items, value, onChange, label, className }: TabsProps<T>) {
-  const indicatorId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
   useEffect(() => revealInRow(rowRef.current), [value]);
+  useIceHighlight(rowRef, HIGHLIGHT, value);
 
   return (
     <div
@@ -36,7 +37,8 @@ export function Tabs<T extends string>({ items, value, onChange, label, classNam
       role="tablist"
       data-fade-x
       aria-label={label}
-      className={cn(styles.list, className)}
+      data-ice-tabs="line"
+      className={cn('ice-tabs ice-highlighted', className)}
       onKeyDown={(event) =>
         onRovingKeyDown(
           event,
@@ -56,14 +58,11 @@ export function Tabs<T extends string>({ items, value, onChange, label, classNam
             role="tab"
             aria-selected={isActive}
             tabIndex={isActive ? 0 : -1}
-            className={cn(styles.tab, isActive && styles.active)}
             onClick={() => onChange(item.value)}
           >
             {item.label}
-            {item.count !== undefined && <span className={styles.count}>{item.count}</span>}
+            {item.count !== undefined && <small>{item.count}</small>}
             {item.dot && <span className={styles.dot} role="img" aria-label="есть новое" />}
-            {/* Один и тот же layoutId переезжает между вкладками — отсюда «проезд» подчёркивания */}
-            {isActive && <motion.span layoutId={`tabs-indicator-${indicatorId}`} className={styles.indicator} transition={SPRING_SNAPPY} />}
           </button>
         );
       })}

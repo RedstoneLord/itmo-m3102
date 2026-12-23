@@ -39,6 +39,14 @@ export function quizzesOfSubject(notes: LectureNote[], subjectId: string): QuizS
   return notes.filter((note) => note.subjectId === subjectId).flatMap(quizzesOfNote);
 }
 
+/** Есть ли ещё тест с таким ключом. Конспект могли переименовать или убрать, а записи об ошибках остаются в браузере */
+export function quizExists(key: string, notes: LectureNote[]): boolean {
+  if (key.startsWith('site:')) return Boolean(siteQuizByKey(key.slice(5)));
+  const path = key.slice(5).split('#')[0];
+  const note = notes.find((item) => item.sourceRef === path);
+  return Boolean(note && quizzesOfNote(note).some((source) => source.key === key));
+}
+
 /** Текст теста по ключу (для повторения) или null, если конспект с тестом пропал */
 export async function loadQuizByKey(key: string): Promise<string | null> {
   if (key.startsWith('site:')) return (await siteQuizByKey(key.slice(5))?.()) ?? null;

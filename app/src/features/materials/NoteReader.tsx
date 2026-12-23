@@ -1,15 +1,23 @@
-import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, List as ListIcon, Search, X } from 'lucide-react';
-import { useEffect, useState, type RefObject } from 'react';
-import { Link } from 'react-router';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, List as ListIcon, Search, X } from 'lucide-react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
+import { useIceHighlight } from '../../components/ice/useIceHighlight';
+import { IconButton } from '../../components/ui/IconButton';
 import { Input } from '../../components/ui/Input';
 import { cn } from '../../lib/cn';
-import { SPRING_SNAPPY } from '../../lib/motion';
 import { onRovingKeyDown } from '../../lib/rovingKeys';
+import { jumpTo } from '../../lib/smoothScroll';
+import { cameBack } from '../../lib/useScrollMemory';
 import type { LectureNote } from '../../types/models';
 import { useLectureNotesStore } from './lectureNotesStore';
 import { MarksList } from './NoteMarks';
+import { LessonHits } from './LessonHits';
+import { TextLookButton } from './TextLook';
 import { compareLessons } from './noteOrder';
+import { headingKey, lessonTitle, searchLessons } from './noteTopics';
+import { currentPlace, goToHeading, headingAtTop, leap, returnToPlace, useLeap } from './readingPlace';
+import { isRead, useReadingStore, type Reading } from './readingStore';
 import styles from './NoteReader.module.css';
 
 export interface TocItem {
@@ -42,13 +50,17 @@ export function useToc(containerRef: RefObject<HTMLElement | null>, contentKey: 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-72px 0px -65% 0px' },
-    );
+    // По месту, а не по появлению заголовков на экране: после прыжка в середину раздела его заголовка на экране нет
+    let frame = 0;
+    const locate = () => {
+      frame = 0;
+      const id = headingAtTop(container)?.id;
+      if (id) setActiveId(id);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(locate);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
     let count = -1;
     const collect = () => {
       const headings = [...container.querySelectorAll<HTMLHeadingElement>('h2, h3')];
@@ -56,10 +68,10 @@ export function useToc(containerRef: RefObject<HTMLElement | null>, contentKey: 
       count = headings.length;
       headings.forEach((heading, index) => {
         if (!heading.id) heading.id = `toc-${index}`;
-        observer.observe(heading);
       });
       setItems(headings.map((heading) => ({ id: heading.id, text: headingText(heading), level: heading.tagName === 'H2' ? 2 : 3 })));
       setActiveId((current) => current || (headings[0]?.id ?? ''));
+      onScroll();
     };
     collect();
     // Конспект рисуется по разделам — оглавление дополняется, когда появляются новые заголовки
@@ -70,7 +82,8 @@ export function useToc(containerRef: RefObject<HTMLElement | null>, contentKey: 
     });
     mutations.observe(container, { childList: true, subtree: true });
     return () => {
-      observer.disconnect();
+      removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
       mutations.disconnect();
       clearTimeout(timer);
     };
@@ -81,7 +94,7 @@ export function useToc(containerRef: RefObject<HTMLElement | null>, contentKey: 
 
 /** Тонкая полоса вверху — сколько конспекта уже прочитано */
 export function ReadingProgress({ targetRef }: { targetRef: RefObject<HTMLElement | null> }) {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -91,7 +104,9 @@ export function ReadingProgress({ targetRef }: { targetRef: RefObject<HTMLElemen
       if (!target) return;
       const rect = target.getBoundingClientRect();
       const total = rect.height - window.innerHeight;
-      setProgress(total <= 0 ? 1 : Math.min(1, Math.max(0, -rect.top / total)));
+      const progress = total <= 0 ? 1 : Math.min(1, Math.max(0, -rect.top / total));
+      // Мимо React: на каждый кадр прокрутки перерисовывать нечего
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -99,7 +114,11 @@ export function ReadingProgress({ targetRef }: { targetRef: RefObject<HTMLElemen
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    // Текст догружается уже после первого счёта: пока он короткий, выходило «прочитано всё»
+    const observer = new ResizeObserver(schedule);
+    if (targetRef.current) observer.observe(targetRef.current);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -108,122 +127,390 @@ export function ReadingProgress({ targetRef }: { targetRef: RefObject<HTMLElemen
 
   return (
     <div className={styles.progress} aria-hidden>
-      <span style={{ transform: `scaleX(${progress})` }} />
+      <span ref={barRef} />
     </div>
+  );
+}
+
+/** Сколько текста конспекта уже прошло через экран, 0–1. Тест и карточки под ним — не текст */
+function shownShare(content: HTMLElement): number {
+  const sections = content.querySelector('[data-lazy-layout]')?.children;
+  const first = sections?.[0]?.getBoundingClientRect();
+  const last = sections?.[sections.length - 1]?.getBoundingClientRect();
+  if (!first || !last || last.bottom <= first.top) return 0;
+  return Math.min(1, Math.max(0, (innerHeight - first.top) / (last.bottom - first.top)));
+}
+
+/** Открыл и сразу закрыл — не чтение */
+const OPENED_MS = 4000;
+
+/**
+ * Запоминает, где читают: какая часть текста прошла через экран, какой раздел был последним и сколько от него пройдено.
+ * Возвращает то, что было сохранено до открытия, — для «Продолжить».
+ */
+export function useReadingMemory(contentRef: RefObject<HTMLElement | null>, note: LectureNote, toc: { items: TocItem[]; activeId: string }) {
+  const [before] = useState<Reading | undefined>(() => useReadingStore.getState().reads[note.id]);
+  const section = toc.items.find((item) => item.id === toc.activeId)?.text;
+  const sectionRef = useRef(section);
+  useEffect(() => {
+    sectionRef.current = section;
+  }, [section]);
+
+  useEffect(() => {
+    let timer = 0;
+    let settled = false;
+    const save = () => {
+      const content = contentRef.current;
+      const place = content && currentPlace(content);
+      useReadingStore.getState().saveReading(note.id, {
+        at: new Date().toISOString(),
+        done: content ? shownShare(content) : 0,
+        section: place ? headingText(place.heading) : sectionRef.current,
+        within: place?.within,
+      });
+    };
+    const opened = window.setTimeout(() => {
+      settled = true;
+      save();
+    }, OPENED_MS);
+    // Когда остановились: во время прокрутки замеры и запись в localStorage только мешали бы ей
+    const onScroll = () => {
+      clearTimeout(timer);
+      if (settled) timer = window.setTimeout(save, 300);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearTimeout(opened);
+      clearTimeout(timer);
+      removeEventListener('scroll', onScroll);
+    };
+  }, [contentRef, note.id]);
+
+  return before;
+}
+
+/** В дроби KaTeX кладёт знаменатель раньше числителя: не совпало по порядку — сравниваем набор букв */
+const letters = (text: string) => [...headingKey(text)].sort().join('');
+const findHeading = (items: TocItem[], text: string) =>
+  items.find((item) => headingKey(item.text) === headingKey(text)) ?? items.find((item) => letters(item.text) === letters(text));
+
+/** «Продолжить»: к той самой строке; место внутри раздела не записано — к его заголовку */
+function resume(contentRef: RefObject<HTMLElement | null>, id: string, within: number | undefined) {
+  const heading = document.getElementById(id);
+  if (!heading || !contentRef.current) return;
+  if (within === undefined) goToHeading(heading);
+  else returnToPlace(contentRef.current, heading, within);
+}
+
+/**
+ * Пришли по ссылке на раздел (?at=…): ждём, пока он отрисуется, и переходим к нему. Раздела нет — остаёмся в начале.
+ * С `here` («Продолжить» в «Материалах») — не к заголовку, а к строке, на которой остановились. Туда же — когда вернулись
+ * кнопкой «Назад» или обновили страницу
+ */
+export function useJumpToHeading(contentRef: RefObject<HTMLElement | null>, items: TocItem[], before: Reading | undefined) {
+  const [params, setParams] = useSearchParams();
+  const { key } = useLocation();
+  const back = cameBack(key) && before?.section;
+  const at = params.get('at') ?? (back || null);
+  const within = back || params.has('here') ? before?.within : undefined;
+  const target = at ? findHeading(items, at)?.id : undefined;
+  useEffect(() => {
+    if (!at) return undefined;
+    const timer = window.setTimeout(
+      () => {
+        if (target) resume(contentRef, target, within);
+        setParams({}, { replace: true });
+      },
+      target ? 150 : 6000,
+    );
+    return () => clearTimeout(timer);
+  }, [contentRef, at, within, target, key, setParams]);
+}
+
+/** «Продолжить с раздела …» под заголовком конспекта, который не дочитали */
+export function ContinueHere({
+  before,
+  items,
+  contentRef,
+}: {
+  before: Reading | undefined;
+  items: TocItem[];
+  contentRef: RefObject<HTMLElement | null>;
+}) {
+  const [used, setUsed] = useState(false);
+  const place = before?.section && !isRead(before) ? findHeading(items, before.section) : undefined;
+  // Остановились в самом начале — продолжать неоткуда
+  if (used || !place || (place === items[0] && !((before?.within ?? 0) >= 2))) return null;
+  return (
+    <button
+      type="button"
+      className={cn('ice-button', styles.continue)}
+      onClick={() => {
+        resume(contentRef, place.id, before?.within);
+        setUsed(true);
+      }}
+    >
+      Продолжить с раздела «{place.text}»
+    </button>
   );
 }
 
 type SidebarTab = 'lectures' | 'toc' | 'marks';
 
-const SIDEBAR_TABS: Record<SidebarTab, string> = { lectures: 'Лекции', toc: 'Разделы', marks: 'Пометки' };
+const SIDEBAR_TABS: Record<SidebarTab, string> = { lectures: 'Занятия', toc: 'Разделы', marks: 'Пометки' };
+
+const TAB_HIGHLIGHT = { items: ':scope > [role=tab]', selected: '[aria-selected=true]' };
+
+/** Держит текущую строку длинного списка на виду. Прокручивает сам список, а не страницу */
+function useKeepInView(listRef: RefObject<HTMLElement | null>, key: string) {
+  useEffect(() => {
+    // Подразделы ещё раскрываются — место строки известно после этого
+    const timer = window.setTimeout(() => {
+      const list = listRef.current;
+      const row = list?.querySelector('[aria-current]');
+      if (!list || !row) return;
+      const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (top < list.clientHeight * 0.15 || top > list.clientHeight * 0.75) list.scrollTo({ top: list.scrollTop + top - list.clientHeight * 0.35 });
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [listRef, key]);
+}
+
+/** Сколько строк ещё удобно просматривать глазами; больше — появляется поиск */
+const LONG_TOC = 20;
+
+/** Содержание: главы видны все, подразделы — только у той, что читают. Пройденные главы бледнее */
+function Contents({ toc, onJump }: { toc: { items: TocItem[]; activeId: string }; onJump: (id: string) => void }) {
+  const listRef = useRef<HTMLElement>(null);
+  const [query, setQuery] = useState('');
+  useKeepInView(listRef, toc.activeId);
+
+  const groups: { head?: TocItem; subs: TocItem[] }[] = [];
+  for (const item of toc.items) {
+    if (item.level === 2 || !groups.length) groups.push(item.level === 2 ? { head: item, subs: [] } : { subs: [item] });
+    else groups.at(-1)!.subs.push(item);
+  }
+  const reading = groups.findIndex((group) => [group.head, ...group.subs].some((item) => item?.id === toc.activeId));
+  const q = headingKey(query);
+
+  const row = (item: TocItem, className?: string) => (
+    <button
+      key={item.id}
+      type="button"
+      className={cn(styles.tocItem, className)}
+      aria-current={item.id === toc.activeId ? 'location' : undefined}
+      onClick={() => onJump(item.id)}
+    >
+      {item.text}
+    </button>
+  );
+
+  return (
+    <>
+      {toc.items.length > LONG_TOC && (
+        <Input
+          icon={Search}
+          type="search"
+          placeholder="Найти раздел"
+          aria-label="Найти раздел"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      )}
+      <nav ref={listRef} className={styles.section} aria-label="Содержание">
+        {q
+          ? toc.items.filter((item) => headingKey(item.text).includes(q)).map((item) => row(item))
+          : groups.map((group, index) => {
+              const open = index === reading || groups.length === 1 || !group.head;
+              return (
+                <div key={group.head?.id ?? 'start'} className={cn(index < reading && styles.passed)}>
+                  {group.head && row(group.head, styles.tocHead)}
+                  {group.subs.length > 0 && (
+                    <div className={cn(styles.subs, open && styles.subsOpen)} inert={!open}>
+                      <div>{group.subs.map((item) => row(item, styles.tocSub))}</div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+        {q && !toc.items.some((item) => headingKey(item.text).includes(q)) && <p className={styles.empty}>Такого раздела нет</p>}
+      </nav>
+    </>
+  );
+}
+
+/** Занятия предмета, как в «Материалах»: номер и тема. Текущий конспект отмечен и сразу на виду */
+function Siblings({ note, siblings, subjectName }: { note: LectureNote; siblings: LectureNote[]; subjectName?: string }) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  useKeepInView(listRef, note.id);
+  const kinds = [
+    ['Лекции', siblings.filter((item) => item.lectureNumber.startsWith('Лекция'))],
+    ['Практики', siblings.filter((item) => item.lectureNumber.startsWith('Практика'))],
+    ['Вне занятий', siblings.filter((item) => !/^(Лекция|Практика)/.test(item.lectureNumber))],
+  ] as const;
+
+  return (
+    <>
+      <Input
+        icon={Search}
+        type="search"
+        placeholder="Поиск в предмете"
+        aria-label="Поиск в предмете"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      <div ref={listRef} className={styles.section}>
+        {query.trim() ? (
+          <LessonHits hits={searchLessons(siblings, query)} subjectName={() => subjectName ?? ''} />
+        ) : (
+          kinds.map(
+            ([kind, items]) =>
+              items.length > 0 && (
+                <div key={kind} className={cn('ice-nav', styles.lesson)}>
+                  <h3>{kind}</h3>
+                  {items.map((item, index) => (
+                    <Link key={item.id} to={`/materials/notes/${item.id}`} aria-current={item.id === note.id ? 'page' : undefined}>
+                      {/\d/.test(item.lectureNumber) && (
+                        <b>{items[index - 1]?.lectureNumber !== item.lectureNumber && item.lectureNumber.replace(/^\D+/, '').replace('-', '–')}</b>
+                      )}
+                      <span>
+                        {lessonTitle([item], subjectName)}
+                        {item.contentType === 'pdf' && ' (PDF)'}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ),
+          )
+        )}
+      </div>
+    </>
+  );
+}
+
+interface NoteWhereProps {
+  toc: { items: TocItem[]; activeId: string };
+  contentRef: RefObject<HTMLElement | null>;
+  /** У PDF своего текста на странице нет — менять нечего */
+  hasText: boolean;
+  open: boolean;
+  onOpen: () => void;
+}
+
+/** Узкий экран: полоска под шапкой — какой раздел сейчас читают (нажатие открывает содержание) и размер текста */
+export function NoteWhere({ toc, contentRef, hasText, open, onOpen }: NoteWhereProps) {
+  return (
+    <div className={styles.where}>
+      <button type="button" aria-label="Навигация по конспекту" aria-expanded={open} onClick={onOpen}>
+        <LiveIcon icon={ListIcon} size={18} />
+        <span>{toc.items.find((item) => item.id === toc.activeId)?.text ?? 'Занятия предмета'}</span>
+      </button>
+      {hasText && <TextLookButton contentRef={contentRef} />}
+    </div>
+  );
+}
+
+/** «Вернуться» после прыжка по содержанию или пометке. Стали читать дальше на новом месте — кнопка уходит сама */
+export function LeapBack() {
+  const { from, to, back } = useLeap();
+  useEffect(() => {
+    if (from === null) return undefined;
+    const onScroll = () => {
+      if (Math.abs(scrollY - to) > innerHeight * 2 || Math.abs(scrollY - from) < innerHeight / 2) useLeap.setState({ from: null });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => removeEventListener('scroll', onScroll);
+  }, [from, to]);
+  useEffect(() => () => useLeap.setState({ from: null }), []);
+  if (from === null) return null;
+  return (
+    <button
+      type="button"
+      className={cn('ice-button', styles.leapBack)}
+      onClick={() => {
+        jumpTo(from);
+        back?.();
+        useLeap.setState({ from: null });
+      }}
+    >
+      <LiveIcon icon={from > to ? ArrowDown : ArrowUp} size={16} />
+      Вернуться к чтению
+    </button>
+  );
+}
 
 interface NoteSidebarProps {
   note: LectureNote;
+  subjectName?: string;
   siblings: LectureNote[];
   toc: { items: TocItem[]; activeId: string };
   /** Текст конспекта — по нему пометки находят своё место */
   contentRef: RefObject<HTMLElement | null>;
+  /** На узком экране панель — шторка */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-/** Боковая панель читалки, как на сайте группы: «Лекции» предмета и «Содержание» с текущим разделом */
-export function NoteSidebar({ note, siblings, toc, contentRef }: NoteSidebarProps) {
+/** Боковая панель читалки: содержание конспекта, занятия предмета и пометки */
+export function NoteSidebar({ note, subjectName, siblings, toc, contentRef, open, onOpenChange }: NoteSidebarProps) {
   const [chosenTab, setTab] = useState<SidebarTab | null>(null);
-  // Пока пользователь сам не выбрал вкладку: есть разделы — «Содержание», нет — «Лекции»
+  // Пока пользователь сам не выбрал вкладку: есть разделы — содержание, нет — занятия
   const tab = chosenTab ?? (toc.items.length > 1 ? 'toc' : 'lectures');
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-
-  useEffect(() => setOpen(false), [note.id]);
-
-  const q = query.trim().toLowerCase().replace(/ё/g, 'е');
-  const filtered = siblings.filter((item) => `${item.lectureNumber} ${item.title}`.toLowerCase().replace(/ё/g, 'е').includes(q));
-  const groups = new Map<string, LectureNote[]>();
-  for (const item of filtered) groups.set(item.lectureNumber, [...(groups.get(item.lectureNumber) ?? []), item]);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useIceHighlight(tabsRef, TAB_HIGHLIGHT, tab);
+  const close = () => onOpenChange(false);
 
   function jump(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setOpen(false);
+    const heading = document.getElementById(id);
+    close();
+    if (heading) leap(contentRef.current, () => goToHeading(heading));
   }
 
   return (
     <>
-      <button type="button" className={styles.fab} aria-label="Навигация по конспекту" aria-expanded={open} onClick={() => setOpen(true)}>
-        <ListIcon size={20} strokeWidth={1.75} aria-hidden />
-      </button>
-      {open && <div className={styles.backdrop} onClick={() => setOpen(false)} />}
+      {open && <div className={styles.backdrop} onClick={close} />}
 
       <aside className={cn(styles.side, open && styles.open)} aria-label="Навигация по конспекту">
-        <div
-          className={styles.tabs}
-          role="tablist"
-          onKeyDown={(event) => onRovingKeyDown(event, Object.keys(SIDEBAR_TABS) as SidebarTab[], tab, setTab)}
-        >
-          {(Object.keys(SIDEBAR_TABS) as SidebarTab[]).map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={tab === value}
-              tabIndex={tab === value ? 0 : -1}
-              className={styles.tab}
-              onClick={() => setTab(value)}
-            >
-              {tab === value && <motion.span layoutId="note-side-tab" className={styles.tabInk} transition={SPRING_SNAPPY} />}
-              <span>{SIDEBAR_TABS[value]}</span>
-            </button>
-          ))}
-          <button type="button" className={styles.close} aria-label="Закрыть" onClick={() => setOpen(false)}>
-            <X size={16} strokeWidth={1.75} aria-hidden />
-          </button>
+        <div className={styles.head}>
+          <div
+            ref={tabsRef}
+            className={cn('ice-tabs ice-highlighted', styles.tabs)}
+            role="tablist"
+            aria-label="Что показать"
+            onKeyDown={(event) => onRovingKeyDown(event, Object.keys(SIDEBAR_TABS) as SidebarTab[], tab, setTab)}
+          >
+            {(Object.keys(SIDEBAR_TABS) as SidebarTab[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={tab === value}
+                tabIndex={tab === value ? 0 : -1}
+                onClick={() => setTab(value)}
+              >
+                {SIDEBAR_TABS[value]}
+              </button>
+            ))}
+          </div>
+          {note.contentType === 'markdown' && <TextLookButton contentRef={contentRef} className={styles.look} />}
+          <IconButton className={styles.close} icon={X} label="Закрыть" onClick={close} />
         </div>
 
         {tab === 'marks' ? (
           <div className={styles.section}>
-            <MarksList noteId={note.id} contentRef={contentRef} onJump={() => setOpen(false)} />
+            <MarksList noteId={note.id} contentRef={contentRef} onJump={close} />
           </div>
         ) : tab === 'lectures' ? (
-          <div className={styles.section}>
-            <Input
-              icon={Search}
-              type="search"
-              placeholder="Поиск в предмете"
-              aria-label="Поиск в предмете"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {[...groups].map(([lesson, items]) => (
-              <div key={lesson} className={styles.lesson}>
-                <p className={styles.lessonName}>{lesson}</p>
-                {items.map((item) => (
-                  <Link key={item.id} to={`/materials/notes/${item.id}`} className={cn(styles.lectureLink, item.id === note.id && styles.current)}>
-                    {item.title}
-                  </Link>
-                ))}
-              </div>
-            ))}
-            {groups.size === 0 && <p className={styles.empty}>Ничего не найдено</p>}
-          </div>
+          <Siblings note={note} siblings={siblings} subjectName={subjectName} />
+        ) : toc.items.length === 0 ? (
+          <p className={styles.empty}>
+            {note.contentType === 'pdf'
+              ? 'Оглавление PDF пока недоступно в боковой панели — оно есть внутри самого документа.'
+              : 'В этом конспекте нет разделов'}
+          </p>
         ) : (
-          <nav className={styles.section} aria-label="Содержание">
-            {toc.items.length === 0 && (
-              <p className={styles.empty}>
-                {note.contentType === 'pdf'
-                  ? 'Оглавление PDF пока недоступно в боковой панели — оно есть внутри самого документа.'
-                  : 'В этом конспекте нет разделов'}
-              </p>
-            )}
-            {toc.items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={cn(styles.tocItem, item.level === 3 && styles.tocSub, item.id === toc.activeId && styles.tocActive)}
-                onClick={() => jump(item.id)}
-              >
-                {item.id === toc.activeId && <motion.span layoutId="note-toc-ink" className={styles.tocInk} transition={SPRING_SNAPPY} />}
-                {item.text}
-              </button>
-            ))}
-          </nav>
+          <Contents toc={toc} onJump={jump} />
         )}
       </aside>
     </>
@@ -241,20 +528,22 @@ export function NotePager({ note, siblings }: { note: LectureNote; siblings: Lec
     <nav className={styles.pager} aria-label="Соседние конспекты">
       {previous ? (
         <Link to={`/materials/notes/${previous.id}`} className={styles.pagerLink}>
-          <small>
-            <ArrowLeft size={12} strokeWidth={2} aria-hidden /> {previous.lectureNumber}
-          </small>
-          <span>{previous.title}</span>
+          <LiveIcon icon={ArrowLeft} size={18} />
+          <span>
+            <small>{previous.lectureNumber}</small>
+            <strong>{previous.title}</strong>
+          </span>
         </Link>
       ) : (
         <span />
       )}
       {next && (
         <Link to={`/materials/notes/${next.id}`} className={cn(styles.pagerLink, styles.pagerNext)}>
-          <small>
-            {next.lectureNumber} <ArrowRight size={12} strokeWidth={2} aria-hidden />
-          </small>
-          <span>{next.title}</span>
+          <span>
+            <small>{next.lectureNumber}</small>
+            <strong>{next.title}</strong>
+          </span>
+          <LiveIcon icon={ArrowRight} size={18} />
         </Link>
       )}
     </nav>

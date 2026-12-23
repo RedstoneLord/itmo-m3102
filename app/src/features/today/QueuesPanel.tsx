@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { Dropdown } from '../../components/ui/Dropdown';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
+import { rowClass } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
+import { cn } from '../../lib/cn';
 import { pluralize } from '../../lib/pluralize';
 import { useSyncReady } from '../../services/syncStore';
 import { orderDeadlines, splitDeadlineName } from '../deadlines/deadlineInfo';
@@ -81,27 +83,29 @@ export function QueuesPanel() {
         <p className={styles.empty}>Вы пока ни в одной очереди. Записаться можно на странице «Дедлайны».</p>
       ) : (
         <>
-          {mine.slice(0, SHOWN).map(({ item, place, total }) => {
-            const { tag, title } = splitDeadlineName(item.name);
-            return (
-              <div key={item.id} className={styles.linkRow}>
-                <Link to={SECTIONS.deadlines.path} className={styles.rowLink}>
-                  <span className={styles.detail}>
-                    <strong>{title}</strong>
-                    <small>
-                      {tag && `${tag} · `}до {dayMonth(item.deadline)}
-                    </small>
-                  </span>
-                  <span className={styles.when}>
-                    <strong>№{place}</strong>
-                    <small>из {total}</small>
-                  </span>
-                </Link>
-              </div>
-            );
-          })}
+          <ul className={cn('ice-list', styles.rows)} data-tall>
+            {mine.slice(0, SHOWN).map(({ item, place, total }) => {
+              const { tag, title } = splitDeadlineName(item.name);
+              return (
+                <li key={item.id} className={rowClass}>
+                  <Link to={SECTIONS.deadlines.path} className="ice-open">
+                    <span>
+                      <strong>{title}</strong>
+                      <small>
+                        {tag && `${tag} · `}до {dayMonth(item.deadline)}
+                      </small>
+                    </span>
+                    <div className={styles.when}>
+                      <strong>№{place}</strong>
+                      <small>из {total}</small>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
           {mine.length > SHOWN && (
-            <p className={styles.empty}>И ещё {pluralize(mine.length - SHOWN, ['очередь', 'очереди', 'очередей'])} — на странице «Дедлайны».</p>
+            <p className={styles.foot}>И ещё {pluralize(mine.length - SHOWN, ['очередь', 'очереди', 'очередей'])} — на странице «Дедлайны».</p>
           )}
         </>
       )}

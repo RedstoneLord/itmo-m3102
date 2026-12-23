@@ -1,0 +1,211 @@
+/* ice-own-file: полоса дней — своя: в наборе есть календарь месяца, а «что впереди» в нём не видно */
+.days {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  margin: 0 0 36px;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 100px;
+}
+
+.marks {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0 3px 8px;
+  pointer-events: none;
+}
+
+.mark {
+  overflow: hidden;
+  min-width: 100%;
+  max-width: calc(var(--room) * 100% + (var(--room) - 1) * 6px);
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--pen) 24%, var(--panel));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: left;
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.mark > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hot {
+  background: color-mix(in oklab, var(--pen-2) 38%, var(--panel));
+}
+
+.date {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 9px 0 0 10px;
+  border-top: 2px solid var(--color-border-strong);
+  pointer-events: none;
+}
+
+.date small {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.date b {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.date em {
+  margin-left: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  font-style: normal;
+  color: var(--faint);
+}
+
+.weekend b {
+  color: var(--faint);
+}
+
+.today .date {
+  border-top-color: var(--pen);
+}
+
+.today .date::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pen);
+}
+
+.today .date :is(b, small) {
+  color: var(--color-accent-text);
+}
+
+/* «Сегодня» словом — где есть место; на телефоне хватает дня недели и точки */
+@media (min-width: 768px) {
+  .date small[data-word] {
+    font-size: 0;
+  }
+
+  .date small[data-word]::after {
+    content: attr(data-word);
+    font-size: 12px;
+  }
+}
+
+/* Свободный день — место для новой задачи; плюс виден, когда на него смотрят */
+.add {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 0 56px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  font-size: 20px;
+  color: var(--faint);
+}
+
+.add > span {
+  opacity: 0;
+  transition: opacity 140ms var(--ease);
+}
+
+.add:focus-visible > span {
+  opacity: 1;
+}
+
+.day:has(.mark) .add {
+  place-items: start center;
+}
+
+@media (hover: hover) {
+  .add:hover {
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+
+  .add:hover > span {
+    opacity: 1;
+  }
+
+  .mark:hover {
+    background: color-mix(in oklab, var(--pen) 40%, var(--panel));
+  }
+
+  .hot:hover {
+    background: color-mix(in oklab, var(--pen-2) 54%, var(--panel));
+  }
+}
+
+/* Телефон: неделя под неделей, метка — точкой цвета, название — в строке ниже */
+@media (max-width: 767px) {
+  .days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .day {
+    min-height: 74px;
+  }
+
+  /* В седьмой части телефона рядом с числом место только на одно слово */
+  .today .date em {
+    display: none;
+  }
+
+  .marks {
+    gap: 3px;
+    padding: 0 4px 6px;
+  }
+
+  .mark {
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 6px;
+    font-size: 10px;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  .date {
+    padding: 7px 0 0 4px;
+  }
+
+  .date small {
+    font-size: 11px;
+  }
+
+  .date b {
+    font-size: 17px;
+  }
+}

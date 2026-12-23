@@ -7,7 +7,7 @@ export function LinesSkeleton({ label = 'Загрузка' }: { label?: string }
   return (
     <div className={styles.lines} aria-busy="true" aria-label={label}>
       {WIDTHS.map((width, index) => (
-        <span key={index} style={{ width: `${width}%` }} />
+        <span key={index} className="ice-skeleton" style={{ width: `${width}%` }} />
       ))}
     </div>
   );

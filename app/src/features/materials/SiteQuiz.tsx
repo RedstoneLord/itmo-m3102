@@ -20,13 +20,10 @@ export function SiteQuiz({ sourceRef }: { sourceRef: string | undefined }) {
   if (!source) return null;
   return (
     <section className={styles.section} aria-labelledby="site-quiz">
-      <header className={styles.header}>
-        <h2 id="site-quiz" className={styles.title}>
-          Проверь себя
-        </h2>
-        <span className={styles.origin}>Тест сделан на этом сайте</span>
-      </header>
-      <p className={styles.note}>Его нет в репозитории группы: вопросы составлены по этому конспекту и хранятся только здесь.</p>
+      <h2 id="site-quiz" className={styles.title}>
+        Проверь себя
+      </h2>
+      <p className={styles.note}>Тест этого сайта: вопросы составлены по конспекту, в репозитории группы их нет.</p>
       <Quiz source={source} quizKey={`site:${siteQuizKey(sourceRef!)}`} />
     </section>
   );

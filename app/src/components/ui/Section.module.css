@@ -1,52 +1,109 @@
-/* Плитка: рамка, скругление и отступ — как у всех карточек сайта. Заголовок — обычным регистром, без линии под ним */
+/* Заголовок стоит на странице, а содержимое лежит на листе набора: --ice-pane-bg, скругление и линия по краю */
 .section {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  -webkit-backdrop-filter: var(--surface-filter);
-  backdrop-filter: var(--surface-filter);
-  box-shadow: var(--surface-shadow);
+}
+
+.sheet {
+  min-width: 0;
+  padding: 12px 16px;
+  overflow: clip;
+  border-radius: var(--ice-r-pane);
+  background: var(--sheet-bg, var(--ice-pane-bg));
+  box-shadow: var(--sheet-ring, var(--sheet-edge));
+}
+
+/* Строки — от края до края листа, линии между ними во всю ширину (List.module.css, Homework.module.css) */
+.sheet > :global(.ice-list) {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+
+  margin-inline: -16px;
+}
+
+.sheet > :global(.ice-list):first-child {
+  margin-top: -12px;
+}
+
+.sheet > :global(.ice-list):last-child {
+  margin-bottom: -12px;
+}
+
+/* Без листа: строки — по краям колонки, как у обычного списка */
+:global(:root:not([data-style='glass'])) .quiet {
+  --sheet-head: 0;
+  --sheet-bg: none;
+  --sheet-ring: none;
+}
+
+:global(:root:not([data-style='glass'])) .quiet > .sheet {
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+}
+
+:global(:root:not([data-style='glass'])) .quiet > .sheet > :global(.ice-list) {
+  --row-out: 8px;
+  --row-in: 8px;
+  --row-r: var(--ice-r);
+
+  margin: 0;
+}
+
+/* Liquid Glass: лист — стекло сайта, как у соседних карточек */
+:global(:root[data-style='glass']) .sheet {
+  background: var(--sheet-bg, var(--surface-tile));
+  -webkit-backdrop-filter: var(--sheet-filter, var(--surface-filter));
+  backdrop-filter: var(--sheet-filter, var(--surface-filter));
+  box-shadow: var(--sheet-ring, var(--surface-shadow));
 }
 
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 8px;
   min-height: 32px;
-  margin-bottom: var(--space-2);
+  margin-bottom: 8px;
+  /* название — по скруглению листа, а не по самому его углу; на панели, где лист без края, — с её полями */
+  padding: var(--sheet-head, 0 4px);
 }
 
 .title {
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  letter-spacing: -0.01em;
-  color: var(--color-text);
+  font-size: calc(var(--ice-text) + 2px);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--ink);
 }
 
 .titleDanger {
-  color: var(--color-danger);
+  color: var(--ice-danger-ink);
 }
 
 .meta {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-muted);
+  font-size: var(--ice-small);
+  color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 
 .action {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  /* текст ghost-кнопки встаёт ровно по правому краю контента */
-  margin-right: calc(-1 * var(--space-2-5));
+  gap: 4px;
+  /* текст тихой кнопки встаёт ровно по правому краю */
+  margin-right: -12px;
   margin-left: auto;
 }
 
-@media (max-width: 767px) {
-  .section {
-    padding: var(--space-3) var(--space-4) var(--space-4);
+/* Флажок — не кнопка, своих полей у него нет */
+.action:has(> label) {
+  margin-right: 0;
+}
+
+/* Самые узкие экраны: действие не помещается рядом с заголовком — встаёт под ним, а не вылезает за край */
+@media (max-width: 359px) {
+  .header {
+    flex-wrap: wrap;
   }
 }

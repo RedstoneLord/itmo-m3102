@@ -2,11 +2,15 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { beforeEach, expect, it } from 'vitest';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { useMeStore } from '../group/meStore';
 import { useSettingsStore } from '../settings/settingsStore';
 import { FirstRun } from './FirstRun';
 import { PALETTE_PAIRS } from './palettePairs';
+
+// Живая сцена — WebGL и холсты: в jsdom их нет, окно без неё работает так же
+vi.mock('./Welcome', () => ({ Welcome: () => null }));
 
 beforeEach(() => {
   useSettingsStore.setState({ style: 'aurora', theme: 'system', accent: 'lavender', accent2: 'dusty', dynamicTheme: 'off' });
@@ -16,7 +20,11 @@ beforeEach(() => {
 /** Окно открыто, закрытие — как в AppShell: просто прячет его */
 function Harness() {
   const [open, setOpen] = useState(true);
-  return <FirstRun open={open} onClose={() => setOpen(false)} />;
+  return (
+    <MemoryRouter>
+      <FirstRun open={open} onClose={() => setOpen(false)} />
+    </MemoryRouter>
+  );
 }
 
 const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 2000 });

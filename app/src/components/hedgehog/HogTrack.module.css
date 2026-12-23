@@ -1,0 +1,32 @@
+/* ice-own-file: дорожка с живым ёжиком — рисунок этого сайта */
+.track {
+  position: relative;
+  display: block;
+  height: 30px;
+  /* Ёжик в начале и в конце пути не вылезает за край */
+  margin-inline: 18px;
+}
+
+/* Дорожка — чернильная линия, пройденное — перьями сайта */
+.track::before,
+.track > i {
+  content: '';
+  position: absolute;
+  inset: auto -18px 0;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.track > i {
+  right: auto;
+  width: calc(var(--at) * 100% + 18px);
+  background: linear-gradient(90deg in oklab, var(--pen), var(--pen-2));
+}
+
+.track > canvas {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  max-width: none;
+  pointer-events: none;
+}

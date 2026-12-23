@@ -1,8 +1,16 @@
 /** Типы для перенесённой игры (сам код — обычный JS, см. hedgehogGame.js) */
 export const HedgehogGame: {
   /** Рисует игру в container; возвращает функцию остановки (снимает обработчики, сохраняет прогресс) */
-  mount(container: HTMLElement, opts?: { onBack?: () => void }): () => void;
+  mount(container: HTMLElement, kit: GameKit): () => void;
 };
+
+/** Детали интерфейса, из которых игра собирает меню: сама она о наборе Ice не знает */
+export interface GameKit {
+  icon: (name: string) => string;
+  look: (variant: 'primary' | 'secondary' | 'ghost') => { className: string; 'data-main'?: string };
+  /** Классы шапки страницы (PageHeader) */
+  head: { header: string; actions: string };
+}
 
 /** Шляпа из магазина игры: цена в ягодах, secret — не показывается, пока не получена */
 export interface GameHat {
@@ -29,9 +37,10 @@ export function drawObstacle(
   palette: { night: number },
   clock: number,
 ): void;
-/** Угощение или бонус игры в (k.x, k.y) с покачиванием */
+/** Угощение или бонус игры в (k.x, k.y) с покачиванием; halo: false — угощение без ореола */
 export function drawPickup(
   ctx: CanvasRenderingContext2D,
   pickup: { kind: 'apple' | 'berry' | 'mush' | 'flower'; x: number; y: number; ph?: number },
   clock: number,
+  halo?: boolean,
 ): void;

@@ -1,5 +1,5 @@
-import { Check, Link2, Plus, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Link2, Plus, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
@@ -9,6 +9,7 @@ import { IconButton } from '../../components/ui/IconButton';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { formatShortDate } from '../../lib/dates';
 import { deleteRepoFile, getToken, groupRawUrl, readRepoFile, saveToken, writeRepoFile, writeRepoFileBase64 } from '../../services/github';
 import { useEditMode } from '../settings/EditModeContext';
 import { TokenFields, type TokenValue } from './TokenFields';
@@ -50,6 +51,14 @@ async function readMemes(): Promise<{ items: Meme[]; sha?: string }> {
   return remote ? { items: parseMemes(JSON.parse(remote.text)), sha: remote.sha } : { items: [] };
 }
 
+const signature = ({ uploader, createdAt }: Meme) =>
+  [uploader, createdAt && formatShortDate(createdAt.slice(0, 10), 'long')].filter(Boolean).join(', ');
+
+function sizeOf(id: string) {
+  const image = document.querySelector<HTMLImageElement>(`[data-meme="${CSS.escape(id)}"] img`);
+  return image?.naturalWidth ? { width: image.naturalWidth, height: image.naturalHeight } : {};
+}
+
 /** Мемы группы — общая коллекция в репозитории (img/memes + data/memes.json), как на сайте M3102. */
 export function MemesPage() {
   const { isEditMode } = useEditMode();
@@ -86,6 +95,30 @@ export function MemesPage() {
   }
 
   const sorted = [...(memes ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // Окно ещё закрывается, а картинка в нём нужна: она летит обратно в свою плитку
+  const last = useRef(open);
+  if (open) last.current = open;
+  const shown = open ?? last.current;
+
+  function step(by: number) {
+    if (!shown) return;
+    const at = sorted.findIndex((meme) => meme.id === shown.id);
+    setCopied(false);
+    setOpen(sorted[(at + by + sorted.length) % sorted.length]!);
+  }
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const viewing = open !== null;
+  useEffect(() => {
+    if (!viewing) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') stepRef.current(-1);
+      if (event.key === 'ArrowRight') stepRef.current(1);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [viewing]);
+
   const linkedMeme = linked ? memes?.find((meme) => meme.id === linked) : undefined;
   if (linkedMeme && open === null) setOpen(linkedMeme);
 
@@ -112,15 +145,15 @@ export function MemesPage() {
       ) : (
         <div className={`${styles.grid} stagger`}>
           {sorted.map((meme) => (
-            <figure key={meme.id} className={styles.card} data-spot>
-              <button type="button" className={styles.image} onClick={() => setOpen(meme)}>
+            <figure key={meme.id} className={styles.card}>
+              <button type="button" className={styles.image} data-meme={meme.id} onClick={() => setOpen(meme)}>
                 <img src={groupRawUrl(meme.file)} alt={meme.title || 'Мем'} loading="lazy" />
               </button>
               {isEditMode && <IconButton icon={X} label="Удалить мем" size="sm" className={styles.delete} onClick={() => setDeleting(meme)} />}
               {(meme.title || meme.uploader) && (
                 <figcaption>
                   {meme.title && <strong>{meme.title}</strong>}
-                  <small>{[meme.uploader, meme.createdAt && new Date(meme.createdAt).toLocaleDateString('ru-RU')].filter(Boolean).join(' · ')}</small>
+                  <small>{signature(meme)}</small>
                 </figcaption>
               )}
             </figure>
@@ -135,25 +168,47 @@ export function MemesPage() {
           setCopied(false);
           if (linked) setParams({}, { replace: true });
         }}
-        title={open?.title || 'Мем'}
-        size="lg"
-        footer={
-          <Button
-            variant="secondary"
-            icon={copied ? Check : Link2}
-            onClick={() =>
-              open &&
-              void navigator.clipboard
-                .writeText(`${location.origin}${location.pathname}#/memes?meme=${encodeURIComponent(open.id)}`)
-                .then(() => setCopied(true))
-                .catch(() => undefined)
-            }
-          >
-            {copied ? 'Ссылка скопирована' : 'Скопировать ссылку'}
-          </Button>
-        }
+        title={shown?.title || 'Мем'}
+        bare="center"
+        size="media"
+        from={() => document.querySelector(`[data-meme="${CSS.escape(shown?.id ?? '')}"]`)}
       >
-        {open && <img className={styles.full} src={groupRawUrl(open.file)} alt={open.title || 'Мем'} />}
+        {shown && (
+          <div className={styles.view}>
+            <img
+              key={shown.id}
+              data-unfold-media
+              className={styles.full}
+              src={groupRawUrl(shown.file)}
+              alt={shown.title || 'Мем'}
+              // Размер известен по плитке: окно сразу нужной формы, а не после загрузки
+              {...sizeOf(shown.id)}
+            />
+            <div className={styles.viewFoot}>
+              <p>
+                <strong>{shown.title || 'Мем'}</strong>
+                <small>{signature(shown)}</small>
+              </p>
+              {sorted.length > 1 && (
+                <>
+                  <IconButton icon={ArrowLeft} label="Предыдущий мем" onClick={() => step(-1)} />
+                  <IconButton icon={ArrowRight} label="Следующий мем" onClick={() => step(1)} />
+                </>
+              )}
+              <IconButton
+                icon={copied ? Check : Link2}
+                label={copied ? 'Ссылка скопирована' : 'Скопировать ссылку'}
+                onClick={() =>
+                  void navigator.clipboard
+                    .writeText(`${location.origin}${location.pathname}#/memes?meme=${encodeURIComponent(shown.id)}`)
+                    .then(() => setCopied(true))
+                    .catch(() => undefined)
+                }
+              />
+              <IconButton icon={X} label="Закрыть" onClick={() => setOpen(null)} />
+            </div>
+          </div>
+        )}
       </Modal>
       <UploadMemeDialog open={uploading} onClose={() => setUploading(false)} onUploaded={setMemes} />
       <ConfirmDeleteModal

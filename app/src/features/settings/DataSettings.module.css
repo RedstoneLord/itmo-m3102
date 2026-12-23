@@ -1,0 +1,161 @@
+.page,
+.column {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* Широко — личное и группа слева, скачанное справа */
+@container settings (min-width: 900px) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.error {
+  font-size: var(--ice-small);
+  color: var(--ice-danger-ink);
+}
+
+.note {
+  font-size: var(--ice-small);
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+.token {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+/* Вместо отдельного спиннера — та же иконка действия, просто крутится, пока идёт запрос */
+.spinning {
+  animation: sync-spin 1s linear infinite;
+}
+
+@keyframes sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.result {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 4px 28px;
+  margin: 0;
+  font-size: var(--ice-small);
+}
+
+.result > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.result dt {
+  color: var(--faint);
+}
+
+.result dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  appearance: none;
+}
+
+.progress::-webkit-progress-bar {
+  background: none;
+}
+
+.progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--mark);
+  transition: width var(--duration-base) var(--ease);
+}
+
+.progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--mark);
+}
+
+/* ---------- что скачивать ---------- */
+.folders > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.folders > summary::-webkit-details-marker {
+  display: none;
+}
+
+.folders > summary > span {
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.folders > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: 0 5px 3px auto;
+  border-right: 1.75px solid var(--faint);
+  border-bottom: 1.75px solid var(--faint);
+  transform: rotate(45deg);
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.folders[open] > summary::after {
+  margin-bottom: -4px;
+  transform: rotate(225deg);
+}
+
+.folders > summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.folders ul {
+  display: grid;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folders li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.folders li > span {
+  flex: none;
+  font-size: var(--ice-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+@media (pointer: coarse) {
+  .folders li {
+    min-height: 44px;
+  }
+}

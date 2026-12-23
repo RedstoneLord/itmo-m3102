@@ -1,8 +1,8 @@
 import { DateInput } from '../../components/ui/DateInput';
 import { EDITING_ENABLED } from './EditModeContext';
 import { useSemesterSettingsStore } from './semesterSettingsStore';
-import { SettingsRow } from './SettingsRow';
-import styles from './settings.module.css';
+import { SettingsGroup, SettingsRow } from './SettingsRow';
+import styles from './SettingsPage.module.css';
 
 export function GeneralSettings() {
   const semesterStart = useSemesterSettingsStore((state) => state.semesterStart);
@@ -14,7 +14,7 @@ export function GeneralSettings() {
       {/* Даты семестра и чётность задаёт синхронизация с расписанием группы — вручную только в react-app-dev
           (вкладка «Общие» есть только там, см. SettingsPage) */}
       {EDITING_ENABLED && (
-        <>
+        <SettingsGroup title="Семестр">
           <SettingsRow label="Начало семестра" description="От этой даты считаются номера недель в расписании." htmlFor="semester-start">
             <DateInput
               id="semester-start"
@@ -41,7 +41,7 @@ export function GeneralSettings() {
               }}
             />
           </SettingsRow>
-        </>
+        </SettingsGroup>
       )}
     </>
   );

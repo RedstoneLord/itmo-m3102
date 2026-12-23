@@ -1,7 +1,7 @@
 import type { DiagramLanguage } from '../../components/diagrams/DiagramBlock';
 import { STUDY_LANGUAGES, studyTypes } from '../../components/diagrams/study/source';
 
-/** Типы конструктора и стартовые шаблоны — синтаксис из README репозитория группы */
+/** Типы конструктора и стартовые шаблоны; синтаксис — в docs/DIAGRAMS.md */
 export const DIAGRAM_TYPES: { value: DiagramLanguage; label: string; hint: string; template: string }[] = [
   {
     value: 'plot',

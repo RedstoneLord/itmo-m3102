@@ -1,0 +1,80 @@
+/* ice-own-file: колоды на полке — свои; рубашка — чертёж предмета */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 30px 22px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck {
+  display: grid;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stack {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1.16;
+  margin: 0 14px 14px 0;
+}
+
+.stack > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--ink) calc(var(--at) * 4%), var(--panel));
+  box-shadow: var(--sheet-edge);
+  transform: translate(calc(var(--at) * 5px), calc(var(--at) * 5px));
+  transform-origin: 20% 100%;
+  transition: transform 380ms var(--ease-luxury-out);
+}
+
+.stack > span > * {
+  width: 88%;
+}
+
+.deck strong {
+  font-size: var(--ice-text);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.deck small {
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+.deck:focus-visible {
+  border-radius: 14px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 6px;
+}
+
+/* Колода раздвигается веером */
+@media (hover: hover) {
+  .deck:hover .stack > span {
+    transform: translate(calc(var(--at) * 9px), calc(var(--at) * 1px)) rotate(calc(var(--at) * 5deg));
+  }
+
+  .deck:hover .stack > span:last-child {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+}
+
+@media (max-width: 767px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+
+  .stack {
+    aspect-ratio: 1 / 0.84;
+  }
+}

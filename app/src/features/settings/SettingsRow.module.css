@@ -1,0 +1,94 @@
+/* Строка — .ice-setting набора на листе Section. Поля — у самих строк: линии и нажатие идут от края до края листа */
+.group > :global([data-sheet-card]) {
+  padding: 0;
+}
+
+.group > :global([data-sheet-card]) > * {
+  padding: 12px 16px;
+}
+
+.group > :global([data-sheet-card]) > * + * {
+  border-top: 1px solid var(--line);
+}
+
+/* Продолжение строки выше (ошибка, полоса загрузки): линии между ними нет */
+.group > :global([data-sheet-card]) > [data-part] {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.row.row {
+  gap: 10px 24px;
+  min-height: calc(var(--ice-row) + 14px);
+}
+
+.row > span {
+  flex: 1;
+}
+
+.row small {
+  max-width: 60ch;
+}
+
+.switch {
+  cursor: pointer;
+}
+
+.control {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.wide > .control {
+  justify-content: flex-start;
+}
+
+/* Строку сейчас перекрывает другая настройка: тусклая, не нажимается; пояснение остаётся читаемым */
+.locked > span > :not(.lockedNote),
+.locked .control {
+  opacity: 0.45;
+}
+
+.row .lockedNote {
+  color: var(--color-accent-text);
+}
+
+/* Узко: варианты и образцы — под словами, а одна короткая кнопка остаётся справа */
+@container settings (max-width: 560px) {
+  .row:has([role='radiogroup'], a) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .row:has([role='radiogroup']) > .control {
+    justify-content: flex-start;
+  }
+
+  /* Варианты делят всю ширину поровну: палец попадает не целясь */
+  .control > :global([role='radiogroup'].ice-tabs) {
+    width: 100%;
+  }
+
+  .control > :global([role='radiogroup'].ice-tabs) > * {
+    flex: 1 0 auto;
+    justify-content: center;
+    height: 36px;
+  }
+
+  .wide > .control > :global(.ice-button),
+  .row > .control > a:global(.ice-button) {
+    flex: 1 0 auto;
+  }
+}

@@ -9,6 +9,7 @@ import { Input } from '../../components/ui/Input';
 import { Section } from '../../components/ui/Section';
 import { SegmentedControl, type SegmentedOption } from '../../components/ui/SegmentedControl';
 import { Tabs, type TabItem } from '../../components/ui/Tabs';
+import { Switch } from '../../components/ui/Switch';
 import { Textarea } from '../../components/ui/Textarea';
 import { DateInput } from '../../components/ui/DateInput';
 import { Demo } from './Demo';
@@ -111,6 +112,10 @@ export function ControlsDemo() {
         <Demo label="Чекбокс">
           <Checkbox label="Повторять каждую неделю" checked={isRepeating} onChange={(event) => setRepeating(event.target.checked)} />
           <Checkbox label="Недоступно" disabled />
+        </Demo>
+        <Demo label="Переключатель · действует сразу, в отличие от чекбокса">
+          <Switch label="Повторять каждую неделю" checked={isRepeating} onChange={setRepeating} />
+          <Switch label="Недоступно" checked={false} onChange={() => {}} disabled />
         </Demo>
         <Demo label="Сегментированный переключатель">
           <SegmentedControl label="Вид календаря" options={VIEW_OPTIONS} value={view} onChange={setView} />

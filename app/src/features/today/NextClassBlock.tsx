@@ -1,56 +1,92 @@
 import { FileText, FolderOpen } from 'lucide-react';
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { AnimatedNumber } from '../../components/ui/AnimatedNumber';
-import { buttonClass } from '../../components/ui/Button';
-import { cn } from '../../lib/cn';
-import { addDays, formatDayLabel, formatDuration, formatShortDate, formatWeekdayDate, minutesBetween } from '../../lib/dates';
-import { classTypeColorVar, CLASS_TYPE_LABELS } from '../schedule/labels';
+import { Button, buttonClass } from '../../components/ui/Button';
+import { Reel } from '../../components/ui/Reel';
+import { formatDuration } from '../../lib/dates';
+import { CLASS_TYPE_LABELS } from '../schedule/labels';
 import { takesPlace, type ClassOccurrence } from '../schedule/occurrences';
-import type { ClassDetails, ClassType, ISODate } from '../../types/models';
+import { useMeStore } from '../group/meStore';
+import { FIRST_RUN_EVENT } from '../settings/settingsStore';
 import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { compareLessons } from '../materials/noteOrder';
 import { labelMatches, lessonNumber, parseLessonLabel } from '../schedule/lessons';
 import { useScheduleData } from '../schedule/scheduleStore';
 import { useSubjectName } from '../subjects/subjectsStore';
 import type { ClassStatus } from './classStatus';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import styles from './NextClassBlock.module.css';
 import { ClassChangeAlert } from '../schedule/ScheduleSource';
 
 interface NextClassBlockProps {
   status: ClassStatus;
-  /** Все занятия дня, который показывает полоска (сегодня; когда пары кончились — день следующей пары) */
-  occurrences: ClassOccurrence[];
+  /** Пары сегодня — среди них ищем отменённые и перенесённые */
   todayOccurrences?: ClassOccurrence[];
-  /** День полоски */
-  date: ISODate;
-  today: ISODate;
-  /** Текущее время "HH:mm" */
-  time: string;
 }
 
-/**
- * Главная карточка страницы: что идёт сейчас или что будет дальше. Крупное время (или сколько осталось до конца пары)
- * и полоска дня с метками всех пар — единственное «громкое» место главной, остальное вокруг спокойное.
- */
-export function NextClassBlock({ status, occurrences, todayOccurrences = occurrences, date, today, time }: NextClassBlockProps) {
-  const isNow = status.kind === 'now';
+const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
+
+/** Слова над крупным числом, само число и строка под названием предмета */
+function describe(status: ClassStatus): { lead: string; big: string; more: string } | undefined {
+  const details = (status.kind === 'finished' ? status.next?.occurrence : status.occurrence)?.details;
+  if (!details) return undefined;
+  const type = CLASS_TYPE_LABELS[details.type];
+  const room = details.room ? `, аудитория ${details.room}` : '';
+  switch (status.kind) {
+    case 'now':
+      return { lead: `Идёт до ${details.endTime}, осталось`, big: `${status.minutesLeft} мин`, more: `${type}${room}` };
+    case 'next':
+      return {
+        lead: `Начало через ${formatDuration(status.minutesUntil)}`,
+        big: details.startTime,
+        more: `${type} до ${details.endTime}${room}`,
+      };
+    case 'finished':
+      return {
+        lead: `${capital(status.next!.dayLabel)} в`,
+        big: details.startTime,
+        more: `${type} до ${details.endTime}${room}. Сегодня пар больше нет.`,
+      };
+  }
+}
+
+/** Ближайшая пара — прямо на небе сцены (HomeScene), без карточки: крупно — когда, под этим — что и где. Аудитория ещё и на табличке фонаря */
+export function NextClassBlock({ status, todayOccurrences = [] }: NextClassBlockProps) {
   const upcoming = status.kind === 'finished' ? status.next?.occurrence : status.occurrence;
   const details = upcoming?.details;
   const found = useClassNote(upcoming);
+  const name = useSubjectName(details?.subjectId ?? '');
+  const words = describe(status);
 
   return (
-    <section className={cn(styles.block, 'glass-edge', isNow && styles.now)} style={typeColor(details?.type)} aria-label="Ближайшая пара">
-      <span className={styles.sheen} aria-hidden />
-      <div className={styles.top}>
-        <p className={styles.status}>
-          {isNow && <span className={styles.liveDot} aria-hidden />}
-          {isNow ? 'Идёт сейчас' : status.kind === 'next' ? 'Следующая пара' : 'Пар сегодня больше нет'}
+    <section className={styles.block} aria-label="Ближайшая пара">
+      {details && words ? (
+        <>
+          <p className={styles.lead}>{words.lead}</p>
+          <p className={styles.big} data-ledge="time">
+            <Reel text={words.big} />
+          </p>
+          <p className={styles.title}>{name}</p>
+          <p className={styles.more}>{words.more}</p>
+          <div className={styles.actions}>
+            {found && (
+              <Link to={`/materials/notes/${found.note.id}`} className={buttonClass('secondary', 'md')}>
+                <LiveIcon icon={FileText} size={16} />
+                {found.exact ? 'Конспект этой пары' : `Последний конспект, ${found.note.lectureNumber}`}
+              </Link>
+            )}
+            <Link to={`/subjects/${details.subjectId}?tab=materials`} className={buttonClass('secondary', 'md')}>
+              <LiveIcon icon={FolderOpen} size={16} />
+              <span>Материалы</span>
+            </Link>
+            <Meet />
+          </div>
+        </>
+      ) : (
+        <p className={styles.title} data-alone>
+          В ближайшую неделю пар нет
         </p>
-        {status.kind === 'next' && <p className={styles.chip}>через {formatDuration(status.minutesUntil)}</p>}
-        {status.kind === 'now' && <p className={styles.chip}>до {status.occurrence.details.endTime}</p>}
-        {status.kind === 'finished' && status.next && <p className={styles.chip}>{status.next.dayLabel}</p>}
-      </div>
+      )}
 
       {todayOccurrences
         .filter((item) => !takesPlace(item) && item.sourceChange)
@@ -58,35 +94,36 @@ export function NextClassBlock({ status, occurrences, todayOccurrences = occurre
           <ClassChangeAlert key={item.key} occurrence={item} subject />
         ))}
       {upcoming?.sourceChange && <ClassChangeAlert occurrence={upcoming} />}
-      {details ? (
-        <div className={styles.main}>
-          <p className={styles.big}>{status.kind === 'now' ? <Remaining minutes={status.minutesLeft} /> : <span>{details.startTime}</span>}</p>
-          <div className={styles.info}>
-            <p className={styles.title}>
-              <SubjectName subjectId={details.subjectId} />
-            </p>
-            <ClassDetailsLine details={details} showTime={status.kind !== 'finished'} />
-            <div className={styles.actions}>
-              {found && (
-                <Link to={`/materials/notes/${found.note.id}`} className={buttonClass('secondary', 'md')}>
-                  <FileText size={14} strokeWidth={1.75} aria-hidden />
-                  {found.exact ? 'Конспект' : `Последний конспект · ${found.note.lectureNumber}`}
-                </Link>
-              )}
-              <Link to={`/subjects/${details.subjectId}?tab=materials`} className={buttonClass('secondary', 'md')}>
-                <FolderOpen size={14} strokeWidth={1.75} aria-hidden />
-                Материалы
-              </Link>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <p className={styles.title}>Нет пар в ближайшие 7 дней</p>
-      )}
-
-      {status.kind === 'now' && <ClassProgress details={status.occurrence.details} time={time} />}
-      <DayRail occurrences={occurrences} date={date} today={today} time={time} />
     </section>
+  );
+}
+
+/** Тем, кто на сайте впервые: окно само не открывается, но о нём сказано. Открыли раз или назвали себя — кнопки больше нет */
+function Meet() {
+  const known = useMeStore((state) => state.guest || state.login !== null);
+  const [met, setMet] = useState(() => {
+    try {
+      return localStorage.getItem('m3102:met') !== null;
+    } catch {
+      return true;
+    }
+  });
+  if (known || met) return null;
+  return (
+    <Button
+      variant="ghost"
+      onClick={() => {
+        setMet(true);
+        try {
+          localStorage.setItem('m3102:met', '1');
+        } catch {
+          // данные сайта запрещены: в следующий раз спросим снова
+        }
+        dispatchEvent(new Event(FIRST_RUN_EVENT));
+      }}
+    >
+      Познакомиться
+    </Button>
   );
 }
 
@@ -108,111 +145,4 @@ function useClassNote(occurrence: ClassOccurrence | undefined) {
     const latest = ofSubject.sort(compareLessons).at(-1);
     return latest ? { note: latest, exact: false } : undefined;
   }, [notes, schedule, occurrence]);
-}
-
-/** Таблетка слева — цвет типа пары, как в расписании */
-const typeColor = (type?: ClassType) => (type ? ({ '--type-color': classTypeColorVar(type) } as CSSProperties) : undefined);
-
-function SubjectName({ subjectId }: { subjectId: string }) {
-  return <>{useSubjectName(subjectId)}</>;
-}
-
-/** Сколько осталось до конца пары: меньше часа — «38 мин», больше — «1:25» */
-function Remaining({ minutes }: { minutes: number }) {
-  if (minutes >= 60) {
-    return (
-      <>
-        <span>
-          {Math.floor(minutes / 60)}:{String(minutes % 60).padStart(2, '0')}
-        </span>
-        <small>ч до конца</small>
-      </>
-    );
-  }
-  return (
-    <>
-      <AnimatedNumber value={minutes} />
-      <small>мин до конца</small>
-    </>
-  );
-}
-
-/** Сколько пары уже прошло — тонкая полоска */
-function ClassProgress({ details, time }: { details: ClassDetails; time: string }) {
-  const total = minutesBetween(details.startTime, details.endTime);
-  const done = Math.min(Math.max(minutesBetween(details.startTime, time), 0), total);
-  return (
-    <div className={styles.progress} aria-hidden>
-      <span style={{ width: `${(done / total) * 100}%` }} />
-    </div>
-  );
-}
-
-const minutesOf = (hhmm: string) => minutesBetween('00:00', hhmm);
-
-/**
- * Весь день одной полоской: пара — отрезок цвета её типа, шире — длиннее. Прошедшие бледнее, текущая — яркая,
- * тонкая линия — «сейчас». Чисто для обзора: те же пары подробно перечислены в блоке «Сегодня», поэтому скрыта от скринридеров.
- */
-function DayRail({ occurrences, date, today, time }: { occurrences: ClassOccurrence[]; date: ISODate; today: ISODate; time: string }) {
-  const classes = occurrences.filter(takesPlace);
-  if (classes.length === 0) return null;
-
-  const starts = classes.map((item) => minutesOf(item.details.startTime));
-  const ends = classes.map((item) => minutesOf(item.details.endTime));
-  const from = Math.min(8 * 60, Math.floor(Math.min(...starts) / 60) * 60);
-  const to = Math.max(18 * 60, Math.ceil(Math.max(...ends) / 60) * 60);
-  const at = (minute: number) => `${((minute - from) / (to - from)) * 100}%`;
-  // «Сейчас» и прошедшие пары — только у сегодняшнего дня; у завтрашнего все отрезки одинаковые
-  const live = date === today;
-  const now = live ? minutesOf(time) : -1;
-  const dayLabel = date <= addDays(today, 1) ? `${formatDayLabel(date, today)}, ${formatShortDate(date)}` : formatWeekdayDate(date);
-  const hours = Array.from({ length: Math.floor((to - from) / 120) + 1 }, (_, index) => from / 60 + index * 2);
-
-  return (
-    <div className={styles.rail} aria-hidden>
-      <p className={styles.railDay}>{dayLabel}</p>
-      <div className={styles.track}>
-        {classes.map((item, index) => {
-          const start = starts[index]!;
-          const end = ends[index]!;
-          const state = now >= end ? styles.past : now >= start ? styles.current : '';
-          return (
-            <span
-              key={item.key}
-              className={cn(styles.segment, state)}
-              style={{ left: at(start), width: `calc(${at(end)} - ${at(start)})`, ...typeColor(item.details.type) }}
-            />
-          );
-        })}
-        {now >= from && now <= to && <span className={styles.nowLine} style={{ left: at(now) }} />}
-      </div>
-      <div className={styles.ticks}>
-        {hours.map((hour) => (
-          <span key={hour} style={{ left: at(hour * 60) }}>
-            {hour}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-interface ClassDetailsLineProps {
-  details: ClassDetails;
-  showTime?: boolean;
-}
-
-function ClassDetailsLine({ details, showTime = false }: ClassDetailsLineProps) {
-  return (
-    <p className={styles.details}>
-      <span>{CLASS_TYPE_LABELS[details.type]}</span>
-      {details.room && <span>Аудитория {details.room}</span>}
-      {showTime && (
-        <span>
-          {details.startTime} — {details.endTime}
-        </span>
-      )}
-    </p>
-  );
 }

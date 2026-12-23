@@ -24,6 +24,7 @@ const EXCLUDED = [
   'dynamic-accent',
   'chunk-reload',
   'changelog-seen',
+  'version',
 ].map(storageKey);
 
 export const isBackupKey = (key: string) => key.startsWith(`${STORAGE_PREFIX}:`) && !EXCLUDED.includes(key);
@@ -44,6 +45,7 @@ const LABELS: Record<string, string> = {
   me: 'кто вы в очередях',
   radio: 'станция радио',
   mahjong: 'партия и статистика маджонга',
+  balance: 'рекорды «Равновесия»',
   'diagram-draft': 'черновик схемы',
   'pdf-pages': 'место в PDF',
 };

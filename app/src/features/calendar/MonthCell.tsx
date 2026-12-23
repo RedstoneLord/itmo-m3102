@@ -1,15 +1,18 @@
 import type { CSSProperties } from 'react';
 import { Plus } from 'lucide-react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { cn } from '../../lib/cn';
-import { getDayOfMonth } from '../../lib/dates';
-import { useEditMode } from '../settings/EditModeContext';
+import { formatShortDate, getDayOfMonth } from '../../lib/dates';
+import { pluralize } from '../../lib/pluralize';
 import type { ISODate } from '../../types/models';
-import type { CalendarEntry } from './calendarEntries';
+import { DayLoad } from '../schedule/DayStrip';
+import type { ClassOccurrence } from '../schedule/occurrences';
+import { useEditMode } from '../settings/EditModeContext';
+import type { DueEntry } from './calendarEntries';
 import { CalendarEntryChip } from './CalendarEntryChip';
 import styles from './MonthCell.module.css';
 
 const MAX_VISIBLE = 3;
-const NARROW = matchMedia('(max-width: 767px)');
 
 interface MonthCellProps {
   date: ISODate;
@@ -17,32 +20,45 @@ interface MonthCellProps {
   index: number;
   isCurrentMonth: boolean;
   isToday: boolean;
-  entries: CalendarEntry[];
+  pairs: ClassOccurrence[];
+  dues: DueEntry[];
   scheduleChange?: 'cancelled' | 'changed';
   onOpenDay: (date: ISODate) => void;
-  onSelectEntry: (entry: CalendarEntry) => void;
+  onSelectEntry: (entry: DueEntry) => void;
   onAddEvent: (date: ISODate) => void;
 }
 
-/**
- * Один день месячной сетки: номер дня, до трёх компактных записей и «+N more».
- * И номер дня, и «+N more» открывают дневной вид — там записей помещается сколько угодно.
- */
-export function MonthCell({ date, index, isCurrentMonth, isToday, entries, scheduleChange, onOpenDay, onSelectEntry, onAddEvent }: MonthCellProps) {
+/** День месяца: пары — полоской занятых часов, словами — то, ради чего открывают месяц: сроки, ДЗ и события. Клетка целиком открывает день. */
+export function MonthCell({
+  date,
+  index,
+  isCurrentMonth,
+  isToday,
+  pairs,
+  dues,
+  scheduleChange,
+  onOpenDay,
+  onSelectEntry,
+  onAddEvent,
+}: MonthCellProps) {
   const { isEditMode } = useEditMode();
-  // Полоски на телефоне тоньше строк — помещается на одну больше
-  const visible = entries.slice(0, NARROW.matches ? MAX_VISIBLE + 1 : MAX_VISIBLE);
-  const hiddenCount = entries.length - visible.length;
+  const visible = dues.slice(0, dues.length > MAX_VISIBLE ? MAX_VISIBLE - 1 : MAX_VISIBLE);
+  const count = pairs.length ? pluralize(pairs.length, ['пара', 'пары', 'пар']) : '';
 
   return (
     <div
-      className={cn(styles.cell, !isCurrentMonth && styles.outside)}
+      className={cn(styles.cell, !isCurrentMonth && styles.outside, isToday && styles.today)}
       style={{ '--i': index } as CSSProperties}
-      // На телефоне записи — полоски без своих кликов: нажатие в любом месте клетки открывает день
-      onClick={(event) => NARROW.matches && !(event.target as Element).closest('button') && onOpenDay(date)}
+      // Мышью и пальцем — вся клетка, с клавиатуры — число
+      onClick={(event) => !(event.target as Element).closest('button') && onOpenDay(date)}
     >
       <div className={styles.header}>
-        <button type="button" className={cn(styles.dayNumber, isToday && styles.today)} onClick={() => onOpenDay(date)}>
+        <button
+          type="button"
+          className={styles.dayNumber}
+          title={[formatShortDate(date, 'long'), count].filter(Boolean).join(': ')}
+          onClick={() => onOpenDay(date)}
+        >
           {getDayOfMonth(date)}
         </button>
         {scheduleChange && (
@@ -52,24 +68,24 @@ export function MonthCell({ date, index, isCurrentMonth, isToday, entries, sched
             role="img"
             aria-label="Есть изменения в расписании"
             title="Есть изменения в расписании"
-          >
-            !
-          </span>
+          />
         )}
+        <span className={styles.count}>{count}</span>
         {isEditMode && (
           <button type="button" className={styles.addButton} aria-label="Добавить событие" onClick={() => onAddEvent(date)}>
-            <Plus size={11} strokeWidth={2} aria-hidden />
+            <LiveIcon icon={Plus} size={13} />
           </button>
         )}
       </div>
+      {pairs.length > 0 && <DayLoad occurrences={pairs} className={styles.load} />}
 
       <div className={styles.entries}>
         {visible.map((entry) => (
-          <CalendarEntryChip key={entry.key} entry={entry} onSelect={onSelectEntry} month />
+          <CalendarEntryChip key={entry.key} entry={entry} onSelect={onSelectEntry} />
         ))}
-        {hiddenCount > 0 && (
+        {dues.length > visible.length && (
           <button type="button" className={styles.more} onClick={() => onOpenDay(date)}>
-            ещё {hiddenCount}
+            ещё {dues.length - visible.length}
           </button>
         )}
       </div>

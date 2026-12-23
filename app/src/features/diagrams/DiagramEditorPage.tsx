@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { DiagramBlock, diagramError, isDiagramLanguage, type DiagramLanguage } from '../../components/diagrams/DiagramBlock';
 import { parseGraph } from '../../components/diagrams/Graph';
 import { splitLines } from '../../components/diagrams/parse';
@@ -23,6 +24,7 @@ import { isStudyLanguage } from '../../components/diagrams/study/source';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { Section } from '../../components/ui/Section';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { cn } from '../../lib/cn';
 import { storageKey } from '../../lib/storage';
@@ -363,17 +365,18 @@ export function DiagramEditorPage() {
   const lineCount = source.split('\n').length;
   const toolHint = study
     ? lang === 'matrix'
-      ? 'Просмотрите шаги преобразования'
-      : 'Вращайте сцену на холсте или кнопками'
+      ? 'Просмотрите шаги преобразования.'
+      : 'Вращайте сцену на холсте или кнопками.'
     : tool === 'add'
-      ? 'Нажмите на холст — там появится новая вершина'
+      ? 'Нажмите на холст — там появится новая вершина.'
       : tool === 'connect'
         ? connectFrom
-          ? `Теперь вершину, куда провести ребро из ${connectFrom}`
-          : 'Нажмите вершину, затем вторую — или протяните от одной к другой'
+          ? `Теперь нажмите вершину, куда провести ребро из ${connectFrom}.`
+          : 'Нажмите одну вершину, затем вторую — или протяните от одной к другой.'
         : canAdd
-          ? 'Перетащите вершину или фигуру · пустое место — двигать холст · Ctrl + колесо — масштаб'
-          : 'Пустое место — двигать холст · Ctrl + колесо — масштаб';
+          ? 'Фигуры перетаскиваются, пустое место двигает весь холст.'
+          : 'Потяните, чтобы подвинуть холст.';
+  const wheelHint = !study && tool === 'select';
 
   return (
     <>
@@ -399,33 +402,24 @@ export function DiagramEditorPage() {
         onChange={switchLang}
       />
 
-      <div className={styles.toolbar} role="toolbar" aria-label="Инструменты холста">
-        {!study && (
-          <div className={styles.toolGroup}>
-            <ToolButton icon={MousePointer2} label="Выбрать" active={tool === 'select'} onClick={() => setTool('select')} />
-            {canAdd && <ToolButton icon={SquarePlus} label="Добавить" active={tool === 'add'} onClick={() => setTool('add')} />}
-            {graphLike && <ToolButton icon={Spline} label="Соединить" active={tool === 'connect'} onClick={() => setTool('connect')} />}
-            {(graphLike || lang === 'canvas') && <ToolButton icon={Trash2} label="Удалить" disabled={!selection} onClick={deleteSelection} />}
-            {graphLike && <ToolButton icon={LayoutGrid} label="Авто-раскладка" onClick={() => setSource(clearPositions(source))} />}
-            {lang === 'graph' && <ToolButton icon={Import} label="Импорт" onClick={() => setImportOpen(true)} />}
-          </div>
-        )}
-        <div className={styles.toolGroup}>
-          <ToolButton icon={Undo2} label="Отменить" title="Отменить (Ctrl+Z)" disabled={!history.undo.length} onClick={undo} />
-          <ToolButton icon={Redo2} label="Повторить" title="Повторить (Ctrl+Shift+Z)" disabled={!history.redo.length} onClick={redo} />
-        </div>
-        <div className={styles.toolGroup}>
-          <ToolButton icon={Minus} label="Уменьшить" iconOnly onClick={() => zoom(0.83)} />
-          <button type="button" className={styles.zoomValue} onClick={() => zoom('reset')} title="Вернуть 100%">
-            {Math.round(view.scale * 100)}%
-          </button>
-          <ToolButton icon={Plus} label="Увеличить" iconOnly onClick={() => zoom(1.2)} />
-        </div>
-      </div>
-
       <div className={styles.workspace}>
         <section className={styles.canvasPanel} aria-label="Холст">
-          <p className={styles.toolHint}>{toolHint}</p>
+          <div className={styles.toolbar} role="toolbar" aria-label="Инструменты холста">
+            {!study && (
+              <div className={styles.toolGroup}>
+                <ToolButton icon={MousePointer2} label="Выбрать" active={tool === 'select'} onClick={() => setTool('select')} />
+                {canAdd && <ToolButton icon={SquarePlus} label="Добавить" active={tool === 'add'} onClick={() => setTool('add')} />}
+                {graphLike && <ToolButton icon={Spline} label="Соединить" active={tool === 'connect'} onClick={() => setTool('connect')} />}
+                {(graphLike || lang === 'canvas') && <ToolButton icon={Trash2} label="Удалить" disabled={!selection} onClick={deleteSelection} />}
+                {graphLike && <ToolButton icon={LayoutGrid} label="Авто-раскладка" onClick={() => setSource(clearPositions(source))} />}
+                {lang === 'graph' && <ToolButton icon={Import} label="Импорт" onClick={() => setImportOpen(true)} />}
+              </div>
+            )}
+            <div className={styles.toolGroup}>
+              <ToolButton icon={Undo2} label="Отменить" title="Отменить (Ctrl+Z)" disabled={!history.undo.length} onClick={undo} />
+              <ToolButton icon={Redo2} label="Повторить" title="Повторить (Ctrl+Shift+Z)" disabled={!history.redo.length} onClick={redo} />
+            </div>
+          </div>
           <div
             ref={stageRef}
             className={cn(styles.stage, study && styles.studyStage, tool === 'add' && styles.adding, tool === 'connect' && styles.connecting)}
@@ -442,16 +436,32 @@ export function DiagramEditorPage() {
               )}
             </div>
           </div>
+          <footer className={styles.stageFoot}>
+            <p className={styles.toolHint}>
+              {toolHint}
+              {wheelHint && <span className={styles.wheel}> Ctrl и колесо меняют масштаб.</span>}
+            </p>
+            {/* Масштаб — у самого холста: на телефоне панель инструментов из-за него ломалась на три ряда */}
+            <div className={styles.toolGroup}>
+              <ToolButton icon={Minus} label="Уменьшить" iconOnly onClick={() => zoom(0.83)} />
+              <button type="button" className={cn('ice-quiet', styles.zoomValue)} onClick={() => zoom('reset')} title="Вернуть 100%">
+                {Math.round(view.scale * 100)}%
+              </button>
+              <ToolButton icon={Plus} label="Увеличить" iconOnly onClick={() => zoom(1.2)} />
+            </div>
+          </footer>
         </section>
 
         <aside className={styles.side}>
-          <section className={styles.editor}>
-            <div className={styles.editorHead}>
-              <span>Исходный текст</span>
+          <Section
+            title="Исходный текст"
+            bare
+            action={
               <Button variant="ghost" size="sm" icon={RotateCcw} onClick={() => setSource(type.template)}>
                 Шаблон
               </Button>
-            </div>
+            }
+          >
             <div className={cn(styles.sourceWrap, error && styles.sourceInvalid)}>
               <pre ref={gutterRef} className={styles.gutter} aria-hidden>
                 {Array.from({ length: lineCount }, (_, index) => (
@@ -480,7 +490,7 @@ export function DiagramEditorPage() {
             ) : (
               <p className={styles.hint}>{type.hint}</p>
             )}
-          </section>
+          </Section>
 
           <DiagramInspector lang={lang} source={source} selection={selection} onChange={(next) => setSource(next)} />
         </aside>
@@ -510,13 +520,14 @@ function ToolButton({
   return (
     <button
       type="button"
-      className={cn(styles.tool, active && styles.toolActive)}
+      className={cn('ice-quiet', styles.tool, active && styles.toolActive)}
       aria-pressed={active}
-      aria-label={iconOnly ? label : undefined}
+      // На телефоне подпись спрятана — имя кнопке нужно всегда
+      aria-label={label}
       title={title ?? label}
       {...rest}
     >
-      <Icon size={15} strokeWidth={1.9} aria-hidden />
+      <LiveIcon icon={Icon} size={16} />
       {!iconOnly && <span>{label}</span>}
     </button>
   );

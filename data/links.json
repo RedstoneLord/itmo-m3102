@@ -51,6 +51,34 @@
       "group": "Материалы по предметам",
       "subject": "Линейная алгебра"
     },
+    {
+      "title": "Код с лекций по ОП",
+      "description": "Репозиторий курса: примеры, лайвкодинг и статьи",
+      "url": "https://github.com/is-itmo-c-26/lectures",
+      "group": "Материалы по предметам",
+      "subject": "Основы программирования"
+    },
+    {
+      "title": "Лекции по ИСРПО Руслана Койнова",
+      "description": "Git, CI/CD, тестирование, методологии, лицензии, документация",
+      "url": "https://github.com/RuslanKoynov/SDT_lectures",
+      "group": "Материалы по предметам",
+      "subject": "ИСРПО"
+    },
+    {
+      "title": "Задания практик по ИСРПО",
+      "description": "Git, документирование, плагины, юнит-тесты, CI/CD",
+      "url": "https://github.com/RuslanKoynov/SDT_practice",
+      "group": "Материалы по предметам",
+      "subject": "ИСРПО"
+    },
+    {
+      "title": "Диск с материалами по АиСД",
+      "description": "Осенний семестр: сложность, сортировки, куча, ДП, списки, бинпоиск и СНМ",
+      "url": "https://drive.google.com/drive/folders/1E4e72CZm1bpnT4Gg6k2lpgqFXeEtQGuV",
+      "group": "Материалы по предметам",
+      "subject": "Алгоритмы и структуры данных"
+    },
        {
       "title": "Лист с баллами по ОП",
       "description": "Баллы за сдачи лаб Владу Сергею.",

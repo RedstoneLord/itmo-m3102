@@ -1,73 +1,119 @@
-/* Крупные блоки («Сейчас», дедлайны, повторение) — сетка из 12 колонок; остальные — плитки в две колонки,
-   которые сами выравниваются по высоте: у плиток с разным содержимым нет пустых «хвостов» */
+.page {
+  /* цвета страницы — для плашек на картинке (TodayHeader.module.css) */
+  --page-ink: var(--ink);
+  --page-faint: var(--faint);
+  /* между колонками; между блоками по высоте — больше: заголовок стоит над листом и держится за него, а не за соседа сверху */
+  --home-gap: var(--space-6);
+  --home-row: var(--space-8);
+}
+
+/* Верх страницы: слова на небе, а под ними — место для холмов. Рисунок (HomeScene) выше на полосу сайта и идёт до края листа */
+.top {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 268px;
+  margin-bottom: var(--space-3);
+}
+
+/* Дорожка ёжика — от края до края листа; где земля, он снимает с самого рисунка */
+.lane {
+  --lane-side: 0px;
+
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: calc(100vw - var(--lane-side));
+  height: 44px;
+  translate: -50%;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .lane {
+    --lane-side: calc(var(--sidebar-width) + var(--pane-gap));
+  }
+
+  :global(:root[data-sidebar='collapsed']) .lane {
+    --lane-side: calc(2 * var(--pane-gap));
+  }
+}
+
+/* Узкий планшет: табличка смотрит к словам — кнопки должны остаться выше неё */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .top {
+    padding-bottom: 336px;
+  }
+}
+
+@media (max-width: 767px) {
+  .top {
+    padding-bottom: 254px;
+  }
+}
+
+/* Откуда расписание и когда обновлено — последней строкой */
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: var(--home-row);
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+.source.source p {
+  margin: 0;
+  font-size: inherit;
+}
+
+/* Группы блоков друг под другом; внутри группы — две колонки, которые растут сами по себе: рядом с длинным соседом нет дыры */
 .groups {
+  /* поверх рисунка: его нижний край заходит под первые блоки */
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--home-row);
 }
 
-.features {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.tiles {
-  columns: 2;
-  column-gap: var(--space-4);
-  /* у последних плиток в колонках свой нижний отступ — он не нужен, его даёт зазор между группами */
-  margin-bottom: calc(-1 * var(--space-4));
+.columns,
+.columns > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-row);
 }
 
 .item {
   min-width: 0;
 }
 
-/* Плитки в колонках: целиком в одной колонке, с отступом снизу вместо зазора сетки */
-.tiles > .item {
-  margin-bottom: var(--space-4);
-  break-inside: avoid;
-}
-
-/* Рядом стоящие крупные блоки одной высоты */
-.features > .item > * {
-  height: 100%;
-}
-
-/* Блок сам решил не показываться (пар нет, повторять нечего) — без пустой ячейки; группа из одних таких блоков — тоже */
+/* Блок сам решил не показываться (пар нет, повторять нечего) — без пустой ячейки; группа и колонка из одних таких блоков — тоже */
 .item:empty,
-.groups > :not(:has(> .item:not(:empty))) {
+.columns > div:not(:has(> .item:not(:empty))),
+.groups > :not(:has(.item:not(:empty))) {
   display: none;
 }
 
-.span4 {
-  grid-column: span 4;
+@media (min-width: 1024px) {
+  .columns:has(> div:nth-child(2) > .item:not(:empty)):has(> div:first-child > .item:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--home-gap);
+  }
 }
 
-.span8 {
-  grid-column: span 8;
-}
-
-.span12 {
-  grid-column: 1 / -1;
-}
-
+/* Одна колонка — порядок из настроек целиком, а не «сначала левая, потом правая» */
 @media (max-width: 1023px) {
-  .groups,
-  .features {
-    gap: var(--space-3);
+  .page {
+    --home-row: var(--space-6);
   }
 
-  .features > .item {
-    grid-column: 1 / -1;
+  .columns > div {
+    display: contents;
   }
 
-  .tiles {
-    columns: 1;
-    margin-bottom: calc(-1 * var(--space-3));
-  }
-
-  .tiles > .item {
-    margin-bottom: var(--space-3);
+  .item {
+    order: var(--order);
   }
 }

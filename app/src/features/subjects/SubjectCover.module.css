@@ -1,23 +1,17 @@
-/* Три карточки разной ширины: тесты — главное действие, им больше места */
+/* Три ответа прямо на странице: когда пара, что сдавать, как тесты. Без листа — это текст шапки, а не плитки */
 .cover {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  grid-template-columns: auto auto minmax(260px, 420px);
+  gap: 16px 56px;
+  align-items: start;
+  margin-bottom: 28px;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 3px;
   min-width: 0;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  -webkit-backdrop-filter: var(--surface-filter);
-  backdrop-filter: var(--surface-filter);
-  box-shadow: var(--surface-shadow);
 }
 
 .label {
@@ -30,7 +24,6 @@
 }
 
 .value {
-  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.2;
@@ -64,22 +57,20 @@
   margin-top: var(--space-1);
 }
 
-@media (max-width: 767px) {
-  /* Две карточки в ряд — по ~160px: крупный заголовок («Просрочено: 1») не помещался и вылезал за край */
-  .card {
-    padding: var(--space-3) var(--space-4);
-  }
-
-  /* Переносить можно только по пробелу: «Просрочено: 1» — слово целиком, число строкой ниже, а не «Просрочен / о» */
-  .value {
-    font-size: 1rem;
-  }
-
+@media (max-width: 900px) {
   .cover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px 20px;
   }
 
   .card:last-child {
     grid-column: 1 / -1;
+  }
+}
+
+/* Переносить можно только по пробелу: «Просрочено: 1» — слово целиком, число строкой ниже, а не «Просрочен / о» */
+@media (max-width: 767px) {
+  .value {
+    font-size: 1rem;
   }
 }

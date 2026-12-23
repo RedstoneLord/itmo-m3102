@@ -31,7 +31,7 @@ const findFile = async (request) => {
 /** Файлы оболочки и всех страниц по манифесту сборки (vite.config.ts); pdf.js и mermaid — при первом использовании */
 async function shellFiles() {
   const manifest = await fetch('./asset-manifest.json').then((response) => response.json());
-  const files = new Set(['./', './manifest.webmanifest', './favicon.png', './icon-192.png']);
+  const files = new Set(['./', './go/', './switch/site-switch.js', './manifest.webmanifest', './favicon.png', './icon-192.png']);
   const seen = new Set();
   const visit = (key) => {
     const chunk = manifest[key];
@@ -77,8 +77,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Копия классического сайта (/classic/, public/classic) — не наша: ни кеша, ни подмены страницы на нашу оболочку
   if (url.origin === self.location.origin && /\/classic(\/|$)/.test(url.pathname)) return;
-  // Переключатель стиля (/switch/): файл без хеша в имени, а ниже для своего домена кеш «сначала кеш» — правки не доезжали бы
-  if (url.origin === self.location.origin && /\/switch\//.test(url.pathname)) return;
+  // Переключатель стиля (/switch/): файл без хеша в имени, поэтому сначала сеть — иначе правки не доезжали бы.
+  // Копия нужна общей ссылке (/go/): без неё она не откроется без сети
+  if (url.origin === self.location.origin && /\/switch\//.test(url.pathname)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => put(request, response))
+        .catch(() => caches.match(request, MATCH).then((hit) => hit || Response.error())),
+    );
+    return;
+  }
   // Датированное расписание и подписка обновляются без выпуска кода: всегда сеть, затем сохранённая копия.
   if (url.origin === self.location.origin && /\/(?:timetable-live\.json|m3102\.ics)$/.test(url.pathname)) {
     event.respondWith((async () => {

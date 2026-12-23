@@ -1,10 +1,20 @@
 /* Текст конспекта + боковая панель «Лекции / Содержание» справа */
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 720px) 240px;
+  --note-column: 720px;
+
+  grid-template-columns: minmax(0, var(--note-column)) 240px;
   justify-content: center;
   gap: var(--space-12);
   align-items: start;
+}
+
+.layout[data-width='narrow'] {
+  --note-column: 600px;
+}
+
+.layout[data-width='wide'] {
+  --note-column: 940px;
 }
 
 /* Конспект читают, а не сканируют глазами таблицу, поэтому колонка узкая */
@@ -13,55 +23,65 @@
 }
 
 .header {
-  margin-bottom: var(--space-6);
+  margin-bottom: 28px;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  margin-bottom: var(--space-4);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .back:hover {
-    color: var(--color-text);
-  }
-}
-
-.titleRow {
+/* Выход и действия — своей строкой: заголовку остаётся вся ширина колонки */
+.bar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.title {
-  display: flex;
-  align-items: center;
-  font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1rem + 1.2vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  gap: 12px;
+  /* текст «Назад» и последней кнопки — по краям колонки */
+  margin: -8px -12px 18px;
 }
 
 .actions {
   display: flex;
   flex-shrink: 0;
-  gap: var(--space-1);
+  align-items: center;
+  gap: 2px;
 }
 
-/* Крупнее и просторнее, чем обычный текст интерфейса — здесь читают, а не сканируют список */
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* «Текст | PDF»: один конспект в двух видах */
+.versions {
+  display: flex;
+  margin-top: 16px;
+}
+
+/* Крупнее и просторнее, чем обычный текст интерфейса — здесь читают, а не сканируют список. --note-size — кнопка «Размер текста» */
 .content {
-  --content-font-size: var(--text-md);
+  --content-font-size: calc(1.0625rem * var(--note-size, 1));
+  --content-leading: 1.58;
+}
+
+/* Сюда перескочили по содержанию: страница сменилась разом, глазу нужна опора */
+.content :is(h2, h3)[data-landed] {
+  border-radius: 6px;
+  outline: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--pen) var(--landed), transparent), transparent 80%);
+  animation: landed 1.8s var(--ease) both;
+}
+
+@property --landed {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes landed {
+  from {
+    --landed: 34%;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -70,13 +90,34 @@
   }
 }
 
+/* Телефон: в одну строку с «Назад», поэтому кнопки теснее. Буквы чуть мельче: колонка узкая, строка и так короткая */
+@media (max-width: 767px) {
+  .content {
+    --content-font-size: calc(1rem * var(--note-size, 1));
+    --content-leading: 1.54;
+  }
+
+  .bar {
+    gap: 0;
+    margin-bottom: 12px;
+  }
+
+  .back.back {
+    padding-inline: 12px 6px;
+  }
+
+  .actions {
+    gap: 0;
+  }
+}
+
 /*
  * Печать «Сохранить как PDF»: на листе только конспект. Колонка — во всю ширину A4 (сетка с боковой
  * панелью держала её в 720px и правый край обрезался); колонтитул с адресом и номером страницы — в global.css
  */
 @media print {
-  .back,
-  .actions {
+  .bar,
+  .versions {
     display: none;
   }
 
@@ -90,18 +131,7 @@
 
   .content {
     --content-font-size: 11.5pt;
-  }
-}
-
-/* Телефон: кнопки под заголовком, иначе они сжимают название и предмет в узкую колонку */
-@media (max-width: 767px) {
-  .titleRow {
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .actions {
-    margin-left: -6px;
+    --content-leading: var(--leading-normal);
   }
 }
 

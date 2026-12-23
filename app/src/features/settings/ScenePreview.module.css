@@ -1,0 +1,67 @@
+/* ice-own-file: рамка с живой сценой главной — картинка этого сайта; слова на ней белые в обеих темах */
+.root {
+  min-width: 0;
+}
+
+.frame {
+  position: relative;
+  isolation: isolate;
+  height: var(--preview, 330px);
+  overflow: hidden;
+  border-radius: var(--ice-r-pane);
+  background: var(--color-bg);
+}
+
+/* Тонкий край поверх картины — чтобы снег внизу не сливался со страницей */
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  pointer-events: none;
+}
+
+.words {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  color: #fff;
+  pointer-events: none;
+}
+
+.words p:first-child {
+  font-family: var(--font-display, inherit);
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.words p:last-child {
+  margin-top: 2px;
+  color: rgb(255 255 255 / 0.92);
+}
+
+/* Minimalism: неба нет, слова стоят на странице */
+:global(:root[data-style='minimal']) .words,
+:global(:root[data-style='minimal']) .words p {
+  color: var(--ink);
+}
+
+.lane {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 44px;
+  pointer-events: none;
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0 4px;
+}

@@ -7,6 +7,7 @@ import { Checkbox } from '../../components/ui/Checkbox';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { PageSkeleton } from '../../components/ui/PageSkeleton';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { M3102_SUBJECTS } from '../../data/m3102';
 import { formatShortDate } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
@@ -17,6 +18,7 @@ import { useCardStore } from './cardStore';
 import { MasteryBar } from './MasteryBar';
 import type { Card } from './parse';
 import { buildQueue, masteryOf, type Rating } from './schedule';
+import { Deck } from './Deck';
 import { StudyCard } from './StudyCard';
 import styles from './Cards.module.css';
 
@@ -67,13 +69,13 @@ export default function CardsPage() {
   const back = note ? `/materials/notes/${note.id}` : subjectId ? `${SECTIONS.subjects.path}/${subjectId}?tab=cards` : SECTIONS.review.path;
 
   return (
-    <div className={styles.page}>
+    <>
       <PageHeader
         title="Карточки"
         subtitle={scope ?? 'Все предметы'}
         actions={
           <Link to={back} className={buttonClass('ghost', 'sm')}>
-            <ArrowLeft size={14} strokeWidth={2} aria-hidden /> Назад
+            <LiveIcon icon={ArrowLeft} size={14} /> Назад
           </Link>
         }
       />
@@ -94,7 +96,7 @@ export default function CardsPage() {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -120,6 +122,7 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
   const [at, setAt] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [weak, setWeak] = useState<Item[]>([]);
+  const [last, setLast] = useState<Rating | null>(null);
   const [counts, setCounts] = useState<Record<Rating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
 
   const currentId = queue[at];
@@ -130,6 +133,7 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
     (rating: Rating) => {
       if (!currentId || !current) return;
       rateCard(currentId, rating, today);
+      setLast(rating);
       setCounts((previous) => ({ ...previous, [rating]: previous[rating] + 1 }));
       // «Не помню» возвращается в конец этого же занятия
       if (rating === 'again') setQueue((previous) => [...previous, currentId]);
@@ -207,25 +211,23 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
   }
 
   return (
-    <>
-      <div className={styles.progress} role="progressbar" aria-label="Занятие" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}>
-        <span style={{ width: `${(at / queue.length) * 100}%` }} />
-      </div>
-      <StudyCard
-        key={currentId}
-        card={current.card}
-        file={current.file}
-        state={states[current.id]}
-        position={{ at: at + 1, of: queue.length }}
-        writeFirst={writeFirst}
-        revealed={revealed}
-        onReveal={reveal}
-        onRate={rate}
-      />
-      <footer className={styles.tools}>
+    <div className={styles.session}>
+      <Deck id={`${currentId}|${at}`} last={last} left={queue.length - at - 1} open={revealed} onSwipe={rate}>
+        <StudyCard
+          card={current.card}
+          file={current.file}
+          state={states[current.id]}
+          position={{ at: at + 1, of: queue.length }}
+          writeFirst={writeFirst}
+          revealed={revealed}
+          onReveal={reveal}
+          onRate={rate}
+        />
+      </Deck>
+      <aside className={styles.side} aria-label="Ход занятия">
+        <MasteryBar mastery={mastery} />
         <Checkbox label="Сначала писать ответ по памяти" checked={writeFirst} onChange={(event) => setWriteFirst(event.target.checked)} />
-        <MasteryBar mastery={mastery} compact />
-      </footer>
-    </>
+      </aside>
+    </div>
   );
 }

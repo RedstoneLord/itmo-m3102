@@ -33,6 +33,7 @@ const LinksPage = page(() => import('../features/group/LinksPage'), 'LinksPage')
 const MemesPage = page(() => import('../features/group/MemesPage'), 'MemesPage');
 const RepoFilePage = page(() => import('../features/group/RepoFilePage'), 'RepoFilePage');
 const StudentsPage = page(() => import('../features/group/StudentsPage'), 'StudentsPage');
+const RatingPage = page(() => import('../features/rating/RatingPage'), 'RatingPage');
 const LectureNoteViewPage = page(() => import('../features/materials/LectureNoteViewPage'), 'LectureNoteViewPage');
 const MaterialsPage = page(() => import('../features/materials/MaterialsPage'), 'MaterialsPage');
 const MorePage = page(() => import('../features/more/MorePage'), 'MorePage');
@@ -45,9 +46,11 @@ const TasksPage = page(() => import('../features/tasks/TasksPage'), 'TasksPage')
 const ReviewPage = page(() => import('../features/quizzes/ReviewPage'), 'ReviewPage');
 const ExamPage = page(() => import('../features/quizzes/ExamPage'), 'ExamPage');
 // Игра тяжёлая (~60 КБ) — грузится, только когда её открыли
+const BalancePage = page(() => import('../features/balance/BalancePage'), 'BalancePage', false);
 const MahjongPage = lazy(() => import('../features/mahjong/MahjongPage'));
 const GamePage = lazy(() => import('../features/game/GamePage'));
 // Казино группы: хаб, слоты, блэкджек, рулетка, коллекция — каждая игра догружает свой модуль
+const CasinoHub = lazy(() => import('../features/casino/CasinoHub'));
 const CasinoPage = lazy(() => import('../features/casino/CasinoPage'));
 const CollectionPage = lazy(() => import('../features/casino/collection/CollectionPage'));
 // Карточки для самопроверки: режим повторения по конспекту, предмету или всем сразу
@@ -116,14 +119,16 @@ export function App() {
             <Route path="files/*" element={<RepoFilePage />} />
             <Route path="links" element={<LinksPage />} />
             <Route path="students" element={<StudentsPage />} />
+            <Route path="rating" element={<RatingPage />} />
             <Route path="memes" element={<MemesPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="more" element={<MorePage />} />
             <Route path="design" element={<DesignSystemPage />} />
             <Route path="diagrams" element={<DiagramEditorPage />} />
+            <Route path="balance" element={<BalancePage />} />
             <Route path="mahjong" element={<MahjongPage />} />
             <Route path="game" element={<GamePage />} />
-            <Route path="casino" element={<CasinoPage game="casino" />} />
+            <Route path="casino" element={<CasinoHub />} />
             <Route path="slots" element={<CasinoPage game="slots" />} />
             <Route path="blackjack" element={<CasinoPage game="blackjack" />} />
             <Route path="roulette" element={<CasinoPage game="roulette" />} />

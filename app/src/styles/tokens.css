@@ -100,7 +100,10 @@
   --sidebar-duration: 260ms;
   --content-max-width: 1280px;
   --topbar-height: 52px;
-  --mobile-nav-height: 56px;
+  /* Где кончается видимая шапка: на телефоне она уезжает, пока читают (lib/useHideChrome.ts) */
+  --topbar-bottom: var(--topbar-height);
+  /* Зазор вокруг листа страницы (AppShell.module.css); на телефоне и в стекле листа нет */
+  --pane-gap: 0px;
 
   /* Высота полей ввода и кнопок */
   --control-height-sm: 28px;
@@ -116,6 +119,15 @@
   --duration-base: 180ms;
   --duration-slow: 260ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /*
+   * Стол игр (казино, маджонг) — тёмный в любой теме. Графит не смешан с акцентом: тёмный жёлтый и зелёный выходили болотными.
+   * Акцент остаётся светом лампы над столом и кромкой
+   */
+  --table-a: #262331;
+  --table-b: #14131b;
+  --table-glow: radial-gradient(75% 60% at 50% -12%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent);
+  --table-line: color-mix(in oklab, var(--color-accent) 30%, rgb(255 255 255 / 0.12));
 
   /*
    * Именованные кривые для конкретных задач (не голый ease/ease-in-out):
@@ -145,7 +157,7 @@
 
   /* Поверхности. Серые чуть подкрашены акцентом — палитра из одного цвета выглядит выбранной, а не дефолтной */
   /* Графит и лаванда: страница — светлая лаванда, карточки — белые, серые слегка подкрашены акцентом */
-  --color-bg: color-mix(in oklab, #f5f3f7 96%, var(--accent-base));
+  --color-bg: color-mix(in oklab, #fbfafc 98%, var(--accent-base)); /* лист страницы: почти белый — белые листы блоков на нём видны */
   --color-bg-subtle: color-mix(in oklab, #eeebf2 94%, var(--accent-base));
   --color-bg-hover: color-mix(in oklab, #ece9f1 94%, var(--accent-base));
   --color-bg-active: color-mix(in oklab, #e3dfea 93%, var(--accent-base));
@@ -185,11 +197,9 @@
   --accent-soft-gradient: linear-gradient(135deg, var(--color-accent-soft), color-mix(in srgb, var(--accent-base-2) 10%, white));
   --color-accent-text: color-mix(in oklab, var(--accent-base) 72%, black);
   --color-on-accent: #ffffff;
-  /* Свет для эффектов: пятна фона, свечение кнопок и карточек */
+  /* Свет для эффектов: свечение кнопок и карточек */
   --glow-a: var(--accent-base);
-  /* Пятна сияния — между двумя соседними акцентами и светлее/темнее первого; радужных цветов нет: это первый признак «сгенерированного» сайта */
   --glow-b: color-mix(in oklch, var(--accent-base-2) 80%, white);
-  --glow-c: color-mix(in oklch, var(--accent-base) 75%, black);
 
   /* Статусы */
   --color-success: #2a7246;
@@ -211,6 +221,8 @@
 
   /* Тени — только для всплывающих слоёв */
   --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.06);
+  /* Край и тень листа (Section): тонкая линия и мягкая тень под ним */
+  --sheet-edge: inset 0 0 0 1px var(--color-border), 0 1px 2px rgba(24, 24, 27, 0.04), 0 16px 32px -24px rgba(40, 24, 80, 0.28);
   --shadow-popover: 0 8px 24px -8px rgba(24, 24, 27, 0.14), 0 2px 6px -2px rgba(24, 24, 27, 0.06);
   --shadow-modal: 0 24px 56px -16px rgba(24, 24, 27, 0.22);
   /* Карточка-элемент (пара в расписании, задание): слой тени и блик по верхней кромке; радиус фиксированный — не зависит от настройки скруглений, иначе цветная палочка слева подходит к самому углу */
@@ -220,12 +232,12 @@
   /* Поверхности. Обычно — сплошной цвет карточки, у стиля Liquid Glass (glass.css) — полупрозрачное стекло:
      surface — карточка на странице, inner — карточка внутри карточки (без размытия: размывать дважды незачем),
      overlay — меню, окна, подсказки (плотнее: под ними текст). Задавай поверхность этими токенами, а не цветом */
-  --surface: var(--color-bg-elevated);
+  --surface-tile: var(--color-bg-elevated);
   --surface-inner: var(--color-bg-elevated);
   --surface-overlay: var(--color-bg-elevated);
   --surface-filter: none;
   /* Панель — боковое меню и главная карточка: в стекле выразительнее обычных поверхностей */
-  --surface-panel: var(--surface);
+  --surface-panel: var(--surface-tile);
   --surface-filter-panel: var(--surface-filter);
   --surface-filter-overlay: none;
   --surface-border: var(--color-border);
@@ -288,9 +300,60 @@
     --color-focus-ring: color-mix(in srgb, var(--color-accent) 22%, transparent);
 
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sheet-edge: inset 0 0 0 1px var(--color-border), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 32px -24px rgba(0, 0, 0, 0.7);
     --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
     --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.7);
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Лист страницы с полями, как .ice-pane набора. Полоса наверху выше на это поле: всё, что липнет под ней, встаёт верно само */
+@media screen and (min-width: 768px) {
+  :root:not([data-style='glass']) {
+    --pane-gap: 8px;
+    --topbar-height: 60px;
+  }
+}
+
+/*
+ * Окно: то, на чём лежат боковая панель и лист страницы. Ровный цвет — оттенок первого акцента.
+ *
+ * Перья: --pen — первый акцент, --pen-2 — второй. Им рисуют, а не заливают: дорога к сдачам, поля тетради, рисунки предметов.
+ * --grid-* — лист в клетку: линии, ось и сама бумага.
+ */
+:root {
+  --side-bg: oklch(from var(--accent-base) 0.94 calc(min(c, 0.15) * 0.14) h);
+  --window: var(--side-bg);
+
+  --pen: oklch(from var(--accent-base) 0.52 min(c, 0.17) h);
+  --pen-2: oklch(from var(--accent-base-2) 0.6 min(c, 0.17) h);
+  --grid-line: oklch(from var(--accent-base) 0.62 min(c, 0.12) h / 0.17);
+  --grid-axis: oklch(from var(--accent-base) 0.62 min(c, 0.12) h / 0.5);
+  --grid-paper: transparent;
+  --grid-paper-solid: var(--color-bg);
+}
+
+@media screen {
+  :root[data-theme='dark'] {
+    --side-bg: oklch(from var(--accent-base) 0.165 calc(min(c, 0.15) * 0.1) h);
+
+    --pen: oklch(from var(--accent-base) 0.76 min(c, 0.14) h);
+    --pen-2: oklch(from var(--accent-base-2) 0.76 min(c, 0.14) h);
+    --grid-line: oklch(from var(--accent-base) 0.8 min(c, 0.08) h / 0.1);
+    --grid-axis: oklch(from var(--accent-base) 0.8 min(c, 0.08) h / 0.42);
+  }
+}
+
+/* «Минимализм»: окно ровное, почти без цвета, листы без теней */
+:root[data-style='minimal'] {
+  --side-bg: color-mix(in oklab, #f4f4f6 97%, var(--accent-base));
+  --window: var(--side-bg);
+  --sheet-edge: inset 0 0 0 1px var(--color-border);
+}
+
+@media screen {
+  :root[data-style='minimal'][data-theme='dark'] {
+    --side-bg: color-mix(in oklab, #111113 98%, var(--accent-base));
   }
 }
 

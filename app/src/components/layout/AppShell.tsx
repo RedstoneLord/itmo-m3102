@@ -13,7 +13,7 @@ import { useApplyTheme } from '../../features/settings/theme';
 import { useMorphLinks } from '../../lib/morph';
 import { usePrefersReducedMotion } from '../../lib/motion';
 import { useScrollMemory } from '../../lib/useScrollMemory';
-import { smooth, useNoteSmooth } from '../../lib/smoothScroll';
+import { smooth } from '../../lib/smoothScroll';
 import { CelebrateHedgehog } from '../hedgehog/CelebrateHedgehog';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { PageSkeleton } from '../ui/PageSkeleton';
@@ -40,10 +40,9 @@ export function AppShell() {
   const location = useLocation();
   const reduceMotion = usePrefersReducedMotion();
   const reading = location.pathname.startsWith('/materials/notes/');
-  // В читалке — только когда конспект готов (useNoteSmooth): у PDF и пока разделы дорисовываются — родная прокрутка
-  const noteReady = useNoteSmooth((state) => state.ready);
-  // Плавное колесо — при «Анимации: Все / Спокойные» (у «Минимум» и «Выкл» reduceMotion)
-  const smoothWheel = !reduceMotion && (!reading || noteReady);
+  // Плавное колесо — при «Анимации: Все / Спокойные» (у «Минимум» и «Выкл» reduceMotion). В конспекте его нет: читают строку за
+  // строкой, и страница, которая ещё едет после колеса, уводит её из-под глаз
+  const smoothWheel = !reduceMotion && !reading;
 
   useApplyTheme();
   useApplyAppearance();
@@ -60,12 +59,11 @@ export function AppShell() {
       <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>
         Перейти к содержимому
       </button>
-      {/* Слой сияния за страницей (styles/aurora.css), выключается в настройках оформления */}
-      <div className="aurora" aria-hidden>
+      {/* Холмы за страницей (styles/horizon.css), выключаются в настройках оформления. На главной свой пейзаж — там только небо */}
+      <div className="horizon" data-bare={location.pathname === '/today' || undefined} aria-hidden>
         <i />
         <i />
         <i />
-        <b />
       </div>
       <Sidebar />
 
@@ -96,6 +94,7 @@ export function AppShell() {
           </motion.div>
         </main>
       </div>
+      <div className={styles.frame} aria-hidden />
 
       <MobileNav />
       <Suspense fallback={null}>

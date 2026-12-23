@@ -1,7 +1,70 @@
+/* Шапка — разворот: слева название и кнопки, справа чертёж предмета */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 32px;
+  align-items: center;
+  margin: -12px 0 4px;
+}
+
+.head > header {
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.head > header > div:first-child {
+  flex-basis: auto;
+}
+
+.head h1 {
+  font-size: clamp(26px, 3.1vw, 44px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.scene {
+  cursor: pointer;
+}
+
 .tabs {
   margin-bottom: var(--space-6);
 }
 
 .panel {
   min-width: 0;
+}
+
+/* Телефон: чертёж в углу у названия, подпись и кнопки — под ними во всю ширину. Класс повторён, чтобы перебить
+   раскладку PageHeader для одной кнопки */
+@media (max-width: 767px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) 108px;
+    gap: 6px 12px;
+    align-items: center;
+    margin: 0 0 14px;
+  }
+
+  .head.head.head.head > header,
+  .head.head.head.head > header > div:first-child {
+    display: contents;
+  }
+
+  .head h1 {
+    font-size: clamp(19px, 5.7vw, 26px);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .scene {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .head.head.head.head p,
+  .head > header > :nth-child(2) {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
 }

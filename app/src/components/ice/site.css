@@ -1,0 +1,95 @@
+/*
+ * Набор Ice (src/ice) на всём сайте: <body> — его корень (look.ts), а размеры, шрифт и цвет главных кнопок — из настроек сайта.
+ * Сам набор не правим: здесь только его переменные. Подключается сразу после core.css (main.tsx).
+ */
+.ice-ui {
+  /* Шрифты у сайта уже загружены — свои файлы набора не нужны */
+  --ice-font: var(--font-sans);
+  /* В rem, а не в px: «Размер текста» из настроек действует и на набор */
+  --ice-text: 0.875rem;
+  --ice-small: 0.78125rem;
+  --ice-title: 1.75rem;
+}
+
+@media (max-width: 560px) {
+  .ice-ui {
+    --ice-title: 1.5rem;
+  }
+}
+
+.ice-ui [data-ice-title='wide'] {
+  --ice-title-font: var(--font-display);
+}
+
+/* Лист набора — та же карточка сайта: --panel уже её цвет (look.ts), на тёмной теме светлее не делаем */
+.ice-ui[data-tone='dark'] {
+  --ice-pane-bg: var(--panel);
+}
+
+/* Воздух между названием строки и тем, что справа */
+:where(.ice-ui .ice-open) {
+  gap: 12px;
+}
+
+/* Иконка в записке: пока не ожила, она lucide, поэтому цвет и место — обеим */
+.ice-note > :is(svg, [data-ice-icon]) {
+  flex: none;
+  margin-top: calc((var(--ice-text) * 1.45 - 17px) / 2);
+  color: var(--ice-note);
+}
+
+/* Liquid Glass: строка под заголовком — на ярком фоне, без плитки под ней */
+:root[data-style='glass'] .ice-head p {
+  color: var(--color-text-secondary);
+}
+
+/* Узкий экран: набор ставит полям 16px, чтобы iOS не увеличивала страницу. Поле даты — кнопка, ей столько же */
+@media (max-width: 820px) {
+  .ice-field.ice-field button {
+    font-size: max(16px, var(--ice-text));
+  }
+}
+
+/* «Плотность: Компактно» */
+:root[data-density='compact'] .ice-ui {
+  --control: 32px;
+  --ice-row: 36px;
+}
+
+/* «Скругления»: обычные — как в наборе, остальные — в ту же сторону */
+:root[data-radius='sharp'] .ice-ui {
+  --radius: 3px;
+  --ice-r: 3px;
+  --ice-r-pane: 4px;
+}
+
+:root[data-radius='round'] .ice-ui {
+  --radius: 14px;
+  --ice-r: 14px;
+  --ice-r-pane: 20px;
+}
+
+/* Угол флажка в наборе — числом, а не от --ice-r */
+:root[data-radius='sharp'] .ice-ui .control.checkbox {
+  border-radius: 2px;
+}
+
+/*
+ * Набор сбрасывает оформление всех кнопок внутри своего корня. Сайт на него ещё не переехал: кнопкам, которые к набору не
+ * относятся, возвращаем обычный вид браузера — их рисуют собственные стили. Вес нулевой, как у самого сброса.
+ */
+:where(.ice-ui button:not(.ice-button, .ice-quiet, .ice-open, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)) {
+  display: revert;
+  align-items: revert;
+  justify-content: revert;
+  padding: revert;
+  border: revert;
+  background: revert;
+}
+
+:where(
+  .ice-ui button:not(.ice-button, .ice-quiet, .ice-open, .ice-field, :is(.ice-tabs, .ice-nav, .ice-popover, .ice-field, .ice-ui .ice-ui) *)
+):disabled {
+  opacity: revert;
+  cursor: pointer;
+}

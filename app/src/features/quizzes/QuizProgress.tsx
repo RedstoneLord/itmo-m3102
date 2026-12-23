@@ -35,14 +35,14 @@ export function useSubjectQuizProgress(subjectId: string): SubjectQuizProgress {
 export function QuizProgressBar({ passed, total, className }: { passed: number; total: number; className?: string }) {
   return (
     <span
-      className={cn(styles.bar, className)}
+      className={cn('ice-progress', className)}
       role="progressbar"
       aria-label="Пройдено тестов"
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={passed}
     >
-      <span style={{ width: total ? `${(passed / total) * 100}%` : 0 }} />
+      <span className={cn('ice-progress-now', styles.now)} style={{ translate: `${total ? (passed / total) * 100 - 100 : -100}% 0` }} />
     </span>
   );
 }

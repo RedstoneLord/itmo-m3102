@@ -26,10 +26,10 @@ const SITE_VARS = {
   '--ct-dlg-bg': 'var(--surface-overlay)',
   '--ct-dlg-edge': 'var(--color-border)',
   '--ct-dlg-shadow': 'var(--shadow-modal)',
-  // Сукно — глубокий графит с оттенком акцента; линия по краю тонкая
-  '--ct-felt-a': 'color-mix(in oklab, var(--color-accent) 26%, #1b1926)',
-  '--ct-felt-b': 'color-mix(in oklab, var(--color-accent) 12%, #0f0e16)',
-  '--ct-felt-line': 'color-mix(in oklab, var(--color-accent) 50%, transparent)',
+  // Сукно — графит, общий для всех игр (tokens.css): тёмная смесь с жёлтым или зелёным акцентом выходила болотной
+  '--ct-felt-a': 'var(--table-a)',
+  '--ct-felt-b': 'var(--table-b)',
+  '--ct-felt-line': 'var(--table-line)',
   '--ct-felt-ink': '#f4f1fb',
   '--ct-chip-1': '#efeaff',
   '--ct-chip-2': 'color-mix(in oklab, var(--color-accent-2) 90%, #fff)',

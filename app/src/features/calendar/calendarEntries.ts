@@ -30,6 +30,9 @@ export type CalendarEntry =
   /** ДЗ группы — в день срока сдачи */
   | { key: string; kind: 'homework'; date: ISODate; startTime?: undefined; endTime?: undefined; item: HomeworkItem };
 
+/** Всё, кроме пар: сроки, ДЗ и свои события */
+export type DueEntry = Exclude<CalendarEntry, { kind: 'class' }>;
+
 /** У записи нет времени — показывается в строке «весь день», а не на сетке времени */
 export function isAllDay(entry: CalendarEntry): boolean {
   return entry.startTime === undefined;

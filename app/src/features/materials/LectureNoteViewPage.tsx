@@ -1,11 +1,13 @@
 import { ArrowLeft, Bookmark, BookmarkCheck, Download, ExternalLink, FileDown, LoaderCircle, Pencil, Printer, Trash } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { ConfirmDeleteModal, useConfirmDelete } from '../../components/ui/ConfirmDeleteModal';
-import { GithubSourceBadge } from '../../components/ui/GithubSourceBadge';
 import { buttonClass } from '../../components/ui/Button';
 import { IconButton } from '../../components/ui/IconButton';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
+import { cn } from '../../lib/cn';
 import { downloadUrl, saveBlob } from '../../lib/download';
 import { findMovedPath, noteAssetBase, noteSourceUrl, rawUrl } from '../../services/githubContent';
 import { useSyncStore } from '../../services/syncStore';
@@ -13,19 +15,35 @@ import type { LectureNote } from '../../types/models';
 import { useEditMode } from '../settings/EditModeContext';
 import { useOptionalSubjectName } from '../subjects/subjectsStore';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
+import { useHideChrome } from '../../lib/useHideChrome';
 import { LectureNoteContentView } from './LectureNoteContentView';
 import { NoteLessonInfo } from './NoteLessonInfo';
-import { NoteCards } from '../cards/NoteCards';
 import { SiteQuiz } from './SiteQuiz';
 import { useMarksStore } from './marksStore';
 import { MarkButton, useJumpToMark, useMarkHighlights } from './NoteMarks';
 import { useLectureNoteDialog } from './useLectureNoteDialog';
 import { useLectureNotesStore } from './lectureNotesStore';
-import { NotePager, NoteSidebar, ReadingProgress, useSiblingNotes, useToc } from './NoteReader';
-import { noteTitle } from './noteOrder';
+import {
+  ContinueHere,
+  LeapBack,
+  NotePager,
+  NoteSidebar,
+  NoteWhere,
+  ReadingProgress,
+  useJumpToHeading,
+  useReadingMemory,
+  useSiblingNotes,
+  useToc,
+} from './NoteReader';
+import { noteLink } from './LessonHits';
+import { ShareNote } from './ShareNote';
+import { useReadingStore } from './readingStore';
+import { bodyOf, fullTitle, lessonParts, noteFormat } from './noteTopics';
 import { useReadingRewards } from '../rewards/useReadingRewards';
 import styles from './LectureNoteViewPage.module.css';
 
+// Идут после текста и сами что-то догружают — первому экрану конспекта не нужны
+const NoteCards = lazy(() => import('../cards/NoteCards').then((module) => ({ default: module.NoteCards })));
 const LectureNoteDialog = lazy(() => import('./LectureNoteDialog').then((module) => ({ default: module.LectureNoteDialog })));
 
 /**
@@ -40,7 +58,7 @@ export function LectureNoteViewPage() {
   const noteId = safeDecodeURIComponent(splat);
   const note = useLectureNotesStore((state) => state.lectureNotes.find((item) => item.id === noteId));
 
-  // Пока читают — без фона-сияния (aurora.css), он отвлекает от текста
+  // Пока читают — без холмов на фоне (horizon.css), он отвлекает от текста
   useEffect(() => {
     document.documentElement.dataset.reading = '';
     return () => {
@@ -95,11 +113,11 @@ function NoteView({ note }: { note: LectureNote }) {
       clearTimeout(fallback);
     };
   }, []);
-  const content = ready ? note.content : '';
   const navigate = useNavigate();
   const { isEditMode } = useEditMode();
   const deleteLectureNote = useLectureNotesStore((state) => state.deleteLectureNote);
   const subjectName = useOptionalSubjectName(note?.subjectId);
+  const content = ready ? bodyOf(note, subjectName) : '';
   const dialog = useLectureNoteDialog();
   const confirmDelete = useConfirmDelete<LectureNote>();
   const articleRef = useRef<HTMLElement>(null);
@@ -107,6 +125,11 @@ function NoteView({ note }: { note: LectureNote }) {
   const siblings = useSiblingNotes(note);
   // Оглавление — когда текст уже отрисован (см. content ниже)
   const toc = useToc(contentRef, note.id + note.updatedAt + (content ? ':ready' : ''));
+  const [navOpen, setNavOpen] = useState(false);
+  const before = useReadingMemory(contentRef, note, toc);
+  useJumpToHeading(contentRef, toc.items, before);
+  useHideChrome();
+  const look = useReadingStore((state) => state.text);
   const bookmarked = useMarksStore((state) => Boolean(state.bookmarks[note.id]));
   const toggleBookmark = useMarksStore((state) => state.toggleBookmark);
   useMarkHighlights(contentRef, note.id);
@@ -119,7 +142,12 @@ function NoteView({ note }: { note: LectureNote }) {
     note.id + note.updatedAt,
   );
 
-  const title = noteTitle(note);
+  const title = fullTitle(note, subjectName);
+  // Тот же конспект другими файлами: у текста и PDF одно название, поэтому какой открыт — видно по переключателю
+  const versions =
+    lessonParts(siblings.filter((item) => item.lectureNumber === note.lectureNumber))
+      .map((part) => [part.note, ...part.copies])
+      .find((items) => items.length > 1 && items.some((item) => item.id === note.id)) ?? [];
   useDocumentTitle(title, note.id);
   const sourceUrl = noteSourceUrl(note);
   // «Скачать PDF» сразу файлом: модуль со съёмкой страниц грузится только по нажатию
@@ -139,23 +167,15 @@ function NoteView({ note }: { note: LectureNote }) {
   }
 
   return (
-    <div className={styles.layout}>
+    <div className={styles.layout} data-width={note.contentType === 'markdown' ? look.width : undefined}>
       <ReadingProgress targetRef={articleRef} />
       <article ref={articleRef} className={styles.page}>
         <header className={styles.header}>
-          <button type="button" className={styles.back} onClick={() => navigate(-1)}>
-            <ArrowLeft size={14} strokeWidth={1.75} aria-hidden />
-            Назад
-          </button>
-
-          <div className={styles.titleRow}>
-            <div>
-              <h1 className={styles.title}>
-                {title}
-                {note.source === 'github' && <GithubSourceBadge />}
-              </h1>
-              <NoteLessonInfo note={note} subjectName={subjectName} />
-            </div>
+          <div className={styles.bar}>
+            <button type="button" className={cn('ice-quiet', styles.back)} onClick={() => navigate(-1)}>
+              <LiveIcon icon={ArrowLeft} size={16} />
+              Назад
+            </button>
 
             <div className={styles.actions}>
               <IconButton
@@ -164,6 +184,7 @@ function NoteView({ note }: { note: LectureNote }) {
                 aria-pressed={bookmarked}
                 onClick={() => toggleBookmark(note.id)}
               />
+              {note.source === 'github' && <ShareNote id={note.id} title={title} />}
               {note.contentType !== 'link' && (
                 <IconButton
                   icon={Download}
@@ -189,8 +210,8 @@ function NoteView({ note }: { note: LectureNote }) {
               )}
               {sourceUrl && (
                 <a className={buttonClass('ghost', 'sm')} href={sourceUrl} target="_blank" rel="noopener noreferrer" title="Оригинал на GitHub">
-                  <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
                   GitHub
+                  <LiveIcon icon={ExternalLink} size={14} />
                 </a>
               )}
               {isEditMode && (
@@ -201,9 +222,24 @@ function NoteView({ note }: { note: LectureNote }) {
               )}
             </div>
           </div>
-        </header>
 
-        <div ref={contentRef} className={styles.content}>
+          <h1 className={styles.title}>{title}</h1>
+          <NoteLessonInfo note={note} subjectName={subjectName} />
+          {versions.length > 0 && (
+            <div className={styles.versions}>
+              <SegmentedControl
+                label="В каком виде читать"
+                options={versions.map((item) => ({ value: item.id, label: noteFormat(item) || 'Текст' }))}
+                value={note.id}
+                onChange={(id) => navigate(noteLink(id), { replace: true })}
+              />
+            </div>
+          )}
+          <ContinueHere before={before} items={toc.items} contentRef={contentRef} />
+        </header>
+        <NoteWhere toc={toc} contentRef={contentRef} hasText={note.contentType === 'markdown'} open={navOpen} onOpen={() => setNavOpen(true)} />
+
+        <div ref={contentRef} className={styles.content} style={{ '--note-size': look.size } as CSSProperties}>
           {content || !note.content ? (
             <LectureNoteContentView contentType={note.contentType} content={content} sourceRef={note.sourceRef} baseUrl={noteAssetBase(note)} />
           ) : (
@@ -212,12 +248,25 @@ function NoteView({ note }: { note: LectureNote }) {
           {/* Свой тест — только к конспектам группы и только если в конспекте нет теста от самой группы */}
           {note.source === 'github' && !note.content.includes('```quiz') && <SiteQuiz sourceRef={note.sourceRef} />}
           {/* Карточки для самопроверки (см. features/cards) — к конспекту и к PDF, если они составлены */}
-          {note.source === 'github' && <NoteCards sourceRef={note.sourceRef} />}
+          {note.source === 'github' && (
+            <Suspense fallback={null}>
+              <NoteCards sourceRef={note.sourceRef} />
+            </Suspense>
+          )}
         </div>
         <NotePager note={note} siblings={siblings} />
       </article>
 
-      <NoteSidebar note={note} siblings={siblings} toc={toc} contentRef={contentRef} />
+      <NoteSidebar
+        note={note}
+        subjectName={subjectName}
+        siblings={siblings}
+        toc={toc}
+        contentRef={contentRef}
+        open={navOpen}
+        onOpenChange={setNavOpen}
+      />
+      <LeapBack />
       {note.contentType === 'markdown' && <MarkButton contentRef={contentRef} noteId={note.id} />}
 
       {dialog.target && (

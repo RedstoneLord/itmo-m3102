@@ -1,167 +1,50 @@
-.strip {
-  display: flex;
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.strip::-webkit-scrollbar {
-  display: none;
-}
-
-.day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  flex-shrink: 0;
-  width: 52px;
-  padding: var(--space-2) 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-
-@media (hover: hover) {
-  .day:hover {
-    background: var(--color-bg-hover);
-  }
-}
-
-.weekday {
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.dayNumber {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.dayNumberToday {
-  color: var(--color-accent-text);
-}
-
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 2px;
-  min-height: 3px;
-}
-
-.dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--color-text-muted);
-}
-
-/* Выбранный день — залит градиентом акцентов, со свечением */
-.daySelected {
-  border-color: transparent;
-  background: var(--accent-gradient);
-  box-shadow: 0 8px 20px -10px var(--color-accent);
-}
-
-.daySelected .weekday,
-.daySelected .dayNumber {
-  color: var(--color-on-accent);
-}
-
-.daySelected .dot {
-  background: var(--color-on-accent);
-}
-
-/* ---------- перерывы между парами ---------- */
-.break {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 2px 0 2px var(--space-3);
-  list-style: none;
-  font-size: var(--text-2xs);
-  color: var(--color-text-muted);
-}
-
-/* Маленькая точка на линии времени у подписи перерыва */
-.break::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -20px;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.88;
-}
-
-.break::after {
-  content: '';
-  flex: 1;
-  border-top: 1px dashed var(--color-border);
-}
-
-/* Длинное окно — заметнее: можно успеть поесть или дойти до другого корпуса */
-.window {
-  padding-top: var(--space-2);
-  padding-bottom: var(--space-2);
-  color: var(--color-accent-text);
-}
-
-.window::after {
-  border-top-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
-}
-
-/* Линия «сейчас»: время, тонкая линия и акцентная точка на линии времени слева (как у перерывов, только заметнее) */
-.now {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) 0 var(--space-1) var(--space-3);
-  list-style: none;
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-  color: var(--color-accent-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.now::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -22px;
-  width: 10px;
-  height: 10px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 22%, transparent);
-}
-
-.now::after {
-  content: '';
-  flex: 1;
-  border-top: 2px solid var(--color-accent);
-  border-radius: 2px;
-}
-
 /* Свайп по дням — в пустом дне тоже: место под пальцем не схлопывается */
 .swipe {
   min-height: 240px;
   touch-action: pan-y;
 }
 
-/* Minimalism: выбранный день — заливка без цветной тени */
-:global(:root[data-style='minimal']) .daySelected {
-  box-shadow: none;
+/* Перемена, окно и «сейчас» — тоже отрезки линии дня (DayOccurrenceRow.module.css), только пунктиром */
+.break,
+.now {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding-left: 40px;
+  color: var(--faint);
+  font-size: var(--ice-small);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.break::before,
+.now::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 17px;
+  border-left: 2px dotted color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.window {
+  min-height: 46px;
+}
+
+.now {
+  min-height: 48px;
+  color: var(--color-accent-text);
+}
+
+.now b {
+  font-size: var(--ice-text);
+  font-weight: 600;
+}
+
+.hog {
+  position: absolute;
+  top: calc(50% + 10px);
+  left: 18px;
 }

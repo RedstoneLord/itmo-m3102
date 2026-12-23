@@ -1,22 +1,15 @@
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--color-border);
+.groups {
+  display: grid;
+  gap: 20px;
 }
 
-.item {
-  border-bottom: 1px solid var(--color-border);
-}
-
+/* Палец: строка не ниже 48px */
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: 48px;
-  padding: 0 var(--space-1);
-  color: var(--color-text);
-  text-decoration: none;
+  min-height: 48px;
+}
+
+.icon {
+  color: var(--faint);
 }
 
 /* Тихая точка: в «Настройках» есть новое («Что нового») */
@@ -28,22 +21,13 @@
   background: var(--color-accent);
 }
 
-.label {
-  flex: 1;
+.look {
+  justify-content: space-between;
+  font-size: var(--ice-text);
 }
 
-.muted {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-}
-
-.themeRow {
+.lookName {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 48px;
-  margin-top: var(--space-6);
-  padding: 0 var(--space-1);
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  gap: 10px;
 }

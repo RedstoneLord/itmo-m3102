@@ -1,0 +1,36 @@
+/* ice-own-file: чертежи предметов — свои. Клетка тетради растворяется к краям: рисунок лежит на странице, а не в карточке */
+.scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  aspect-ratio: 12 / 7;
+}
+
+.scene::before {
+  --cell: calc(100cqw / 14);
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 50% 50% / var(--cell) var(--cell),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 50% 50% / var(--cell) var(--cell);
+  mask: radial-gradient(closest-side, #000 35%, transparent);
+}
+
+.canvas {
+  position: relative;
+  width: 88%;
+  height: 90%;
+  /* Бумага под рисунком: ею закрашены узлы */
+  color: var(--color-bg);
+}
+
+.scene b {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 30cqw;
+  font-weight: 600;
+  color: var(--pen);
+}

@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100dvh;
-  background: var(--color-bg-subtle);
+  background: var(--color-bg);
   /* Сворачивание меню — плавно меняется ширина колонки (как раскладка не тормозит на конспекте — Sidebar.tsx) */
   transition: grid-template-columns var(--sidebar-duration) var(--ease-luxury-out);
 }
@@ -15,8 +15,68 @@
 
 .column {
   min-width: 0;
-  background: var(--color-bg);
-  border-left: 1px solid var(--color-border);
+  /* clip, а не hidden: картинка главной шире страницы, а sticky не ломается */
+  overflow-x: clip;
+}
+
+/*
+ * Лист страницы, как .ice-pane набора: скруглённый, с линией по краю и полем вокруг. У набора прокручивается сам лист, а у нас —
+ * страница целиком (на этом стоят память прокрутки, плавное колесо и липкие панели), поэтому край листа нарисован рамкой
+ * поверх: она стоит на месте и закрывает поле, а страница едет под ней.
+ */
+.frame {
+  display: none;
+}
+
+@media screen and (min-width: 768px) {
+  :global(:root:not([data-style='glass'])) .frame {
+    /* рамка толще поля и уходит за край окна: скруглена только изнутри */
+    --edge: 28px;
+
+    position: fixed;
+    inset: calc(var(--pane-gap) - var(--edge));
+    left: calc(var(--sidebar-width) - var(--edge));
+    z-index: calc(var(--z-sticky) + 1);
+    display: block;
+    border: var(--edge) solid transparent;
+    border-radius: calc(var(--ice-r-pane) + var(--edge));
+    background: var(--window) border-box;
+    /* внутри рамки — дыра */
+    mask:
+      linear-gradient(#000 0 0) padding-box exclude,
+      linear-gradient(#000 0 0);
+    transition: left var(--sidebar-duration) var(--ease-luxury-out);
+    pointer-events: none;
+  }
+
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--ice-r-pane);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent),
+      0 1px 6px color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+
+  :global(:root[data-sidebar='collapsed']:not([data-style='glass'])) .frame {
+    left: calc(var(--pane-gap) - var(--edge));
+  }
+}
+
+/* Стекло: боковая панель — своя плита, страница — без листа */
+:global(:root[data-style='glass']) .column {
+  border-left: 1px solid var(--line);
+}
+
+/* Главная в стекле: картинка уходит под боковую панель (HomeScene) — обрезает её уже край окна */
+.shell {
+  overflow-x: clip;
+}
+
+:global(:root[data-style='glass']) .column.column:has([data-scene]) {
+  overflow-x: visible;
+  border-left-color: transparent;
 }
 
 /* Контент не растягивается на широких мониторах. position: relative — точка отсчёта
@@ -25,7 +85,9 @@
   position: relative;
   max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-10) var(--space-16);
+  --page-top: var(--space-8);
+
+  padding: var(--page-top) var(--space-10) var(--space-16);
 }
 
 @media (max-width: 767px) {
@@ -34,14 +96,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .column {
+  .column.column {
     border-left: 0;
   }
 
   .content {
-    padding: var(--space-6) var(--space-4);
+    --page-top: var(--space-6);
+
+    padding: var(--page-top) var(--space-4);
     /* место под нижнюю панель вкладок */
-    padding-bottom: calc(var(--mobile-nav-height) + var(--space-8) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--ice-tabbar) + var(--space-8) + env(safe-area-inset-bottom));
   }
 }
 
@@ -52,7 +116,7 @@
     display: block !important;
   }
 
-  .column {
+  .column.column {
     border-left: 0;
   }
 
@@ -66,23 +130,25 @@
   }
 }
 
-/* Сияние за страницей просвечивает сквозь каркас (styles/aurora.css): свой слой у каркаса,
-   сияние в нём на z-index -1 — под содержимым, но над фоном; fixed-элементы (радио, нижняя панель) не трогаем */
+/* Холмы за страницей видны сквозь каркас (styles/horizon.css): свой слой у каркаса,
+   фон в нём на z-index -1 — под содержимым, но над фоном; fixed-элементы (радио, нижняя панель) не трогаем */
 :global(:root[data-aurora='on']) .shell {
   isolation: isolate;
   background: var(--color-bg);
 }
 
 :global(:root[data-aurora='on']) .column {
-  /* clip, а не hidden: свечение за шапкой главной не даёт горизонтальной прокрутки, sticky не ломается */
-  overflow-x: clip;
-  background: transparent;
   border-left-color: color-mix(in srgb, var(--color-border) 70%, transparent);
 }
 
-/* Liquid Glass: под стеклом — свой фон страницы (светлый или тёмный с оттенком), на нём слой света .aurora */
+/* Liquid Glass: под стеклом — небо горизонта, на нём холмы */
 :global(:root[data-style='glass'][data-aurora='on']) .shell {
   background: var(--glass-base);
+}
+
+/* Панель — отдельное стекло: черта вдоль неё только резала бы холмы */
+:global(:root[data-style='glass'][data-aurora='on']) .column {
+  border-left-color: transparent;
 }
 
 /* Фокус после «Перейти к содержимому» — без рамки вокруг всей страницы */

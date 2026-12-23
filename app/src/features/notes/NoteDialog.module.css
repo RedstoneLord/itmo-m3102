@@ -1,0 +1,4 @@
+.scroll {
+  min-height: 0;
+  overflow-y: auto;
+}

@@ -1,6 +1,6 @@
 .demo {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: var(--space-6);
   padding: var(--space-5) 0;
 }
@@ -10,9 +10,18 @@
 }
 
 .label {
+  display: grid;
+  gap: 3px;
+  align-content: start;
   padding-top: var(--space-1-5);
   font-size: var(--text-sm);
+  line-height: 1.4;
   color: var(--color-text-muted);
+}
+
+.label strong {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 .content {

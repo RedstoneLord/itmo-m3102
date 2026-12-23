@@ -1,281 +1,263 @@
 /*
- * Стили игры «Ёжик-кувырок» (автор — RedstoneLord, css из index.html сайта группы) как есть.
- * Переменные его сайта (--accent, --card…) связаны с токенами нашей темы, кнопки .btn2 — в стиле сайта.
+ * Вид игры «Ёжик-кувырок» (автор игры — RedstoneLord). Кнопки, иконки и шапку страницы даёт набор Ice (GamePage.tsx),
+ * здесь — сцена и панели над ней. Имена классов — из разметки hedgehogGame.js.
  */
-.hh-root {
-  --accent: var(--color-accent);
-  --accent2: color-mix(in srgb, var(--color-accent) 70%, #fff);
-  --card: var(--color-bg-elevated);
-  --bg: var(--color-bg);
-  --text: var(--color-text);
-  --muted: var(--color-text-muted);
-  --border: var(--color-border);
-  --radius: var(--radius-lg);
-  color: var(--color-text);
+.hh-stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(440px, calc(100dvh - 290px), 760px);
+  border-radius: var(--ice-r-pane);
+  background: #a9d3ee;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.hh-root .btn2 {
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease),
-    background-color var(--duration-fast) var(--ease);
-}
-
-.hh-root .btn2:hover {
-  border-color: var(--accent);
-}
-
-.hh-root .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--color-on-accent);
-}
-
-.hh-root .btn-primary:hover {
-  background: var(--accent2);
-  border-color: var(--accent2);
-}
-
-.hh-root{max-width:1100px;margin:0 auto;}
-.hh-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px;}
-.hh-title{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;font-weight:800;font-size:1.25rem;}
-.hh-emo{font-size:1.5rem;line-height:1;}
-.hh-name,.hh-h{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
-.hh-tools{display:flex;gap:8px;flex-wrap:wrap;}
-.hh-tool{padding:8px 12px;}
-.hh-tool[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);font-weight:600;}
-.hh-stage{position:relative;width:100%;height:clamp(420px,calc(100vh - 230px),700px);height:clamp(420px,calc(100dvh - 230px),700px);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--card);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
-.hh-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
-.hh-ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:color-mix(in srgb,var(--bg) 38%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overflow:auto;}
-.hh-ov.hh-on{display:flex;}
-.hh-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;max-width:500px;width:100%;margin:auto;text-align:center;box-shadow:0 12px 40px rgba(20,20,50,.2);}
-.hh-card.hh-small{max-width:340px;}
-.hh-card.hh-wide{max-width:640px;}
-.hh-h{font-size:1.6rem;margin:0 0 6px;font-weight:800;line-height:1.2;}
-.hh-sub{color:var(--muted);font-size:.92rem;margin:0 0 14px;line-height:1.45;}
-.hh-prev{width:140px;height:110px;display:block;margin:-6px auto 2px;animation:hhbob 2.4s ease-in-out infinite;}
-@keyframes hhbob{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-6px) rotate(2deg);}}
-.hh-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px;}
-.hh-big{padding:12px 22px;font-size:1rem;border-radius:12px;}
-.hh-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;}
-.hh-chip{background:color-mix(in srgb,var(--accent) 10%,var(--card));border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-size:.8rem;font-weight:600;}
-.hh-sec{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:10px 0 6px;text-align:left;}
-.hh-goals{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px;}
-.hh-goal{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;font-size:.85rem;padding:8px 12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg);}
-.hh-goal>span{position:relative;z-index:1;}
-.hh-gbar{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 16%,transparent);transition:width .3s;}
-.hh-gp{color:var(--muted);font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums;}
-.hh-done{border-color:color-mix(in srgb,#22c55e 55%,var(--border));}
-.hh-done .hh-gbar{background:color-mix(in srgb,#22c55e 18%,transparent);}
-.hh-done .hh-gp{color:#1a9c4a;font-weight:700;}
-.hh-help{list-style:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);text-align:left;color:var(--muted);font-size:.78rem;line-height:1.45;display:grid;gap:5px;}
-.hh-help b{color:var(--text);}
-.hh-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px;}
-.hh-stat-grid>div{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 6px;}
-.hh-stat-grid b{display:block;font-size:1.1rem;font-weight:800;}
-.hh-stat-grid span{display:block;font-size:.7rem;color:var(--muted);margin-top:2px;}
-.hh-new{font-style:normal;color:#e0485c;font-weight:800;}
-.hh-hatgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:8px 0 14px;}
-.hh-hat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);cursor:pointer;font:inherit;}
-.hh-hat:hover{border-color:var(--accent);}
-.hh-hat canvas{width:72px;height:72px;}
-.hh-hat b{font-size:.8rem;}
-.hh-hat span{font-size:.74rem;color:var(--muted);}
-.hh-hat.hh-sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));}
-.hh-hat.hh-sel span{color:var(--accent);font-weight:700;}
-.hh-hat.hh-lock canvas{filter:grayscale(.55) opacity(.8);}
-.hh-shake{animation:hhshake .35s;}
-@keyframes hhshake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
-.hh-foot{color:var(--muted);font-size:.76rem;text-align:center;margin-top:10px;line-height:1.5;}
-.hh-root:fullscreen{background:var(--bg);padding:12px;max-width:none;overflow:auto;}
-.hh-root:fullscreen .hh-stage{height:calc(100vh - 100px);}
-@media (max-width:600px){
-  .hh-stage{height:clamp(440px,calc(100vh - 210px),640px);height:clamp(440px,calc(100dvh - 210px),640px);}
-  .hh-card{padding:14px;}
-  .hh-h{font-size:1.4rem;}
-  .hh-stat-grid{grid-template-columns:repeat(2,1fr);}
-  .hh-tool{padding:8px 10px;font-size:.8rem;}
-}
-@media (prefers-reduced-motion:reduce){.hh-prev{animation:none;}}
-.hh-prev{cursor:pointer;}
-.hh-prev.hh-boing{animation:hhboing .38s;}
-@keyframes hhboing{0%{transform:scale(1);}35%{transform:scale(1.28,.78);}70%{transform:scale(.9,1.18);}100%{transform:scale(1);}}
-
-/* ---------- Правка поверх оригинала: вид как у остального сайта М3102 ---------- */
-.hh-root,
-.hh-root button {
-  font-family: inherit;
-}
-
-.hh-title {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
-}
-
-.hh-name,
-.hh-h {
-  background: none;
-  -webkit-background-clip: border-box;
-  background-clip: border-box;
-  color: var(--color-text);
-}
-
-.hh-h {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
-}
-
-.hh-sub {
-  color: var(--color-text-secondary);
-}
-
-.hh-card {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-modal);
+.hh-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 
 .hh-ic {
+  flex-shrink: 0;
   width: 15px;
   height: 15px;
-  flex-shrink: 0;
-}
-
-.hh-root .btn2 {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-weight: var(--weight-medium);
-}
-
-.hh-root .btn2[aria-pressed='false'] {
-  color: var(--color-text-muted);
-}
-
-.hh-tool[aria-pressed='true'] {
-  border-color: var(--color-border);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font-weight: var(--weight-medium);
-}
-
-.hh-big {
-  padding: 10px 18px;
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-}
-
-.hh-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border-color: transparent;
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-
-.hh-chip .hh-ic {
-  width: 13px;
-  height: 13px;
-}
-
-.hh-sec {
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-}
-
-.hh-goal {
-  border-radius: var(--radius-md);
-}
-
-.hh-gt {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.hh-gt .hh-ic {
-  color: var(--color-text-muted);
-}
-
-.hh-done .hh-gt .hh-ic,
-.hh-done .hh-gp {
-  color: var(--color-success);
-}
-
-.hh-gp {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.hh-gp .hh-ic,
-.hh-hat span .hh-ic {
-  width: 12px;
-  height: 12px;
-}
-
-.hh-hat span {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.hh-help {
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-}
-
-.hh-stat-grid b {
-  font-weight: var(--weight-semibold);
-}
-
-.hh-new {
-  font-weight: var(--weight-semibold);
-  color: var(--color-danger);
-}
-
-.hh-hat {
-  border-radius: var(--radius-md);
-}
-
-.hh-foot {
-  color: var(--color-text-muted);
-}
-
-/* Правка поверх оригинала: заголовки — шрифтом заголовков сайта; подсказки со значками предметов из игры */
-.hh-title,
-.hh-h {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-/* Как заголовки остальных страниц (PageHeader) */
-.hh-title {
-  font-size: clamp(1.375rem, 1rem + 1.2vw, 1.75rem);
 }
 
 .hh-gl {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
+  margin-right: 5px;
   vertical-align: -3px;
 }
 
-.hh-chip .hh-gl {
-  margin-right: 5px;
+/* ---------- панели: сбоку, чтобы сцену с ёжиком было видно ---------- */
+.hh-ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease),
+    visibility 0s 200ms;
+}
+
+.hh-ov.hh-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 240ms var(--ease);
+}
+
+.hh-ov.hh-on > * {
+  pointer-events: auto;
+}
+
+.hh-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(392px, 100%);
+  max-height: 100%;
+  margin: auto 0;
+  padding: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: calc(var(--ice-r-pane) + 4px);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 24px 60px -24px rgb(10 20 40 / 0.55);
+  color: var(--color-text);
+  touch-action: pan-y;
+  transform: translateX(28px);
+  transition: transform 200ms var(--ease);
+}
+
+.hh-on > .hh-panel {
+  transform: none;
+  transition: transform 460ms cubic-bezier(0.2, 0.9, 0.25, 1.05);
+}
+
+.hh-panel > * {
+  flex-shrink: 0;
+}
+
+.hh-ov :is(h2, h3, p, dl, dd, ul) {
+  margin: 0;
+}
+
+.hh-ov ul {
+  padding: 0;
+  list-style: none;
+}
+
+.hh-ov h2 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.hh-ov h3,
+.hh-ov summary {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.hh-sub {
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.hh-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hh-row > * {
+  --control: 40px;
+
+  justify-content: center;
+}
+
+.hh-row > [data-act='play'] {
+  --control: 48px;
+
+  grid-column: 1 / -1;
+  font-size: var(--text-md);
+}
+
+/* Действия под длинным содержимым всегда на виду */
+.hh-end {
+  position: sticky;
+  bottom: -18px;
+  margin: 0 -18px -18px;
+  padding: 12px 18px 18px;
+  background: var(--color-bg-elevated);
+}
+
+.hh-note {
+  display: block;
+  margin-top: -8px !important;
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  a.hh-note:hover {
+    text-decoration: underline;
+  }
+}
+
+.hh-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 12px;
+}
+
+.hh-facts dt {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.hh-facts dd {
+  font-size: var(--text-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hh-facts small {
+  display: block;
+  color: var(--color-accent-text);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.hh-new {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--text-xs);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.hh-goals {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px !important;
+}
+
+.hh-goals li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  font-size: var(--text-sm);
+}
+
+.hh-goals li > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hh-goals li > span:last-of-type {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hh-goals li::after {
+  content: '';
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--goal, var(--color-accent)) var(--part), var(--color-bg-subtle) var(--part));
+}
+
+.hh-goals .hh-done {
+  --goal: var(--color-success);
+}
+
+.hh-done [data-ice-icon] {
+  width: 15px;
+  height: 15px;
+  color: var(--color-success);
+}
+
+.hh-help summary {
+  cursor: pointer;
+}
+
+.hh-help ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.hh-help b {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .hh-help li {
@@ -288,12 +270,13 @@
   display: inline-flex;
   flex-shrink: 0;
   justify-content: center;
-  min-width: 56px;
+  min-width: 58px;
 }
 
 .hh-hl .hh-gl {
   width: 22px;
   height: 22px;
+  margin: 0;
 }
 
 .hh-help .hh-keys {
@@ -307,20 +290,23 @@
   gap: 4px;
 }
 
+.hh-keys .hh-gl {
+  margin: 0;
+}
+
 .hh-key {
   display: inline-grid;
   place-items: center;
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border: 1px solid var(--color-border-strong);
-  border-bottom-width: 2px;
   border-radius: 6px;
-  background: var(--color-bg-elevated);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: var(--weight-semibold);
+  background: var(--color-bg-subtle);
+  box-shadow: inset 0 -1.5px 0 var(--color-border-strong);
   color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .hh-key svg {
@@ -328,76 +314,284 @@
   height: 12px;
 }
 
-/* Правка поверх оригинала: клавиши в подписи под игрой — в строку с текстом */
-.hh-foot {
-  line-height: 2;
+/* ---------- итоги ---------- */
+.hh-result p {
+  display: flex;
+  align-items: baseline;
+  margin-top: 6px !important;
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
 }
 
-.hh-foot .hh-key {
-  min-width: 20px;
-  height: 20px;
-  margin: 0 1px;
-  vertical-align: middle;
-}
-
-/* Правка поверх оригинала: кнопки игры — как Button сайта (вторичная, главная с градиентом двух акцентов, нажатая — мягкий градиент) */
-.hh-root .btn2 {
-  border-color: var(--color-border-strong);
-  background: var(--color-bg);
+.hh-result b {
+  margin-right: 8px;
   color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 3.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
-.hh-root .btn2[aria-pressed='false'] {
-  color: var(--color-text-muted);
+.hh-result .hh-new {
+  align-self: center;
+  animation: hh-pop 420ms 760ms cubic-bezier(0.2, 0.9, 0.3, 1.5) backwards;
+}
+
+@keyframes hh-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+}
+
+/* ---------- пауза ---------- */
+.hh-pause {
+  align-items: center;
+  justify-content: center;
+  background: rgb(12 16 32 / 0.42);
+}
+
+.hh-card {
+  display: grid;
+  gap: 8px;
+  width: min(264px, 100%);
+  padding: 20px;
+  border-radius: calc(var(--ice-r-pane) + 4px);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 24px 60px -24px rgb(10 20 40 / 0.6);
+  color: var(--color-text);
+  text-align: center;
+  transform: scale(0.94);
+  transition: transform 200ms var(--ease);
+}
+
+.hh-on > .hh-card {
+  transform: none;
+  transition: transform 340ms cubic-bezier(0.2, 0.9, 0.25, 1.25);
+}
+
+.hh-card h2 {
+  margin-bottom: 8px;
+}
+
+.hh-card > button {
+  --control: 42px;
+
+  justify-content: center;
+}
+
+/* ---------- шляпы ---------- */
+.hh-hathead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hh-hatgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hh-hat {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.hh-hat b {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hh-hat :is(small, span) {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+.hh-hat span {
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hh-hat .hh-gl {
+  width: 13px;
+  height: 13px;
+  margin-right: 3px;
+}
+
+.hh-hat canvas {
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
 }
 
 @media (hover: hover) {
-  .hh-root .btn2:hover {
-    border-color: var(--color-border-strong);
+  .hh-hat:hover {
     background: var(--color-bg-hover);
   }
-}
 
-.hh-root .btn-primary {
-  border-color: transparent;
-  background: var(--accent-gradient);
-  color: var(--color-on-accent);
-}
-
-:root[data-glow='on'] .hh-root .btn-primary {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent),
-    var(--accent-gradient);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.25),
-    0 1px 2px rgb(0 0 0 / 0.15),
-    -4px 6px 18px -8px color-mix(in srgb, var(--color-accent) 80%, transparent),
-    4px 6px 18px -8px color-mix(in srgb, var(--color-accent-2) 70%, transparent);
-}
-
-@media (hover: hover) {
-  .hh-root .btn-primary:hover {
-    border-color: transparent;
-    background: var(--accent-gradient-hover);
+  .hh-hat:hover canvas {
+    transform: translateY(-3px) scale(1.05);
   }
 }
 
-.hh-root .hh-tool[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
-  background: var(--accent-soft-gradient);
+.hh-hat:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.hh-hat.hh-sel {
+  background: var(--color-accent-soft);
+}
+
+.hh-hat.hh-sel span {
   color: var(--color-accent-text);
+  font-weight: 600;
 }
 
-/* Особенность шляпы (подпись под названием) и значок слотов в плашках — как у остальных подписей игры */
-.hh-hat .hh-perk {
-  font-size: 0.66rem;
+.hh-hat.hh-shake {
+  animation: hh-shake 350ms;
+}
+
+@keyframes hh-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+/* ---------- подпись под сценой ---------- */
+.hh-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 20px;
+  margin: 12px 0 0;
   color: var(--color-text-muted);
-  text-align: center;
-  line-height: 1.25;
-  min-height: 2.5em;
+  font-size: var(--text-sm);
 }
 
-/* Ссылка «Слоты» среди кнопок меню игры — без подчёркивания, как кнопка */
-.hh-root a.btn2 {
-  text-decoration: none;
+.hh-foot-keys {
+  display: flex;
+  gap: 16px;
+}
+
+.hh-foot-keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (pointer: coarse) {
+  .hh-foot-keys,
+  .hh-root .hh-ov button > kbd {
+    display: none;
+  }
+}
+
+.hh-root:fullscreen {
+  overflow: auto;
+  padding: 16px 20px;
+  background: var(--color-bg);
+}
+
+.hh-root:fullscreen .hh-stage {
+  height: calc(100vh - 130px);
+}
+
+@media (max-width: 760px) {
+  .hh-stage {
+    height: clamp(460px, calc(100dvh - 264px), 680px);
+  }
+
+  /* Панель поднимается снизу: сверху остаётся полоса сцены с ёжиком */
+  .hh-ov {
+    align-items: flex-end;
+    padding: 8px;
+  }
+
+  .hh-pause {
+    align-items: center;
+  }
+
+  .hh-panel {
+    width: 100%;
+    max-height: 72%;
+    margin: 0;
+    padding: 16px;
+    gap: 16px;
+    transform: translateY(36px);
+  }
+
+  .hh-over > .hh-panel {
+    max-height: 100%;
+  }
+
+  .hh-end {
+    bottom: -16px;
+    margin: 0 -16px -16px;
+    padding: 10px 16px 16px;
+  }
+
+  .hh-tools > * span {
+    display: none;
+  }
+
+  .hh-tools {
+    gap: 0;
+  }
+
+  .hh-tools > * {
+    width: 36px;
+    padding: 0;
+  }
+
+  .hh-root .ice-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 8px;
+    margin-bottom: 14px;
+  }
+
+  .hh-root .ice-head > div:first-child {
+    display: contents;
+  }
+
+  .hh-root .ice-head p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-ov,
+  .hh-panel,
+  .hh-card,
+  .hh-hat canvas {
+    transition: none !important;
+  }
+
+  .hh-result .hh-new,
+  .hh-hat.hh-shake {
+    animation: none;
+  }
 }

@@ -1,175 +1,321 @@
 .sectionTabs {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Поиск по всем предметам — первое, что стоит под вкладками */
+.everywhere {
+  max-width: 560px;
+  margin-bottom: 20px;
+}
+
+/* Куда ходят чаще всего: недочитанное и последняя лекция */
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.shortcuts > a {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: var(--ice-r-pane);
+  background: var(--sheet-bg, var(--ice-pane-bg));
+  box-shadow: var(--sheet-edge);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.12s ease-out;
+}
+
+:global(:root[data-style='glass']) .shortcuts > a {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
+}
+
+@media (hover: hover) {
+  .shortcuts > a:hover {
+    background: color-mix(in srgb, var(--ink) 4%, var(--ice-pane-bg));
+  }
+}
+
+.shortcuts > a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.shortcuts small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 22px;
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+.shortcuts strong {
+  font-size: calc(var(--ice-text) + 1px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.shortcuts a > span {
+  overflow: hidden;
+  font-size: var(--ice-small);
+  color: var(--faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Продолжить: внизу — дорожка с ёжиком на фоне вида, выбранного для главной */
+.shortcuts > .resume {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.shortcuts > .resume::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(in oklab, transparent 20%, color-mix(in oklab, var(--pen) 22%, transparent));
+  -webkit-mask:
+    linear-gradient(90deg, transparent 25%, #000 85%),
+    var(--view, none) 62% 100% / auto 330% repeat-x;
+  mask:
+    linear-gradient(90deg, transparent 25%, #000 85%),
+    var(--view, none) 62% 100% / auto 330% repeat-x;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+:global(:root[data-style='minimal']) .shortcuts > .resume::before {
+  display: none;
+}
+
+.resume > * {
+  position: relative;
+}
+
+.resume > small > b {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.resume > :last-child {
+  margin-top: 2px;
+}
+
+/* Телефон: предметы списком */
+.shelf > li {
+  gap: 12px;
+}
+
+.shelf > li > :first-child {
+  flex: none;
+  margin-left: 10px;
+  width: 64px;
+  border-radius: var(--ice-r);
+}
+
+.shelf strong {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* Последняя лекция предмета — вторая строка на карте семестра */
+.latest {
+  display: block;
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  font-size: var(--ice-small);
+  line-height: 1.45;
+  color: var(--faint);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .latest:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+  }
+}
+
+.latest:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-inline: 4px;
+}
+
+.legend > p {
+  margin: 0;
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+.without {
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+.without > button {
+  font-size: inherit;
+}
+
+/* Открытый предмет: тетрадь, название, поиск, сортировка */
+.back.back {
+  /* текст — по краю страницы */
+  margin: 0 0 10px -12px;
+}
+
+.subject.subject {
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.subject > .drawing {
+  flex: none;
+  width: 116px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* Названию меньше этого — поиск уходит под него: иначе «Алгоритмы» рвались посреди слова */
+.name {
+  flex: 1 1 340px;
+  min-width: 0;
 }
 
 .controls {
   display: flex;
-  flex-shrink: 0;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  /* текст ghost-кнопки ровно по правому краю контента */
-  margin-right: calc(-1 * var(--space-2-5));
-  padding-bottom: var(--space-1-5);
+  gap: 8px;
 }
 
-/* Вкладка "Конспекты", выбранный предмет: назад к предметам слева, сортировка/добавление справа */
-.subjectToolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
+.search {
+  flex: none;
+  width: 260px;
 }
 
-.backButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .backButton:hover {
-    color: var(--color-accent-text);
-  }
-}
-
-/* Список предметов (шаг 1 вкладки "Конспекты") — монограмма и счётчик, как на странице Предметов */
-.monogram {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-secondary);
-}
-
-.subjectButton {
-  display: block;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-weight: var(--weight-medium);
-  color: inherit;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-/*
- * Нажимается вся строка: ::after растянут на <li>. Кнопка — static: если у неё окажется relative,
- * растянутый слой закрывает только текст.
- */
-.subjectButton {
-  position: static;
-}
-
-.subjectButton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-@media (max-width: 600px) {
-  .subjectButton {
-    white-space: normal;
-    text-overflow: clip;
-    overflow-wrap: anywhere;
-  }
-}
-
-@media (hover: hover) {
-  .subjectButton:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--color-border-hover);
-    text-underline-offset: 2px;
-  }
-}
-
-.count {
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Папки и конспекты — крупные строки: по ним ходят часто, в том числе с тачпада */
-.bigList > li {
-  --list-title-size: var(--text-md);
-  --list-meta-size: var(--text-sm);
-  --row-icon-size: 40px;
-  min-height: 72px;
-  padding-block: var(--space-3);
-  gap: var(--space-4);
-}
-
-.bigList .monogram {
-  width: 40px;
-  height: 40px;
-  font-size: var(--text-base);
-}
-
-.bigList .monogram svg {
-  width: 18px;
-  height: 18px;
-}
-
-@media (hover: hover) {
-  .bigList > li:hover {
-    cursor: pointer;
-  }
-}
-
-@media (max-width: 767px) {
-  .controls {
-    margin: 0 0 0 calc(-1 * var(--space-2-5));
-    padding: 0;
-    justify-content: flex-end;
-  }
-
-  .subjectToolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-}
-
-/* Подпись папки после имени предмета в кнопке «назад» */
-.crumb {
-  font-weight: var(--weight-regular);
-  color: var(--color-text-muted);
+.fresh {
+  flex: none;
+  font-size: var(--ice-small);
+  font-weight: 600;
+  color: var(--mark);
 }
 
 .syncMessage {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
+  margin: 0 0 14px;
+  font-size: var(--ice-small);
+  color: var(--faint);
 }
 
-.spinning {
-  animation: notes-sync-spin 1s linear infinite;
+.sort {
+  flex: none;
+  width: auto;
 }
 
-@keyframes notes-sync-spin {
-  to {
-    transform: rotate(360deg);
+@media (max-width: 767px) {
+  .everywhere {
+    max-width: none;
+    margin-bottom: 12px;
   }
-}
 
-/* Во вкладке «Материалы» строки без эффекта нажатия (владелец: папки жались не с первого раза) */
-:root:root .bigList > li:active {
-  scale: none;
+  .sectionTabs {
+    margin-bottom: 16px;
+  }
+
+  .shortcuts {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .shortcuts > a {
+    gap: 2px;
+    padding: 10px 14px 12px;
+  }
+
+  .shortcuts strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Шапка предмета — в одну строку: «назад» значком, название, под ними поиск. Первая лекция видна сразу */
+  .back.back {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .back > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .subject.subject {
+    gap: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .subject > .drawing {
+    display: none;
+  }
+
+  .name {
+    flex: 1 1 100%;
+    min-height: 44px;
+    padding-left: 36px;
+  }
+
+  .subject.subject .name > h1 {
+    font-size: 18.5px;
+  }
+
+  .controls {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  /* Рядом с поиском — только значок: порядок меняют редко, а подпись занимала половину строки */
+  .sort.sort > button {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .search {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
 }

@@ -1,556 +1,1884 @@
-/* Вид страниц казино группы на токенах нашего сайта. Их файлы css/slots.css, css/casino.css и css/casino-themes.css подключены как есть (CasinoPage.tsx),
-   а это — правка поверх оригинала. Все правила начинаются с #content: так их специфичность выше, чем у файлов группы, и порядок подключения не важен
-   (#content бывает только у страниц казино). Базовая тема «Лес» подменена темой сайта (siteTheme.ts) — цвета кнопок, окон, сукна и фишек идут от токенов. */
+/* Вид игр казино группы в наборе Ice. Их css/slots.css, css/casino.css и css/casino-themes.css подключены как есть (CasinoPage.tsx), здесь — правка поверх.
+   Каждое правило начинается с #content: так оно сильнее файлов группы, и порядок подключения не важен (#content бывает только у страниц казино).
+   Кнопки, окна, поля и клавиши одевает games/dress.ts, части по местам ставит arrange.ts, а цвета «Леса» подменяет siteTheme.ts. */
 #content {
   --accent: var(--color-accent);
   --accent2: var(--color-accent-2);
   --card: var(--color-bg-elevated);
-  --gl-fill: var(--surface);
+  --gl-fill: var(--surface-tile);
   --bg: var(--color-bg);
   --text: var(--color-text);
   --muted: var(--color-text-muted);
   --border: var(--color-border);
+  --gold: #ffd76a;
   --rs: 1;
   --rp: 1;
+
   color: var(--color-text);
   font-family: inherit;
 }
 
-#content button,
-#content input,
-#content select {
+#content > section {
+  max-width: none;
+  padding: 0;
+}
+
+#content :is(h1, h2, h3, button, input, select) {
   font-family: inherit;
 }
 
-/* ---------- шапка страницы: как у остальных разделов ---------- */
-#content :is(h1, h2, h3) {
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
-}
-
-#content :is(.cs-intro, .sl-intro) {
-  margin: var(--space-1) 0 var(--space-5);
-}
-
-#content :is(.cs-intro, .sl-intro) h1 {
-  margin: var(--space-1) 0 var(--space-2);
+#content .ice-head h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1rem + 1.2vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
 }
 
-#content .sched-eyebrow {
-  display: none;
+#content [hidden] {
+  display: none !important;
 }
 
-#content .sub,
-#content .cs-notice {
+#content .cs-top-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#content .cs-top-actions .cs-back {
   margin: 0;
-  max-width: 44rem;
-  color: var(--color-text-secondary);
+  padding: 0 12px;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+#content :is(.casino-root, .slots-page) .btn2 {
+  font-family: inherit;
+}
+
+#content .cs-break,
+#content .sl-breakmsg {
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 197 61 / 0.18);
+  color: inherit;
   font-size: var(--text-sm);
 }
 
-#content .cs-notice {
-  margin-top: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
-#content .cs-back {
-  display: inline-flex;
+/* ---------- борт стола: ставка, действия, ягоды — под рукой и всегда на одном месте ---------- */
+#content .gm-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-1-5);
-  margin: 0;
-  padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) var(--space-1-5);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgb(0 0 0 / 0.26);
 }
 
-#content .sl-intro .cs-back {
-  margin: 0 0 var(--space-1) calc(var(--space-1-5) * -1);
-}
-
-@media (hover: hover) {
-  #content .cs-back:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text);
-  }
-}
-
-#content .cs-topbar {
-  margin: var(--space-1) 0 var(--space-3);
-}
-
-/* ---------- плитки с числами (ягоды, спины, капсулы, джекпот) ---------- */
 #content :is(.cs-stat, .sl-stat) {
-  gap: var(--space-0-5);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--surface-shadow);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 #content :is(.cs-stat, .sl-stat) > span {
+  color: rgb(255 255 255 / 0.72);
   font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--color-text-muted);
 }
 
 #content :is(.cs-stat, .sl-stat) b {
+  display: inline-block;
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: 1.375rem;
   font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
-#content .sl-stat small {
-  color: var(--color-text-muted);
-}
-
-#content .sl-titlechip {
-  font-family: inherit;
-  font-size: var(--text-md) !important;
-}
-
-#content .cs-break {
-  border: 1px solid color-mix(in srgb, var(--color-warning) 45%, transparent);
-  background: var(--color-warning-soft);
-  color: var(--color-text);
-  border-radius: var(--radius-md);
-}
-
-/* ---------- кнопки и поля (цвета — из темы сайта, здесь только размеры и состояния) ---------- */
-#content .btn2 {
-  display: inline-flex;
+#content :is(.cs-bet, .sl-bet) {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-1-5);
-  min-height: var(--control-height-md);
-  padding: 0 var(--space-4);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-#content .btn2.btn-primary {
-  border-color: transparent;
-  font-weight: var(--weight-semibold);
-}
-
-/* hidden у кнопок игры («Стоп авто» вне автоспина) — сильнее display выше, иначе кнопка видна всегда */
-#content .btn2[hidden] {
-  display: none;
-}
-
-#content .btn2:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-#content .btn2:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-@media (hover: hover) {
-  #content .btn2:hover:not(:disabled) {
-    filter: none;
-    background: var(--color-bg-hover);
-  }
-
-  #content .btn2.btn-primary:hover:not(:disabled) {
-    background: var(--accent-gradient-hover);
-  }
-}
-
-#content select {
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--control-bg);
-  color: var(--color-text);
+  gap: 6px;
+  color: #fff;
 }
 
 #content :is(.cs-bet, .sl-bet) output {
+  min-width: 2.4ch;
   font-family: var(--font-display);
+  font-size: 1.375rem;
   font-weight: 600;
+  text-align: center;
 }
 
-#content .dash-panel {
-  padding: var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--surface-shadow);
-}
-
-#content .panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-#content .panel-head h2 {
+/* ---------- блэкджек ---------- */
+#content .bj-stage {
+  display: block;
+  max-width: none;
   margin: 0;
-  font-size: var(--text-md);
 }
 
-#content .plan-hint,
-#content .dialog-hint {
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
+#content .bj-table {
+  --bj-cw: clamp(56px, min(7vw, 11.5dvh), 104px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow: hidden;
+  max-width: none;
+  margin: 0;
+  padding: 16px 0 0;
 }
 
-/* ---------- окна выплат, капсул и перерыва ---------- */
-#content .app-dialog {
-  max-height: calc(100dvh - 32px);
-  overflow: auto;
-  padding: var(--space-6);
-  color: var(--color-text);
+#content .bj-table > :not(.gm-dock) {
+  margin-inline: 20px;
 }
 
-#content .app-dialog::backdrop {
-  background: rgb(10 12 24 / 0.55);
-}
-
-#content .dialog-head {
+#content .bj-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  gap: 16px;
 }
 
-#content .dialog-head h2 {
-  margin: 0;
-  font-size: var(--text-md);
-}
-
-#content .dialog-head button {
-  min-width: 36px;
-  min-height: 36px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 1.4rem;
-  cursor: pointer;
-}
-
-#content .dialog-actions {
+#content .bj-dealer-side {
+  position: static;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  justify-content: center;
-  margin-top: var(--space-4);
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
 }
 
-#content .sl-sym,
-#content .sl-ic {
-  max-width: none;
+#content .bj-dealer-pic {
+  display: block;
+  width: 72px;
+  height: 60px;
+  font-size: 0;
+  filter: none;
 }
 
-/* ---------- хаб: карточки игр — плитки сайта с лёгким оттенком акцента ---------- */
-#content .cs-games {
-  gap: var(--space-4);
+#content .bj-dealer-pic svg {
+  width: 72px;
+  height: 72px;
+  margin-top: -8px;
 }
 
-#content .cs-game {
-  --g: var(--color-accent);
-  gap: var(--space-4);
-  min-height: 0;
-  padding: var(--space-5);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  color: var(--color-text);
-  background: radial-gradient(130% 90% at 0% 0%, color-mix(in oklab, var(--g) 24%, transparent), transparent 62%), var(--surface);
-  box-shadow: var(--surface-shadow);
-  transition: border-color var(--duration-fast) var(--ease);
+#content .bj-dealer-title,
+#content .bj-shoe-ic {
+  display: none;
 }
 
-#content .cs-game--blackjack {
-  --g: var(--color-accent-2);
+#content .bj-dealer-side .bj-dealer-bubble {
+  flex: 0 1 auto;
+  width: auto;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: none;
+  color: #fff;
+  font-size: var(--text-base);
 }
 
-#content .cs-game--roulette {
-  --g: color-mix(in oklab, var(--color-accent) 55%, var(--color-accent-2));
+#content .bj-dealer-side .bj-dealer-bubble::before {
+  top: 50%;
+  left: -7px;
+  border: 5px solid transparent;
+  border-right: 7px solid rgb(255 255 255 / 0.12);
+  border-left: 0;
+  transform: translateY(-50%);
 }
 
-#content .cs-game:hover {
-  transform: none;
-  box-shadow: var(--surface-shadow);
+#content .bj-shoe-pill {
+  color: rgb(255 255 255 / 0.7);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-@media (hover: hover) {
-  #content .cs-game:hover {
-    border-color: var(--color-border-hover);
-  }
+#content .bj-hand-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
-#content .cs-game:focus-visible,
-#content .cs-collection:focus-visible,
-#content .cs-nudge:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+#content .bj-hand-header {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
 }
 
-#content .cs-game.is-break {
-  filter: saturate(0.6);
+#content .bj-hand-label {
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 
-#content .cs-art {
-  min-height: 112px;
-}
-
-#content .cs-kind {
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--color-accent-text);
-}
-
-#content .cs-game-body strong {
+#content .bj-score {
+  padding: 0;
+  border: 0;
+  background: none;
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: 1.75rem;
   font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
-#content .cs-game-body small {
-  color: var(--color-text-secondary);
-  opacity: 1;
+#content .bj-cards {
+  justify-content: center;
+  min-width: calc(var(--bj-cw) * 1.72);
+  min-height: calc(var(--bj-cw) * 1.4);
+  padding: 0;
+  overflow: visible;
 }
 
-#content .cs-game-meta {
-  color: var(--color-text-muted);
-  opacity: 1;
+#content .bj-dealer-hint {
+  grid-column: 1 / -1;
 }
 
-#content .cs-cta {
-  padding: var(--space-2-5) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--control-bg);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+/* Места под карты вместо слов «Ожидание ставки»: видно, куда они лягут */
+#content .bj-placeholder {
+  position: relative;
+  width: calc(var(--bj-cw) * 1.72);
+  height: calc(var(--bj-cw) * 1.4);
+  min-height: 0;
+  padding: 0;
+  font-size: 0;
 }
 
-#content .cs-collection,
-#content .cs-nudge {
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--color-text);
-  box-shadow: var(--surface-shadow);
+#content .bj-placeholder::before,
+#content .bj-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bj-cw);
+  border-radius: calc(var(--bj-cw) * 0.12);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.16);
 }
 
-#content .cs-nudge {
-  border-style: dashed;
-  color: var(--color-text-secondary);
+#content .bj-placeholder::after {
+  inset: 0 0 0 auto;
+  background: color-mix(in oklab, var(--ct-felt-a) 60%, var(--ct-felt-b));
 }
 
-#content .cs-nudge.is-low {
-  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
-  background: var(--color-accent-soft);
-  color: var(--color-text);
+#content .bj-card {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 8px 18px -6px rgb(0 0 0 / 0.55);
+  font-family: var(--font-sans);
 }
 
-#content .cs-collection:hover,
-#content .cs-nudge:hover {
-  transform: none;
+/* Карта летит из колоды в правом верхнем углу и ложится с лёгким доворотом */
+#content .bj-card.is-dealing {
+  animation: gm-deal 420ms cubic-bezier(0.2, 0.85, 0.25, 1.06) both;
 }
 
-@media (hover: hover) {
-  #content .cs-collection:hover,
-  #content .cs-nudge:hover {
-    border-color: var(--color-border-hover);
+@keyframes gm-deal {
+  from {
+    opacity: 0;
+    transform: translate(46vw, -24vh) rotate(38deg) scale(0.86);
+  }
+
+  30% {
+    opacity: 1;
   }
 }
 
-#content .cs-more-ic {
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+#content .bj-card.is-flipping {
+  animation: gm-flip 420ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
 }
 
-#content .cs-chip {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+@keyframes gm-flip {
+  from {
+    transform: perspective(600px) rotateY(-90deg) translateY(-10px) scale(1.06);
+  }
 }
 
-/* ---------- слоты: автомат и пульт ---------- */
-#content :is(.sl-machine, .sl-frame) {
-  border-radius: var(--radius-xl);
+#content .bj-status-wrap {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
-#content .casino-root.th-site .sl-machine {
-  --fr1: color-mix(in oklab, var(--color-accent) 30%, #1d1a2a);
-  --fr2: color-mix(in oklab, var(--color-accent-2) 14%, #12101b);
-  --bg1: #f6f3fc;
-  --bg2: #e6e1f3;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
-  box-shadow: var(--shadow-card);
+#content .bj-outcome {
+  color: var(--gold);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+#content #bj-hud-host,
+#content #bj-hud-host .cs-hud {
+  display: contents;
+}
+
+#content .bj-table .cs-bet {
+  justify-self: start;
+  order: 1;
+}
+
+#content .bj-actions {
+  order: 2;
+  gap: 8px;
+  margin: 0;
+}
+
+#content .bj-actions > .ice-button {
+  --control: 44px;
+
+  min-width: 148px;
+}
+
+#content .bj-table .cs-stat {
+  justify-self: end;
+  order: 3;
+}
+
+#content .bj-table .cs-break {
+  grid-column: 1 / -1;
+  order: 4;
+}
+
+#content :is(.bj-perks-bar, .ro-perks-bar) {
+  justify-content: flex-start;
+}
+
+#content :is(.bj-perk-pill, .ro-perk-pill) {
+  border: 0;
+  background: rgb(255 255 255 / 0.12);
+}
+
+#content .ro-perk-pill {
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+}
+
+/* ---------- рулетка: колесо и стол рядом, стол лежит — как в зале ---------- */
+#content .ro-main-layout {
+  grid-template-columns: minmax(260px, 332px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+}
+
+#content .ro-wheel-box {
+  height: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 18px;
+}
+
+#content .ro-wheel-wrap {
+  width: 100%;
+  max-width: 300px;
+}
+
+#content .ro-wheelsvg {
+  filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.45));
+}
+
+#content .ro-orbit {
+  opacity: 0;
+  transform-origin: 150px 150px;
+  transition: opacity 200ms var(--ease);
+}
+
+#content .ro-orbit.is-on {
+  opacity: 1;
+}
+
+#content .ro-ball {
+  fill: #fff;
+  filter: drop-shadow(0 1.5px 1.5px rgb(0 0 0 / 0.6));
+}
+
+#content .ro-last-num {
+  border-color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+}
+
+#content .ro-hot-badge {
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  background: rgb(255 215 106 / 0.16);
+  color: var(--gold);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+#content .ro-hot-badge.is-hit {
+  background: var(--gold);
+  color: #2b1f04;
+}
+
+#content .ro-hist-box {
+  align-self: stretch;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#content .ro-hist-title {
+  margin-bottom: 8px;
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#content .ro-hist-list {
+  gap: 4px;
+}
+
+#content .ro-hist-empty {
+  color: rgb(255 255 255 / 0.72);
+  font-style: normal;
+}
+
+#content .ro-hist-ball {
+  width: 26px;
+  height: 26px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Новое число вкатывается в начало ряда */
+#content .ro-hist-ball:first-child {
+  animation: gm-roll-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes gm-roll-in {
+  from {
+    opacity: 0;
+    transform: translateX(-26px) rotate(-180deg);
+  }
+}
+
+#content .gm-felt {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#content .ro-table {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 48px minmax(0, 1fr) 64px;
+  grid-template-rows: minmax(0, 1fr) 46px 46px;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 0;
+}
+
+#content :is(.ro-grid-zero, .ro-grid-numbers, .ro-grid-cols, .ro-grid-dozens, .ro-grid-chances) {
+  gap: 6px;
+}
+
+#content .ro-grid-numbers {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column dense;
+  grid-template-rows: repeat(3, minmax(48px, 1fr));
+  grid-template-columns: none;
+}
+
+#content .ro-grid-numbers > :nth-child(3n + 1) {
+  grid-row: 3;
+}
+
+#content .ro-grid-numbers > :nth-child(3n + 2) {
+  grid-row: 2;
+}
+
+#content .ro-grid-numbers > :nth-child(3n) {
+  grid-row: 1;
+}
+
+#content .ro-grid-cols {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-columns: none;
+}
+
+#content .ro-grid-cols > :nth-child(1) {
+  grid-row: 3;
+}
+
+#content .ro-grid-cols > :nth-child(3) {
+  grid-row: 1;
+}
+
+#content :is(.ro-grid-dozens, .ro-grid-chances) {
+  grid-column: 2;
+}
+
+#content .ro-grid-chances {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+#content .ro-cell {
+  min-height: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.09);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform 160ms var(--ease),
+    background-color 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+
+#content .ro-cell--outside {
+  font-size: var(--text-sm);
+}
+
+#content .ro-cell.is-red {
+  background: #b8222f;
+}
+
+#content .ro-cell.is-black {
+  background: #14131c;
+}
+
+#content .ro-cell.is-green {
+  background: #176839;
+}
+
+#content .ro-cell:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  #content .ro-cell:hover:not(:disabled) {
+    filter: none;
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55);
+  }
+}
+
+#content .ro-cell:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+#content .ro-cell.is-winner {
+  border: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--gold),
+    0 0 22px rgb(255 215 106 / 0.7);
+  animation: gm-win 700ms var(--ease) 3 alternate;
+}
+
+@keyframes gm-win {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.07);
+  }
+}
+
+/* Фишка падает на поле, а не появляется */
+#content .ro-chip-badge {
+  animation: gm-chip 260ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+@keyframes gm-chip {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.3);
+  }
+}
+
+#content .ro-controls-row {
+  position: static;
+  display: grid;
+  order: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 0;
+  background: rgb(0 0 0 / 0.26);
+}
+
+#content .ro-chip-selector {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+#content .ro-chip-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#content .ro-chip-btn {
+  --ct-chip-size: 44px;
+
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+#content .ro-chip-btn.is-selected {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  transform: translateY(-3px);
+}
+
+@media (hover: hover) {
+  #content .ro-chip-btn:not(.is-selected):hover {
+    transform: translateY(-3px);
+  }
+}
+
+#content #ro-hud-host,
+#content #ro-hud-host .cs-hud {
+  display: contents;
+}
+
+#content .ro-chip-selector {
+  order: 1;
+}
+
+#content .ro-controls-row .cs-bet {
+  order: 2;
+}
+
+#content .ro-controls-row .cs-stat {
+  justify-self: end;
+  order: 3;
+}
+
+#content .ro-controls-row .cs-break {
+  grid-column: 1 / -1;
+  order: 6;
+}
+
+#content .ro-stake-stat {
+  display: flex;
+  grid-column: 3;
+  align-items: baseline;
+  justify-self: end;
+  order: 5;
+  gap: 8px;
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-sm);
+}
+
+#content .ro-stake-stat b {
+  color: #fff;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+#content .ro-btns {
+  display: flex;
+  grid-column: 1 / 3;
+  grid-row: 2;
+  flex-wrap: wrap;
+  order: 4;
+  gap: 8px;
+}
+
+#content .ro-btns .ro-spin-btn {
+  --control: 44px;
+
+  order: -1;
+  min-width: 150px;
+  min-height: 0;
+  font-size: inherit;
+}
+
+/* В узком столе подписи всех кнопок в строку не помещаются: остаётся иконка, название — для чтения вслух */
+@container (max-width: 700px) {
+  #content .ro-btns > :not(.ro-spin-btn) [data-label] {
+    display: none;
+  }
+
+  #content .ro-btns > :not(.ro-spin-btn) {
+    width: 44px;
+    padding: 0;
+  }
+}
+
+#content .ro-mode-btn.is-remove {
+  border-color: transparent !important;
+  background: #c4232f !important;
+}
+
+#content :is(.ro-summary, .ro-perks-bar) {
+  grid-column: 1 / -1;
+}
+
+#content :is(.bj-perks-bar, .ro-perks-bar):empty {
+  display: none;
+}
+
+#content .ro-summary {
+  order: 0;
+  max-width: none;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--ice-r-pane);
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
+  animation: gm-rise 320ms var(--ease);
+}
+
+@keyframes gm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+#content .ro-sum-list li {
+  border: 0;
+  padding: 0;
+}
+
+#content .ro-sum-total.is-plus {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+/* ---------- слоты: автомат ---------- */
+#content .casino-root.th-site .sl-machine,
+#content .casino-root.th-forest .sl-machine {
+  --fr1: var(--table-a);
+  --fr2: var(--table-b);
+  --bg1: #2b283a;
+  --bg2: #1a1823;
+
+  border: 0;
+  background: var(--table-glow), linear-gradient(170deg, var(--fr1), var(--fr2));
+  box-shadow: inset 0 0 0 1px var(--table-line);
+}
+
+#content .sl-machine {
+  overflow: visible;
+  margin-top: 26px;
+  padding: 0;
+  border-radius: var(--ice-r-pane);
+  color: #fff;
+}
+
+#content .sl-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+#content .sl-jp {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+}
+
+#content .sl-jp b {
+  background: none;
+  color: var(--gold);
+  -webkit-text-fill-color: currentcolor;
+}
+
+#content .sl-jp small {
+  display: none;
+}
+
+#content .sl-heat {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  margin: 0;
+}
+
+#content .sl-heatlabel {
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#content .sl-heatbar {
+  gap: 1px;
+}
+
+#content .sl-heatbar i {
+  transition:
+    opacity 260ms var(--ease),
+    filter 260ms var(--ease);
+}
+
+#content #sl-heattxt {
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-xs);
+}
+
+#content .sl-cab {
+  display: grid;
+  grid-template-areas: none;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 12px;
+  align-items: stretch;
+  padding: 0 14px 0 18px;
+}
+
+#content .sl-mid {
+  grid-area: auto;
+  max-width: none;
+  margin: 0;
+}
+
+/* Барабаны не выше экрана: под ними должны остаться ставка и вращение */
+#content .sl-reels {
+  width: 100%;
+  height: clamp(210px, calc(100dvh - 400px), 520px);
+  aspect-ratio: auto;
+}
+
+#content .sl-frame {
+  border-radius: 12px;
 }
 
 #content .casino-root.th-site .sl-frame {
-  border-radius: var(--radius-lg);
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.28),
-    inset 0 6px 22px rgb(60 40 110 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
 #content .casino-root.th-site .sl-reel {
-  border-right: 1px solid rgb(70 50 120 / 0.2);
+  border-right: 1px solid rgb(255 255 255 / 0.06);
 }
 
 #content .casino-root.th-site .sl-reel:last-child {
   border-right: 0;
 }
 
+/* Линия идёт за значками и видна только между ними: поверх она перечёркивала то, что выпало */
+#content .sl-reels {
+  position: relative;
+  z-index: 1;
+}
+
+#content .sl-lines {
+  z-index: 0;
+}
+
+#content .sl-lines polyline {
+  stroke-width: 4px;
+  stroke-dasharray: 2400;
+  vector-effect: non-scaling-stroke;
+  filter: none;
+  animation: line-run 620ms var(--ease) both;
+}
+
+#content .sl-lines polyline.old {
+  opacity: 0.65;
+}
+
+@keyframes line-run {
+  from {
+    stroke-dashoffset: 2400;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Сложилась линия — остальные значки уходят в тень */
+#content .sl-sym {
+  transition: opacity 260ms var(--ease);
+}
+
+#content .sl-frame:has(.is-win, .is-scatter, .is-bonusc) .sl-cell:not(.is-win, .is-scatter, .is-bonusc) .sl-sym {
+  opacity: 0.28;
+}
+
+#content .sl-cell {
+  padding: 4%;
+}
+
 #content .casino-root.th-site .sl-sym {
-  filter: drop-shadow(0 3px 3px rgb(40 30 70 / 0.3));
+  max-width: none;
+  filter: drop-shadow(0 3px 3px rgb(40 30 70 / 0.26));
 }
 
-#content .sl-banner,
+/* Пятнадцать теней пересчитывались на каждом кадре вращения — на ходу их всё равно не видно */
+#content .sl-reel.is-spin .sl-sym.sl-sym.sl-sym {
+  filter: none;
+}
+
+#content .sl-leverbox {
+  grid-area: auto;
+}
+
+#content .sl-lever {
+  width: 100%;
+  min-height: 0;
+}
+
+/* Крутить — главное здесь действие: подпись рычага выглядит кнопкой */
+#content .sl-lever-label {
+  right: 0;
+  left: 0;
+  padding: 11px 0;
+  border-radius: 11px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#content .sl-lever:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}
+
+/* Подпись про доли ягоды появляется и пропадает — строка под неё есть всегда */
+#content .sl-machine .gm-dock {
+  min-height: 88px;
+  margin-top: 14px;
+}
+
+#content .sl-winbar {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-width: 11ch;
+  margin: 0;
+}
+
 #content .sl-winbar > span {
+  color: rgb(255 255 255 / 0.72);
   font-family: inherit;
-}
-
-/* Подписи автомата — обычным регистром, без разрядки: капс на сайте не используем («Выигрыш», «Жар», «Крутить») */
-#content :is(.sl-winbar > span, .sl-heatlabel, .sl-lever-label, .sl-kindh) {
-  font-family: inherit;
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
+  opacity: 1;
 }
 
-/* Кнопки сбоку от барабанов — две колонки (Турбо | Авто, Выплаты | Звук), «Сделать перерыв» — во всю ширину */
-@media (min-width: 900px) {
-  #content .sl-cab .sl-side .sl-tools {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #content .sl-cab .sl-side .sl-tools > #sl-break {
-    grid-column: 1 / -1;
-  }
+#content .sl-winbar b {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: none;
 }
 
-#content .sl-cab .sl-controls.sl-side .btn2,
-#content .sl-cab .sl-controls.sl-side select {
-  min-height: var(--control-height-md);
+#content .sl-winbar small:empty {
+  display: none;
 }
 
-#content .sl-spin {
-  box-shadow: none;
+#content .sl-go,
+#content .sl-go .sl-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
-#content .sl-controls .btn2[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-
-/* ---------- столы (блэкджек, рулетка): сукно из темы, тонкая линия по краю ---------- */
-#content .casino-root.th-site .ct-felt {
-  border-radius: var(--radius-xl);
+#content .sl-machine select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ice-btn-fill, color-mix(in srgb, var(--ink) 3%, var(--panel)));
   box-shadow:
-    inset 0 0 0 1px var(--ct-felt-line),
-    inset 0 0 64px rgb(0 0 0 / 0.32);
+    var(--ice-btn-shadow, 0 0 #0000),
+    0 0 0 1px var(--hair, var(--line));
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
-#content .ro-hist-box {
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+#content .sl-machine select option {
+  color: #17161f;
 }
 
-#content .ro-hist-title {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
+#content .gm-dock:has(.sl-gamble:not([hidden])) .sl-winbar {
+  display: none;
+}
+
+#content .sl-machine .gm-dock:has(.sl-gamble:not([hidden])) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+#content .gm-dock:has(.sl-gamble:not([hidden])) .sl-go {
+  flex-wrap: nowrap;
+}
+
+#content .sl-gamble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#content .sl-gtxt {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+#content .sl-gtxt b {
+  font-weight: 600;
+}
+
+#content .sl-gtxt span {
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* Угадал или нет, видно по карте и по сумме на кону; реплика остаётся для чтения вслух */
+#content .sl-gtxt em {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+#content .sl-gbtns {
+  display: flex;
+  flex-wrap: nowrap;
+  width: auto;
+  gap: 6px;
+}
+
+#content .sl-gbtns > button {
+  width: auto;
+  min-height: 0;
+  padding: 0 14px;
+  font-size: var(--text-sm);
+}
+
+#content .sl-red.sl-red {
+  border-color: transparent !important;
+}
+
+#content .sl-black.sl-black {
+  border-color: rgb(255 255 255 / 0.28) !important;
+}
+
+#content .sl-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 10px 18px 12px;
+  background: rgb(0 0 0 / 0.26);
+  border-radius: 0 0 var(--ice-r-pane) var(--ice-r-pane);
+  font-size: var(--text-sm);
+}
+
+#content .sl-sess {
+  margin: 0;
+  color: rgb(255 255 255 / 0.72);
+  opacity: 1;
+}
+
+#content .sl-foot .sl-stat b {
+  font-family: inherit;
+  font-size: var(--text-sm) !important;
+  font-weight: 600;
   letter-spacing: 0;
-  text-transform: none;
 }
 
-#content .bj-dealer-pic {
-  font-size: 3.2rem;
+#content .sl-autoopts {
+  position: relative;
+  width: auto;
+  margin-left: auto;
 }
 
-/* ---------- всплывающие сообщения ---------- */
-.cs-toast {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-  background: var(--surface-overlay, var(--color-bg-elevated));
-  color: var(--color-text);
+#content .sl-limits {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  z-index: 3;
+  display: grid;
+  gap: 12px;
+  width: max-content;
+  padding: 16px 18px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  background: #2a2738;
+  box-shadow: 0 20px 50px -16px rgb(0 0 0 / 0.7);
+  text-align: left;
+  animation: limits-in 180ms var(--ease);
 }
 
-/* ---------- телефон ---------- */
-@media (max-width: 900px) {
-  #content .cs-game {
-    padding: var(--space-4);
+@keyframes limits-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
-@media (max-width: 520px) {
-  #content .cs-status {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  #content :is(.cs-stat, .sl-stat) {
-    padding: var(--space-2-5) var(--space-3);
-  }
-}
-
-@media (max-width: 560px) {
-  #content .cs-collection {
-    flex-wrap: wrap;
-  }
-
-  #content .cs-collection .cs-more-body {
-    flex: 1 1 200px;
-  }
-
-  #content .cs-collection .cs-chip {
-    order: 3;
-    margin-left: 58px;
-  }
-}
-
-/* Условия остановки автоспина: поле числа и галочки — как поля сайта (галочки в цвет акцента дают accent-color в global.css) */
-#content .sl-autoopts input[type='number'] {
-  width: 6em;
-  height: 32px;
-  margin-inline: var(--space-1);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--control-bg);
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-
-#content .sl-autoopts input[type='number']:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
+#content .sl-limits label {
+  gap: 10px;
+  margin: 0;
 }
 
 #content .sl-autoopts summary {
+  color: rgb(255 255 255 / 0.8);
   cursor: pointer;
+  opacity: 1;
+}
+
+#content .sl-autoopts input[type='number'] {
+  width: 6em;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+
+#content .sl-breakmsg {
+  margin: 12px 18px;
+}
+
+/* Ёжик сидит на крыше автомата. Не тыкать */
+#content .sl-poke {
+  position: absolute;
+  right: 26px;
+  bottom: calc(100% - 13px);
+}
+
+#content .sl-poke svg {
+  display: block;
+  width: 62px;
+  height: 62px;
+}
+
+#content .sl-quip {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-bg-elevated) !important;
+  box-shadow: 0 8px 24px -10px rgb(10 10 30 / 0.5);
+  color: var(--color-text) !important;
+  font-weight: 500;
+}
+
+/* Надпись ложится на яркие значки — под ней тёмная лента во всю ширину барабанов */
+#content .sl-banner {
+  width: 100%;
+  padding: 0.35em 0;
+  background: linear-gradient(90deg, transparent, rgb(20 14 40 / 0.9) 18% 82%, transparent);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 6vw, 3.25rem);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 0 28px currentcolor;
+}
+
+/* ---------- джекпот, фриспины, поляна: на весь автомат ---------- */
+#content .sl-over {
+  z-index: 4;
+  padding: 20px;
+  border-radius: var(--ice-r-pane);
+  background: var(--table-glow), var(--table-b);
+  backdrop-filter: none;
+}
+
+#content .sl-over:has(.sl-jackpot) {
+  overflow: hidden;
+  padding: 0;
+}
+
+#content .sl-fx {
+  z-index: 5;
+}
+
+#content .sl-over :is(h2, p) {
+  margin: 0;
+}
+
+#content .sl-over h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+#content .sl-over p {
+  color: rgb(255 255 255 / 0.78);
+  font-size: var(--text-base);
+  opacity: 1;
+}
+
+#content .sl-curtain {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+#content .sl-curtain h2 {
+  text-shadow: 0 0 40px var(--color-accent);
+}
+
+#content .sl-jackpot {
+  isolation: isolate;
+  gap: 10px;
+  justify-items: center;
+}
+
+/* Жёлтый свет поверх графита зеленел — берём янтарный */
+#content .sl-gold {
+  background: radial-gradient(circle, rgb(255 150 40 / 0.5), rgb(255 110 50 / 0.14) 42%, transparent 62%);
+}
+
+#content .sl-jackpot h2 {
+  text-shadow: 0 0 44px rgb(255 207 64 / 0.75);
+}
+
+#content .sl-jackpot b {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+#content .sl-jackpot button,
+#content .sl-pick .sl-row button {
+  --control: 44px;
+
+  min-width: 160px;
+  margin-top: 10px;
+}
+
+/* Ёжики летят по всему автомату, за надписью */
+#content .sl-fly {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+#content .sl-fly span {
+  bottom: -60px;
+  animation-name: hog-fly;
+}
+
+@keyframes hog-fly {
+  to {
+    transform: translateY(-680px) rotate(360deg);
+  }
+}
+
+#content .sl-pick {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(620px, 100%);
+}
+
+#content .sl-pick h2 {
+  font-size: 1.75rem;
+}
+
+#content .sl-bushes {
+  gap: 10px;
+  width: 100%;
+  margin: 6px 0;
+}
+
+#content .sl-bush {
+  display: grid;
+  aspect-ratio: auto;
+  place-items: center;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  font-weight: 600;
+}
+
+#content .sl-bush svg {
+  display: block;
+  width: 64px;
+  height: 56px;
+}
+
+#content .sl-bush.open {
+  background: rgb(255 215 106 / 0.2);
+  color: #ffd76a;
+  font-size: var(--text-md);
+}
+
+#content .sl-bush.bad {
+  background: rgb(255 92 122 / 0.26);
+  color: #ffb3c1;
+}
+
+#content .sl-bush.dim {
+  background: rgb(255 255 255 / 0.05);
+  color: rgb(255 255 255 / 0.72);
+  opacity: 1;
+}
+
+#content .sl-pickbar {
+  gap: 6px 20px;
+  margin: 0;
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-base);
+}
+
+#content .sl-pickbar b {
+  color: #fff;
+}
+
+@media (hover: hover) {
+  #content .sl-bush:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.15);
+    transform: translateY(-3px);
+  }
+}
+
+/* ---------- окна: форма набора, внутри — свои таблицы и списки ---------- */
+#content dialog.ice-dialog {
+  --ice-dialog-w: 560px;
+
+  color: var(--color-text);
+}
+
+#content dialog.ice-dialog :is(p, ul, h3) {
+  margin: 0;
+}
+
+#content dialog.ice-dialog :is(.dialog-hint, .plan-hint, .app-dialog-body > p) {
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+#content dialog.ice-dialog h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+#content dialog.ice-dialog :is(.bj-rules-list, .ro-rules-list) {
+  margin: 12px 0;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+#content dialog.ice-dialog .sl-rules {
+  padding: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  list-style: none;
+}
+
+#content dialog.ice-dialog .sl-rules li {
+  margin: 0;
+  padding: 8px 0;
+}
+
+#content dialog.ice-dialog .sl-payrow {
+  border: 0;
+  padding: 3px 0;
+}
+
+#content dialog.ice-dialog .sl-payhead b::after {
+  content: ' в ряд';
+  font-size: 0.75rem;
+}
+
+#content dialog.ice-dialog .sl-payhead b {
+  white-space: nowrap;
+}
+
+#content dialog.ice-dialog .sl-payrow b {
+  font-weight: 600;
+}
+
+/* ---------- всплывающие сообщения (живут в body) ---------- */
+.cs-toasts,
+#content .sl-toasts {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+.cs-toast,
+#content .sl-toast {
+  padding: 11px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-modal);
+  color: var(--color-text);
+  font-weight: 500;
+  animation: gm-toast 4.6s both;
+}
+
+@keyframes gm-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  7%,
+  94% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* Клавиши на кнопках нужны только там, где есть клавиатура */
+@media (pointer: coarse) {
+  #content button kbd {
+    display: none;
+  }
+}
+
+/* ---------- уже, чем колесо и стол рядом ---------- */
+/* Рядом со ставкой и вращением «Удвоить» уже не помещается — отдельная строка под ними */
+@media (max-width: 1320px) {
+  #content .sl-machine .gm-dock:has(.sl-gamble:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #content .sl-machine .sl-gamble {
+    grid-column: 1 / -1;
+    order: -1;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 1100px) {
+  #content .ro-main-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #content .ro-wheel-box {
+    display: grid;
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 24px;
+  }
+
+  #content .ro-wheel-wrap {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  #content .ro-hot-badge {
+    justify-self: start;
+  }
+
+  #content .ro-hist-box {
+    margin: 0;
+  }
+}
+
+/* ---------- телефон ---------- */
+@media (max-width: 760px) {
+  /* Кнопки шапки — одними иконками, название у них остаётся для чтения вслух */
+  #content .cs-top-actions :is([data-label], .cs-back span) {
+    display: none;
+  }
+
+  #content .ice-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 8px;
+    margin-bottom: 14px;
+  }
+
+  #content .ice-head > div:first-child {
+    display: contents;
+  }
+
+  #content .ice-head p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #content .cs-top-actions {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  #content .cs-top-actions > * {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+
+  #content .bj-table {
+    --bj-cw: clamp(56px, 17vw, 76px);
+  }
+
+  #content .bj-table > :not(.gm-dock) {
+    margin-inline: 14px;
+  }
+
+  #content .bj-shoe-pill {
+    display: none;
+  }
+
+  /* Подпись и счёт — строкой над картами: «Перебор (25)» сбоку от карт не помещается */
+  #content .bj-hand-section {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 8px;
+  }
+
+  #content .bj-hand-header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  #content .bj-score {
+    font-size: 1.25rem;
+  }
+
+  #content .bj-outcome {
+    min-height: 2.8em;
+    font-size: var(--text-md);
+  }
+
+  #content .bj-table .gm-dock {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 12px 14px;
+  }
+
+  #content .bj-actions {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  #content .bj-actions > .ice-button {
+    --control: 48px;
+
+    flex: 1;
+    min-width: 0;
+  }
+
+  #content .bj-table .cs-stat {
+    order: 2;
+  }
+
+  #content .ro-wheel-box {
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 8px 14px;
+    padding: 12px;
+  }
+
+  #content .ro-last-num {
+    font-size: 1rem;
+  }
+
+  /* Стол стоит: тринадцать полей в ряд на телефоне пальцем не нажать */
+  #content .ro-table {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 5px;
+    padding: 12px;
+  }
+
+  #content :is(.ro-grid-zero, .ro-grid-numbers, .ro-grid-cols, .ro-grid-dozens, .ro-grid-chances) {
+    grid-column: 1;
+    gap: 5px;
+  }
+
+  #content :is(.ro-grid-numbers, .ro-grid-cols) {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #content .ro-grid-chances {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #content :is(.ro-grid-numbers, .ro-grid-cols) > :nth-child(n) {
+    grid-row: auto;
+  }
+
+  #content .ro-cell {
+    min-height: 40px;
+  }
+
+  /* Фишки и вращение всегда под пальцем, пока листаешь стол */
+  #content .gm-felt {
+    overflow: clip;
+  }
+
+  #content .ro-controls-row {
+    position: sticky;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+    z-index: 6;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px;
+    background: color-mix(in oklab, var(--ct-felt-b) 92%, #000);
+  }
+
+  #content .ro-chip-selector {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-block: 4px;
+    overflow: visible;
+  }
+
+  /* Ягоды и сумма ставок — друг под другом в строке со ставкой: лишняя строка закрывала бы стол */
+  #content .ro-stake-stat {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    font-size: var(--text-xs);
+  }
+
+  #content .ro-stake-stat > span {
+    font-size: 0;
+  }
+
+  #content .ro-stake-stat > span::before {
+    content: 'На столе';
+    font-size: var(--text-xs);
+  }
+
+  #content .ro-stake-stat b {
+    font-size: var(--text-sm);
+  }
+
+  #content .ro-controls-row .cs-stat {
+    grid-column: 2;
+  }
+
+  #content .ro-btns {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-wrap: nowrap;
+    order: 7;
+  }
+
+  #content .ro-controls-row .cs-bet {
+    grid-row: 2;
+  }
+
+  #content .ro-controls-row .cs-stat {
+    grid-row: 2;
+    align-self: start;
+  }
+
+  #content .ro-controls-row .cs-stat b {
+    font-size: var(--text-md);
+  }
+
+  #content .ro-btns .ro-spin-btn {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Кроме главной — иконками: четыре подписи в ряд не помещаются */
+  #content .ro-btns > :not(.ro-spin-btn) [data-label] {
+    display: none;
+  }
+
+  #content .ro-btns > :not(.ro-spin-btn) {
+    --control: 44px;
+
+    width: 44px;
+    padding: 0;
+  }
+
+  #content .sl-top {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    padding: 12px;
+  }
+
+  #content .sl-heat {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  #content .sl-jp {
+    justify-items: end;
+  }
+
+  #content .sl-cab {
+    grid-template-columns: minmax(0, 1fr) 56px;
+    gap: 6px;
+    padding: 0 6px 0 12px;
+  }
+
+  #content .sl-reels {
+    height: auto;
+    aspect-ratio: 5 / 3.6;
+  }
+
+  #content .sl-lever-knob {
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+  }
+
+  #content .sl-lever-label {
+    font-size: var(--text-xs);
+  }
+
+  #content .sl-machine .gm-dock {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  #content .sl-winbar {
+    justify-items: end;
+  }
+
+  #content .sl-gamble {
+    gap: 10px;
+  }
+
+  #content .sl-gtxt {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  #content .sl-gbtns {
+    width: 100%;
+  }
+
+  #content .sl-gbtns > button {
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  #content .sl-lines polyline {
+    stroke-width: 3px;
+  }
+
+  #content .sl-limits {
+    right: auto;
+    left: 0;
+  }
+
+  /* Множители фриспинов — своей строкой во всю ширину */
+  #content .sl-winbar:has(.sl-ladder:not([hidden])) {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+  }
+
+  #content .sl-ladder {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+
+  #content .sl-ladder i {
+    padding: 4px 0;
+    font-size: var(--text-xs);
+    text-align: center;
+  }
+
+  #content .sl-over {
+    padding: 14px;
+  }
+
+  #content .sl-bushes {
+    gap: 6px;
+  }
+
+  #content .sl-bush {
+    height: 72px;
+  }
+
+  #content .sl-bush svg {
+    width: 50px;
+    height: 44px;
+  }
+
+  #content .sl-bush.open {
+    font-size: var(--text-xs);
+  }
+
+  #content .sl-go {
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
+  #content .sl-go .sl-tools {
+    flex-wrap: nowrap;
+  }
+
+  #content #sl-free [data-ice-icon] {
+    display: none;
+  }
+
+  #content .sl-foot {
+    padding: 10px 12px;
+  }
+
+  #content .sl-autoopts {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .cs-toasts,
+  #content .sl-toasts {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #content :is(.bj-card, .ro-hist-ball, .ro-cell, .ro-chip-badge, .ro-summary),
+  .cs-toast,
+  #content .sl-toast {
+    animation: none;
+  }
 }

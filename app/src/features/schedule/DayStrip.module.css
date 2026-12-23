@@ -1,0 +1,143 @@
+/* Лента дней — верх листа: выбранный день приподнят, под числом — его часы с восьми до девяти вечера */
+.strip {
+  display: flex;
+  gap: 2px;
+  margin: -6px -10px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.day {
+  position: relative;
+  flex: 1 0 66px;
+  display: grid;
+  gap: 9px;
+  padding: 10px 10px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  font-size: var(--ice-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.pick {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--color-accent) 16%, transparent);
+}
+
+.name {
+  position: relative;
+}
+
+.name b {
+  margin-left: 2px;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.day[aria-selected='true'] {
+  color: var(--ink);
+}
+
+/* Сегодня — число цветом акцента, выбрано оно или нет */
+.today .name b {
+  color: var(--color-accent-text);
+}
+
+.free .name b {
+  color: inherit;
+  font-weight: 500;
+}
+
+/* Перенос, отмена или другая аудитория — точка у числа */
+.changed {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+
+.changed[data-cancelled] {
+  background: var(--color-danger);
+}
+
+@media (hover: hover) {
+  .day:hover {
+    color: var(--ink);
+  }
+}
+
+.load {
+  position: relative;
+  display: block;
+  height: 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.load i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+  background: var(--type-color);
+  opacity: 0.6;
+}
+
+.day[aria-selected='true'] .load i {
+  opacity: 1;
+}
+
+/* Строки — от края до края листа, как в остальных блоках (Section.module.css): между ними и листом стоит обёртка смены дня */
+.rows :global(.ice-list) {
+  --row-out: 0px;
+  --row-in: 16px;
+  --row-r: 0px;
+
+  margin: 0 -16px -12px;
+  border-top: 1px solid var(--line);
+}
+
+/* Семь дней на телефоне сразу: день недели — над числом */
+@media (max-width: 767px) {
+  .week .day {
+    flex: 1 0 42px;
+    gap: 7px;
+    padding: 9px 7px 11px;
+  }
+
+  .week .name {
+    display: grid;
+    gap: 1px;
+    justify-items: center;
+    font-size: var(--ice-small);
+  }
+
+  .week .name b {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .week .changed {
+    top: 1px;
+    right: 0;
+  }
+}

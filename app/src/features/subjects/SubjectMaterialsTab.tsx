@@ -1,6 +1,6 @@
 import { BookOpen, FolderOpen, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { buttonClass } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -11,10 +11,11 @@ import { Section } from '../../components/ui/Section';
 import { Tabs, type TabItem } from '../../components/ui/Tabs';
 import { useSyncReady } from '../../services/syncStore';
 import type { ISODate, LectureNote, Material } from '../../types/models';
-import { FolderList } from '../materials/LectureNotesTab';
+import { LessonList } from '../materials/LessonList';
 import { compareLessons } from '../materials/noteOrder';
 import { MaterialRow } from '../materials/MaterialRow';
 import { useEditMode } from '../settings/EditModeContext';
+import { useOptionalSubjectName } from './subjectsStore';
 import styles from './SubjectMaterialsTab.module.css';
 
 type MaterialChip = 'all' | 'literature' | 'assignments' | 'google';
@@ -55,23 +56,23 @@ export function SubjectMaterialsTab({
   const { isEditMode } = useEditMode();
   const [chip, setChip] = useState<MaterialChip>('all');
 
-  const navigate = useNavigate();
   const ready = useSyncReady();
-  // Папки занятий по порядку (Лекция 1, Практика 1…), как в «Материалы → Конспекты»
+  const subjectName = useOptionalSubjectName(subjectId);
+  // Занятия по порядку, как в «Материалы → Конспекты»
   const sortedNotes = [...lectureNotes].sort(compareLessons);
-  const openFolder = (folder: string) => navigate(`${SECTIONS.materials.path}?s=${encodeURIComponent(subjectId)}&f=${encodeURIComponent(folder)}`);
 
   const sortedMaterials = [...materials].filter((material) => matchesChip(material, chip)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
     <>
       <Section
+        bare
         title="Конспекты"
         action={
           <div className={styles.actions}>
             {isEditMode && <IconButton icon={Plus} label="Добавить конспект" size="sm" onClick={onAddNote} />}
             <Link to={`${SECTIONS.materials.path}?s=${encodeURIComponent(subjectId)}`} className={buttonClass('ghost', 'sm')}>
-              Все →
+              Все
             </Link>
           </div>
         }
@@ -81,7 +82,7 @@ export function SubjectMaterialsTab({
         ) : sortedNotes.length === 0 ? (
           <EmptyState compact icon={BookOpen} title="Пока нет конспектов" />
         ) : (
-          <FolderList notes={sortedNotes} onSelect={openFolder} />
+          <LessonList notes={sortedNotes} subjectName={subjectName} />
         )}
       </Section>
 

@@ -1,19 +1,25 @@
-/* Сетка по часам: --ppm — пикселей на минуту (пара 90 мин ≈ 135px: в узкой колонке название идёт в 3–4 строки, плюс время и аудитория), --span — минут от первого часа до последнего */
+/*
+ * --ppm — пикселей на минуту: подбирается по высоте окна, чтобы неделя помещалась целиком, но пара не становилась ниже 104px (название в
+ * две-три строки и аудитория). --span — минут от начала первой пары до конца последней.
+ */
 .scroller {
-  --ppm: 1.5px;
-  --gutter: 44px;
+  --gutter: 58px;
+  --day: 138px;
+  /* Плашка «сейчас» и тени карточек выступают за сетку — место под них */
+  margin: 0 -8px;
+  padding: 0 8px;
   overflow-x: auto;
-  /* Узкое окно (планшет): листается по дням, первый видимый день встаёт сразу за колонкой часов.
-     На телефоне вместо сетки — список по дням (WeekAgenda) */
+  /* Узкое окно (планшет): листается по дням, первый видимый день встаёт сразу за колонкой времени */
   scroll-snap-type: x mandatory;
   scroll-padding-left: var(--gutter);
   overscroll-behavior-x: contain;
 }
 
 .grid {
+  --ppm: clamp(1.16px, calc((100dvh - 270px) / var(--span)), 1.75px);
+
   display: grid;
-  grid-template-columns: var(--gutter) repeat(var(--day-count, 6), minmax(128px, 1fr));
-  grid-template-rows: auto calc(var(--span) * var(--ppm) + var(--space-2));
+  grid-template-rows: auto calc(var(--span) * var(--ppm) + 12px);
   min-width: min-content;
 }
 
@@ -25,121 +31,182 @@
 }
 
 .header {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  gap: var(--space-1-5);
-  padding: var(--space-2) var(--space-2-5);
-  border-bottom: 1px solid var(--color-border);
+  align-items: flex-start;
+  padding: 0 4px 10px;
+  border-radius: var(--ice-r-pane) var(--ice-r-pane) 0 0;
   scroll-snap-align: start;
 }
 
-.weekday {
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+.dayButton {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 8px 6px;
+  border: 0;
+  border-radius: var(--ice-r);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.dayNumber {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-secondary);
+.dayButton:focus-visible,
+.addButton:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .dayButton:hover {
+    background: var(--color-bg-hover);
+  }
+}
+
+.dayName {
+  font-size: 15px;
+  color: var(--faint);
+}
+
+.dayName b {
+  color: var(--ink);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* Сегодня — число в акцентном кружке, как в календарях */
-.headerToday .weekday {
+.dayNote {
+  font-size: var(--ice-small);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.headerToday .dayName,
+.headerToday .dayName b {
   color: var(--color-accent-text);
 }
 
-.headerToday .dayNumber {
-  display: inline-grid;
-  place-items: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--accent-gradient);
-  color: var(--color-on-accent);
+.changes {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--color-warning);
+  vertical-align: 2px;
+}
+
+.changes[data-cancelled] {
+  background: var(--color-danger);
 }
 
 .addButton {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  margin-left: auto;
-  align-self: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 6px;
+  border: 0;
   border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
+  background: none;
+  color: var(--faint);
 }
 
 @media (hover: hover) {
   .addButton:hover {
     background: var(--color-bg-hover);
-    color: var(--color-text);
+    color: var(--ink);
   }
 }
 
-.hour {
+/* Начало пары — у верхнего края карточки, конец — у нижнего */
+.pair {
   position: absolute;
-  top: calc(var(--at) * var(--ppm));
-  right: var(--space-2);
-  transform: translateY(-50%);
-  font-size: var(--text-2xs);
-  color: var(--color-text-muted);
+  top: calc(var(--top) * var(--ppm) + 3px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(var(--len) * var(--ppm) - 6px);
+  color: var(--faint);
+  font-size: var(--ice-small);
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
-/* Первая подпись не залезает на шапку */
-.hour:first-child {
-  transform: none;
+.pair b {
+  color: var(--ink);
+  font-size: var(--ice-text);
+  font-weight: 600;
 }
 
 .column {
   position: relative;
-  border-left: 1px solid var(--color-border);
-  /* Линии часов: сетка начинается ровно с часа (gridHours), поэтому шаг фона совпадает с подписями */
-  background-image: linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-  background-size: 100% calc(60 * var(--ppm));
+}
+
+/* Сегодня — одна полоса от даты до последней пары */
+.headerToday,
+.columnToday {
+  background: color-mix(in oklab, var(--color-accent) 9%, transparent);
 }
 
 .columnToday {
-  background-color: color-mix(in srgb, var(--color-accent) 4%, transparent);
+  border-radius: 0 0 var(--ice-r-pane) var(--ice-r-pane);
 }
 
 .slot {
+  /* От ширины карточки зависит кегль названия (WeekOccurrenceCard.module.css) */
+  container-type: inline-size;
   position: absolute;
   top: calc(var(--top) * var(--ppm) + 1px);
-  left: calc((100% - 6px) * var(--lane) / var(--lanes) + 3px);
-  width: calc((100% - 6px) / var(--lanes) - 2px);
+  left: calc((100% - 8px) * var(--lane) / var(--lanes) + 4px);
+  width: calc((100% - 8px) / var(--lanes));
   height: calc(var(--len) * var(--ppm) - 2px);
 }
 
-/* Линия «сейчас» */
-.now {
+.free {
   position: absolute;
   top: calc(var(--top) * var(--ppm));
   left: 0;
   right: 0;
-  z-index: 1;
-  height: 2px;
-  background: var(--color-accent);
-  pointer-events: none;
+  display: grid;
+  place-items: center;
+  height: calc(var(--len) * var(--ppm));
+  color: var(--faint);
+  font-size: var(--ice-small);
 }
 
-.now::before {
-  content: '';
+/* Линия «сейчас»: время слева, на линии у края дня — ёжик */
+.now {
   position: absolute;
-  top: -3px;
-  left: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  top: calc(var(--now) * var(--ppm) - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
   background: var(--color-accent);
 }
-.changes {
-  color: var(--color-warning);
-  font-weight: var(--weight-bold);
+
+.hog {
+  position: absolute;
+  top: calc(var(--now) * var(--ppm));
+  left: 4px;
+  z-index: 1;
+}
+
+.clock {
+  position: absolute;
+  top: calc(var(--top) * var(--ppm));
+  left: -6px;
+  padding: 2px 6px;
+  transform: translateY(-50%);
+  border-radius: 7px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--ice-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,4 +1,4 @@
-import { geometryObjects, geometrySvg, parseGeometry } from './geometry';
+import { geometryObjects, geometrySvg, parseGeometry, type Camera } from './geometry';
 import { matrixSvg, parseMatrix } from './matrix';
 import { escapeMarkup, type StudyLanguage } from './source';
 
@@ -13,10 +13,17 @@ export function printStudySvg(model: StudyModel) {
 const button = (action: string, text: string, label = text) =>
   `<button type="button" data-study-action="${action}" aria-label="${label}">${text}</button>`;
 
+/** Сцена до первого нажатия: подпись для скринридера и рисунок */
+export function studyStage(model: StudyModel) {
+  return model.kind === 'geometry3d'
+    ? { name: 'Поворот сцены стрелками, масштаб клавишами плюс и минус, сброс клавишей 0', image: geometrySvg(model, model.view, true, true) }
+    : { name: 'Матрица', image: matrixSvg(model, 0, true) };
+}
+
+/** Схема классической версии. У приложения разметка своя (StudyDiagram.tsx), общие — сцена, data-атрибуты и mountStudyDiagram */
 export function studyArt(model: StudyModel) {
   const geometry = model.kind === 'geometry3d';
-  const name = geometry ? 'Поворот сцены стрелками, масштаб клавишами плюс и минус, сброс клавишей 0' : 'Матрица';
-  const image = geometry ? geometrySvg(model, model.view, true, true) : matrixSvg(model, 0, true);
+  const { name, image } = studyStage(model);
   const matrixControls =
     model.kind === 'matrix' && model.frames.length > 1
       ? `<div class="study-controls" role="group" aria-label="Шаги матрицы">
@@ -72,17 +79,23 @@ export function mountStudyDiagram(root: HTMLElement, model: StudyModel) {
   const stage = root.querySelector<HTMLElement>('[data-study-stage]')!;
   const abort = new AbortController();
   const options = { signal: abort.signal };
-  const controls = root.querySelector<HTMLElement>('.study-controls');
+  const controls = root.querySelector<HTMLElement>('.study-controls, [data-study-controls]');
 
   if (model.kind === 'matrix') {
     let step = 0;
     const range = root.querySelector<HTMLInputElement>('[data-study-step]');
     const status = root.querySelector<HTMLOutputElement>('[data-study-status]');
+    const count = root.querySelector<HTMLElement>('[data-study-count]');
     const last = model.frames.length - 1;
     const setStep = (value: number) => {
       step = clamp(value, 0, last);
       stage.innerHTML = matrixSvg(model, step, true);
-      if (range) range.value = String(step);
+      if (range) {
+        range.value = String(step);
+        // Заполненная часть линии у бегунка набора Ice
+        range.style.setProperty('--ice-at', String(last ? step / last : 0));
+      }
+      if (count) count.textContent = `${step} из ${last}`;
       if (status) status.value = `${step} из ${last} · ${model.frames[step]!.description}`;
       for (const action of ['first', 'previous', 'next']) {
         const control = controls?.querySelector<HTMLButtonElement>(`[data-study-action="${action}"]`);
@@ -102,7 +115,7 @@ export function mountStudyDiagram(root: HTMLElement, model: StudyModel) {
     setStep(0);
   } else {
     let camera = { ...model.view };
-    let pointer: { id: number; x: number; y: number } | undefined;
+    let pointer: { id: number; x: number; y: number; from: Camera } | undefined;
     const plane = root.querySelector<HTMLInputElement>('[data-study-plane]');
     const draw = () => {
       stage.innerHTML = geometrySvg(model, camera, plane?.checked ?? false, true);
@@ -183,7 +196,7 @@ export function mountStudyDiagram(root: HTMLElement, model: StudyModel) {
       'pointerdown',
       (event) => {
         if (pointer || event.button !== 0) return;
-        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, from: { ...camera } };
         stage.setPointerCapture(event.pointerId);
       },
       options,
@@ -193,7 +206,18 @@ export function mountStudyDiagram(root: HTMLElement, model: StudyModel) {
       (event) => {
         if (!pointer || pointer.id !== event.pointerId) return;
         rotate((event.clientX - pointer.x) * 0.55, (event.clientY - pointer.y) * 0.55);
-        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        pointer = { ...pointer, x: event.clientX, y: event.clientY };
+        draw();
+      },
+      options,
+    );
+    // Браузер решил, что палец листает страницу, — поворот первых пикселей отменяем
+    stage.addEventListener(
+      'pointercancel',
+      (event) => {
+        if (pointer?.id !== event.pointerId) return;
+        camera = pointer.from;
+        pointer = undefined;
         draw();
       },
       options,

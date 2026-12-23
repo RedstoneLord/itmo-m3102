@@ -5,9 +5,12 @@ import { getMonthGridDates } from '../../features/calendar/monthGrid';
 import { cn } from '../../lib/cn';
 import { addDays, addMonths, formatMonthLabel, formatWeekdayDate, getDayOfMonth, startOfMonth, toISODate } from '../../lib/dates';
 import type { ISODate } from '../../types/models';
-import controls from './controls.module.css';
-import sheet from './Dropdown/Dropdown.module.css';
+import { Button } from './Button';
+import field from './Dropdown/Dropdown.module.css';
+import { IconButton } from './IconButton';
+import '../../ice/calendar.css';
 import styles from './DateInput.module.css';
+import { LiveIcon } from '../ice/LiveIcon';
 
 interface DateInputProps {
   id?: string;
@@ -102,7 +105,7 @@ export function DateInput({
 
   // Фокус — на выбранный или текущий день, и за ним при движении стрелками
   useEffect(() => {
-    if (open) panelRef.current?.querySelector<HTMLElement>(`[data-date="${cursor}"]`)?.focus();
+    if (open) panelRef.current?.querySelector<HTMLElement>(`[data-day="${cursor}"]`)?.focus();
   }, [open, cursor, coords]);
 
   useEffect(() => {
@@ -145,81 +148,93 @@ export function DateInput({
   }
 
   const month = startOfMonth(cursor);
+  const dates = getMonthGridDates(month);
+  const weeks = Array.from({ length: dates.length / 7 }, (_, week) => dates.slice(week * 7, week * 7 + 7));
   const panel = (
     <div
       ref={panelRef}
-      className={cn(styles.panel, isMobile && styles.inSheet)}
+      className={cn('ice-calendar', isMobile ? styles.inSheet : `ice-popover ${styles.panel}`)}
       role="dialog"
       aria-label="Выбор даты"
       style={isMobile || !coords ? undefined : { position: 'fixed', top: coords.top ?? 'auto', bottom: coords.bottom ?? 'auto', left: coords.left }}
     >
-      <div className={styles.head}>
-        <button type="button" className={styles.nav} aria-label="Предыдущий месяц" onClick={() => setCursor(addMonths(month, -1))}>
-          <ChevronLeft size={16} strokeWidth={1.75} aria-hidden />
-        </button>
-        <span className={styles.month} aria-live="polite">
-          {formatMonthLabel(month)}
-        </span>
-        <button type="button" className={styles.nav} aria-label="Следующий месяц" onClick={() => setCursor(addMonths(month, 1))}>
-          <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
-        </button>
+      <div data-top="">
+        <IconButton icon={ChevronLeft} label="Предыдущий месяц" onClick={() => setCursor(addMonths(month, -1))} />
+        <strong aria-live="polite">{formatMonthLabel(month)}</strong>
+        <IconButton icon={ChevronRight} label="Следующий месяц" onClick={() => setCursor(addMonths(month, 1))} />
       </div>
 
-      <div className={styles.grid} role="grid" onKeyDown={onGridKey}>
-        {WEEKDAYS.map((day) => (
-          <span key={day} className={styles.weekday} role="columnheader">
-            {day}
-          </span>
-        ))}
-        {getMonthGridDates(month).map((date) => (
-          <button
-            key={date}
-            type="button"
-            role="gridcell"
-            data-date={date}
-            tabIndex={date === cursor ? 0 : -1}
-            aria-selected={date === value}
-            aria-current={date === today ? 'date' : undefined}
-            disabled={!allowed(date)}
-            className={cn(
-              styles.day,
-              date.slice(0, 7) !== month.slice(0, 7) && styles.outside,
-              date === today && styles.today,
-              date === value && styles.selected,
-            )}
-            onClick={() => pick(date)}
-          >
-            {getDayOfMonth(date)}
-          </button>
-        ))}
-      </div>
+      <table role="grid" onKeyDown={onGridKey}>
+        <thead>
+          <tr>
+            {WEEKDAYS.map((day) => (
+              <th key={day} scope="col">
+                {day}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((week) => (
+            <tr key={week[0]}>
+              {week.map((date) => {
+                const selected = date === value;
+                return (
+                  // data-from и data-to — концы периода в наборе: у одной даты они совпадают, и день залит целиком
+                  <td
+                    key={date}
+                    role="gridcell"
+                    aria-selected={selected}
+                    data-out={date.slice(0, 7) !== month.slice(0, 7) ? '' : undefined}
+                    data-from={selected ? '' : undefined}
+                    data-to={selected ? '' : undefined}
+                  >
+                    <button
+                      type="button"
+                      data-day={date}
+                      data-on={selected ? '' : undefined}
+                      tabIndex={date === cursor ? 0 : -1}
+                      aria-current={date === today ? 'date' : undefined}
+                      disabled={!allowed(date)}
+                      aria-disabled={!allowed(date) || undefined}
+                      onClick={() => pick(date)}
+                    >
+                      {getDayOfMonth(date)}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-      <div className={styles.foot}>
-        <button type="button" className={styles.link} onClick={() => pick(today)} disabled={!allowed(today)}>
+      <div data-end="">
+        <Button variant="ghost" size="sm" onClick={() => pick(today)} disabled={!allowed(today)}>
           Сегодня
-        </button>
+        </Button>
         {!required && value && (
-          <button
-            type="button"
-            className={styles.link}
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               onChange('');
               close();
             }}
           >
             Очистить
-          </button>
+          </Button>
         )}
       </div>
     </div>
   );
 
   return (
-    <div ref={rootRef} className={cn(styles.root, className)}>
+    <div ref={rootRef} className={cn('ice-field', field.field, className)}>
       <button
         id={id}
         type="button"
-        className={cn(controls.control, styles.trigger)}
+        className={field.trigger}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-invalid={invalid || undefined}
@@ -227,10 +242,10 @@ export function DateInput({
         disabled={disabled}
         onClick={() => (open ? close() : openPicker())}
       >
-        <span className={cn(styles.value, !value && styles.placeholder)}>
+        <span className={cn(field.value, !value && field.placeholder)}>
           {value ? formatWeekdayDate(value) + ' ' + value.slice(0, 4) : placeholder}
         </span>
-        <CalendarDays size={14} strokeWidth={1.75} className={styles.icon} aria-hidden />
+        <LiveIcon icon={CalendarDays} size={16} className={field.chevron} />
       </button>
 
       {open &&
@@ -238,9 +253,9 @@ export function DateInput({
         // В модальном окне — в само окно: оно в верхнем слое, и календарь из body оказался бы под ним
         createPortal(
           isMobile ? (
-            <div className={sheet.backdrop} onClick={() => setOpen(false)}>
-              <div className={sheet.sheet} onClick={(event) => event.stopPropagation()}>
-                <span className={sheet.sheetHandle} aria-hidden />
+            <div className={field.backdrop} onClick={() => setOpen(false)}>
+              <div className={`ice-popover ice-select ${field.sheet}`} onClick={(event) => event.stopPropagation()}>
+                <span className={field.sheetHandle} aria-hidden />
                 {panel}
               </div>
             </div>

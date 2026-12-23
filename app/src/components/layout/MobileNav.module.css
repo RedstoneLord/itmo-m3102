@@ -1,71 +1,35 @@
+/* Вид — .ice-tabbar набора. Здесь — место на этом сайте: меню слева появляется уже с 768px, а окна и радио — выше панели */
 .bar {
-  display: none;
+  z-index: var(--z-sticky);
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px) {
   .bar {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 10;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-    background: var(--color-bg);
-    border-top: 1px solid var(--color-border);
+    display: none;
   }
 }
 
-/* Liquid Glass: панель не прижата к краям, а парит над страницей */
-@media (max-width: 767px) {
-  :global(:root[data-style='glass']) .bar {
-    inset: auto var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom)) var(--space-3);
-    height: var(--mobile-nav-height);
-    padding-bottom: 0;
-    border: 1px solid var(--surface-border);
-    border-radius: var(--radius-xl);
-    /* Под панелью едет текст страницы: размытие на каждом кадре прокрутки тормозит телефон, поэтому заливка плотная */
-    background: var(--glass-bar);
-    box-shadow: var(--surface-shadow);
-  }
+/* Читают вниз (lib/useHideChrome.ts) — панель уезжает вместе с шапкой */
+:global(:root[data-reading]) .bar {
+  transition: transform 220ms var(--ease);
 }
 
-.tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-0-5);
-  font-size: 11px;
-  font-weight: var(--weight-medium);
-  color: var(--color-text-muted);
-  text-decoration: none;
+:global(:root[data-chrome='away']) .bar {
+  transform: translateY(calc(100% + 12px));
 }
 
-.active {
-  color: var(--color-accent-text);
+/* Пока иконка не ожила, она svg — по середине, как потом рисунок набора */
+.bar svg {
+  align-self: center;
 }
 
-/* Мягкая подложка под активной вкладкой — переезжает между вкладками */
-.pill {
-  position: absolute;
-  inset: 6px 10px;
-  border-radius: var(--radius-lg);
-  background: var(--color-accent-soft);
-}
-
-.iconWrap,
-.text {
-  position: relative;
-  display: grid;
-}
-
-/* Название текущего раздела на месте «Ещё» бывает длинным («Домашнее задание») — в одну строку */
-.text {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* ice-own: в Liquid Glass этого сайта панель не прижата к краям, а парит над страницей */
+:global(:root[data-style='glass']) .bar {
+  inset: auto 12px calc(8px + env(safe-area-inset-bottom)) 12px;
+  padding-bottom: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-xl);
+  /* Под панелью едет текст страницы: размытие на каждом кадре прокрутки тормозит телефон, поэтому заливка плотная */
+  background: var(--glass-bar);
+  box-shadow: var(--surface-shadow);
 }

@@ -1,14 +1,18 @@
-import type { CSSProperties } from 'react';
+import { lazy, Suspense, type CSSProperties } from 'react';
 import { Badge } from '../../components/ui/Badge';
 import { Section } from '../../components/ui/Section';
 import { deadlineInfo } from '../deadlines/deadlineInfo';
-import { LinkCards } from '../group/LinksPage';
+import { LinkRows } from '../group/LinksPage';
 import { classTypeColorVar, CLASS_TYPE_LABELS } from '../schedule/labels';
 import type { ClassOccurrence } from '../schedule/occurrences';
 import { NextClassBlock } from '../today/NextClassBlock';
 import type { ClassType } from '../../types/models';
 import { Demo } from './Demo';
 import styles from './DesignSystemPage.module.css';
+
+// Отдельным куском: рисунки предметов тяжелее всей остальной витрины
+const SketchDemo = lazy(() => import('./SketchDemo'));
+const GroupDemo = lazy(() => import('./GroupDemo'));
 
 const occurrence = (subjectId: string, type: ClassType, startTime: string, endTime: string, room: string): ClassOccurrence => ({
   key: `demo-${subjectId}`,
@@ -50,53 +54,43 @@ const LINKS = [
 /** Элементы, из которых собраны страницы группы: главная, расписание, дедлайны, ссылки. */
 export function SiteDemo() {
   return (
-    <Section title="Элементы сайта группы">
-      <Demo label="Следующая пара · главная; таблетка слева — цвет типа пары">
-        <div className={styles.blocks}>
-          <NextClassBlock
-            status={{ kind: 'now', occurrence: DAY[1]!, minutesLeft: 42 }}
-            occurrences={DAY}
-            date="2026-10-01"
-            today="2026-10-01"
-            time="12:18"
-          />
-          <NextClassBlock
-            status={{ kind: 'next', occurrence: DAY[2]!, minutesUntil: 25 }}
-            occurrences={DAY}
-            date="2026-10-01"
-            today="2026-10-01"
-            time="13:05"
-          />
-          <NextClassBlock
-            status={{ kind: 'finished', next: { occurrence: DAY[0]!, dayLabel: 'завтра' } }}
-            occurrences={DAY}
-            date="2026-10-02"
-            today="2026-10-01"
-            time="16:00"
-          />
-        </div>
-      </Demo>
-      <Demo label="Типы пар · полоска-таблетка у карточек расписания, календаря и главной">
-        <div className={styles.pills}>
-          {(Object.keys(CLASS_TYPE_LABELS) as ClassType[]).map((type) => (
-            <span key={type} className={styles.pill} style={{ '--type-color': classTypeColorVar(type) } as CSSProperties}>
-              {CLASS_TYPE_LABELS[type]}
-            </span>
+    <>
+      <Section title="Главная, сроки и ссылки">
+        <Demo label="Ближайшая пара · главная, прямо на картинке: идёт, впереди, завтра">
+          <div className={styles.blocks}>
+            <NextClassBlock status={{ kind: 'now', occurrence: DAY[1]!, minutesLeft: 42 }} />
+            <NextClassBlock status={{ kind: 'next', occurrence: DAY[2]!, minutesUntil: 25 }} />
+            <NextClassBlock status={{ kind: 'finished', next: { occurrence: DAY[0]!, dayLabel: 'завтра' } }} />
+          </div>
+        </Demo>
+        <Demo label="Типы пар · полоска-таблетка у карточек расписания, календаря и главной">
+          <div className={styles.pills}>
+            {(Object.keys(CLASS_TYPE_LABELS) as ClassType[]).map((type) => (
+              <span key={type} className={styles.pill} style={{ '--type-color': classTypeColorVar(type) } as CSSProperties}>
+                {CLASS_TYPE_LABELS[type]}
+              </span>
+            ))}
+          </div>
+        </Demo>
+        <Demo label="Срок дедлайна · по календарным дням: просрочен, сегодня, скоро, есть время">
+          {DEADLINES.map((badge) => (
+            <Badge key={badge.label} tone={badge.tone}>
+              {badge.label}
+            </Badge>
           ))}
-        </div>
-      </Demo>
-      <Demo label="Срок дедлайна · по календарным дням: просрочен, сегодня, скоро, есть время">
-        {DEADLINES.map((badge) => (
-          <Badge key={badge.label} tone={badge.tone}>
-            {badge.label}
-          </Badge>
-        ))}
-      </Demo>
-      <Demo label="Карточки ссылок · «Полезные ссылки» и вкладка «Ссылки» предмета">
-        <div className={styles.blocks}>
-          <LinkCards links={LINKS} />
-        </div>
-      </Demo>
-    </Section>
+        </Demo>
+        <Suspense>
+          <SketchDemo />
+        </Suspense>
+        <Demo label="Карточки ссылок · «Полезные ссылки» и вкладка «Ссылки» предмета">
+          <div className={styles.blocks}>
+            <LinkRows links={LINKS} sheet />
+          </div>
+        </Demo>
+      </Section>
+      <Suspense>
+        <GroupDemo />
+      </Suspense>
+    </>
   );
 }

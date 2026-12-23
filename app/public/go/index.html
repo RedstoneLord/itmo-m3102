@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Общая ссылка на сайт. Открывает новую версию или ту, что человек выбрал сам; адрес страницы переносит
+     (…/app/go/#/note/… и …/app/go/#/materials/notes/… — один конспект). Решает switch/site-switch.js -->
+<html lang="ru" data-site-style="go">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>М3102 — сайт группы</title>
+    <meta name="description" content="Конспекты, расписание, дедлайны и материалы группы М3102" />
+    <meta property="og:title" content="М3102 — сайт группы" />
+    <meta property="og:description" content="Конспекты, расписание, дедлайны и материалы группы М3102" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://redstonelord.github.io/itmo-m3102/app/icon-512.png" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="../favicon.png" type="image/png" />
+    <script src="../switch/site-switch.js" charset="utf-8"></script>
+    <style>
+      body {
+        display: grid;
+        place-content: center;
+        gap: 12px;
+        min-height: 90vh;
+        margin: 0;
+        font: 18px/1.5 system-ui, sans-serif;
+        text-align: center;
+        visibility: hidden;
+        animation: show 0s 1.5s forwards;
+      }
+      @keyframes show {
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Видно, только если переход не сработал -->
+    <a href="../">Открыть сайт группы</a>
+    <a href="../../">Классическая версия</a>
+  </body>
+</html>

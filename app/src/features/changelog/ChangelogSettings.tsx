@@ -13,10 +13,12 @@ export function ChangelogSettings() {
   return (
     <div className={styles.list}>
       {CHANGELOG.map((entry) => (
-        <article key={entry.id} className={styles.entry}>
-          <p className={styles.date}>{new Date(`${entry.id}T12:00:00`).toLocaleDateString('ru-RU', DATE_FORMAT)}</p>
-          <h3 className={styles.title}>{entry.title}</h3>
-          <ul className={styles.items}>
+        <article key={entry.id}>
+          <header>
+            <h2>{entry.title}</h2>
+            <time dateTime={entry.id}>{new Date(`${entry.id}T12:00:00`).toLocaleDateString('ru-RU', DATE_FORMAT)}</time>
+          </header>
+          <ul>
             {entry.items.map((item) => (
               <li key={item}>{item}</li>
             ))}

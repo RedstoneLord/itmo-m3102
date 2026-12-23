@@ -1,11 +1,13 @@
-.switch {
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-/* На телефоне в шапке мало места: только иконка (кнопка остаётся яркой) */
+/* На телефоне в шапке мало места: только иконка */
 @media (max-width: 767px) {
   .text {
     display: none;
+  }
+}
+
+/* Без текста отступ справа — как слева */
+@media (max-width: 767px) {
+  a.switch.switch {
+    padding-inline-end: 11px;
   }
 }

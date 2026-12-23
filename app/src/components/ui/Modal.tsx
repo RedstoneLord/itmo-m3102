@@ -1,7 +1,8 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type AnimationEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type AnimationEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
+import { foldInto, unfoldFrom } from '../../lib/unfold';
 import { IconButton } from './IconButton';
 import styles from './Modal.module.css';
 
@@ -11,10 +12,14 @@ interface ModalProps {
   title: string;
   description?: string;
   children: ReactNode;
+  /** Сцена во всю ширину над заголовком; крестик лежит поверх неё */
+  cover?: ReactNode;
   footer?: ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'full';
-  /** Без заголовка и отступов, ближе к верху экрана — для окон со своей раскладкой (поиск) */
-  bare?: boolean;
+  /** Откуда окно вырастает и куда возвращается: карточка, лист, картинка. Нет — появляется как обычно */
+  from?: () => Element | null;
+  size?: 'sm' | 'md' | 'lg' | 'full' | 'media';
+  /** Без заголовка и отступов — для окон со своей раскладкой: ближе к верху экрана (поиск) или посередине (лист, картинка) */
+  bare?: boolean | 'center';
   /** false — окно нельзя закрыть мимо кнопок: нет крестика, Esc и клик по фону ничего не делают */
   dismissible?: boolean;
 }
@@ -41,7 +46,19 @@ function scrollsInside(target: EventTarget | null, layer: HTMLElement): boolean 
  * Фокус: при открытии — первое поле (крестик последний), Tab не выходит из окна, при закрытии фокус
  * возвращается туда, откуда открыли. Содержимое создаётся заново при каждом открытии — формы сбрасываются сами.
  */
-export function Modal({ open, onClose, title, description, children, footer, size = 'md', bare = false, dismissible = true }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  cover,
+  footer,
+  size = 'md',
+  bare = false,
+  dismissible = true,
+  from,
+}: ModalProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedOnBackdrop = useRef(false);
@@ -69,7 +86,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     // кадра: фокус пересчитывает раскладку окна (~30 мс на ПК), и до первого кадра это задерживало появление
     // Кроме крестика в окне ничего нет («Горячие клавиши») — фокус на само окно, без кольца на крестике
     const found = panel.querySelector<HTMLElement>(FOCUSABLE);
-    const first = styles.close && found?.classList.contains(styles.close) ? null : found;
+    const first = found?.classList.contains('ice-close') ? null : found;
     const focusFirst = () => (first ?? panel).focus({ preventScroll: true });
     const frame = first?.matches('input, textarea') ? (focusFirst(), 0) : requestAnimationFrame(focusFirst);
 
@@ -107,6 +124,16 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     };
   }, [open]);
 
+  const fromRef = useRef(from);
+  fromRef.current = from;
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const source = fromRef.current;
+    if (!panel || !source) return;
+    if (open) unfoldFrom(panel, source());
+    else foldInto(panel, source(), () => setMounted(false));
+  }, [open]);
+
   // Страховка: вкладка в фоне или анимации выключены — animationend может не прийти, а слой ловит клики
   useEffect(() => {
     if (!closing) return undefined;
@@ -121,7 +148,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 
   if (!mounted) return null;
   return createPortal(
-    <div ref={layerRef} className={cn(styles.layer, bare && styles.bareLayer, closing && styles.closing)} data-modal>
+    <div ref={layerRef} className={cn(styles.layer, bare === true && styles.bareLayer, closing && styles.closing)} data-modal>
       {/* Закрываем по клику на фон: и нажатие, и отпускание — на фоне, чтобы выделение текста в поле,
           законченное за пределами окна, его не закрывало */}
       <div
@@ -136,11 +163,12 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cn(styles.dialog, styles[size], bare && styles.bare)}
+        className={cn('ice-material', styles.dialog, bare && size === 'md' ? styles.bare : styles[size])}
         onPointerDown={() => (pressedOnBackdrop.current = false)}
         onAnimationEnd={handleAnimationEnd}
       >
         <div className={styles.panel}>
+          {cover}
           {bare ? (
             <h2 id={titleId} className="sr-only">
               {title}
@@ -159,7 +187,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
           {footer && <footer className={styles.footer}>{footer}</footer>}
 
           {/* Кнопка закрытия идёт последней, чтобы при открытии фокус попал на первое поле */}
-          {!bare && dismissible && <IconButton icon={X} label="Закрыть" size="sm" className={styles.close} onClick={onClose} />}
+          {!bare && dismissible && <IconButton icon={X} label="Закрыть" size="sm" className="ice-close" onClick={onClose} />}
         </div>
       </div>
     </div>,

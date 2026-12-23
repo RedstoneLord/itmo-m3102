@@ -2,9 +2,11 @@ import { Highlighter, Trash2 } from 'lucide-react';
 import { useEffect, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { jumpTo } from '../../lib/smoothScroll';
 import { findTextRange } from '../../lib/textRange';
 import { useMarksStore } from './marksStore';
+import { leap } from './readingPlace';
 import styles from './NoteMarks.module.css';
 
 const HIGHLIGHT = 'note-marks';
@@ -102,7 +104,7 @@ export function MarkButton({ contentRef, noteId }: { contentRef: RefObject<HTMLE
         setSpot(null);
       }}
     >
-      <Highlighter size={14} strokeWidth={1.75} aria-hidden />
+      <LiveIcon icon={Highlighter} size={14} />
       Пометить
     </button>,
     document.body,
@@ -118,8 +120,8 @@ export function MarksList({ noteId, contentRef, onJump }: { noteId: string; cont
   function jump(text: string) {
     const range = contentRef.current && findTextRange(contentRef.current, text);
     if (!range) return;
-    scrollBy({ top: range.getBoundingClientRect().top - innerHeight / 3, behavior: 'smooth' });
     onJump();
+    leap(contentRef.current, () => jumpTo(scrollY + range.getBoundingClientRect().top - innerHeight / 3));
   }
 
   if (!marks.length) return <p className={styles.empty}>Выделите текст в конспекте и нажмите «Пометить» — пометка появится здесь.</p>;
@@ -131,7 +133,7 @@ export function MarksList({ noteId, contentRef, onJump }: { noteId: string; cont
             {mark.text}
           </button>
           <button type="button" className={styles.remove} aria-label="Удалить пометку" onClick={() => removeMark(mark.id)}>
-            <Trash2 size={13} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={Trash2} size={13} />
           </button>
         </li>
       ))}

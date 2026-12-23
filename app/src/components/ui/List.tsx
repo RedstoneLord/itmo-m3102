@@ -5,19 +5,26 @@ import { SPRING_SNAPPY } from '../../lib/motion';
 import { useCursorGlow } from '../../lib/useCursorGlow';
 import styles from './List.module.css';
 
+/** Строка .ice-row с полями и разделителем этого списка — там, где строки не ListItem, а своя разметка в <ul className="ice-list"> */
+export const rowClass = cn('ice-row', styles.item);
+
 interface ListProps {
   children: ReactNode;
   className?: string;
+  /** Список сам по себе на странице — лежит на листе. Внутри Section лист уже есть */
+  sheet?: boolean;
+  /** Строки в два этажа: название и <small> под ним */
+  tall?: boolean;
 }
 
 /**
- * Список строк с тонкими разделителями. Внутри — компоненты ListItem.
+ * Список строк набора Ice с тонкими разделителями. Внутри — компоненты ListItem.
  * Удаление строки (или уход задачи из отфильтрованного списка) плавно схлопывает
  * список вместо мгновенной дыры на её месте — см. ListItem.
  */
-export function List({ children, className }: ListProps) {
+export function List({ children, className, sheet = false, tall = false }: ListProps) {
   return (
-    <ul className={cn(styles.list, className)}>
+    <ul className={cn('ice-list', sheet && styles.sheet, className)} data-sheet={sheet || undefined} data-tall={tall || undefined}>
       <AnimatePresence initial={false}>{children}</AnimatePresence>
     </ul>
   );
@@ -73,7 +80,7 @@ export function ListItem({
         transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] },
       }}
       transition={SPRING_SNAPPY}
-      className={cn(styles.item, muted && styles.muted, highlighted && styles.highlighted, wrapOnPhone && styles.wrapPhone, className)}
+      className={cn(rowClass, muted && styles.muted, highlighted && styles.highlighted, wrapOnPhone && styles.wrapPhone, className)}
       style={{ overflow: 'hidden', ...style }}
       // data-lit: подсветка под курсором (aurora.css); координаты пишет useCursorGlow
       data-lit=""

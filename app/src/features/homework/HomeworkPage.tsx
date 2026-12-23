@@ -1,9 +1,11 @@
 import { Copy, Download, ExternalLink, Plus, Upload } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type ReactNode } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Button, buttonClass } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
+import { DaysAhead, showRow, type DayMark } from '../../components/ui/DaysAhead';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
 import { PageHeader } from '../../components/ui/PageHeader';
@@ -14,6 +16,7 @@ import { useClock } from '../../lib/useClock';
 import { repoEditUrl } from '../../services/github';
 import { useSyncReady, useSyncStamp } from '../../services/syncStore';
 import { useEditMode } from '../settings/EditModeContext';
+import { SubjectScene } from '../subjects/SubjectScene';
 import { useSubjectsStore } from '../subjects/subjectsStore';
 import { HomeworkCard } from './HomeworkCard';
 import { useHomeworkDialog } from './HomeworkDialog';
@@ -51,6 +54,8 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
   const [filter, setFilter] = useState<Filter>('active');
   const [showEmpty, setShowEmpty] = useState(false);
   const openDialog = useHomeworkDialog((state) => state.open);
+  /** Предмет, на заголовок которого смотрят: его чертёж играет */
+  const [lit, setLit] = useState('');
   const [deleting, setDeleting] = useState<HomeworkItem | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -67,6 +72,10 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
   if (showEmpty && ready) for (const subject of subjects) if (!groups.has(subject.name)) groups.set(subject.name, []);
   const ordered = [...groups].sort(
     ([nameA, a], [nameB, b]) => (a[0] ? dueOrder(a[0]) : '9999').localeCompare(b[0] ? dueOrder(b[0]) : '9999') || nameA.localeCompare(nameB, 'ru'),
+  );
+
+  const marks = items.flatMap((item): DayMark[] =>
+    filterOf(item) === 'active' && item.due ? [{ id: item.id, date: item.due, label: item.subject, title: `${item.subject}: домашнее задание` }] : [],
   );
 
   function download() {
@@ -88,14 +97,25 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
       />
       {tabs}
 
-      <div className={styles.toolbar}>
+      <div className={`ice-tools ${styles.toolbar}`}>
         <SegmentedControl label="Фильтр заданий" options={FILTERS} value={filter} onChange={setFilter} />
         <Checkbox label="Показать предметы без заданий" checked={showEmpty} onChange={(event) => setShowEmpty(event.target.checked)} />
       </div>
 
+      {marks.length > 0 && (
+        <DaysAhead
+          today={today}
+          marks={marks}
+          onPick={(id) => {
+            setFilter((now) => (now === 'all' ? now : 'active'));
+            requestAnimationFrame(() => showRow(id));
+          }}
+        />
+      )}
+
       {isEditMode && hasDraft && (
-        <div className={styles.draft}>
-          Есть неопубликованные изменения — их видите только вы. Сохраните их в GitHub, чтобы увидела вся группа.{' '}
+        <div className={`ice-note ${styles.draft}`} data-ice-tone="warning">
+          <div>Есть неопубликованные изменения — их видите только вы. Сохраните их в GitHub, чтобы увидела вся группа.</div>
           <Button variant="ghost" size="sm" onClick={discardDraft}>
             Отменить мои изменения
           </Button>
@@ -108,16 +128,25 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
         <AnimatePresence mode="popLayout" initial={false}>
           {ordered.map(([subject, entries]) => (
             <motion.section key={subject} layout exit={LEAVE} transition={SPRING_SMOOTH} className={styles.group}>
-              <div className={styles.groupHead}>
+              <div
+                className={styles.groupHead}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && setLit(subject)}
+                onPointerLeave={() => setLit('')}
+              >
+                <SubjectScene
+                  subjectId={subjects.find((item) => item.name === subject)?.id ?? ''}
+                  name={subject}
+                  play={lit === subject}
+                  className={styles.scene}
+                />
                 <h2>{subject}</h2>
-                <span>{entries.length ? pluralize(entries.length, ['задание', 'задания', 'заданий']) : 'нет заданий'}</span>
+                <small>{entries.length ? pluralize(entries.length, ['задание', 'задания', 'заданий']) : 'нет заданий'}</small>
               </div>
-              {entries.length === 0 ? (
-                <p className={styles.empty}>Заданий нет.</p>
-              ) : (
+              <div className={`ice-list ${styles.list}`} data-sheet>
+                {entries.length === 0 && <p className={styles.empty}>Заданий нет.</p>}
                 <AnimatePresence mode="popLayout" initial={false}>
                   {entries.map((item) => (
-                    <motion.div key={item.id} layout exit={LEAVE} transition={SPRING_SMOOTH}>
+                    <motion.div key={item.id} data-day-row={item.id} layout exit={LEAVE} transition={SPRING_SMOOTH}>
                       <HomeworkCard
                         item={item}
                         today={today}
@@ -127,7 +156,7 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
                     </motion.div>
                   ))}
                 </AnimatePresence>
-              )}
+              </div>
             </motion.section>
           ))}
         </AnimatePresence>
@@ -165,7 +194,7 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
             {copied ? 'Скопировано' : 'Копировать JSON'}
           </Button>
           <a className={buttonClass('ghost', 'md')} href={repoEditUrl(HOMEWORK_PATH)} target="_blank" rel="noopener noreferrer">
-            <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={ExternalLink} size={14} />
             Открыть на GitHub
           </a>
         </div>

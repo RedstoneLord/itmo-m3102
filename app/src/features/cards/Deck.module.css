@@ -1,0 +1,64 @@
+/* ice-own-file: колода — своя: карточки лежат стопкой, верхняя уходит туда, куда её отправила оценка */
+.table {
+  /* Улетающая вбок карточка не должна растягивать страницу, а тень — обрезаться */
+  margin: 0 -40px;
+  padding: 0 40px;
+  overflow-x: clip;
+}
+
+.deck {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding-bottom: 34px;
+}
+
+.deck > i {
+  position: absolute;
+  inset: 24px 0 34px;
+  z-index: calc(1 - var(--at));
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--ink) calc(var(--at) * 3%), var(--panel));
+  box-shadow: var(--sheet-edge);
+  transform: translateY(calc(var(--at) * 11px)) scaleX(calc(1 - var(--at) * 0.035));
+  transition: transform 320ms var(--ease-luxury-out);
+}
+
+.deck {
+  isolation: isolate;
+}
+
+.top {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+/* Подпись проявляется под пальцем: что значит это смахивание */
+.say {
+  position: absolute;
+  top: 18px;
+  z-index: 1;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: var(--ice-text);
+  color: #fff;
+  pointer-events: none;
+}
+
+.say[data-side='right'] {
+  left: 18px;
+  background: #1f7a4d;
+}
+
+.say[data-side='left'] {
+  right: 18px;
+  background: #b3324a;
+}
+
+@media (max-width: 767px) {
+  .table {
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+}

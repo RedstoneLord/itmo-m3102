@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, Eye, EyeOff, Flame, ListChecks, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { LiveIcon } from '../ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { pluralize } from '../../lib/pluralize';
 import { Markdown } from '../markdown/Markdown';
@@ -73,16 +74,20 @@ interface Given {
 interface QuizRunnerProps {
   data: QuizData;
   full: boolean;
+  /** Название теста уже стоит в шапке страницы (повторение, перед контрольной) — на заставке его не повторяем */
+  pageTitled?: boolean;
   /** Ответ на вопрос с номером index в data.questions; ms — сколько вопрос был на экране */
   onAnswer?: (index: number, ok: boolean, ms: number) => void;
   /** Конец прохождения (в том числе повтора ошибок): строка про награду для экрана итога или null */
   settle?: () => string | null;
+  /** Рисунок на заставке вместо листа под ней: билеты перед контрольной. start — начать тест с него */
+  cover?: (start: () => void) => ReactNode;
   /** Пройден весь тест (не «повтор ошибок») */
   onFinish?: (correct: number, total: number) => void;
 }
 
 /** Прохождение готового набора вопросов — его же используют повторение и тест перед контрольной */
-export function QuizRunner({ data, full, onAnswer, onFinish, settle }: QuizRunnerProps) {
+export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish, settle, cover }: QuizRunnerProps) {
   const all = data.questions.map((_, index) => index);
   const [phase, setPhase] = useState<Phase>(full ? 'intro' : 'question');
   const [order, setOrder] = useState(all);
@@ -103,11 +108,13 @@ export function QuizRunner({ data, full, onAnswer, onFinish, settle }: QuizRunne
   const total = order.length;
   const progress = phase === 'result' ? 100 : phase === 'intro' ? 0 : (pos / total) * 100;
 
+  const start = useCallback(() => setPhase('question'), []);
+
   function keepInView() {
     const root = rootRef.current;
     if (!root) return;
     const top = root.getBoundingClientRect().top;
-    if (top < 0 || top > innerHeight * 0.6) root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (top < 0 || top > innerHeight * 0.6) root.scrollIntoView({ block: 'start' });
   }
 
   function restart(onlyWrong: boolean) {
@@ -147,32 +154,41 @@ export function QuizRunner({ data, full, onAnswer, onFinish, settle }: QuizRunne
 
   return (
     // data-pdf-hide: в «Скачать PDF» тестов нет (notePdf.ts), как и в печати
-    <div ref={rootRef} className={cn(styles.quiz, full && styles.full)} data-spot data-pdf-hide>
-      <div className={styles.head}>
-        <div className={styles.title}>
-          <ListChecks size={18} strokeWidth={1.75} aria-hidden />
-          {data.title || 'Проверь себя'}
-        </div>
-        <div className={styles.meta}>
-          {phase === 'question' && streak >= 2 && (
-            <motion.span key={streak} className={styles.streak} initial={{ scale: 1.5 }} animate={{ scale: 1 }}>
-              <Flame size={14} strokeWidth={2} aria-hidden /> {streak}
-            </motion.span>
-          )}
-          {phase !== 'intro' && (
-            <span>
-              {retry && phase === 'question' && 'Повтор ошибок · '}
-              {phase === 'result' ? total : pos + 1} / {total}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className={styles.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-        <span style={{ width: `${progress}%` }} />
-      </div>
+    <div
+      ref={rootRef}
+      className={cn(styles.quiz, full && styles.full, cover && phase === 'intro' && styles.open)}
+      data-spot={cover && phase === 'intro' ? undefined : ''}
+      data-pdf-hide
+    >
+      {!(pageTitled && phase === 'intro') && (
+        <>
+          <div className={styles.head}>
+            <div className={styles.title}>
+              <LiveIcon icon={ListChecks} size={18} />
+              {data.title || 'Проверь себя'}
+            </div>
+            <div className={styles.meta}>
+              {phase === 'question' && streak >= 2 && (
+                <motion.span key={streak} className={styles.streak} initial={{ scale: 1.5 }} animate={{ scale: 1 }} data-ice-icons>
+                  <LiveIcon icon={Flame} size={14} greet /> {streak}
+                </motion.span>
+              )}
+              {phase !== 'intro' && (
+                <span>
+                  {retry && phase === 'question' && 'Повтор ошибок · '}
+                  {phase === 'result' ? total : pos + 1} / {total}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className={styles.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+            <span style={{ width: `${progress}%` }} />
+          </div>
+        </>
+      )}
 
       <Swap id={`${phase}-${round}-${pos}`} direction={1}>
-        {phase === 'intro' && <Intro data={data} onStart={() => setPhase('question')} />}
+        {phase === 'intro' && <Intro data={data} onStart={start} cover={cover} />}
         {phase === 'question' && (
           <QuestionCard
             key={`${round}-${pos}`}
@@ -193,13 +209,13 @@ export function QuizRunner({ data, full, onAnswer, onFinish, settle }: QuizRunne
   );
 }
 
-function Intro({ data, onStart }: { data: QuizData; onStart: () => void }) {
+function Intro({ data, onStart, cover }: { data: QuizData; onStart: () => void; cover?: QuizRunnerProps['cover'] }) {
   const count = (type: QuizQuestion['type']) => data.questions.filter((question) => question.type === type).length;
-  const chips = [
-    count('single') && `${count('single')} с одним ответом`,
-    count('multi') && `${count('multi')} с несколькими ответами`,
-    count('text') && `${count('text')} с вводом ответа`,
-  ].filter(Boolean);
+  const kinds = [
+    [count('single'), 'с одним ответом'],
+    [count('multi'), 'с несколькими ответами'],
+    [count('text'), 'с вводом ответа'],
+  ].filter(([amount]) => amount);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -210,20 +226,21 @@ function Intro({ data, onStart }: { data: QuizData; onStart: () => void }) {
   }, [onStart]);
 
   return (
-    <div className={styles.intro}>
-      {data.description && <Markdown content={data.description} className={styles.description} />}
-      <p className={styles.introCount}>{pluralize(data.questions.length, ['вопрос', 'вопроса', 'вопросов'])}</p>
-      <div className={styles.chips}>
-        {chips.map((chip) => (
-          <span key={String(chip)}>{chip}</span>
-        ))}
+    <div className={styles.stage}>
+      <div className={styles.intro}>
+        <p className={styles.introCount}>{pluralize(data.questions.length, ['вопрос', 'вопроса', 'вопросов'])}</p>
+        <p className={styles.kinds}>{kinds.length === 1 ? `Все ${kinds[0]![1]}` : kinds.map(([amount, words]) => `${amount} ${words}`).join(', ')}</p>
+        {data.description && <Markdown content={data.description} className={styles.description} />}
+        <div className={styles.start}>
+          <Button variant="primary" onClick={onStart} autoFocus>
+            Начать
+          </Button>
+          <p className={styles.hint}>
+            <kbd>1</kbd>–<kbd>9</kbd> выбирают вариант, <kbd>Enter</kbd> проверяет ответ
+          </p>
+        </div>
       </div>
-      <p className={styles.hint}>
-        Клавиши: <kbd>1</kbd>–<kbd>9</kbd> — выбрать вариант, <kbd>Enter</kbd> — проверить / далее
-      </p>
-      <Button variant="primary" onClick={onStart} autoFocus>
-        Начать
-      </Button>
+      {cover?.(onStart)}
     </div>
   );
 }
@@ -362,7 +379,7 @@ function QuestionCard({ question, last, full, onAnswer, onNext }: QuestionCardPr
               'Результат'
             ) : (
               <>
-                Далее <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                Далее <LiveIcon icon={ArrowRight} size={14} />
               </>
             )}
           </Button>

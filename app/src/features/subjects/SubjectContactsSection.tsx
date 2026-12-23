@@ -1,4 +1,5 @@
 import { Mail } from 'lucide-react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { TelegramMark } from '../../components/ui/TelegramMark';
 import { List, ListItem } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
@@ -14,11 +15,10 @@ interface SubjectContactsSectionProps {
 
 /** Компактный блок в шапке предмета: контакты по ролям и ссылка на общий чат. */
 export function SubjectContactsSection({ contacts, telegramChatUrl }: SubjectContactsSectionProps) {
+  if (!contacts.length && !telegramChatUrl) return null;
   return (
     <Section title="Контакты" className={styles.section}>
-      {contacts.length === 0 ? (
-        <p className={styles.empty}>Контакты не добавлены</p>
-      ) : (
+      {contacts.length > 0 && (
         <List>
           {contacts.map((contact, index) => (
             <ListItem
@@ -29,7 +29,7 @@ export function SubjectContactsSection({ contacts, telegramChatUrl }: SubjectCon
                 <>
                   {contact.email && (
                     <a className={styles.contactLink} href={`mailto:${contact.email}`} aria-label={`Написать на почту: ${contact.teacherName}`}>
-                      <Mail size={13} strokeWidth={1.75} aria-hidden />
+                      <LiveIcon icon={Mail} size={13} />
                     </a>
                   )}
                   {contact.telegram && (

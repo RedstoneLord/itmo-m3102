@@ -1,0 +1,261 @@
+/* Лекции слева, остальное справа: занятий десятки, в два столбца они помещаются на один экран */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.columns > .lecture {
+  grid-row: 1 / span 2;
+}
+
+.columns > :only-child {
+  grid-column: 1 / -1;
+}
+
+.other {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.switch {
+  display: none;
+}
+
+.row.row {
+  gap: 12px;
+  align-items: flex-start;
+  padding-block: 10px;
+}
+
+/* Разделов у файла нет — строка в одну линию, без пустого низа */
+.row.row:not(:has(small)) {
+  align-items: center;
+  min-height: var(--ice-row);
+}
+
+/* Второй конспект того же занятия — без линии: это всё ещё «Лекция 7» */
+.lessons .more.more::before {
+  content: none;
+}
+
+.lessons .more.more {
+  min-height: 0;
+  padding-top: 0;
+}
+
+/* Занятие с несколькими файлами: строка раскрывается, файлы — под названием */
+.folder {
+  position: relative;
+}
+
+.folder + li::before,
+li + .folder::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--row-out, 8px) auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.chevron {
+  flex: none;
+  color: var(--faint);
+  transition: rotate 0.2s ease-out;
+}
+
+.folder:has([aria-expanded='true']) .chevron {
+  rotate: 180deg;
+}
+
+.files {
+  --ice-sheet-pad: 10px;
+  --ice-row: 36px;
+
+  /* Значок файла — ровно под первой буквой названия */
+  padding: 0 calc(var(--row-in, 8px) - 10px) 12px calc(var(--row-in, 8px) + 2px + max(calc(var(--digits, 1) * 0.68em), 1.4em));
+  font-size: var(--ice-text);
+}
+
+.other .files {
+  padding-left: calc(var(--row-in, 8px) - 10px);
+}
+
+.files li {
+  border-radius: var(--ice-r);
+}
+
+.files a > :first-child {
+  flex: none;
+  color: var(--faint);
+}
+
+.files b {
+  font-weight: 550;
+}
+
+.files small {
+  flex: 1;
+  overflow: hidden;
+  font-size: var(--ice-small);
+  font-weight: 400;
+  color: var(--faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ширина — по самому длинному номеру списка: «23–24» не ломается, а у «1…9» нет дыры перед названием */
+.number {
+  flex: none;
+  width: calc(var(--digits) * 0.68em);
+  min-width: 1.4em;
+  font-size: var(--ice-text);
+  font-weight: 600;
+  line-height: 1.4;
+  /* Чистый янтарь на белом не читается — подмешан цвет текста */
+  color: color-mix(in oklab, var(--type-color) 62%, var(--ink));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lessons strong {
+  font-weight: 550;
+  line-height: 1.4;
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+/* Справа — по первой строке названия */
+.side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 1.4em;
+  font-size: var(--ice-text);
+}
+
+.read {
+  color: var(--ice-ok);
+}
+
+.progress {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ice-small);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Сколько прочитано: отрезок чернил на бледной линии */
+.progress > i {
+  width: 40px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(var(--pen) 0 0) 0 / calc(var(--done) * 100%) 100% no-repeat color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.format {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  text-decoration: none;
+}
+
+/* Копия конспекта — кнопка: рамка видна сразу, на телефоне наведения нет. Нажатие чуть мимо рамки тоже открывает её, а не текст из строки */
+a.format::after {
+  content: '';
+  position: absolute;
+  inset: -5px -5px -14px;
+}
+
+a.format {
+  padding: 3px 8px;
+  margin-block: -3px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--edge, var(--line));
+}
+
+a.format:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  a.format:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 899px) {
+  .switch {
+    display: flex;
+    margin-bottom: 14px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columns > .lecture {
+    grid-row: auto;
+  }
+
+  .columns:is([data-shown='practice'], [data-shown='other']) > .lecture,
+  .columns:is([data-shown='lecture'], [data-shown='other']) > .practice,
+  .columns:is([data-shown='lecture'], [data-shown='practice']) > .other {
+    display: none;
+  }
+
+  /* Заголовок блока уже есть на переключателе */
+  .columns > :is(.lecture, .practice) > header {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .row.row {
+    flex-wrap: wrap;
+  }
+
+  .files {
+    --ice-row: 44px;
+  }
+
+  .chevron {
+    margin-left: auto;
+  }
+
+  .row > :global(.ice-open) {
+    flex: 1 1 0;
+    min-width: 60%;
+  }
+
+  /* Строка с файлами раскрывается — отдельная кнопка PDF на узком экране только отнимала место у названия */
+  .folder .row .side a.format {
+    display: none;
+  }
+
+  /* Прочитанность и PDF — под названием: рядом с ним названию оставалось по слову в строке */
+  .side:has(.progress, :global(.ice-tag)) {
+    order: 3;
+    flex-basis: 100%;
+    padding-left: calc(var(--digits, 0) * 0.68em + 12px);
+  }
+
+  a.format {
+    padding: 6px 10px;
+    margin-block: -5px;
+  }
+}
+
+/* Строки здесь без эффекта нажатия (владелец: папки жались не с первого раза) */
+:root:root .lessons > li:active {
+  scale: none;
+}

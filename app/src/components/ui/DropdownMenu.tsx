@@ -1,10 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
-import { Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import { useFloatingPosition } from '../../lib/useFloatingPosition';
+import { useIceHighlight } from '../ice/useIceHighlight';
+import { LiveIcon } from '../ice/LiveIcon';
+import { closeOnMove } from './closeOnMove';
 import styles from './DropdownMenu.module.css';
 
 /** Props, которые нужно передать кнопке, открывающей меню */
@@ -23,6 +25,7 @@ interface DropdownMenuProps {
 }
 
 const ITEM_SELECTOR = '[role^="menuitem"]';
+const HIGHLIGHT = { items: ITEM_SELECTOR };
 
 /** Пункты меню получают отсюда функцию закрытия */
 const CloseMenuContext = createContext<() => void>(() => {});
@@ -38,6 +41,7 @@ export function DropdownMenu({ trigger, align = 'start', children }: DropdownMen
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const coords = useFloatingPosition(rootRef, menuRef, open, align);
+  useIceHighlight(menuRef, HIGHLIGHT, undefined, open && coords !== null);
 
   function focusTrigger() {
     rootRef.current?.querySelector('button')?.focus();
@@ -67,19 +71,13 @@ export function DropdownMenu({ trigger, align = 'start', children }: DropdownMen
       if (event.key === 'Tab') setOpen(false);
     }
 
-    function handleScrollOrResize() {
-      setOpen(false);
-    }
-
+    const unwatch = closeOnMove(rootRef.current, () => setOpen(false));
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-    window.addEventListener('resize', handleScrollOrResize);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      window.removeEventListener('resize', handleScrollOrResize);
+      unwatch();
     };
   }, [open]);
 
@@ -108,7 +106,7 @@ export function DropdownMenu({ trigger, align = 'start', children }: DropdownMen
               <motion.div
                 ref={menuRef}
                 role="menu"
-                className={styles.menu}
+                className={`ice-popover ${styles.menu}`}
                 style={{ position: 'fixed', left: coords.left, top: coords.top, bottom: coords.bottom }}
                 initial={{ opacity: 0, scale: 0.92, y: coords.bottom !== undefined ? 4 : -4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -137,7 +135,7 @@ interface DropdownItemProps {
   children: ReactNode;
 }
 
-export function DropdownItem({ icon: Icon, onSelect, checked, keepOpen = false, children }: DropdownItemProps) {
+export function DropdownItem({ icon, onSelect, checked, keepOpen = false, children }: DropdownItemProps) {
   const closeMenu = useContext(CloseMenuContext);
   const isOption = checked !== undefined;
 
@@ -147,22 +145,20 @@ export function DropdownItem({ icon: Icon, onSelect, checked, keepOpen = false, 
       role={isOption ? 'menuitemradio' : 'menuitem'}
       aria-checked={isOption ? checked : undefined}
       tabIndex={-1}
-      className={styles.item}
       onPointerMove={(event) => event.currentTarget.focus()}
       onClick={() => {
         onSelect();
         if (!keepOpen) closeMenu();
       }}
     >
-      {Icon && <Icon size={14} strokeWidth={1.75} className={styles.itemIcon} aria-hidden />}
-      <span className={styles.itemLabel}>{children}</span>
-      {checked && <Check size={14} strokeWidth={2} className={styles.check} aria-hidden />}
+      {icon && <LiveIcon icon={icon} />}
+      <span>{children}</span>
     </button>
   );
 }
 
 export function DropdownSeparator() {
-  return <div role="separator" className={styles.separator} />;
+  return <div role="separator" />;
 }
 
 interface DropdownLabelProps {

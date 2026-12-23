@@ -1,7 +1,8 @@
-import { CalendarClock, Clock, ListChecks, Repeat2 } from 'lucide-react';
+import { Repeat2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
-import { buttonClass } from '../../components/ui/Button';
+import { buttonClass, buttonLook } from '../../components/ui/Button';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { addDays, formatDayLabel, formatWeekdayDate } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
 import { useSyncReady } from '../../services/syncStore';
@@ -33,10 +34,8 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
 
   return (
     <section className={`${styles.cover} stagger`} aria-label="Коротко о предмете">
-      <div className={styles.card} data-spot>
-        <span className={styles.label}>
-          <CalendarClock size={14} strokeWidth={1.75} aria-hidden /> Следующая пара
-        </span>
+      <div className={styles.card}>
+        <span className={styles.label}>Следующая пара</span>
         {next ? (
           <>
             <strong className={styles.value}>
@@ -44,7 +43,7 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
             </strong>
             <span className={styles.sub}>
               {CLASS_TYPE_LABELS[next.details.type]}
-              {next.details.room && ` · ауд. ${next.details.room}`}
+              {next.details.room && ` в ${next.details.room}`}
             </span>
           </>
         ) : (
@@ -52,10 +51,8 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
         )}
       </div>
 
-      <div className={styles.card} data-spot>
-        <span className={styles.label}>
-          <Clock size={14} strokeWidth={1.75} aria-hidden /> Ближайший срок
-        </span>
+      <div className={styles.card}>
+        <span className={styles.label}>Ближайший срок</span>
         {overdue > 0 ? (
           <>
             <strong className={`${styles.value} ${styles.overdue}`}>Просрочено: {overdue}</strong>
@@ -69,10 +66,8 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
         )}
       </div>
 
-      <div className={styles.card} data-spot>
-        <span className={styles.label}>
-          <ListChecks size={14} strokeWidth={1.75} aria-hidden /> Тесты
-        </span>
+      <div className={styles.card}>
+        <span className={styles.label}>Тесты</span>
         {ready && progress.total ? (
           <>
             <strong className={styles.value}>
@@ -81,12 +76,12 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
             </strong>
             <QuizProgressBar passed={progress.passed} total={progress.total} className={styles.bar} />
             <span className={styles.actions}>
-              <Link to={`/subjects/${subjectId}/exam`} className={buttonClass('primary', 'sm')}>
+              <Link to={`/subjects/${subjectId}/exam`} {...buttonLook('primary', 'sm')}>
                 Перед контрольной
               </Link>
               {due > 0 && (
                 <Link to={SECTIONS.review.path} className={buttonClass('secondary', 'sm')}>
-                  <Repeat2 size={14} strokeWidth={1.75} aria-hidden />
+                  <LiveIcon icon={Repeat2} size={14} />
                   {pluralize(due, ['вопрос', 'вопроса', 'вопросов'])}
                 </Link>
               )}

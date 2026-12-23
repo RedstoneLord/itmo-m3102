@@ -509,7 +509,8 @@ function drawGlyph(ctx,kind,x,y,s,col){
   }
   ctx.restore();
 }
-function drawPickup(ctx,k,clock){
+// Правка поверх оригинала: halo=false — без ореола, для ёжика на главной (там угощение лежит на земле, и ореол срезался бы холмом)
+function drawPickup(ctx,k,clock,halo=true){
   const bob=Math.sin(clock*3+k.ph)*3;
   ctx.save();ctx.translate(k.x,k.y+bob);
   if(POWER_KINDS.includes(k.kind)){
@@ -518,16 +519,16 @@ function drawPickup(ctx,k,clock){
     ctx.fillStyle='#fff';circ(ctx,0,0,17);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,17,0,TAU);ctx.stroke();
     drawGlyph(ctx,k.kind,0,0,10,col);
   }else if(k.kind==='berry'){
-    ctx.fillStyle='rgba(232,70,124,0.25)';circ(ctx,0,0,13);
+    if(halo){ctx.fillStyle='rgba(232,70,124,0.25)';circ(ctx,0,0,13);}
     ctx.fillStyle='#e8467c';circ(ctx,0,0,8.5);ctx.fillStyle='#ff9cc0';circ(ctx,-2.5,-3,2.6);
     ctx.fillStyle='#4caf50';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(-5,-11);ctx.lineTo(0,-9);ctx.lineTo(5,-11);ctx.closePath();ctx.fill();
   }else if(k.kind==='apple'){
-    ctx.fillStyle='rgba(255,90,90,0.25)';circ(ctx,0,0,20);
+    if(halo){ctx.fillStyle='rgba(255,90,90,0.25)';circ(ctx,0,0,20);}
     ctx.fillStyle='#e0393a';circ(ctx,-3.5,0,11);circ(ctx,3.5,0,11);ctx.fillStyle='#ff8a8a';circ(ctx,-6,-4,3);
     ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(1,-15);ctx.stroke();
     ctx.fillStyle='#4caf50';ell(ctx,6,-13,6,3,-0.5);
   }else if(k.kind==='mush'){
-    ctx.fillStyle='rgba(255,210,70,0.3)';circ(ctx,0,0,20);
+    if(halo){ctx.fillStyle='rgba(255,210,70,0.3)';circ(ctx,0,0,20);}
     ctx.fillStyle='#f6e6d0';ctx.fillRect(-4,-2,8,12);ctx.fillStyle='#ffc233';ctx.beginPath();ctx.arc(0,-2,13,Math.PI,0);ctx.closePath();ctx.fill();
     ctx.fillStyle='#fff';circ(ctx,-5,-8,2.5);circ(ctx,3,-10,3);circ(ctx,8,-4,2);
   }else if(k.kind==='flower'){
@@ -569,25 +570,6 @@ const AMB={0:['dust','#fff4cc'],1:['petal','#ffb6d0'],2:['leaf','#e8903a'],3:['s
 const COMBO_MSG=['Ёжик в ударе!','Колючая магия!','Это вообще легально?!','Мама, смотри без лап!','Иголки дрожат от восторга!','Ёжик-легенда!','Белки аплодируют стоя!','Физика обиделась!'];
 const MS={42:'42 м — ответ на всё!',100:'100 м! Привет, M3102',314:'π метров! 3,14…',404:'404 м — ёжик не найден',500:'500 м — лёгкая разминка',2048:'2048 м — 2^11 одобряет',1337:'1337 м — l33t-ёж',256:'256 м — ровно один байт!',777:'777 м — счастливое число!',1024:'1024 м — один «кибиметр»',3141:'3141 м — π-рожок'};
 const FONT='"Onest Variable","Onest Fallback",system-ui,-apple-system,"Segoe UI",sans-serif';
-/* Правка поверх оригинала: интерфейс в стиле сайта М3102 — иконки lucide вместо эмодзи, шрифт сайта (Onest) */
-const ICONS={
-  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
-  pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
-  sound:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
-  mute:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
-  music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-  full:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
-  again:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-  back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-  berry:'<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"/><path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"/><path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12"/><path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z"/>',
-  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
-  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
-  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-  slots:'<rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>',
-  check:'<path d="M20 6 9 17l-5-5"/>',
-  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'
-};
-const ic=n=>'<svg class="hh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';
 /* Правка поверх оригинала: значки предметов в меню — SVG-копии того, что игра рисует на холсте (drawPickup/drawGlyph),
    чтобы в подсказках была та же ягода, тот же щит и магнит, что и в забеге */
 const GLYPHS={
@@ -642,6 +624,9 @@ class Game{
   toMenu(){this.begin(true);this.state='menu';if(this.cb.onState)this.cb.onState('menu');}
   pause(){if(this.state==='play'){this.state='paused';this.input.keys.clear();this.input.pointer=false;persist(this.save);if(this.cb.onState)this.cb.onState('paused');}}
   resume(){if(this.state==='paused'){this.state='play';if(this.cb.onState)this.cb.onState('play');}}
+  /* Правка поверх оригинала: в меню ёжика в сцене можно ткнуть — он подпрыгивает, а каждый третий раз делает сальто; так же он примеряет шляпу */
+  poke(){if(this.pokeT>0)return;this.pokes=(this.pokes||0)+1;this.pokeFlip=this.pokes%3===0;this.pokeD=this.pokeT=this.pokeFlip?0.8:0.5;}
+  hogAt(x,y){const c=this.center(this.hog),z=this.cam.zoom;return Math.hypot((c.x-this.cam.x)*z-x,(c.y-this.cam.y)*z-y)<R*z*1.5;}
   holding(){return this.input.keys.size>0||this.input.pointer;}
   downHeld(){const k=this.input.keys;return k.has('ArrowDown')||k.has('KeyS');}
   flipDir(){
@@ -678,7 +663,7 @@ class Game{
   /* --- физика --- */
   step(dt){
     const h=this.hog,T=this.world.terrain;
-    if(this.state==='menu'){this.tod+=dt*6;h.blinkT-=dt;if(h.blinkT<=0){h.blink=1;h.blinkT=2+Math.random()*3;}h.blink=Math.max(0,h.blink-dt*8);return;}
+    if(this.state==='menu'){this.pokeT=Math.max(0,(this.pokeT||0)-dt);this.tod+=dt*6;h.blinkT-=dt;if(h.blinkT<=0){h.blink=1;h.blinkT=2+Math.random()*3;}h.blink=Math.max(0,h.blink-dt*8);return;}
     if(this.state==='paused'||this.state==='over')return;
     const dying=this.state==='dying';
     this.t+=dt;this.tod+=dt;
@@ -955,10 +940,13 @@ class Game{
     const sp=h.onGround?h.s:Math.hypot(h.vx,h.vy);
     const hgt=h.onGround?0:clamp((T.y(cen.x)-cen.y-R)/450,0,1);
     let zt=menu?z0*1.05:z0*lerp(1,0.89,clamp((sp-300)/500,0,1))*lerp(1,0.82,hgt)*(1+this.zk*0.55);
+    /* Правка поверх оригинала: в меню ёжик крупный и стоит в свободной от панели части сцены, а со стартом камера отъезжает */
+    const wide=this.W>720,mx=wide?(this.W-404)/2/this.W:0.5,my=wide?0.62:0.2,zm=z0*(wide?1.9:1.7);if(menu)zt=zm;
     if(this.state==='dying')zt*=1.12;
+    if(!c.init&&this.state==='play'){c.zoom=zm;c.x=cen.x-this.W/zm*mx;c.y=lerp(cen.y,T.y(cen.x)-R,0.62)-this.H/zm*my;c.init=true;}
     c.zoom=c.init?c.zoom+(zt-c.zoom)*Math.min(1,dt*2.6):zt;
     const vw=this.W/c.zoom,vh=this.H/c.zoom;
-    const tx=cen.x-vw*(menu?0.2:0.3)+(menu?0:sp*0.14),ty=lerp(cen.y,T.y(cen.x)-R,0.62)-vh*0.62;
+    const tx=cen.x-vw*(menu?mx:0.3)+(menu?0:sp*0.14),ty=lerp(cen.y,T.y(cen.x)-R,0.62)-vh*(menu?my:0.62);
     if(!c.init){c.x=tx;c.y=ty;c.init=true;}
     const A0=c.x+this.W*0.3/c.zoom;c.x+=(tx-c.x)*Math.min(1,dt*8);c.y+=(ty-c.y)*Math.min(1,dt*3.2);const A1=c.x+this.W*0.3/c.zoom;c.vA=(A1-A0)/Math.max(dt,0.001);const rt=menu?0:clamp(-(h.onGround?h.a:Math.atan2(h.vy,h.vx)*0.4)*0.13,-0.045,0.045);c.roll+=(rt-c.roll)*Math.min(1,dt*2.5);this.spd=sp;
   }
@@ -1220,9 +1208,11 @@ class Game{
     let curl=h.curl;
     if(st==='dying'){curl=Math.max(curl,this.dieT>0.3?1:curl);sleepy=1;}
     if(this.sleep>0.7&&st==='play')sleepy=0.5;
+    const pk=st==='menu'&&this.pokeT>0?1-this.pokeT/this.pokeD:0,up=Math.sin(Math.PI*pk)*R*(this.pokeFlip?2.4:1.2);
+    if(pk){sq+=0.2*Math.cos(TAU*pk);if(this.pokeFlip){const e=pk*pk*(3-2*pk);ang+=TAU*e;curl=clamp(up/R/1.2,0,1);}}
     const breathe=st==='menu'?Math.sin(this.clock*2.4)*0.03:0;
     if(h.inv>0&&Math.floor(this.clock*14)%2===0&&st==='play'&&h.stumbleT<=0)ctx.globalAlpha=0.55;
-    ctx.save();ctx.translate(c.x,c.y+R*sq*0.6+R*breathe);ctx.rotate(ang);ctx.scale(1+sq*0.5+breathe,1-sq*0.6-breathe);
+    ctx.save();ctx.translate(c.x,c.y+R*sq*0.6+R*breathe-up);ctx.rotate(ang);ctx.scale(1+sq*0.5+breathe,1-sq*0.6-breathe);
     if(h.sniffT>0)ctx.rotate(Math.sin(this.clock*30)*0.05);
     const run=h.onGround?clamp(h.s/220,0,1):0.6;
     drawHog(ctx,R,{curl,leg:h.leg,run:st==='menu'?0:run,roll:h.roll,hat:this.save.hat,blink:h.blink,sleepy,dizzy,t:this.clock});
@@ -1324,26 +1314,25 @@ function drawPreview(cv,hat,r,sz){
   ctx.save();ctx.translate(w*0.46,h*0.58);drawHog(ctx,r,{curl:0,run:0,hat,blink:0,leg:0.4});ctx.restore();
 }
 function mount(container,opts){
-  opts=opts||{};
   const save=loadSave(),audio=makeAudio(save);
   const hasFs=!!(container.requestFullscreen||document.documentElement.requestFullscreen);
+  /* Правка поверх оригинала: кнопки, иконки и шапка — набор Ice, их даёт страница (GamePage.tsx) */
+  const ic=opts.icon,btn=(kind,act,label,icn,k)=>{const l=opts.look(kind);return '<button type="button" class="'+l.className+'"'+(l['data-main']===undefined?'':' data-main')+' data-act="'+act+'">'+(icn?ic(icn):'')+label+(k?'<kbd>'+k+'</kbd>':'')+'</button>';};
+  const lnk=(href,label,icn)=>'<a class="'+opts.look('secondary').className+'" href="'+href+'">'+(icn?ic(icn):'')+label+'</a>';
+  const tool=(act,tip,icn)=>'<button type="button" class="'+opts.look('ghost').className+' ice-square" data-act="'+act+'" data-ice-tip="'+tip+'" aria-label="'+tip+'">'+ic(icn)+'</button>';
   container.innerHTML=
   '<div class="hh-root">'+
-    '<div class="hh-bar">'+
-      (opts.onBack?'<button class="btn2 hh-back" type="button">'+ic('back')+' Другое</button>':'')+
-      '<div class="hh-title"><span class="hh-name">Ёжик-кувырок</span></div>'+
-      '<div class="hh-tools">'+
-        '<button class="btn2 hh-tool" data-act="sfx" type="button" title="Звуковые эффекты"></button>'+
-        '<button class="btn2 hh-tool" data-act="music" type="button" title="Фоновая музыка"></button>'+
-        '<button class="btn2 hh-tool" data-act="pause" type="button" title="Пауза (P)" aria-label="Пауза">'+ic('pause')+'</button>'+
-        (hasFs?'<button class="btn2 hh-tool" data-act="fs" type="button" title="Во весь экран" aria-label="Во весь экран">'+ic('full')+'</button>':'')+
+    '<header class="ice-head '+opts.head.header+'" data-ice-title="wide">'+
+      '<div><h1>Ёжик-кувырок</h1><p>Катись с холмов, взлетай и крути кувырки. Главное — не дать ёжику уснуть.</p></div>'+
+      '<div class="'+opts.head.actions+' hh-tools">'+
+        btn('ghost','sfx','')+btn('ghost','music','')+tool('pause','Пауза','pause')+(hasFs?tool('fs','Во весь экран','expand'):'')+
       '</div>'+
-    '</div>'+
+    '</header>'+
     '<div class="hh-stage">'+
       '<canvas class="hh-canvas"></canvas>'+
       '<div class="hh-ov hh-start"></div><div class="hh-ov hh-pause"></div><div class="hh-ov hh-over"></div><div class="hh-ov hh-hats"></div>'+
     '</div>'+
-    '<div class="hh-foot">Зажми — катиться, отпусти — прыжок · в воздухе: '+key('left')+key('A')+' бэкфлип · '+key('right')+key('D')+' фронтфлип · '+key('P')+' пауза</div>'+
+    '<p class="hh-foot"><span>Зажми — катиться, отпусти — прыжок</span><span class="hh-foot-keys"><span>'+key('left')+key('A')+' бэкфлип</span><span>'+key('right')+key('D')+' фронтфлип</span><span>'+key('P')+' пауза</span></span></p>'+
   '</div>';
   const $=s=>container.querySelector(s);
   const root=$('.hh-root'),stage=$('.hh-stage'),cv=$('.hh-canvas');
@@ -1360,69 +1349,71 @@ function mount(container,opts){
   function show(n){screen=n;Object.keys(ovs).forEach(k=>ovs[k].classList.toggle('hh-on',k===n));}
   function toolLabels(){
     const s=$('[data-act=sfx]'),m=$('[data-act=music]');
-    s.innerHTML=ic(audio.state.sfx?'sound':'mute')+' Звук';s.setAttribute('aria-pressed',audio.state.sfx);
-    m.innerHTML=ic('music')+' Музыка';m.setAttribute('aria-pressed',audio.state.music);
+    s.innerHTML=ic(audio.state.sfx?'volume':'mute')+'<span>Звук</span>';s.setAttribute('aria-pressed',audio.state.sfx);
+    m.innerHTML=ic('wave')+'<span>Музыка</span>';m.setAttribute('aria-pressed',audio.state.music);
   }
-  function slotsChip(){let t='';try{t=slotsChipText(save,localStorage.getItem('m3102-slots-v1'));}catch(e){}return t?'<span class="hh-chip" title="Колючий куш">'+ic('slots')+t+'</span>':'';}
+  /* Правка поверх оригинала: меню, шляпы и итоги — панель сбоку от живой сцены: видно и ёжика, и надетую на него шляпу */
+  function slotsNote(){let t='';try{t=slotsChipText(save,localStorage.getItem('m3102-slots-v1'));}catch(e){}return t?'<a class="hh-note" href="#/slots">Колючий куш: '+t+'</a>':'';}
   function goalsHtml(){
-    return save.daily.goals.map(g=>{
+    return '<section><h3>Цели дня</h3><ul class="hh-goals">'+save.daily.goals.map(g=>{
       const d=goalDef(g.id),pc=Math.round(100*clamp(g.prog/g.target,0,1));
       const prog=g.id==='time'?fmtTime(g.prog)+' / '+fmtTime(g.target):fmt(g.prog)+' / '+fmt(g.target);
-      return '<li class="hh-goal'+(g.done?' hh-done':'')+'"><div class="hh-gbar" style="width:'+pc+'%"></div><span class="hh-gt">'+ic(g.done?'check':'target')+' '+d.text(g.target)+'</span><span class="hh-gp">'+(g.done?'+'+GOAL_REWARD+' '+gl('berry'):prog)+'</span></li>';
-    }).join('');
+      return '<li'+(g.done?' class="hh-done"':'')+' style="--part:'+pc+'%"><span>'+(g.done?ic('check'):'')+d.text(g.target)+'</span><span>'+(g.done?'+'+GOAL_REWARD+' '+gl('berry'):prog)+'</span></li>';
+    }).join('')+'</ul></section>';
   }
+  const facts=rows=>'<dl class="hh-facts">'+rows.map(([k,v,rec])=>'<div><dt>'+k+'</dt><dd>'+v+(rec?'<small>рекорд</small>':'')+'</dd></div>').join('')+'</dl>';
   function renderStart(){
     const b=save.best;
     ovs.start.innerHTML=
-    '<div class="hh-card">'+
-      '<canvas class="hh-prev"></canvas>'+
-      '<h2 class="hh-h">Ёжик-кувырок</h2>'+
-      '<p class="hh-sub">Катись с холмов, взлетай и крути кувырки.<br>Главное — не дать ёжику уснуть.</p>'+
-      '<div class="hh-row"><button class="btn2 btn-primary hh-big" data-act="play" type="button">'+ic('play')+' Играть</button><button class="btn2 hh-big" data-act="hats" type="button">Шляпы</button><a class="btn2 hh-big" href="#/casino">'+ic('slots')+' Казино</a></div>'+
-      '<div class="hh-chips"><span class="hh-chip" title="Ягоды">'+gl('berry')+fmt(save.berries)+'</span>'+slotsChip()+'<span class="hh-chip" title="Рекорд дистанции">'+ic('flag')+fmt(b.dist)+' м</span><span class="hh-chip" title="Рекорд очков">'+ic('star')+fmt(b.score)+'</span><span class="hh-chip" title="Лучшее комбо">'+ic('flame')+'×'+fmt(b.combo)+'</span></div>'+
-      '<div class="hh-sec">Цели дня</div><ul class="hh-goals">'+goalsHtml()+'</ul>'+
-      '<ul class="hh-help">'+
+    '<div class="hh-panel">'+
+      '<p class="hh-sub">'+(b.dist?'С возвращением! Холмы ждут.':'Привет! Это ёжик. Он умеет сальто.')+'</p>'+
+      '<div class="hh-row">'+btn('primary','play','Играть','play','Пробел')+btn('secondary','hats','Шляпы')+lnk('#/casino','Казино','dice')+'</div>'+slotsNote()+
+      facts([['Ягоды',gl('berry')+fmt(save.berries)],['Рекорд',fmt(b.dist)+' м'],['Очки',fmt(b.score)],['Комбо','×'+fmt(b.combo)]])+
+      goalsHtml()+
+      '<details class="hh-help"'+(b.dist?'':' open')+'><summary>Как играть</summary><ul>'+
         '<li><span class="hh-hl">'+key('Пробел')+'</span><span><b>Зажми</b> экран или пробел — свернуться в шар: на спусках разгоняешься сильнее.</span></li>'+
         '<li><span class="hh-hl">'+key('up')+'</span><span><b>Отпусти</b> — прыжок с облачком дыма: чем быстрее катишься и дольше держишь, тем выше.</span></li>'+
         '<li class="hh-keys"><span>'+key('left')+key('A')+' бэкфлип</span><span>'+key('right')+key('D')+' фронтфлип</span><span>'+key('down')+key('S')+' резко вниз</span></li>'+
         '<li><span class="hh-hl">'+gl('apple')+'</span><span>Яблоки бодрят, камни и брёвна утомляют. Приземляйся вдоль склона — «Идеально!» и ускорение.</span></li>'+
         '<li class="hh-keys"><span>'+gl('magnet')+' магнит</span><span>'+gl('shield')+' щит</span><span>'+gl('feather')+' пёрышко</span><span>'+gl('coffee')+' кофе</span><span>'+gl('star')+' звезда</span><span>'+gl('berry')+' ягоды на шляпы</span></li>'+
-      '</ul>'+
+      '</ul></details>'+
     '</div>';
-    drawPreview($('.hh-prev'),save.hat,36,[140,110]);
+  }
+  /* Дистанция набегает от нуля: итог забега — главное на этом экране */
+  function countUp(el,to){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off')return;
+    const t0=performance.now(),step=t=>{if(dead||!el.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/900));el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,4))));if(k<1)requestAnimationFrame(step);};
+    el.textContent='0';requestAnimationFrame(step);
   }
   function renderOver(s){
-    const nb=s.newBest,flag=k=>nb[k]?' <i class="hh-new">рекорд!</i>':'';
+    const nb=s.newBest;
     ovs.over.innerHTML=
-    '<div class="hh-card">'+
-      '<h2 class="hh-h">Ёжик уснул</h2>'+(s.bonusSpin?'<p class="hh-sub">'+ic('slots')+' +1 бесплатный спин в «Колючем куше» за новый рекорд!</p>':'')+
-      '<div class="hh-stat-grid">'+
-        '<div><b>'+fmt(s.dist)+' м</b><span>Дистанция'+flag('dist')+'</span></div>'+
-        '<div><b>'+fmt(s.score)+'</b><span>Очки'+flag('score')+'</span></div>'+
-        '<div><b>×'+s.combo+'</b><span>Макс. комбо'+flag('combo')+'</span></div>'+
-        '<div><b>'+fmtTime(s.time)+'</b><span>Время</span></div>'+
-        '<div><b>'+s.flips+'</b><span>Кувырки</span></div>'+
-        '<div><b>+'+s.berries+'</b><span>Ягоды</span></div>'+
-      '</div>'+
-      '<div class="hh-sec">Цели дня</div><ul class="hh-goals">'+goalsHtml()+'</ul>'+
-      '<div class="hh-row"><button class="btn2 btn-primary hh-big" data-act="again" type="button">'+ic('again')+' Ещё раз</button><button class="btn2 hh-big" data-act="menu" type="button">Меню</button></div>'+
+    '<div class="hh-panel">'+
+      '<div class="hh-result"><h2>Ёжик уснул</h2><p><b>'+fmt(s.dist)+'</b> м'+(nb.dist?'<i class="hh-new">рекорд</i>':'')+'</p></div>'+
+      facts([['Очки',fmt(s.score),nb.score],['Комбо','×'+s.combo,nb.combo],['Кувырки',s.flips],['Время',fmtTime(s.time)],['Ягоды','+'+s.berries]])+
+      (s.bonusSpin?'<p class="hh-note">+1 бесплатный спин в «Колючем куше» за новый рекорд!</p>':'')+
+      goalsHtml()+
+      '<div class="hh-row hh-end">'+btn('primary','again','Ещё раз','reset','R')+btn('secondary','menu','Меню')+'</div>'+
     '</div>';
+    countUp(ovs.over.querySelector('.hh-result b'),s.dist);
   }
   function renderPause(){
-    ovs.pause.innerHTML='<div class="hh-card hh-small"><h2 class="hh-h">Пауза</h2><div class="hh-row"><button class="btn2 btn-primary hh-big" data-act="resume" type="button">'+ic('play')+' Продолжить</button><button class="btn2 hh-big" data-act="quit" type="button">В меню</button></div></div>';
+    ovs.pause.innerHTML='<div class="hh-card"><h2>Пауза</h2>'+btn('primary','resume','Продолжить','play','P')+btn('secondary','quit','В меню')+'</div>';
   }
   function renderHats(){
+    const at=ovs.hats.firstElementChild?ovs.hats.firstElementChild.scrollTop:0;
     ovs.hats.innerHTML=
-    '<div class="hh-card hh-wide">'+
-      '<h2 class="hh-h">Шляпы</h2><p class="hh-sub">У тебя <b>'+fmt(save.berries)+'</b> ягод. Ягоды собираются в забегах и за цели дня.</p>'+
+    '<div class="hh-panel">'+
+      '<div class="hh-hathead"><h2>Шляпы</h2><span>'+gl('berry')+fmt(save.berries)+'</span></div>'+
       '<div class="hh-hatgrid">'+HATS.filter(h=>!h.secret||save.owned.includes(h.id)).map(h=>{
         const own=save.owned.includes(h.id),sel=save.hat===h.id;
-        return '<button type="button" class="hh-hat'+(sel?' hh-sel':'')+(own?'':' hh-lock')+'" data-hat="'+h.id+'"><canvas></canvas><b>'+h.name+'</b>'+(h.perk?'<small class="hh-perk">'+h.perk+'</small>':'')+'<span>'+(sel?'Надето':own?'Надеть':gl('berry')+' '+h.cost)+'</span></button>';
+        return '<button type="button" class="hh-hat'+(sel?' hh-sel':'')+(own?'':' hh-lock')+'" data-hat="'+h.id+'"><canvas></canvas><b>'+h.name+'</b>'+(h.perk?'<small>'+h.perk+'</small>':'')+'<span>'+(sel?'Надето':own?'Надеть':gl('berry')+h.cost)+'</span></button>';
       }).join('')+'</div>'+
       /* Правка поверх оригинала: ссылка в коллекцию — там шляпы из капсул и все секретные, с примеркой */
-      '<div class="hh-row"><button class="btn2 btn-primary hh-big" data-act="back" type="button">'+ic('back')+' Назад</button><a class="btn2 hh-big" href="#/collection">Вся коллекция</a></div>'+
+      '<div class="hh-row hh-end">'+btn('primary','back','Назад','arrow-left')+lnk('#/collection','Вся коллекция')+'</div>'+
     '</div>';
-    ovs.hats.querySelectorAll('.hh-hat').forEach(el=>drawPreview(el.querySelector('canvas'),el.dataset.hat,22,[72,72]));
+    ovs.hats.firstElementChild.scrollTop=at;
+    ovs.hats.querySelectorAll('.hh-hat').forEach(el=>drawPreview(el.querySelector('canvas'),el.dataset.hat,21,[84,64]));
   }
   function startGame(){audio.resume();audio.sfx('click');game.start();show(null);}
   function act(a,btn){
@@ -1442,29 +1433,37 @@ function mount(container,opts){
         break;
     }
   }
+  const say=t=>{const el=ovs.start.querySelector('.hh-sub');if(el)el.innerHTML=t;};
+  function poke(){
+    pc++;game.poke();
+    if(pc===5)say('Эй! Не тыкай ёжика.<br>Он щекотки боится.');
+    if(pc===12)say('Ладно, секрет: нажми H во время игры.');
+    if(pc===25&&!save.owned.includes('foil')){save.owned.push('foil');persist(save);audio.sfx('unlock');say('Секретная шапочка из фольги найдена!<br>Загляни в «Шляпы».');}
+    if(pc===50&&!save.owned.includes('grandpa')){save.owned.push('grandpa');persist(save);audio.sfx('unlock');say('Дедушка оставил свою кепку!<br>Загляни в «Шляпы».');}
+    audio.sfx('flower');
+  }
   function onClick(e){
-    const pv=e.target.closest('.hh-prev');
-    if(pv&&container.contains(pv)){pc++;if(pc===25&&!save.owned.includes('foil')){save.owned.push('foil');persist(save);audio.sfx('unlock');const sb2=$('.hh-start .hh-sub');if(sb2)sb2.innerHTML='Секретная шапочка из фольги найдена!<br>Загляни в «Шляпы».';}if(pc===50&&!save.owned.includes('grandpa')){save.owned.push('grandpa');persist(save);audio.sfx('unlock');const sg=$('.hh-start .hh-sub');if(sg)sg.innerHTML='Дедушка оставил свою кепку!<br>Загляни в «Шляпы».';}audio.sfx('flower');pv.classList.remove('hh-boing');void pv.offsetWidth;pv.classList.add('hh-boing');const sb=$('.hh-start .hh-sub');if(sb&&pc===5)sb.innerHTML='Эй! Не тыкай ёжика.<br>Он щекотки боится.';if(sb&&pc===12)sb.innerHTML='Ладно, секрет: нажми H во время игры.';return;}
     const hat=e.target.closest('[data-hat]');
     if(hat&&container.contains(hat)){
       const h=HATS.find(x=>x.id===hat.dataset.hat);if(!h)return;
       if(save.owned.includes(h.id)){save.hat=h.id;audio.sfx('click');}
       else if(save.berries>=h.cost){save.berries-=h.cost;save.owned.push(h.id);save.hat=h.id;audio.sfx('unlock');}
       else{audio.sfx('nope');hat.classList.remove('hh-shake');void hat.offsetWidth;hat.classList.add('hh-shake');return;}
-      persist(save);renderHats();return;
+      persist(save);renderHats();game.poke();return;
     }
     const b=e.target.closest('[data-act]');
     if(b&&container.contains(b)){e.preventDefault();act(b.dataset.act,b);}
-    else if(e.target.closest('.hh-back')&&opts.onBack){persist(save);opts.onBack();}
   }
   function setPointer(e){const r=cv.getBoundingClientRect();game.input.pointerX=(e.clientX-r.left)/Math.max(1,r.width);}
+  const overHog=e=>{const r=cv.getBoundingClientRect();return game.state==='menu'&&game.hogAt(e.clientX-r.left,e.clientY-r.top);};
   function onPD(e){
+    if(overHog(e))poke();
     if(game.state!=='play')return;
     e.preventDefault();audio.resume();game.input.pointer=true;setPointer(e);
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
     if(game.hog.onGround)audio.sfx('curl');
   }
-  function onPM(e){if(game.input.pointer)setPointer(e);}
+  function onPM(e){if(game.input.pointer)setPointer(e);cv.style.cursor=overHog(e)?'pointer':'';}
   function onPU(){game.input.pointer=false;}
   function onKeyDown(e){
     const t=e.target;

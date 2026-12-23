@@ -31,7 +31,7 @@
 
 @media (max-width: 767px) {
   .peek {
-    bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+    bottom: calc(var(--ice-tabbar) + env(safe-area-inset-bottom));
     /* слева на телефоне — кнопка радио */
     right: var(--space-4);
     left: auto;

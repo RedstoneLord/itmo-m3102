@@ -76,7 +76,8 @@ test.describe('live timetable UI', () => {
       await page.waitForFunction(() => localStorage.getItem('m3102:last-sync') !== null);
       await expect(page.getByText('Ауд. изменена', { exact: true })).toBeVisible();
       await expect(page.getByText('Отменено', { exact: true })).toHaveCount(1);
-      await expect(page.getByText(/Консультация · Аудитория/)).toBeVisible();
+      // Вид занятия — в строке, аудитория — отдельно справа
+      await expect(page.getByRole('listitem').filter({ hasText: 'Консультация' })).toContainText('ауд. 2430');
       await expect(page.getByRole('button', { name: 'Учебная, ознакомительная', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Дискретная математика', exact: true }).first().click();
       await expect(page.getByRole('dialog')).toContainText('1330 (было 2240)');

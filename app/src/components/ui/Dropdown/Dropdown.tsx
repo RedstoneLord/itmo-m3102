@@ -2,11 +2,12 @@ import { Check, ChevronDown, Search, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { LiveIcon } from '../../ice/LiveIcon';
 import { cn } from '../../../lib/cn';
 import { SPRING_SNAPPY } from '../../../lib/motion';
+import { useIceHighlight } from '../../ice/useIceHighlight';
 import { buttonClass } from '../Button';
-import menuStyles from '../DropdownMenu.module.css';
-import controls from '../controls.module.css';
+import { closeOnMove } from '../closeOnMove';
 import styles from './Dropdown.module.css';
 
 export interface DropdownOption {
@@ -45,7 +46,7 @@ interface DropdownProps {
 /** Кружок с фото; пока оно грузится (или не загрузилось) — первая буква имени на цвете акцента */
 function Avatar({ src, name, small }: { src: string; name: string; small?: boolean }) {
   return (
-    <span className={cn(styles.avatar, small && styles.avatarSmall)} aria-hidden>
+    <span className={cn('ice-avatar', styles.avatar, small && styles.avatarSmall)} aria-hidden>
       {name.charAt(0)}
       {src && <img src={src} alt="" loading="lazy" onError={(event) => (event.currentTarget.hidden = true)} />}
     </span>
@@ -55,11 +56,12 @@ function Avatar({ src, name, small }: { src: string; name: string; small?: boole
 const SEARCH_THRESHOLD = 8;
 const MOBILE_QUERY = '(max-width: 767px)';
 const GAP = 4;
+const HIGHLIGHT = { items: '[role=option]', selected: '[data-aim]' };
 
 /**
  * Единый выпадающий список: заменяет нативный <select> и меню-фильтры на страницах.
  * Открывается вниз или вверх (если снизу не хватает места), на телефоне — bottom sheet.
- * Текущий пункт помечается галочкой Check слева, без заливки строки.
+ * Вид — набора Ice (.ice-field, .ice-select). Текущий пункт помечается галочкой справа, без заливки строки.
  */
 export function Dropdown({
   id,
@@ -122,6 +124,9 @@ export function Dropdown({
     media.addEventListener('change', onMediaChange);
     return () => media.removeEventListener('change', onMediaChange);
   }, []);
+
+  // Плашка идёт за выделенным пунктом — и под мышью, и по стрелкам
+  useIceHighlight(listRef, HIGHLIGHT, `${highlighted} ${query}`, open && (isMobile || coords !== null));
 
   function focusTrigger() {
     rootRef.current?.querySelector('button')?.focus();
@@ -197,26 +202,21 @@ export function Dropdown({
       }
     }
     function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (event.key === 'Escape') closeMenu();
-    }
-    // Прокрутка модалки/страницы делает координаты меню неактуальными — проще закрыть, чем гоняться за позицией
-    function handleScrollOrResize(event: Event) {
-      // Нижний лист на телефоне привязан к краю экрана, а не к кнопке: прокрутка и смена размера (экранная клавиатура, адресная строка) его не сдвигают
-      if (isMobile) return;
-      // Прокрутка самого списка (длинный список, колесо мыши) меню не закрывает
-      if (event.target instanceof Node && menuRef.current?.contains(event.target)) return;
+      if (event.key !== 'Escape') return;
+      // Внутри модального окна Esc закрывает только список, а не всё окно: ловим раньше окна и дальше не пускаем
+      event.preventDefault();
+      event.stopPropagation();
       closeMenu();
     }
+    // Нижний лист на телефоне привязан к краю экрана, а не к кнопке: прокрутка и смена размера (экранная клавиатура, адресная строка) его не сдвигают
+    const unwatch = isMobile ? undefined : closeOnMove(rootRef.current, closeMenu);
 
     document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-    window.addEventListener('resize', handleScrollOrResize);
+    document.addEventListener('keydown', handleKeyDown, true);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      window.removeEventListener('resize', handleScrollOrResize);
+      document.removeEventListener('keydown', handleKeyDown, true);
+      unwatch?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, isMobile]);
@@ -235,16 +235,14 @@ export function Dropdown({
     }
   }
 
-  const check = <Check size={14} strokeWidth={2} className={menuStyles.check} aria-hidden />;
   const menuContent = (
     <>
       {showSearch && (
-        <div className={styles.searchRow}>
-          <Search size={14} strokeWidth={1.75} className={styles.searchIcon} aria-hidden />
+        <div className="ice-ask">
+          <Search size={16} strokeWidth={1.75} aria-hidden />
           <input
             ref={attachSearchRef}
             type="text"
-            className={styles.searchInput}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
             value={query}
@@ -256,9 +254,9 @@ export function Dropdown({
           />
         </div>
       )}
-      <div ref={attachListRef} role="listbox" className={styles.list} onKeyDown={handleListKeyDown}>
+      <div ref={attachListRef} role="listbox" className={cn('ice-found', styles.list)} onKeyDown={handleListKeyDown}>
         {filteredOptions.length === 0 ? (
-          <p className={styles.empty}>Ничего не найдено</p>
+          <p className="ice-empty">Ничего не найдено</p>
         ) : (
           filteredOptions.map((option, index) => (
             <button
@@ -267,23 +265,17 @@ export function Dropdown({
               role="option"
               aria-selected={option.value === value}
               tabIndex={-1}
-              className={cn(
-                menuStyles.item,
-                styles.option,
-                option.avatar !== undefined && styles.person,
-                index === highlighted && styles.highlighted,
-              )}
+              data-aim={index === highlighted ? '' : undefined}
+              className={cn(styles.option, option.avatar !== undefined && styles.person)}
               onPointerMove={() => setHighlighted(index)}
               onClick={() => selectOption(option)}
             >
-              {/* Обычный пункт — галочка слева; у человека слева фото, поэтому галочка справа */}
-              {option.avatar === undefined && <span className={styles.checkSlot}>{option.value === value && check}</span>}
               {option.avatar !== undefined && <Avatar src={option.avatar} name={option.label} />}
-              <span className={cn(menuStyles.itemLabel, styles.optionText)}>
-                <span className={styles.optionLabel}>{option.label}</span>
-                {option.hint && <span className={styles.optionHint}>{option.hint}</span>}
+              <span className={styles.optionText}>
+                {option.label}
+                {option.hint && <small>{option.hint}</small>}
               </span>
-              {option.avatar !== undefined && <span className={styles.checkSlot}>{option.value === value && check}</span>}
+              {option.value === value && <Check size={16} strokeWidth={2} className={styles.check} aria-hidden />}
             </button>
           ))
         )}
@@ -294,7 +286,7 @@ export function Dropdown({
   const triggerLabel = selected ? (selected.shortLabel ?? selected.label) : placeholder;
 
   return (
-    <div ref={rootRef} className={cn(styles.root, className)}>
+    <div ref={rootRef} className={cn(variant === 'field' ? `ice-field ${styles.field}` : styles.root, className)}>
       {variant === 'ghost' ? (
         <button
           id={id}
@@ -306,18 +298,14 @@ export function Dropdown({
           disabled={disabled}
           onClick={() => (open ? closeMenu() : openMenu())}
         >
-          {selected?.avatar !== undefined ? (
-            <Avatar src={selected.avatar} name={selected.label} small />
-          ) : (
-            Icon && <Icon size={14} strokeWidth={1.75} aria-hidden />
-          )}
+          {selected?.avatar !== undefined ? <Avatar src={selected.avatar} name={selected.label} small /> : Icon && <LiveIcon icon={Icon} size={14} />}
           {triggerLabel}
         </button>
       ) : (
         <button
           id={id}
           type="button"
-          className={cn(controls.control, styles.fieldTrigger)}
+          className={styles.trigger}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-invalid={invalid || undefined}
@@ -327,7 +315,7 @@ export function Dropdown({
         >
           {selected?.avatar !== undefined && <Avatar src={selected.avatar} name={selected.label} small />}
           <span className={cn(styles.value, !selected && styles.placeholder)}>{triggerLabel}</span>
-          <ChevronDown size={14} strokeWidth={1.75} className={styles.chevron} aria-hidden />
+          <ChevronDown size={16} strokeWidth={1.75} className={styles.chevron} aria-hidden />
         </button>
       )}
 
@@ -338,7 +326,7 @@ export function Dropdown({
             {open && !isMobile && coords && (
               <motion.div
                 ref={menuRef}
-                className={cn(menuStyles.menu, styles.menu)}
+                className={`ice-popover ice-select ${styles.menu}`}
                 style={{
                   position: 'fixed',
                   top: coords.top ?? 'auto',
@@ -358,7 +346,7 @@ export function Dropdown({
 
           {open && isMobile && (
             <div className={styles.backdrop} onClick={closeMenu}>
-              <div ref={menuRef} className={styles.sheet} onClick={(event) => event.stopPropagation()}>
+              <div ref={menuRef} className={`ice-popover ice-select ${styles.sheet}`} onClick={(event) => event.stopPropagation()}>
                 <span className={styles.sheetHandle} aria-hidden />
                 {menuContent}
               </div>

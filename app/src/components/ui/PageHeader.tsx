@@ -19,13 +19,13 @@ interface PageHeaderProps {
 /** Заголовок страницы. Одинаковый на всех страницах. */
 export function PageHeader({ title, subtitle, actions, reveal = false }: PageHeaderProps) {
   return (
-    <header className={styles.header}>
-      <div className={styles.text}>
+    <header className={cn('ice-head', styles.header)} data-ice-title="wide">
+      <div>
         {/* data-morph-target — сюда перетекает заголовок карточки (lib/morph.ts) */}
-        <h1 className={cn(styles.title, reveal && styles.reveal)} data-morph-target>
+        <h1 className={cn(reveal && styles.reveal)} data-morph-target>
           {title}
         </h1>
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        {subtitle && <p>{subtitle}</p>}
       </div>
       {actions && <div className={styles.actions}>{actions}</div>}
     </header>

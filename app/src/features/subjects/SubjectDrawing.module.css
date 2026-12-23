@@ -1,0 +1,63 @@
+/* ice-own-file: рисунки предметов — свои, на том же листе в клетку, что верх главной (--grid-*, --pen в tokens.css) */
+.cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* рисунок занимает 10 × 6 клеток, вокруг — ещё по клетке */
+  container-type: inline-size;
+  aspect-ratio: 12 / 7;
+  border-radius: calc(var(--ice-r-pane) - 6px);
+  background: color-mix(in srgb, var(--accent-base) 5%, var(--panel));
+}
+
+.cover::before {
+  --cell: calc(100cqw / 12);
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 0 calc(var(--cell) / 2) / var(--cell) var(--cell),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / var(--cell) var(--cell);
+}
+
+.cover svg {
+  position: relative;
+  width: calc(1000% / 12);
+  overflow: visible;
+}
+
+.cover :is(.pen, .note) {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: var(--drawing-line, 1.8);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cover .note {
+  stroke: var(--pen-2);
+}
+
+/* Узел закрывает линии под собой */
+.node {
+  fill: color-mix(in srgb, var(--accent-base) 5%, var(--panel));
+}
+
+.solid {
+  fill: var(--pen);
+  stroke: none;
+}
+
+.cover b {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 22cqw;
+  font-weight: 600;
+  color: var(--pen);
+}
+
+:global(:root[data-style='minimal']) .cover::before {
+  content: none;
+}

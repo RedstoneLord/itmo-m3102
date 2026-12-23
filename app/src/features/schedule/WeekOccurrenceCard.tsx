@@ -1,7 +1,8 @@
-import { MapPin } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRef, useState, type CSSProperties } from 'react';
+import { Badge } from '../../components/ui/Badge';
 import { cn } from '../../lib/cn';
+import { formatDuration, minutesBetween } from '../../lib/dates';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import { useCursorGlow } from '../../lib/useCursorGlow';
 import { useSubjectName } from '../subjects/subjectsStore';
@@ -18,22 +19,25 @@ interface WeekOccurrenceCardProps {
   today: string;
   time: string;
   onAction: (action: OccurrenceAction, occurrence: ClassOccurrence) => void;
-  /** В сетке по часам: заполняет свой отрезок времени непрозрачной цветной плашкой */
-  filled?: boolean;
   /** Пара уже прошла — содержимое тише */
   past?: boolean;
+  /** Ближайшая: к ней идти следующей */
+  next?: boolean;
+  /** Время не совпало с подписями сетки (перенос) — карточка пишет его сама */
+  ownTime?: boolean;
 }
 
 /**
- * Компактная карточка занятия в колонке недельного вида. Клик открывает popover с деталями занятия.
+ * Пара в сетке недели: предмет, снизу — вид занятия и аудитория. Нажатие открывает подробности.
  * Нажимается невидимая кнопка на всю карточку, а меню «⋯» лежит поверх неё: кнопка внутри role="button"
  * — две вложенные интерактивные области, и Пробел у div-кнопки не работал.
  */
-export function WeekOccurrenceCard({ occurrence, today, time, onAction, filled = false, past = false }: WeekOccurrenceCardProps) {
+export function WeekOccurrenceCard({ occurrence, today, time, onAction, past = false, next = false, ownTime = false }: WeekOccurrenceCardProps) {
   const subjectName = useSubjectName(occurrence.details.subjectId);
   const isNow = isHappeningNow(occurrence, today, time);
   const isCancelled = !takesPlace(occurrence);
-  const moveNote = occurrence.sourceChange?.message || describeMove(occurrence);
+  const moveNote = describeMove(occurrence);
+  const { details } = occurrence;
   const [popoverOpen, setPopoverOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const glow = useCursorGlow();
@@ -51,8 +55,15 @@ export function WeekOccurrenceCard({ occurrence, today, time, onAction, filled =
       data-lit=""
       onPointerMove={glow.onPointerMove}
       onPointerLeave={glow.onPointerLeave}
-      className={cn(styles.card, filled && styles.filled, past && styles.past, isNow && styles.now, isCancelled && styles.cancelled)}
-      style={{ '--type-color': classTypeColorVar(occurrence.details.type) } as CSSProperties}
+      className={cn(styles.card, past && styles.past, next && styles.next, isNow && styles.now, isCancelled && styles.cancelled)}
+      style={
+        {
+          '--type-color': classTypeColorVar(details.type),
+          ...(isNow && {
+            '--progress': `${Math.round((minutesBetween(details.startTime, time) / minutesBetween(details.startTime, details.endTime)) * 100)}%`,
+          }),
+        } as CSSProperties
+      }
       whileHover={interactive ? { y: -2 } : undefined}
       whileTap={interactive ? { y: 0, scale: 0.985 } : undefined}
       transition={SPRING_SNAPPY}
@@ -63,32 +74,46 @@ export function WeekOccurrenceCard({ occurrence, today, time, onAction, filled =
         aria-label={`${subjectName}, ${CLASS_TYPE_LABELS[occurrence.details.type]}, ${occurrence.details.startTime}–${occurrence.details.endTime}`}
         onClick={() => setPopoverOpen(true)}
       />
-      <div className={styles.top}>
-        <span className={styles.time}>
-          {occurrence.details.startTime}–{occurrence.details.endTime}
-        </span>
-        <span className={styles.menu}>
-          <OccurrenceMenuButton occurrence={occurrence} onAction={onAction} />
-        </span>
+      <div className={styles.about}>
+        <div className={styles.top}>
+          <p className={styles.subject}>{subjectName}</p>
+          <span className={styles.menu}>
+            <OccurrenceMenuButton occurrence={occurrence} onAction={onAction} />
+          </span>
+        </div>
+        {ownTime && (
+          <p className={styles.time}>
+            {details.startTime}–{details.endTime}
+          </p>
+        )}
+        <div className={styles.badges}>
+          <OccurrenceBadge occurrence={occurrence} />
+          {isNow && <Badge tone="accent">ещё {formatDuration(minutesBetween(time, details.endTime))}</Badge>}
+          {next && !occurrence.sourceChange && (
+            <Badge tone="accent">
+              {occurrence.date === today ? `через ${formatDuration(minutesBetween(time, details.startTime))}` : 'следующая'}
+            </Badge>
+          )}
+        </div>
+        {/* Куда перенесли — на карточке; что изменилось в My ITMO — в подробностях: метка уже говорит, что изменилось */}
+        {moveNote && <p className={styles.note}>{moveNote}</p>}
       </div>
 
-      <p className={styles.subject}>{subjectName}</p>
-      <p className={styles.meta}>
-        {/* Тип — словом: цвет типа уже несёт полоска слева, цветная плашка была третьим сигналом */}
-        <span title={CLASS_TYPE_LABELS[occurrence.details.type]}>{CLASS_TYPE_SHORT[occurrence.details.type]}</span>
-        {occurrence.details.room && (
-          <span className={styles.room}>
-            <MapPin size={11} strokeWidth={1.75} aria-hidden />
-            {occurrence.details.room}
+      <p className={styles.place}>
+        {/* Вид занятия — словом: цвет уже несёт полоска слева */}
+        <span className={styles.type} title={CLASS_TYPE_LABELS[details.type]}>
+          {CLASS_TYPE_SHORT[details.type]}
+        </span>
+        {details.room && (
+          <span
+            className={styles.room}
+            data-changed={occurrence.sourceChange?.changes.includes('room') || undefined}
+            title={occurrence.sourceChange?.message || `Аудитория ${details.room}`}
+          >
+            {details.room}
           </span>
         )}
       </p>
-
-      <div className={styles.badges}>
-        <OccurrenceBadge occurrence={occurrence} isNow={isNow} />
-      </div>
-
-      {moveNote && <p className={styles.note}>{moveNote}</p>}
 
       <AnimatePresence>
         {popoverOpen && <ClassDetailsPopover occurrence={occurrence} anchorRef={cardRef} onClose={() => setPopoverOpen(false)} onEdit={handleEdit} />}

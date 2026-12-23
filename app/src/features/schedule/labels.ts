@@ -58,3 +58,10 @@ export function describeMove(occurrence: ClassOccurrence): string | undefined {
   const direction = occurrence.status === 'movedAway' ? 'на' : 'с';
   return `Перенесено ${direction} ${formatWeekdayDate(occurrence.move.date)} в ${occurrence.move.startTime}`;
 }
+
+/** «Бровкина Екатерина Анатольевна» → «Бровкина Е. А.»: в строке хватает фамилии, целиком — в подробностях пары */
+export function shortTeacher(name: string): string {
+  const [surname, ...rest] = name.trim().split(/\s+/);
+  if (rest.length !== 2 || !rest.every((word) => /^[А-ЯЁ][а-яё]/.test(word))) return name;
+  return `${surname} ${rest.map((word) => `${word[0]}.`).join('\u00a0')}`;
+}

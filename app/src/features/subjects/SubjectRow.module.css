@@ -1,68 +1,208 @@
+/* Предметов семь — им хватает места быть крупными. Полосы без листа: чертежи лежат прямо на странице */
 .row {
   position: relative;
-  min-height: 64px;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr) 210px 176px;
+  column-gap: 24px;
+  align-items: center;
+  min-height: 112px;
 }
 
-.titleLink {
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.art {
   display: block;
-  overflow: hidden;
+  transition: transform 420ms var(--ease-luxury-out);
+}
+
+/* Карандаш проходит слева направо: чертежи рисуются один за другим */
+.row .art > * {
+  animation: draw 720ms calc(var(--order) * 70ms) cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+.row:nth-child(1) {
+  --order: 0;
+}
+
+.row:nth-child(2) {
+  --order: 1;
+}
+
+.row:nth-child(3) {
+  --order: 2;
+}
+
+.row:nth-child(4) {
+  --order: 3;
+}
+
+.row:nth-child(n + 5) {
+  --order: 4;
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.what {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.55vw, 23px);
+  font-weight: 600;
+  line-height: 1.2;
   color: inherit;
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+  transition: color 180ms var(--ease);
 }
 
-@media (max-width: 600px) {
-  .titleLink {
-    white-space: normal;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-  }
+/* Нажимается вся полоса */
+.name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ice-r-pane);
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.teacher,
+.when,
+.due {
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+.when,
+.due {
+  display: grid;
+  gap: 3px;
+}
+
+.when strong,
+.due strong {
+  font-size: var(--ice-text);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.due .overdue {
+  color: var(--color-danger);
+}
+
+.due .none {
+  font-weight: 400;
+  color: var(--faint);
 }
 
 @media (hover: hover) {
-  .titleLink:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--color-border-hover);
-    text-underline-offset: 2px;
+  .row:hover .art {
+    transform: scale(1.07);
+  }
+
+  .row:hover .name {
+    color: var(--pen);
   }
 }
 
-.monogram {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-secondary);
+@media (max-width: 1100px) {
+  .row {
+    grid-template-columns: 150px minmax(0, 1fr) 176px;
+  }
+
+  .due {
+    grid-column: 3;
+  }
+
+  .when {
+    align-self: end;
+  }
+
+  .due {
+    align-self: start;
+  }
+
+  .row .art,
+  .row .what {
+    grid-row: 1 / span 2;
+  }
 }
 
-.stat {
-  width: 104px;
-  text-align: right;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
+/* Телефон: чертёж слева, справа всё про предмет по порядку чтения */
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 2px 16px;
+    padding: 16px 0;
+  }
 
-.deadline {
-  width: 112px;
-  text-align: right;
-  white-space: nowrap;
-}
+  .row .art {
+    grid-row: 1 / span 3;
+    margin-left: -8px;
+  }
 
-@media (max-width: 767px) {
-  .stat {
+  .row :is(.what, .when, .due) {
+    grid-row: auto;
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .name {
+    font-size: 16px;
+  }
+
+  .when,
+  .due {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
+  .when {
+    margin-top: 8px;
+  }
+
+  .when strong,
+  .due strong {
+    font-size: var(--ice-small);
+  }
+
+  .due > span {
     display: none;
   }
 
-  .deadline {
-    width: auto;
+  .due .none {
+    display: none;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row .art > * {
+    animation: none;
+  }
+}
+
+:global(:is([data-motion='calm'], [data-motion='minimal'], [data-motion='off'])) .row .art > * {
+  animation: none;
 }

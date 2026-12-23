@@ -36,11 +36,15 @@ export function useMorphLinks() {
       const source = link.querySelector<HTMLElement>('[data-morph-title]') ?? link;
       const root = document.documentElement;
       source.style.viewTransitionName = 'morph-title';
+      // Рисунок рядом с заголовком летит вместе с ним — туда, где на новой странице [data-morph-art-target]
+      const art = link.closest('[data-morph-scope]')?.querySelector<HTMLElement>('[data-morph-art]');
+      if (art) art.style.viewTransitionName = 'morph-art';
       // Пока снимается старое состояние, у заголовка текущей страницы имени нет — иначе два одинаковых имени
       root.classList.add('morph-from');
       root.classList.add('morphing');
       const transition = document.startViewTransition(async () => {
         source.style.viewTransitionName = '';
+        if (art) art.style.viewTransitionName = '';
         root.classList.remove('morph-from');
         // Роутер применяет переход как отложенное обновление — flushSync его не дорисует. Признак готовности:
         // AppShell сменил обёртку страницы (у неё key = путь) и на новой странице есть заголовок
