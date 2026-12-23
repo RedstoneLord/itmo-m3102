@@ -6,7 +6,9 @@ import { lessonTitle, noteFormat, type LessonHit } from './noteTopics';
 import styles from './LessonHits.module.css';
 
 /** Ссылка на раздел конспекта: место находит сама читалка (useJumpToHeading) */
-export const noteLink = (id: string, heading?: string) => `/materials/notes/${id}${heading ? `?at=${encodeURIComponent(heading)}` : ''}`;
+/** `here` — не к заголовку раздела, а к строке, на которой остановились */
+export const noteLink = (id: string, heading?: string, here = false) =>
+  `/materials/notes/${id}${heading ? `?at=${encodeURIComponent(heading)}${here ? '&here' : ''}` : ''}`;
 
 interface LessonHitsProps {
   hits: LessonHit[];

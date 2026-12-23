@@ -13,7 +13,7 @@ import { useApplyTheme } from '../../features/settings/theme';
 import { useMorphLinks } from '../../lib/morph';
 import { usePrefersReducedMotion } from '../../lib/motion';
 import { useScrollMemory } from '../../lib/useScrollMemory';
-import { smooth, useNoteSmooth } from '../../lib/smoothScroll';
+import { smooth } from '../../lib/smoothScroll';
 import { CelebrateHedgehog } from '../hedgehog/CelebrateHedgehog';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { PageSkeleton } from '../ui/PageSkeleton';
@@ -40,10 +40,9 @@ export function AppShell() {
   const location = useLocation();
   const reduceMotion = usePrefersReducedMotion();
   const reading = location.pathname.startsWith('/materials/notes/');
-  // В читалке — только когда конспект готов (useNoteSmooth): у PDF и пока разделы дорисовываются — родная прокрутка
-  const noteReady = useNoteSmooth((state) => state.ready);
-  // Плавное колесо — при «Анимации: Все / Спокойные» (у «Минимум» и «Выкл» reduceMotion)
-  const smoothWheel = !reduceMotion && (!reading || noteReady);
+  // Плавное колесо — при «Анимации: Все / Спокойные» (у «Минимум» и «Выкл» reduceMotion). В конспекте его нет: читают строку за
+  // строкой, и страница, которая ещё едет после колеса, уводит её из-под глаз
+  const smoothWheel = !reduceMotion && !reading;
 
   useApplyTheme();
   useApplyAppearance();

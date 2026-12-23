@@ -21,6 +21,9 @@ import styles from './Markdown.module.css';
 // Схемы — в немногих конспектах, а рисовальщик тяжёлый: грузится при первой схеме
 const DiagramBlock = lazy(() => import('../diagrams/DiagramBlock').then((module) => ({ default: module.DiagramBlock })));
 
+/** Код такой длины помещается в строку даже на телефоне */
+const SOLID_CODE = 32;
+
 interface MarkdownProps {
   content: string;
   /** Путь файла в репозитории — для относительных [[wiki-ссылок]] */
@@ -76,6 +79,16 @@ export const Markdown = memo(function Markdown({ content, sourceRef, baseUrl, cl
           a: (props) => <WikiLinkAnchor {...props} sourceRef={sourceRef} />,
           img: ({ src, alt, node: _node, ...rest }) => (
             <img {...rest} src={resolveAsset(String(src ?? ''), baseUrl)} alt={alt ?? ''} loading="lazy" />
+          ),
+          table: ({ node: _node, ...rest }) => (
+            <div className={styles.table} data-fade-x>
+              <table {...rest} />
+            </div>
+          ),
+          code: ({ node: _node, className, children, ...rest }) => (
+            <code {...rest} className={cn(className, typeof children === 'string' && children.length <= SOLID_CODE && styles.solid)}>
+              {children}
+            </code>
           ),
           pre: ({ node, children, ...rest }) => {
             const code = node?.children[0];

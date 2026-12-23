@@ -2,10 +2,11 @@ import { ExternalLink } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Markdown } from '../../components/markdown/Markdown';
 import { buttonClass } from '../../components/ui/Button';
-import { useNoteSmooth } from '../../lib/smoothScroll';
+import { fitDisplayMath } from '../../lib/fitMath';
 import { splitSections } from '../../lib/splitSections';
 import type { LectureNoteContentType } from '../../types/models';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
+import { useReadingStore } from './readingStore';
 import styles from './LectureNoteContentView.module.css';
 
 // pdf.js тяжёлый — загружаем его только когда действительно открыт конспект с PDF
@@ -54,6 +55,8 @@ export function LectureNoteContentView({ contentType, content, sourceRef, baseUr
  * всего конспекта целиком — секунда и больше; так текст на экране почти сразу, а страница не замирает.
  */
 function ProgressiveMarkdown({ content, sourceRef, baseUrl }: { content: string; sourceRef?: string; baseUrl?: string }) {
+  // Меняются буквы или колонка — высоты разделов другие
+  const look = useReadingStore((state) => `${state.text.size} ${state.text.width}`);
   const sections = useMemo(() => splitSections(content), [content]);
   const [shown, setShown] = useState(1);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -62,7 +65,7 @@ function ProgressiveMarkdown({ content, sourceRef, baseUrl }: { content: string;
     const timer = setTimeout(() => setShown((count) => count + 1));
     return () => clearTimeout(timer);
   }, [shown, sections.length]);
-  useLazySections(hostRef, shown >= sections.length);
+  useLazySections(hostRef, shown >= sections.length, look);
 
   // data-lazy-layout — разделы, которые раскладываются, только когда видны (здесь — useLazySections, при сворачивании меню — Sidebar.tsx)
   return (
@@ -76,12 +79,11 @@ function ProgressiveMarkdown({ content, sourceRef, baseUrl }: { content: string;
 
 /**
  * Нарисованный конспект: разделы вне экрана браузер не раскладывает и не рисует (content-visibility: auto) — с их точной
- * высотой, поэтому прокрутка и переходы по оглавлению не сдвигаются. Без этого каждый кадр плавной прокрутки проходил всё
- * дерево конспекта с тысячами формул (замер: 33 мс на кадр против 8 у родной прокрутки, на слабом CPU — 240 против 40).
+ * высотой, поэтому прокрутка и переходы по оглавлению не сдвигаются, а кадр не проходит всё дерево с тысячами формул.
  * Высоты — как в Sidebar.tsx: offsetHeight плюс поле первого ребёнка (с containment оно не «выпадает» из раздела).
- * Поменялась ширина (окно, меню) — высоты пересчитываются, когда ширина перестала меняться. Готово — включается Lenis.
+ * Поменялась ширина (окно, меню) — высоты пересчитываются, когда она перестала меняться; размер текста — сразу.
  */
-function useLazySections(hostRef: RefObject<HTMLElement | null>, rendered: boolean) {
+function useLazySections(hostRef: RefObject<HTMLElement | null>, rendered: boolean, look: string) {
   useEffect(() => {
     const host = hostRef.current;
     const column = host?.parentElement;
@@ -90,6 +92,7 @@ function useLazySections(hostRef: RefObject<HTMLElement | null>, rendered: boole
     const apply = () => {
       const list = sections();
       for (const section of list) section.style.contentVisibility = section.style.containIntrinsicSize = '';
+      fitDisplayMath(host);
       const heights = list.map(
         (section) => section.offsetHeight + (parseFloat(getComputedStyle(section.firstElementChild ?? section).marginTop) || 0),
       );
@@ -97,8 +100,6 @@ function useLazySections(hostRef: RefObject<HTMLElement | null>, rendered: boole
         section.style.containIntrinsicSize = `auto ${heights[index]}px`;
         section.style.contentVisibility = 'auto';
       });
-      // ponytail: один огромный раздел content-visibility не делит — он рисуется целиком; больше ~30 экранов — Lenis не включаем
-      useNoteSmooth.setState({ ready: Math.max(0, ...heights) <= innerHeight * 30 });
     };
     apply();
     let width = column.clientWidth;
@@ -113,10 +114,9 @@ function useLazySections(hostRef: RefObject<HTMLElement | null>, rendered: boole
     return () => {
       observer.disconnect();
       clearTimeout(timer);
-      useNoteSmooth.setState({ ready: false });
       for (const section of sections()) section.style.contentVisibility = section.style.containIntrinsicSize = '';
     };
-  }, [hostRef, rendered]);
+  }, [hostRef, rendered, look]);
 }
 
 /** Ссылки на файлы репозитория хранятся с %D0%9A… — показываем читаемый путь */

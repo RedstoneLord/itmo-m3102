@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router';
 import { jumpTo } from '../../lib/smoothScroll';
 import { findTextRange } from '../../lib/textRange';
 import { useMarksStore } from './marksStore';
+import { leap } from './readingPlace';
 import styles from './NoteMarks.module.css';
 
 const HIGHLIGHT = 'note-marks';
@@ -118,8 +119,8 @@ export function MarksList({ noteId, contentRef, onJump }: { noteId: string; cont
   function jump(text: string) {
     const range = contentRef.current && findTextRange(contentRef.current, text);
     if (!range) return;
-    scrollBy({ top: range.getBoundingClientRect().top - innerHeight / 3, behavior: 'smooth' });
     onJump();
+    leap(contentRef.current, () => jumpTo(scrollY + range.getBoundingClientRect().top - innerHeight / 3));
   }
 
   if (!marks.length) return <p className={styles.empty}>Выделите текст в конспекте и нажмите «Пометить» — пометка появится здесь.</p>;

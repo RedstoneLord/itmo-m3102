@@ -6,7 +6,7 @@
  */
 .markdown {
   font-size: var(--content-font-size, var(--text-base));
-  line-height: var(--leading-normal);
+  line-height: var(--content-leading, var(--leading-normal));
   color: var(--color-text);
 }
 
@@ -41,7 +41,7 @@
 
 /* Переход к разделу (оглавление, ссылка #раздел) ставит заголовок под закреплённую шапку, а не под неё */
 .markdown :is(h1, h2, h3, h4, h5, h6) {
-  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+  scroll-margin-top: var(--anchor-gap, calc(var(--topbar-height) + var(--space-4)));
 }
 
 .markdown h1 {
@@ -58,7 +58,7 @@
 
 /* :not([class]) — только текст конспекта: у встроенных блоков (тест, схемы) свои абзацы и списки с классами */
 .markdown p:not([class]) {
-  margin: var(--space-3) 0;
+  margin: 0.82em 0;
 }
 
 .markdown ul:is(:not([class]), :global(.contains-task-list)),
@@ -90,7 +90,19 @@
   border-radius: var(--radius-sm);
   background: var(--color-bg-subtle);
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: 0.875em;
+}
+
+/* «-std=c++20» не рвётся после дефиса (Markdown.tsx ставит только короткому коду: длинный должен переноситься) */
+.markdown :not(pre) > .solid {
+  white-space: nowrap;
+}
+
+/* В таблице на телефоне важнее, чтобы все столбцы были на экране */
+@media (max-width: 767px) {
+  .markdown td > .solid.solid {
+    white-space: normal;
+  }
 }
 
 .markdown pre {
@@ -168,17 +180,24 @@
   font-style: italic;
 }
 
+/* Широкая таблица листается вбок сама, а не тянет за собой страницу */
+.table {
+  margin: var(--space-4) 0;
+  overflow-x: auto;
+}
+
 /* Таблица: линии только между строками, заголовок тише содержимого */
 .markdown table {
   width: 100%;
-  margin: var(--space-4) 0;
   border-collapse: collapse;
-  font-size: var(--text-sm);
+  font-size: 0.9em;
   font-variant-numeric: tabular-nums;
 }
 
 .markdown th,
 .markdown td {
+  /* уже — колонка по слову в строке, это хуже прокрутки */
+  min-width: 6em;
   padding: 9px 12px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
@@ -231,7 +250,7 @@
   font-size: 0.875em;
   font-weight: 600;
   /* темнее самого цвета: подпись мелкая и должна читаться */
-  color: color-mix(in oklab, var(--callout-color) 72%, var(--color-text));
+  color: color-mix(in oklab, var(--callout-color) 56%, var(--color-text));
 }
 
 .markdown :global(.callout)[data-callout='remember'] {
@@ -266,23 +285,28 @@
 }
 
 /* ---------- Подсветка кода (highlight.js) на токенах темы ---------- */
+/* Цвет подмешан к цвету текста: чистый в одной из тем не дотягивает до контраста 4,5:1 */
+.markdown :global([class*='hljs-']) {
+  color: color-mix(in oklab, var(--code, currentColor) 66%, var(--color-text));
+}
+
 .markdown :global(.hljs-keyword),
 .markdown :global(.hljs-selector-tag),
 .markdown :global(.hljs-built_in),
 .markdown :global(.hljs-type) {
-  color: #a855f7;
+  --code: #a855f7;
 }
 
 .markdown :global(.hljs-string),
 .markdown :global(.hljs-regexp),
 .markdown :global(.hljs-addition) {
-  color: #16a34a;
+  --code: #16a34a;
 }
 
 .markdown :global(.hljs-number),
 .markdown :global(.hljs-literal),
 .markdown :global(.hljs-symbol) {
-  color: #ea580c;
+  --code: #ea580c;
 }
 
 .markdown :global(.hljs-comment),
@@ -295,21 +319,49 @@
 .markdown :global(.hljs-title),
 .markdown :global(.hljs-function),
 .markdown :global(.hljs-section) {
-  color: #2563eb;
+  --code: #2563eb;
 }
 
 .markdown :global(.hljs-attr),
 .markdown :global(.hljs-variable),
 .markdown :global(.hljs-params) {
-  color: #0891b2;
+  --code: #0891b2;
 }
 
 .markdown :global(.hljs-deletion) {
-  color: #dc2626;
+  --code: #dc2626;
 }
 
 /* ---------- формулы ---------- */
-/* Блочная формула, которая не поместилась даже после уменьшения (fitMath.ts), прокручивается, а не обрезается */
+/* «δ-окрестность», «n-мерный»: дефис после формулы не уходит на новую строку. Псевдоэлементом, а не символом в тексте —
+   пометки ищут своё место по тексту */
+.markdown :global(.katex:not(.katex-display *))::after {
+  content: '\2060';
+}
+
+/* Широкая формула перенесена по знакам (fitMath.ts); куски KaTeX — .base */
+.markdown :global(.katex-display[data-wrap]) wbr {
+  white-space: normal;
+}
+
+.markdown :global(.katex-display[data-wrap] > .katex > .katex-html) {
+  text-wrap: balance;
+}
+
+.markdown :global(.katex-display[data-wrap] .mspace[data-gap]) {
+  display: none;
+}
+
+.markdown :global(.katex-display[data-wrap] .katex-html > .base) {
+  display: inline;
+}
+
+/* Просвет между строками. Распорка .strut держит высоту строки; line-height менять нельзя — на нём стоят дроби и индексы */
+.markdown :global(.katex-display[data-wrap] .katex-html > .base > .strut) {
+  margin-top: 0.65em;
+}
+
+/* Не поместилась даже после переноса и уменьшения — листается вбок, край гаснет (data-fade-x) */
 .markdown :global(.katex-display) {
   overflow-x: auto;
   overflow-y: hidden;

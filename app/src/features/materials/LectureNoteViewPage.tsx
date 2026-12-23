@@ -1,5 +1,5 @@
 import { ArrowLeft, Bookmark, BookmarkCheck, Download, ExternalLink, FileDown, LoaderCircle, Pencil, Printer, Trash } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { LiveIcon } from '../../components/ice/LiveIcon';
@@ -15,9 +15,9 @@ import type { LectureNote } from '../../types/models';
 import { useEditMode } from '../settings/EditModeContext';
 import { useOptionalSubjectName } from '../subjects/subjectsStore';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
+import { useHideChrome } from '../../lib/useHideChrome';
 import { LectureNoteContentView } from './LectureNoteContentView';
 import { NoteLessonInfo } from './NoteLessonInfo';
-import { NoteCards } from '../cards/NoteCards';
 import { SiteQuiz } from './SiteQuiz';
 import { useMarksStore } from './marksStore';
 import { MarkButton, useJumpToMark, useMarkHighlights } from './NoteMarks';
@@ -25,6 +25,7 @@ import { useLectureNoteDialog } from './useLectureNoteDialog';
 import { useLectureNotesStore } from './lectureNotesStore';
 import {
   ContinueHere,
+  LeapBack,
   NotePager,
   NoteSidebar,
   NoteWhere,
@@ -35,10 +36,13 @@ import {
   useToc,
 } from './NoteReader';
 import { noteLink } from './LessonHits';
+import { useReadingStore } from './readingStore';
 import { bodyOf, fullTitle, lessonParts, noteFormat } from './noteTopics';
 import { useReadingRewards } from '../rewards/useReadingRewards';
 import styles from './LectureNoteViewPage.module.css';
 
+// Идут после текста и сами что-то догружают — первому экрану конспекта не нужны
+const NoteCards = lazy(() => import('../cards/NoteCards').then((module) => ({ default: module.NoteCards })));
 const LectureNoteDialog = lazy(() => import('./LectureNoteDialog').then((module) => ({ default: module.LectureNoteDialog })));
 
 /**
@@ -122,7 +126,9 @@ function NoteView({ note }: { note: LectureNote }) {
   const toc = useToc(contentRef, note.id + note.updatedAt + (content ? ':ready' : ''));
   const [navOpen, setNavOpen] = useState(false);
   const before = useReadingMemory(contentRef, note, toc);
-  useJumpToHeading(toc.items);
+  useJumpToHeading(contentRef, toc.items, before);
+  useHideChrome();
+  const look = useReadingStore((state) => state.text);
   const bookmarked = useMarksStore((state) => Boolean(state.bookmarks[note.id]));
   const toggleBookmark = useMarksStore((state) => state.toggleBookmark);
   useMarkHighlights(contentRef, note.id);
@@ -160,7 +166,7 @@ function NoteView({ note }: { note: LectureNote }) {
   }
 
   return (
-    <div className={styles.layout}>
+    <div className={styles.layout} data-width={note.contentType === 'markdown' ? look.width : undefined}>
       <ReadingProgress targetRef={articleRef} />
       <article ref={articleRef} className={styles.page}>
         <header className={styles.header}>
@@ -227,11 +233,11 @@ function NoteView({ note }: { note: LectureNote }) {
               />
             </div>
           )}
-          <ContinueHere before={before} items={toc.items} />
+          <ContinueHere before={before} items={toc.items} contentRef={contentRef} />
         </header>
-        <NoteWhere toc={toc} open={navOpen} onOpen={() => setNavOpen(true)} />
+        <NoteWhere toc={toc} contentRef={contentRef} hasText={note.contentType === 'markdown'} open={navOpen} onOpen={() => setNavOpen(true)} />
 
-        <div ref={contentRef} className={styles.content}>
+        <div ref={contentRef} className={styles.content} style={{ '--note-size': look.size } as CSSProperties}>
           {content || !note.content ? (
             <LectureNoteContentView contentType={note.contentType} content={content} sourceRef={note.sourceRef} baseUrl={noteAssetBase(note)} />
           ) : (
@@ -240,7 +246,11 @@ function NoteView({ note }: { note: LectureNote }) {
           {/* Свой тест — только к конспектам группы и только если в конспекте нет теста от самой группы */}
           {note.source === 'github' && !note.content.includes('```quiz') && <SiteQuiz sourceRef={note.sourceRef} />}
           {/* Карточки для самопроверки (см. features/cards) — к конспекту и к PDF, если они составлены */}
-          {note.source === 'github' && <NoteCards sourceRef={note.sourceRef} />}
+          {note.source === 'github' && (
+            <Suspense fallback={null}>
+              <NoteCards sourceRef={note.sourceRef} />
+            </Suspense>
+          )}
         </div>
         <NotePager note={note} siblings={siblings} />
       </article>
@@ -254,6 +264,7 @@ function NoteView({ note }: { note: LectureNote }) {
         open={navOpen}
         onOpenChange={setNavOpen}
       />
+      <LeapBack />
       {note.contentType === 'markdown' && <MarkButton contentRef={contentRef} noteId={note.id} />}
 
       {dialog.target && (

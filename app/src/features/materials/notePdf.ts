@@ -223,6 +223,7 @@ function buildSheet(source: HTMLElement, title: string, subtitle: string): HTMLE
   }
   const content = source.cloneNode(true) as HTMLElement;
   content.style.setProperty('--content-font-size', '11.5pt');
+  content.style.setProperty('--content-leading', '1.5');
   content.querySelectorAll('[data-pdf-hide]').forEach((element) => element.remove());
   // Проигрыватель массива с кодом — в файле его статичный кадр, как в печати
   content.querySelectorAll<HTMLElement>('[data-export-frame]').forEach((element) => (element.style.display = 'block'));

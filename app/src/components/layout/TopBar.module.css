@@ -82,8 +82,9 @@
   }
 }
 
-/* Под сиянием шапка сливается с фоном: вверху страницы без подложки и линии, при прокрутке (data-scrolled) — полупрозрачная
-   подложка и тонкая линия. Без backdrop-filter: он дорог на прокрутке (и в «Стекле» тоже — там просто плотнее заливка) */
+/* Под сиянием шапка сливается с фоном: вверху страницы без подложки и линии, при прокрутке (data-scrolled) —
+   подложка и тонкая линия. Без backdrop-filter: он дорог на прокрутке. Поэтому заливка плотная: сквозь прозрачную читались бы
+   строки, которые проходят под кнопками */
 :global(:root[data-aurora='on']) .bar:not(.floating) {
   border-bottom-color: transparent;
   background: transparent;
@@ -99,7 +100,20 @@
 
 :global(:root[data-aurora='on'][data-scrolled]) .bar:not(.floating) {
   border-bottom-color: var(--line);
-  background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+  background: var(--color-bg);
+}
+
+/* Телефон, читают вниз (lib/useHideChrome.ts): шапка уезжает и отдаёт место тексту */
+@media (max-width: 767px) {
+  :global(:root[data-reading]) .bar.bar {
+    transition:
+      transform 220ms var(--ease),
+      background-color var(--duration-base) var(--ease);
+  }
+
+  :global(:root[data-chrome='away']) .bar {
+    transform: translateY(-102%);
+  }
 }
 
 /* Liquid Glass: хлебная крошка лежит прямо на ярком фоне — вторичным цветом, а не приглушённым */

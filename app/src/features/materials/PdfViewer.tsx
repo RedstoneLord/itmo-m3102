@@ -196,18 +196,18 @@ export function PdfViewer({ file }: PdfViewerProps) {
     };
   }, [pdf, width, baseWidth]);
 
-  const scrollToPage = useCallback((page: number, behavior: ScrollBehavior = 'smooth') => {
-    pagesRef.current?.children[page - 1]?.scrollIntoView({ behavior, block: 'start' });
+  const scrollToPage = useCallback((page: number) => {
+    pagesRef.current?.children[page - 1]?.scrollIntoView({ behavior: 'instant', block: 'start' });
   }, []);
 
-  // К далёкой странице — сразу, без плавной прокрутки через сотню страниц. Высоты страниц выше
+  // Высоты страниц выше
   // уточняются асинхронно, поэтому ждём их, иначе остановимся на соседней
   async function resumeReading() {
     if (!pdf) return;
     const target = resume;
     setResume(0);
     await Promise.all(Array.from({ length: target }, (_, index) => pdf.getPage(index + 1)));
-    requestAnimationFrame(() => scrollToPage(target, 'instant'));
+    requestAnimationFrame(() => scrollToPage(target));
   }
 
   if (failed) {

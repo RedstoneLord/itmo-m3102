@@ -67,7 +67,7 @@
     rgb(255 255 255 / 0.9)
   );
   /* Шапка и нижняя панель без размытия, а под ними проходит текст страницы — заливка почти плотная */
-  --glass-bar: rgb(255 255 255 / 0.94);
+  --glass-bar: rgb(255 255 255);
   --glass-bar-line: rgb(255 255 255 / 0.7);
   --glass-active-text: var(--color-accent-text);
   --glass-pill-hi: rgb(255 255 255 / 0.7);
@@ -128,7 +128,7 @@
       color-mix(in srgb, var(--glow-a) 24%, transparent) 62%,
       rgb(255 255 255 / 0.05)
     );
-    --glass-bar: rgb(17 18 28 / 0.94);
+    --glass-bar: rgb(17 18 28);
     --glass-bar-line: rgb(255 255 255 / 0.07);
     --glass-pill-hi: rgb(255 255 255 / 0.05);
     --glass-pill-line: rgb(255 255 255 / 0.18);

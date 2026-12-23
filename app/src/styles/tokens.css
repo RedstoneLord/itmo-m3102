@@ -100,6 +100,8 @@
   --sidebar-duration: 260ms;
   --content-max-width: 1280px;
   --topbar-height: 52px;
+  /* Где кончается видимая шапка: на телефоне она уезжает, пока читают (lib/useHideChrome.ts) */
+  --topbar-bottom: var(--topbar-height);
   /* Зазор вокруг листа страницы (AppShell.module.css); на телефоне и в стекле листа нет */
   --pane-gap: 0px;
 

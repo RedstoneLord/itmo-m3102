@@ -161,7 +161,7 @@ function Shortcuts({ notes, subject }: { notes: LectureNote[]; subject?: Subject
   return (
     <div className={styles.shortcuts}>
       {current && (
-        <Link to={noteLink(current.id, section)} className={styles.resume}>
+        <Link to={noteLink(current.id, section, true)} className={styles.resume}>
           <small>
             Продолжить
             <b>{percent(done)}</b>

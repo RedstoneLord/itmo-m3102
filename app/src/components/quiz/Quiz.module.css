@@ -4,7 +4,7 @@
   border-radius: var(--ice-r-pane);
   background: var(--ice-pane-bg);
   box-shadow: var(--sheet-edge);
-  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+  scroll-margin-top: var(--anchor-gap, calc(var(--topbar-height) + var(--space-4)));
 }
 
 /* Liquid Glass: лист — стекло сайта */

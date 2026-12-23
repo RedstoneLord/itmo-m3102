@@ -9,6 +9,15 @@
   }
 }
 
+/* Читают вниз (lib/useHideChrome.ts) — панель уезжает вместе с шапкой */
+:global(:root[data-reading]) .bar {
+  transition: transform 220ms var(--ease);
+}
+
+:global(:root[data-chrome='away']) .bar {
+  transform: translateY(calc(100% + 12px));
+}
+
 /* Пока иконка не ожила, она svg — по середине, как потом рисунок набора */
 .bar svg {
   align-self: center;

@@ -11,10 +11,21 @@ export interface Reading {
   done: number;
   /** Раздел, который был на экране последним */
   section?: string;
+  /** Сколько абзацев от заголовка раздела (2,4 — третий, 40 %): «Продолжить» возвращает к строке, а не к началу раздела */
+  within?: number;
+}
+
+/** Как показывать текст конспекта */
+export interface TextLook {
+  /** Множитель размера букв */
+  size: number;
+  width: 'narrow' | 'normal' | 'wide';
 }
 
 interface ReadingStore {
   reads: Record<string, Reading>;
+  text: TextLook;
+  setText: (patch: Partial<TextLook>) => void;
   /** at — когда читали; done меньше сохранённого не портит его */
   saveReading: (noteId: string, reading: Reading) => void;
 }
@@ -23,6 +34,8 @@ export const useReadingStore = create<ReadingStore>()(
   persist(
     (set) => ({
       reads: {},
+      text: { size: 1, width: 'normal' },
+      setText: (patch) => set((state) => ({ text: { ...state.text, ...patch } })),
       saveReading: (noteId, reading) =>
         set((state) => ({ reads: { ...state.reads, [noteId]: { ...reading, done: Math.max(reading.done, state.reads[noteId]?.done ?? 0) } } })),
     }),

@@ -245,7 +245,12 @@ test('PDF: страницы под тему сайта, тёмные по кно
 
   await canvases.nth(4).scrollIntoViewIfNeeded();
   await expect(page.getByText(`5 / ${PDF_PAGES}`)).toBeVisible();
+  // Обновили — открывается на той же странице
   await page.reload();
+  await expect(page.getByText(`5 / ${PDF_PAGES}`)).toBeVisible();
+  // Зашли заново — сверху, но с кнопкой к прошлому месту
+  await page.goto('./#/materials');
+  await page.goto(`./${noteUrl(NOTE_PDF)}`);
   await page.getByRole('button', { name: /5 стр/ }).click();
   await expect(page.getByText(`5 / ${PDF_PAGES}`)).toBeVisible();
 });

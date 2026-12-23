@@ -113,7 +113,7 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
     const root = rootRef.current;
     if (!root) return;
     const top = root.getBoundingClientRect().top;
-    if (top < 0 || top > innerHeight * 0.6) root.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (top < 0 || top > innerHeight * 0.6) root.scrollIntoView({ block: 'start' });
   }
 
   function restart(onlyWrong: boolean) {

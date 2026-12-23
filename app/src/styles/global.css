@@ -212,6 +212,25 @@ html {
   scroll-behavior: auto;
 }
 
+/* В конспекте всё сразу: и колесо, и переход к разделу — глаз не ждёт, пока страница доедет. --anchor-gap — куда под шапкой
+   встают разделы. Не scroll-padding: с ним браузер прокручивал бы страницу к кнопкам самой закреплённой шапки */
+:root[data-reading] {
+  --anchor-gap: calc(var(--topbar-bottom) + 16px);
+
+  scroll-behavior: auto;
+}
+
+@media (max-width: 1023px) {
+  /* ещё полоска с названием раздела (NoteWhere) */
+  :root[data-reading] {
+    --anchor-gap: calc(var(--topbar-bottom) + 60px);
+  }
+}
+
+:root[data-chrome='away'] {
+  --topbar-bottom: 0px;
+}
+
 /* Плавное колесо (lib/smoothScroll.ts, класс .lenis ставит Lenis): он сам двигает страницу каждый кадр —
    браузерное smooth поверх растягивало бы каждый шаг. Явные scrollIntoView({ behavior: 'smooth' }) остаются плавными */
 html.lenis {
@@ -522,6 +541,29 @@ html {
   left: auto;
   right: var(--space-3);
   animation: rw-calm 0.5s var(--ease) 6s forwards;
+}
+
+/* Телефон: плашка закрывала последние строки. Остаётся полоска на верхней кромке нижнего меню, текста она не касается */
+@media (max-width: 767px) {
+  :root .rw-pill {
+    right: 0;
+    bottom: calc(var(--ice-tabbar) + env(safe-area-inset-bottom));
+    left: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    animation: none;
+  }
+
+  :root[data-chrome='away'] .rw-pill {
+    bottom: 0;
+  }
+
+  /* .rw-pill дважды — сильнее общего правила ниже */
+  :root .rw-pill.rw-pill > span {
+    display: none;
+  }
 }
 
 /* На компьютере радио стоит справа внизу, поэтому плашка — слева, у края текста (правее меню); на телефоне радио слева, плашка справа */
