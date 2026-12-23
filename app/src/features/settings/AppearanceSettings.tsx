@@ -118,7 +118,7 @@ export function AppearanceSettings() {
             <SegmentedControl label="Тема" options={THEME_OPTIONS} value={theme} onChange={setTheme} />
           </SettingsRow>
 
-          <SettingsRow label="Палитра" description={dynamic ? 'Меняется сама' : (palette?.name ?? 'Сейчас выбраны свои цвета')}>
+          <SettingsRow wide label="Палитра" description={dynamic ? 'Меняется сама' : (palette?.name ?? 'Сейчас выбраны свои цвета')}>
             <Swatches
               label="Палитра"
               items={palettes.map(({ id, name, a, b }) => ({
