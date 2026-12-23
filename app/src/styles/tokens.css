@@ -187,11 +187,9 @@
   --accent-soft-gradient: linear-gradient(135deg, var(--color-accent-soft), color-mix(in srgb, var(--accent-base-2) 10%, white));
   --color-accent-text: color-mix(in oklab, var(--accent-base) 72%, black);
   --color-on-accent: #ffffff;
-  /* Свет для эффектов: пятна фона, свечение кнопок и карточек */
+  /* Свет для эффектов: свечение кнопок и карточек */
   --glow-a: var(--accent-base);
-  /* Пятна сияния — между двумя соседними акцентами и светлее/темнее первого; радужных цветов нет: это первый признак «сгенерированного» сайта */
   --glow-b: color-mix(in oklch, var(--accent-base-2) 80%, white);
-  --glow-c: color-mix(in oklch, var(--accent-base) 75%, black);
 
   /* Статусы */
   --color-success: #2a7246;

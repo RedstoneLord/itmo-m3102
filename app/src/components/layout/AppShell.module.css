@@ -130,8 +130,8 @@
   }
 }
 
-/* Сияние за страницей просвечивает сквозь каркас (styles/aurora.css): свой слой у каркаса,
-   сияние в нём на z-index -1 — под содержимым, но над фоном; fixed-элементы (радио, нижняя панель) не трогаем */
+/* Холмы за страницей видны сквозь каркас (styles/horizon.css): свой слой у каркаса,
+   фон в нём на z-index -1 — под содержимым, но над фоном; fixed-элементы (радио, нижняя панель) не трогаем */
 :global(:root[data-aurora='on']) .shell {
   isolation: isolate;
   background: var(--color-bg);
@@ -141,9 +141,14 @@
   border-left-color: color-mix(in srgb, var(--color-border) 70%, transparent);
 }
 
-/* Liquid Glass: под стеклом — свой фон страницы (светлый или тёмный с оттенком), на нём слой света .aurora */
+/* Liquid Glass: под стеклом — небо горизонта, на нём холмы */
 :global(:root[data-style='glass'][data-aurora='on']) .shell {
   background: var(--glass-base);
+}
+
+/* Панель — отдельное стекло: черта вдоль неё только резала бы холмы */
+:global(:root[data-style='glass'][data-aurora='on']) .column {
+  border-left-color: transparent;
 }
 
 /* Фокус после «Перейти к содержимому» — без рамки вокруг всей страницы */

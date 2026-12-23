@@ -74,7 +74,7 @@ export function AppearanceSettings() {
 
   return (
     <>
-      <SettingsRow label="Стиль" description="Minimalism — чистые поверхности, Aurora — мягкое сияние, Liquid Glass — стекло с бликами.">
+      <SettingsRow label="Стиль" description="Minimalism — чистые поверхности, Aurora — холмы на горизонте, Liquid Glass — те же холмы под стеклом.">
         <SegmentedControl label="Стиль" options={STYLE_OPTIONS} value={style} onChange={(value) => setAppearance({ style: value })} />
       </SettingsRow>
 
@@ -155,7 +155,7 @@ export function AppearanceSettings() {
 
         <SettingsRow
           label="Второй акцент"
-          description="Второе перо: поля тетради, отметки сдач и рисунки предметов, а ещё сияние за страницей. «Авто» — соседний по кругу оттенок, «Нет» — тот же цвет."
+          description="Второе перо: поля тетради, отметки сдач и рисунки предметов. «Авто» — соседний по кругу оттенок, «Нет» — тот же цвет."
           lockedNote={lockedNote}
         >
           <div className={styles.swatches} role="radiogroup" aria-label="Второй акцент">
@@ -223,9 +223,9 @@ export function AppearanceSettings() {
         </SettingsRow>
 
         {style === 'aurora' && (
-          <SettingsRow label="Фон-сияние" description="Мягкие пятна света в цвете акцента за страницей.">
+          <SettingsRow label="Холмы на фоне" description="Долина с главной за каждой страницей, заря — в цвете акцента.">
             <SegmentedControl
-              label="Фон-сияние"
+              label="Холмы на фоне"
               options={ON_OFF}
               value={aurora ? 'on' : 'off'}
               onChange={(value) => setAppearance({ aurora: value === 'on' })}

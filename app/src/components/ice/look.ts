@@ -54,8 +54,17 @@ export function watchLook(root: HTMLElement, dress: (look: SiteLook) => void): (
   };
   check();
   const observer = new MutationObserver(check);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-theme', 'data-style', 'data-motion'] });
-  return () => observer.disconnect();
+  const page = document.documentElement;
+  observer.observe(page, { attributes: true, attributeFilter: ['style', 'data-theme', 'data-style', 'data-aurora', 'data-motion'] });
+  // Акцент на <html> меняется плавно, и цвет карточки, где есть его доля, сразу после смены ещё старый — сверяем, когда доехал
+  const settled = (event: TransitionEvent) => {
+    if (event.target === page) check();
+  };
+  page.addEventListener('transitionend', settled);
+  return () => {
+    observer.disconnect();
+    page.removeEventListener('transitionend', settled);
+  };
 }
 
 /** Цвета, которых у набора нет или которые у сайта свои. Вызывать после applyTokens и setTheme: они пишут все цвета заново */

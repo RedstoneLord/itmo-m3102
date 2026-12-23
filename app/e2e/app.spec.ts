@@ -215,9 +215,9 @@ test('стиль «Liquid Glass» включается из меню «Офор�
   await page.getByRole('button', { name: 'Оформление' }).click();
   await page.getByRole('menuitemradio', { name: 'Liquid Glass' }).click();
   await expect(root).toHaveAttribute('data-style', 'glass');
-  // Стекло — это размытие под панелью и слой света за страницей
+  // Стекло — это размытие под панелью и холмы за страницей
   await expect(side).toHaveCSS('backdrop-filter', /blur/);
-  await expect(page.locator('.aurora')).toBeVisible();
+  await expect(page.locator('.horizon')).toBeVisible();
 
   await page.reload();
   await expect(root).toHaveAttribute('data-style', 'glass');

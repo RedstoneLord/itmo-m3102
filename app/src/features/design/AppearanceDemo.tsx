@@ -105,11 +105,6 @@ export function AppearanceDemo() {
         <Button variant="secondary">Обычное</Button>
         <Button variant="ghost">Тихое</Button>
       </Demo>
-      <Demo label="Фон-сияние · пятна света, сетка и зерно за страницей (styles/aurora.css), заголовок главной — .hero-title">
-        <p className={`${styles.heroDemo} hero-title`}>
-          Архимедовость достигнута<span>.</span>
-        </p>
-      </Demo>
     </Section>
   );
 }

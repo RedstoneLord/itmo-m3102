@@ -1,0 +1,116 @@
+/*
+ * Горизонт — фон страниц: та же долина, что на главной, но издалека и тише. Небо к горизонту светлеет, на нём заря выбранного акцента,
+ * ниже три гряды холмов. Пятен света, сетки и зерна здесь нет намеренно: так выглядит любой сгенерированный сайт.
+ *   data-aurora="on" на <html> — фон включён (Aurora и Liquid Glass), в Minimalism его нет;
+ *   data-bare — страница со своим пейзажем (главная): остаётся одно небо.
+ * Гряды — маски из assets/land: цвет им дают переменные, поэтому один рисунок подходит всем темам и палитрам.
+ */
+:root {
+  --sky: color-mix(in oklab, var(--accent-base) 3%, #f9fafd);
+  --sky-low: color-mix(in oklab, var(--accent-base) 5%, #f3f6fc);
+  --dawn: color-mix(in oklab, var(--accent-base) 20%, #e9eefa);
+  --ridge-far: color-mix(in oklab, var(--accent-base) 9%, #dde5f5);
+  --ridge-far-foot: color-mix(in oklab, var(--accent-base) 5%, #e9effa);
+  --ridge-mid: color-mix(in oklab, var(--accent-base) 7%, #d4def2);
+  --ridge-mid-foot: color-mix(in oklab, var(--accent-base) 4%, #e3eaf8);
+  --ridge-near: color-mix(in oklab, var(--accent-base) 6%, #ccd8ee);
+  --ridge-near-foot: color-mix(in oklab, var(--accent-base) 3%, #dfe7f6);
+}
+
+@media screen {
+  :root[data-theme='dark'] {
+    --sky: color-mix(in oklab, var(--accent-base) 3%, #0e0f18);
+    --sky-low: color-mix(in oklab, var(--accent-base) 4%, #131521);
+    --dawn: color-mix(in oklab, var(--accent-base) 18%, #241f31);
+    --ridge-far: color-mix(in oklab, var(--accent-base) 4%, #1a1e32);
+    --ridge-far-foot: color-mix(in oklab, var(--accent-base) 3%, #151827);
+    --ridge-mid: color-mix(in oklab, var(--accent-base) 3%, #141728);
+    --ridge-mid-foot: color-mix(in oklab, var(--accent-base) 2%, #10121d);
+    --ridge-near: color-mix(in oklab, var(--accent-base) 2%, #0e1019);
+    --ridge-near-foot: #0b0c13;
+  }
+}
+
+.horizon {
+  --land: min(420px, 44vh);
+
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(in oklab, var(--sky), var(--sky-low) calc(100% - var(--land)), var(--dawn) calc(100% - var(--land) * 0.48));
+  transition: opacity 400ms var(--ease);
+  pointer-events: none;
+}
+
+.horizon i {
+  --ridge: url('../assets/land/far.svg?no-inline');
+  --top: var(--ridge-far);
+  --foot: var(--ridge-far-foot);
+  --drift: 5px;
+
+  position: absolute;
+  /* запас по бокам: гряда сдвигается за курсором, и край не должен показаться */
+  inset: auto -20px 0;
+  height: var(--land);
+  background: linear-gradient(in oklab, var(--top) 40%, var(--foot));
+  -webkit-mask: var(--ridge) center bottom / auto 100% repeat-x;
+  mask: var(--ridge) center bottom / auto 100% repeat-x;
+  /* appearance.ts пишет --bg-x (курсор или наклон телефона, −1…1): ближние гряды отзываются сильнее дальних */
+  translate: calc(var(--bg-x, 0) * var(--drift));
+}
+
+.horizon i:nth-child(2) {
+  --ridge: url('../assets/land/mid.svg?no-inline');
+  --top: var(--ridge-mid);
+  --foot: var(--ridge-mid-foot);
+  --drift: 10px;
+}
+
+.horizon i:nth-child(3) {
+  --ridge: url('../assets/land/near.svg?no-inline');
+  --top: var(--ridge-near);
+  --foot: var(--ridge-near-foot);
+  --drift: 18px;
+}
+
+@media (max-width: 767px) {
+  .horizon {
+    --land: 260px;
+  }
+}
+
+.horizon[data-bare] {
+  background: linear-gradient(in oklab, var(--sky), var(--sky-low));
+}
+
+.horizon[data-bare] i {
+  display: none;
+}
+
+/* Чтение конспекта: фон гаснет — не отвлекает от текста (отзыв группы). Ставит LectureNoteViewPage */
+:root[data-reading] .horizon {
+  opacity: 0;
+}
+
+:root[data-aurora='off'] .horizon {
+  display: none;
+}
+
+@media print {
+  .horizon {
+    display: none;
+  }
+}
+
+/* Поверхности на тёмном — того же ночного оттенка: коричневые от тёплого акцента карточки на синем смотрелись грязно */
+@media screen {
+  :root[data-theme='dark'][data-aurora='on'] {
+    --color-bg: color-mix(in oklab, var(--accent-base) 3%, #10111a);
+    --color-bg-subtle: color-mix(in oklab, var(--accent-base) 3%, #0c0d14);
+    --color-bg-elevated: color-mix(in oklab, var(--accent-base) 3%, #1e202c);
+    --color-bg-hover: color-mix(in oklab, var(--accent-base) 5%, #272938);
+    --color-bg-active: color-mix(in oklab, var(--accent-base) 6%, #313344);
+    --side-bg: color-mix(in oklab, var(--accent-base) 3%, #090a10);
+  }
+}

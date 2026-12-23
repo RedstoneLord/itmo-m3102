@@ -51,7 +51,7 @@ export function LectureNoteViewPage() {
   const noteId = safeDecodeURIComponent(splat);
   const note = useLectureNotesStore((state) => state.lectureNotes.find((item) => item.id === noteId));
 
-  // Пока читают — без фона-сияния (aurora.css), он отвлекает от текста
+  // Пока читают — без холмов на фоне (horizon.css), он отвлекает от текста
   useEffect(() => {
     document.documentElement.dataset.reading = '';
     return () => {

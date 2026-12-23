@@ -123,7 +123,7 @@ function useDynamicPair(mode: DynamicTheme): AccentPair | null {
 
 /**
  * Оформление на <html>: --accent-base и --accent-base-2 (из них в tokens.css считаются все оттенки и градиент),
- * data-style / data-aurora / data-glow / data-radius — по ним включаются слои из styles/aurora.css и glass.css.
+ * data-style / data-aurora / data-glow / data-radius — по ним включаются слои из styles/horizon.css, aurora.css и glass.css.
  */
 export function useApplyAppearance() {
   // Только нужные поля (useShallow): хук живёт в AppShell — родителе страницы, и подписка на весь стор
@@ -202,56 +202,38 @@ export function useApplyAppearance() {
     };
   }, [glow]);
 
-  // Живой фон: пятна сияния догоняют курсор и уезжают при прокрутке (параллакс). Значения плавно
-  // «доезжают» до цели в цикле кадров, который сам останавливается, когда догнал, — без работы в покое
+  // Живой фон: холмы чуть сдвигаются вслед за курсором, ближние сильнее дальних (horizon.css). Значение плавно «доезжает» до цели
+  // в цикле кадров, который сам останавливается, когда догнал, — без работы в покое
   useEffect(() => {
-    const layer = document.querySelector<HTMLElement>('.aurora');
-    // Живой фон — только при «Анимации: Все»
-    if (!aurora || !layer || motion !== 'full' || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const target = { x: 0, y: 0, s: 0 };
-    const now = { x: 0, y: 0, s: 0 };
+    const layer = document.querySelector<HTMLElement>('.horizon');
+    // Только при «Анимации: Все». В стекле фон стоит: иначе размытие под панелью пересчитывалось бы на каждом кадре
+    if (!aurora || style === 'glass' || !layer || motion !== 'full' || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let target = 0;
+    let now = 0;
     let frame = 0;
     const tick = () => {
-      let moving = false;
-      for (const key of ['x', 'y', 's'] as const) {
-        now[key] += (target[key] - now[key]) * 0.06;
-        if (Math.abs(target[key] - now[key]) > 0.001) moving = true;
-      }
-      layer.style.setProperty('--bg-x', now.x.toFixed(3));
-      layer.style.setProperty('--bg-y', now.y.toFixed(3));
-      layer.style.setProperty('--bg-s', now.s.toFixed(3));
-      frame = moving ? requestAnimationFrame(tick) : 0;
+      now += (target - now) * 0.06;
+      layer.style.setProperty('--bg-x', now.toFixed(3));
+      frame = Math.abs(target - now) > 0.001 ? requestAnimationFrame(tick) : 0;
     };
-    const kick = () => {
+    const aim = (value: number) => {
+      target = Math.max(-1, Math.min(1, value));
       if (!frame) frame = requestAnimationFrame(tick);
     };
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      target.x = (event.clientX / innerWidth - 0.5) * 2;
-      target.y = (event.clientY / innerHeight - 0.5) * 2;
-      kick();
+      if (event.pointerType === 'mouse') aim((event.clientX / innerWidth - 0.5) * -2);
     };
-    const onScroll = () => {
-      target.s = Math.min(scrollY / 1200, 1);
-      kick();
-    };
-    // Телефон: курсора нет — пятна откликаются на наклон (gamma — влево-вправо, beta — к себе; держат обычно под ~45°)
+    // Телефон: курсора нет — холмы откликаются на наклон (gamma — влево-вправо)
     const onTilt = (event: DeviceOrientationEvent) => {
-      if (event.gamma === null || event.beta === null) return;
-      target.x = Math.max(-1, Math.min(1, event.gamma / 30));
-      target.y = Math.max(-1, Math.min(1, (event.beta - 45) / 30));
-      kick();
+      if (event.gamma !== null) aim(event.gamma / -30);
     };
     addEventListener('pointermove', onMove, { passive: true });
-    addEventListener('scroll', onScroll, { passive: true });
     addEventListener('deviceorientation', onTilt);
-    onScroll();
     return () => {
       removeEventListener('pointermove', onMove);
-      removeEventListener('scroll', onScroll);
       removeEventListener('deviceorientation', onTilt);
       cancelAnimationFrame(frame);
-      for (const name of ['--bg-x', '--bg-y', '--bg-s']) layer.style.removeProperty(name);
+      layer.style.removeProperty('--bg-x');
     };
-  }, [aurora, motion]);
+  }, [aurora, style, motion]);
 }

@@ -7,6 +7,7 @@ import './ice/ice.css';
 import './components/ice/site.css';
 import './styles/tokens.css';
 import './styles/global.css';
+import './styles/horizon.css';
 import './styles/aurora.css';
 import './styles/glass.css';
 import { App } from './app/App';

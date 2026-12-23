@@ -60,12 +60,11 @@ export function AppShell() {
       <button type="button" className="skip-link" onClick={() => document.getElementById('main')?.focus()}>
         Перейти к содержимому
       </button>
-      {/* Слой сияния за страницей (styles/aurora.css), выключается в настройках оформления */}
-      <div className="aurora" aria-hidden>
+      {/* Холмы за страницей (styles/horizon.css), выключаются в настройках оформления. На главной свой пейзаж — там только небо */}
+      <div className="horizon" data-bare={location.pathname === '/today' || undefined} aria-hidden>
         <i />
         <i />
         <i />
-        <b />
       </div>
       <Sidebar />
 
