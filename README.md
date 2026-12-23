@@ -46,6 +46,19 @@
 
 Данные у них общие, тема и палитра тоже. Переключаются кнопкой в шапке.
 
+У классической версии два оформления: Legacy открывается по умолчанию, Classic включается в «Настройки → Версия сайта».
+
+<table>
+  <tr>
+    <th width="50%">Legacy</th>
+    <th width="50%">Classic</th>
+  </tr>
+  <tr>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/legacy-dark.webp" /><img src="docs/img/legacy-light.webp" alt="Главная в оформлении Legacy: пары на сегодня, сроки, домашние задания и материалы" /></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/classic-dark.webp" /><img src="docs/img/classic-light.webp" alt="Главная в оформлении Classic: следующая пара, расписание на сегодня и материалы" /></picture></td>
+  </tr>
+</table>
+
 ## Как помочь
 
 | Хочу | Что сделать |
