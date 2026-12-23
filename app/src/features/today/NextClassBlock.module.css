@@ -12,7 +12,7 @@
 
 /* Время — самое крупное на странице: за ним сюда и приходят */
 .big {
-  margin: 2px 0 10px -0.04em;
+  margin: 2px 0 10px -0.025em;
   font-family: var(--font-display);
   font-size: clamp(4rem, 2.4rem + 5.4vw, 6.75rem);
   font-weight: 650;
