@@ -109,9 +109,9 @@
 .ice-feed > li > div { min-width: 0; padding-top: calc((var(--ice-feed-face) - 1.45em) / 2); color: color-mix(in srgb, var(--ink) 74%, transparent); overflow-wrap: anywhere }
 .ice-feed :is(strong, b) { font-weight: 600; color: var(--ink) }
 /* What it happened to: a name, not a sign to go away. The words of a person keep plain links. */
-.ice-feed a:not([class], .ice-feed p a) { font-weight: 500; color: var(--ink); text-decoration: none } .ice-feed a:not([class], .ice-feed p a):hover { text-decoration: underline }
+.ice-feed a:not([class], .ice-feed p a, .ice-feed .ice-prose a) { font-weight: 500; color: var(--ink); text-decoration: none } .ice-feed a:not([class], .ice-feed p a, .ice-feed .ice-prose a):hover { text-decoration: underline }
 .ice-feed time { margin-inline-start: 6px; font-size: var(--ice-small); color: var(--faint); white-space: nowrap }
-.ice-feed p { margin: 4px 0 0; color: var(--ink); white-space: pre-line; text-wrap: pretty }
+.ice-feed p:where(:not(.ice-feed .ice-prose *)) { margin: 4px 0 0; color: var(--ink); white-space: pre-line; text-wrap: pretty }
 .ice-feed > li > div > :is(.ice-source, .ice-sheet, .ice-note) { margin-top: 10px }
 /* A dense feed: small dots instead of faces. */
 .ice-feed[data-small] { --ice-feed-face: 20px; font-size: var(--ice-small) } .ice-feed[data-small] > li { padding-bottom: 12px; column-gap: 10px } .ice-feed[data-small] > li > [data-ice-icon] { font-size: 12px }

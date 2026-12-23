@@ -810,6 +810,7 @@ A report, notes of a release, an answer of a model, an article: what is read, no
 
 - Bare tags are dressed, so Markdown turned into HTML goes in as it is: headings, lists, quotes, `code`, `pre`, pictures, small tables. Whatever has a class is left alone, so parts of the kit stand between paragraphs.
 - Clean HTML that came from people or from a model before it gets here; the kit does not do it.
+- The class goes on the element that holds the paragraphs themselves. A text inside a part that stands in another text, a comment or a card in a report, is an `.ice-prose` again.
 - `data-small` is the size of the interface, for a dialog or a side panel. Variable: `--ice-prose`, the width of a line, `68ch`; `none` fills the place.
 - Data to sort and choose from is `.ice-table`, the words of a card are a `<p>` in `.ice-sheet`.
 
@@ -1051,7 +1052,7 @@ Use these in your own CSS instead of literal colors; they follow the theme, the 
 
 `data-tone="light\|dark"` appears on the mounted root, for the rare rule that needs the theme.
 
-For a program that takes only CSS, a theme of a player or a game client, the same colors come without a page: `themeTokens(panel, accent, style)` from `ice/theme.js` runs in Node and returns them by the names above without the dashes, `tokens['ice-ok']`, `tokens.solid`. `darkPage(accent)` next to it is the page color of the dark theme, to give as `panel`. `springEase({stiffness, damping})` from `ice/spring.js` gives `duration` and `easing` of a spring for a CSS transition. The face is in `ice/fonts`, its license goes with it: `ONEST-LICENSE.txt`.
+For a program that takes only CSS, a theme of a player or a game client, the same colors come without a page: `themeTokens(panel, accent, style)` from `ice/theme.js` runs in Node and returns them by the names above without the dashes, `tokens['ice-ok']`, `tokens.solid`. `applyTokens` of the same file puts them on an element of a page that is not mounted. `darkPage(accent)` next to it is the page color of the dark theme, to give as `panel`. `springEase({stiffness, damping})` from `ice/spring.js` gives `duration` and `easing` of a spring for a CSS transition. The face is in `ice/fonts`, its license goes with it: `ONEST-LICENSE.txt`.
 
 ## Color picker
 

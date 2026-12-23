@@ -2,6 +2,16 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.7.1
+
+**Fixed**
+
+- An `.ice-prose` inside another one, or in a card or a comment that stands in one, was left bare: it is dressed like any other now.
+- An `.ice-prose` in an item of `.ice-feed` kept the line breaks of its HTML and lost the look of its links; in an `.ice-note` every bold word took a line of its own.
+- Rows of an `.ice-list` and items of an `.ice-feed` in a text got its space between points of a list.
+- `<pre>` in a point of a list or in a quote had no background.
+- The types of `theme.js` lacked `applyTokens` and `contrast`, those of `spring.js` lacked `speed`.
+
 ## 2.7.0
 
 What two moves to the kit ran into, a study planner and a panel for agents.

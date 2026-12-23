@@ -275,7 +275,8 @@
 .ice-note[data-ice-tone=success] { --ice-note: var(--ice-ok) } .ice-note[data-ice-tone=error] { --ice-note: var(--ice-danger-ink) }
 .ice-note[data-ice-tone=warning] { --ice-note: var(--ice-warn) }
 .ice-note > [data-ice-icon] { flex: none; color: var(--ice-note); font-size: 17px; height: calc(var(--ice-text) * 1.45) }
-.ice-note > div { flex: 1; min-width: 0 } .ice-note strong { display: block; font-weight: 600; color: var(--ink) }
+.ice-note > div { flex: 1; min-width: 0 } /* A text of its own in a note keeps bold words in their line. */
+.ice-note strong:where(:not(.ice-note .ice-prose *)) { display: block; font-weight: 600; color: var(--ink) }
 .ice-ui .ice-note > :is(.ice-button, .ice-quiet) { height: 28px; margin-block: -3px; font-size: calc(var(--ice-text) - .5px); padding-inline: 10px } .ice-ui .ice-note > .ice-square { width: 28px; padding: 0 }
 
 /* Things with a picture: games, projects, files. .ice-open covers the tile, .ice-above stays separate. */
