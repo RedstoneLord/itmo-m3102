@@ -1,16 +1,18 @@
 import { ArrowDownUp, ArrowLeft, NotebookText, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { HogTrack } from '../../components/hedgehog/HogTrack';
 import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Button } from '../../components/ui/Button';
 import { Dropdown, type DropdownOption } from '../../components/ui/Dropdown';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
-import { List } from '../../components/ui/List';
+import { List, rowClass } from '../../components/ui/List';
 import { cn } from '../../lib/cn';
 import { pluralize } from '../../lib/pluralize';
 import { useClock } from '../../lib/useClock';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 import { useSyncReady, useSyncStore } from '../../services/syncStore';
 import type { LectureNote, Subject } from '../../types/models';
 import { useEditMode } from '../settings/EditModeContext';
@@ -19,11 +21,12 @@ import { useSubjectsStore } from '../subjects/subjectsStore';
 import { LectureNoteDialog } from './LectureNoteDialog';
 import { LectureNoteRow } from './LectureNoteRow';
 import { LessonHits, noteLink } from './LessonHits';
-import { Freshness, latestLesson, LessonList, Progress } from './LessonList';
+import { Freshness, latestLesson, LessonList, percent } from './LessonList';
 import { useLectureNotesStore } from './lectureNotesStore';
 import { compareLessons } from './noteOrder';
-import { fullTitle, lessonTitle, searchLessons } from './noteTopics';
+import { fullTitle, searchLessons } from './noteTopics';
 import { firstSyncOf, noteNews, unfinished, useReadingStore } from './readingStore';
+import { SemesterMap } from './SemesterMap';
 import { SubjectExtras } from './SubjectExtras';
 import { useLectureNoteDialog } from './useLectureNoteDialog';
 import styles from './MaterialsPage.module.css';
@@ -37,6 +40,7 @@ const SORT_LABELS: Record<LectureNoteSort, string> = {
 };
 
 const NOTE_FORMS: [string, string, string] = ['конспект', 'конспекта', 'конспектов'];
+const NEW_FORMS: [string, string, string] = ['новый', 'новых', 'новых'];
 
 /**
  * Поиск по темам. Запрос живёт и в адресе (?q=): открыли найденное, вернулись «Назад» — список на месте.
@@ -84,7 +88,7 @@ export function SubjectNotes({ subject }: { subject: Subject }) {
     <>
       <button type="button" className={cn('ice-quiet', styles.back)} onClick={() => setParams({})}>
         <LiveIcon icon={ArrowLeft} size={16} />
-        Все предметы
+        <span>Все предметы</span>
       </button>
       <header className={cn('ice-head', styles.subject)} data-ice-title="wide">
         <SubjectDrawing subjectId={subject.id} name={subject.name} className={styles.drawing} />
@@ -157,13 +161,14 @@ function Shortcuts({ notes, subject }: { notes: LectureNote[]; subject?: Subject
   return (
     <div className={styles.shortcuts}>
       {current && (
-        <Link to={noteLink(current.id, section)}>
+        <Link to={noteLink(current.id, section)} className={styles.resume}>
           <small>
             Продолжить
-            <Progress done={done} />
+            <b>{percent(done)}</b>
           </small>
           <strong>{fullTitle(current, nameOf(current))}</strong>
-          <span>{[!subject && nameOf(current), section && `Остановились на разделе «${section}»`].filter(Boolean).join('. ')}</span>
+          <span>{[!subject && nameOf(current), section && `${subject ? 'Р' : 'р'}аздел «${section}»`].filter(Boolean).join(', ')}</span>
+          <HogTrack done={done} id={current.id} />
         </Link>
       )}
       {latest && latest.id !== current?.id && (
@@ -188,7 +193,7 @@ function SyncResult() {
   return message ? <p className={styles.syncMessage}>{message}</p> : null;
 }
 
-/** Полка тетрадей: предмет, сколько в нём конспектов, сколько новых — и последняя лекция, она открывается сразу */
+/** Все предметы: на компьютере — карта семестра, на телефоне — список, где видно последнюю лекцию и сколько нового */
 export function NotesShelf() {
   const [, setParams] = useSearchParams();
   const onSelect = (id: string) => setParams({ s: id });
@@ -197,6 +202,8 @@ export function NotesShelf() {
   const ready = useSyncReady();
   const reads = useReadingStore((state) => state.reads);
   const [query, setQuery] = useTopicQuery();
+  // Уже — номера занятий не помещаются в ряд
+  const wide = useMediaQuery('(min-width: 1100px)');
   const firstSync = firstSyncOf(notes);
   const nameOf = (note: LectureNote) => subjects.find((subject) => subject.id === note.subjectId)?.name ?? '';
   if (subjects.length === 0) {
@@ -208,7 +215,23 @@ export function NotesShelf() {
       />
     );
   }
-  const shelf = subjects.map((subject) => ({ subject, inside: notes.filter((note) => note.subjectId === subject.id) }));
+  const shelf = subjects.map((subject) => {
+    const inside = notes.filter((note) => note.subjectId === subject.id);
+    const latest = latestLesson(inside);
+    const fresh = ready ? inside.filter((note) => noteNews(note, reads[note.id], firstSync)).length : 0;
+    const about = latest ? (
+      <Link
+        className={cn('ice-above', styles.latest)}
+        to={noteLink(latest.id)}
+        aria-label={`${subject.name}, последняя: ${fullTitle(latest, subject.name)}`}
+      >
+        {fullTitle(latest, subject.name)}
+      </Link>
+    ) : (
+      <small>{ready ? pluralize(inside.length, NOTE_FORMS) : '—'}</small>
+    );
+    return { subject, inside, latest, fresh, about };
+  });
   // Тетради без конспектов — строкой внизу: пустая карточка среди полных только сбивает
   const [full, empty] = [shelf.filter(({ inside }) => !ready || inside.length), shelf.filter(({ inside }) => ready && !inside.length)];
 
@@ -229,44 +252,37 @@ export function NotesShelf() {
       ) : (
         <>
           <Shortcuts notes={notes} />
-          <ul className={cn('ice-tiles', styles.shelf)}>
-            {full.map(({ subject, inside }) => {
-              const fresh = inside.filter((note) => noteNews(note, reads[note.id], firstSync)).length;
-              const latest = latestLesson(inside);
-              return (
-                <li key={subject.id} className="ice-tile">
+          {wide ? (
+            <SemesterMap shelf={full} reads={reads} firstSync={firstSync} currentId={unfinished(notes, reads)?.id} onSelect={onSelect} />
+          ) : (
+            <ul className={cn('ice-list', styles.shelf)} data-sheet data-tall>
+              {full.map(({ subject, fresh, latest }) => (
+                <li key={subject.id} className={rowClass}>
                   <SubjectDrawing subjectId={subject.id} name={subject.name} />
                   <button type="button" className="ice-open" onClick={() => onSelect(subject.id)}>
+                    <span>
+                      <strong>{subject.name}</strong>
+                      <small>{ready ? latest && fullTitle(latest, subject.name) : '—'}</small>
+                    </span>
+                  </button>
+                  {fresh > 0 && <b className={styles.fresh}>{pluralize(fresh, NEW_FORMS)}</b>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={styles.legend}>
+            {empty.length > 0 && (
+              <p className={styles.without}>
+                Пока без конспектов:{' '}
+                {empty.map(({ subject }) => (
+                  <button key={subject.id} type="button" className="ice-quiet" onClick={() => onSelect(subject.id)}>
                     {subject.name}
                   </button>
-                  <small>
-                    {ready ? pluralize(inside.length, NOTE_FORMS) : '—'}
-                    {ready && fresh > 0 && <b className={styles.fresh}>{pluralize(fresh, ['новый', 'новых', 'новых'])}</b>}
-                  </small>
-                  {latest && (
-                    <Link
-                      className={cn('ice-above', styles.latest)}
-                      to={noteLink(latest.id)}
-                      aria-label={`${subject.name}, последняя: ${fullTitle(latest, subject.name)}`}
-                    >
-                      <b>{latest.lectureNumber.replace('-', '–')}</b>
-                      <span>{lessonTitle([latest], subject.name)}</span>
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {empty.length > 0 && (
-            <p className={styles.without}>
-              Пока без конспектов:{' '}
-              {empty.map(({ subject }) => (
-                <button key={subject.id} type="button" className="ice-quiet" onClick={() => onSelect(subject.id)}>
-                  {subject.name}
-                </button>
-              ))}
-            </p>
-          )}
+                ))}
+              </p>
+            )}
+            {wide && <p>Заливка — сколько прочитано, точка — новое, пустая рамка — конспекта ещё нет</p>}
+          </div>
         </>
       )}
     </>

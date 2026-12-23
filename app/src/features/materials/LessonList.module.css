@@ -259,11 +259,17 @@ a.format:focus-visible {
   }
 
   .row > :global(.ice-open) {
-    flex: 1 1 60%;
+    flex: 1 1 0;
+    min-width: 60%;
+  }
+
+  /* Строка с файлами раскрывается — отдельная кнопка PDF на узком экране только отнимала место у названия */
+  .folder .row .side a.format {
+    display: none;
   }
 
   /* Прочитанность и PDF — под названием: рядом с ним названию оставалось по слову в строке */
-  .side:has(.progress, :global(.ice-tag), a.format + a.format) {
+  .side:has(.progress, :global(.ice-tag)) {
     order: 3;
     flex-basis: 100%;
     padding-left: calc(var(--digits, 0) * 0.68em + 12px);

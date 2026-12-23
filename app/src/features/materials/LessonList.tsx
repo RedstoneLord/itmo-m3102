@@ -1,5 +1,5 @@
 import { BookOpen, Check, ChevronDown, FileText } from 'lucide-react';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { easeUpdate } from '../../components/ice/events';
 import { LiveIcon } from '../../components/ice/LiveIcon';
@@ -19,7 +19,7 @@ import { lessonParts, lessonTitle, newTopics, noteFormat, noteHeadings, type Les
 import { firstSyncOf, isRead, noteNews, useReadingStore } from './readingStore';
 import styles from './LessonList.module.css';
 
-const LESSONS: { kind: LessonKind; title: string; type: ClassType }[] = [
+export const LESSONS: { kind: LessonKind; title: string; type: ClassType }[] = [
   { kind: 'Лекция', title: 'Лекции', type: 'lecture' },
   { kind: 'Практика', title: 'Практики', type: 'practice' },
 ];
@@ -40,7 +40,7 @@ export function latestLesson(notes: LectureNote[]): LectureNote | undefined {
   return (byKind[0]![0] ?? byKind[1]![0])?.note;
 }
 
-const percent = (done: number) => `${Math.max(1, Math.round(done * 100))} %`;
+export const percent = (done: number) => `${Math.max(1, Math.round(done * 100))} %`;
 
 export const Progress = ({ done }: { done: number }) => (
   <span className={styles.progress}>
@@ -156,9 +156,15 @@ function NoteRow({ part, number, more, subjectName }: { part: LessonPart; number
       )}
     </>
   );
-  if (!folder) return <li className={cn(rowClass, styles.row, more && styles.more)}>{row}</li>;
+  const lesson = more ? undefined : note.lectureNumber;
+  if (!folder)
+    return (
+      <li className={cn(rowClass, styles.row, more && styles.more)} data-lesson={lesson}>
+        {row}
+      </li>
+    );
   return (
-    <li ref={box} className={cn(styles.folder, more && styles.more)}>
+    <li ref={box} data-lesson={lesson} className={cn(styles.folder, more && styles.more)}>
       <div className={cn(rowClass, styles.row)}>{row}</div>
       {open && (
         <ul className={styles.files}>
@@ -170,6 +176,8 @@ function NoteRow({ part, number, more, subjectName }: { part: LessonPart; number
     </li>
   );
 }
+
+const WEEKLY = /^(практик|семинар)/i;
 
 type Shown = 'lecture' | 'practice' | 'other';
 
@@ -208,12 +216,24 @@ export function LessonList({ notes, subjectName, children }: LessonListProps) {
   const groups = LESSONS.map((group) => ({ ...group, folders: folders.filter((folder) => parseLessonLabel(folder)?.kind === group.kind) })).filter(
     (group) => group.folders.length,
   );
-  const other = folders.filter((folder) => !parseLessonLabel(folder));
+  // «Практики» и «Семинары» без номеров — раньше книг и прочего: к ним возвращаются каждую неделю
+  const loose = folders.filter((folder) => !parseLessonLabel(folder));
+  const other = [...loose.filter((folder) => WEEKLY.test(folder)), ...loose.filter((folder) => !WEEKLY.test(folder))];
   const options: SegmentedOption<Shown>[] = [
     ...groups.map((group) => ({ value: group.type as Shown, label: `${group.title} ${group.folders.length}` })),
     ...(other.length || children ? [{ value: 'other' as const, label: 'Остальное' }] : []),
   ];
-  const shown = options.find((option) => option.value === params.get('v'))?.value ?? options[0]?.value;
+  // ?n=Лекция 7 — с карты семестра: показать это занятие
+  const asked = params.get('n');
+  const askedType = groups.find((group) => group.kind === parseLessonLabel(asked ?? '')?.kind)?.type;
+  const shown = options.find((option) => option.value === (params.get('v') ?? askedType))?.value ?? options[0]?.value;
+  const columns = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = asked && columns.current?.querySelector<HTMLElement>(`[data-lesson="${CSS.escape(asked)}"]`);
+    if (!row) return;
+    row.scrollIntoView({ block: 'center' });
+    row.querySelector<HTMLElement>('.ice-open')?.focus({ preventScroll: true });
+  }, [asked]);
   const show = (value: Shown) =>
     setParams(
       (before) => {
@@ -230,7 +250,7 @@ export function LessonList({ notes, subjectName, children }: LessonListProps) {
           <SegmentedControl label="Что показать" options={options} value={shown!} onChange={show} />
         </div>
       )}
-      <div className={styles.columns} data-shown={shown}>
+      <div ref={columns} className={styles.columns} data-shown={shown}>
         {groups.map((group) => (
           <Section
             key={group.kind}

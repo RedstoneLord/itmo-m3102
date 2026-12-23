@@ -68,8 +68,8 @@ export function listFolder(files: RepoFile[], folder: string): { folders: string
   };
 }
 
-/** Папки репозитория, у которых есть своя вкладка в «Материалах»: корень файлов группы показываем только через них */
-const ROOT_TABS: Record<string, string> = { Материалы: 'materials', Лабораторные: 'labs', 'Записи лекций': 'recordings' };
+/** Папки репозитория с файлами группы и что в них лежит. Корень показываем только через вкладку «Файлы» */
+const ROOTS: Record<string, string> = { Материалы: 'учебники и файлы', Лабораторные: 'лабораторные', 'Записи лекций': 'записи лекций' };
 
 /**
  * Файлы группы — браузер по репозиторию RedstoneLord/itmo-m3102, как «Материалы» на их сайте:
@@ -82,19 +82,17 @@ export function RepoFilePage() {
   const file = files.find((entry) => entry.path === path);
 
   if (file) return <FileView file={file} />;
-  // Корня «Файлы группы» нет: папки открываются из вкладок «Материалы», «Лабораторные» и «Записи лекций»
+  // Корня «Файлы группы» нет: папки открываются из вкладки «Файлы»
   const root = path.split('/')[0] ?? '';
-  if (!ROOT_TABS[root]) return <Navigate to="/materials?tab=materials" replace />;
+  if (!ROOTS[root]) return <Navigate to="/materials?tab=files" replace />;
   return <FolderView files={files} folder={path} />;
 }
 
 function Breadcrumbs({ path }: { path: string }) {
   const parts = path ? path.split('/') : [];
-  const root = parts[0];
-  const rootTab = root ? ROOT_TABS[root] : undefined;
   return (
     <nav className={styles.crumbs} aria-label="Путь">
-      <Link to={rootTab ? `/materials?tab=${rootTab}` : '/materials'}>{root ?? 'Материалы'}</Link>
+      <Link to="/materials?tab=files">{parts[0] ?? 'Файлы'}</Link>
       {parts.slice(1).map((part, index) => (
         <span key={index}>
           {' / '}
@@ -105,41 +103,67 @@ function Breadcrumbs({ path }: { path: string }) {
   );
 }
 
-/** Одна папка репозитория внутри вкладки, например «Материалы» — учебники по предметам */
-export function GroupFolder({ folder }: { folder: string }) {
+/** Вкладка «Файлы»: учебники, лабораторные и записи лекций по предметам. Файлов у предмета единицы, поэтому папки сразу раскрыты */
+export function GroupFiles() {
   const files = useGroupStore((state) => state.files);
-  return <FolderView files={files} folder={folder} embedded />;
+  const ready = useSyncReady();
+  const roots = Object.entries(ROOTS).map(([root, kind]) => ({ root, kind, ...listFolder(files, root) }));
+  const groups = roots
+    .flatMap(({ root, kind, folders }) =>
+      folders.map((name) => ({
+        kind,
+        folder: `${root}/${name}`,
+        name: M3102_SUBJECTS.find((subject) => subject.id === resolveSubjectFolder(name))?.name ?? name,
+      })),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  const loose = roots.flatMap((root) => root.files);
+
+  if (!groups.length && !loose.length)
+    return ready || files.length ? <NoFiles loaded={files.length > 0} /> : <LinesSkeleton label="Загружаем файлы" />;
+  return (
+    <div className={styles.groups}>
+      {groups.map(({ folder, kind, name }) => (
+        <Section key={folder} title={name} meta={kind}>
+          <FolderRows files={files} folder={folder} />
+        </Section>
+      ))}
+      {loose.length > 0 && (
+        <Section title="Остальное">
+          <List tall>
+            {loose.map((file) => (
+              <FileRow key={file.path} file={file} />
+            ))}
+          </List>
+        </Section>
+      )}
+    </div>
+  );
 }
 
-interface FolderViewProps {
-  files: RepoFile[];
-  folder: string;
-  embedded?: boolean;
-}
+const NoFiles = ({ loaded, description }: { loaded: boolean; description?: string }) => (
+  <EmptyState
+    title={!loaded ? 'Файлы ещё не загружены' : description ? 'Такой папки или файла нет' : 'Файлов пока нет'}
+    description={loaded ? description : 'Они появятся после синхронизации с GitHub.'}
+  />
+);
 
-function FolderView({ files, folder, embedded = false }: FolderViewProps) {
+/** Папка внутри предмета — своим экраном */
+function FolderView({ files, folder }: { files: RepoFile[]; folder: string }) {
   const listing = listFolder(files, folder);
   const ready = useSyncReady();
-
   return (
     <>
-      {!embedded && <Breadcrumbs path={folder} />}
-
+      <Breadcrumbs path={folder} />
       {!ready && files.length === 0 ? (
         <LinesSkeleton label="Загружаем файлы" />
       ) : listing.folders.length === 0 && listing.files.length === 0 ? (
-        <EmptyState
-          title={files.length ? (embedded ? 'Папка пуста' : 'Такой папки или файла нет') : 'Файлы ещё не загружены'}
-          description={
-            files.length
-              ? embedded
-                ? undefined
-                : 'Возможно, файл переименовали или удалили. Нужный раздел — в крошках выше или во вкладке «Материалы».'
-              : 'Они появятся после синхронизации с GitHub.'
-          }
+        <NoFiles
+          loaded={files.length > 0}
+          description="Возможно, файл переименовали или удалили. Нужный раздел — в крошках выше или во вкладке «Файлы»."
         />
       ) : (
-        <Listing files={files} folder={folder} listing={listing} open={embedded} />
+        <FolderRows files={files} folder={folder} sheet />
       )}
     </>
   );
@@ -167,27 +191,6 @@ export function FolderRows({ files, folder, sheet = false }: { files: RepoFile[]
         <FileRow key={file.path} file={file} />
       ))}
     </List>
-  );
-}
-
-/** Что лежит в папке. open — корень раздела: папки предметов сразу раскрыты, файлов в них единицы, и лишний экран ни к чему */
-function Listing({ files, folder, listing, open }: { files: RepoFile[]; folder: string; listing: ReturnType<typeof listFolder>; open: boolean }) {
-  if (!open) return <FolderRows files={files} folder={folder} sheet />;
-  return (
-    <div className={styles.groups}>
-      {listing.folders.map((name) => (
-        <Section key={name} title={M3102_SUBJECTS.find((subject) => subject.id === resolveSubjectFolder(name))?.name ?? name}>
-          <FolderRows files={files} folder={`${folder}/${name}`} />
-        </Section>
-      ))}
-      {listing.files.length > 0 && (
-        <List tall sheet>
-          {listing.files.map((file) => (
-            <FileRow key={file.path} file={file} />
-          ))}
-        </List>
-      )}
-    </div>
   );
 }
 
