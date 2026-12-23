@@ -93,3 +93,23 @@ it('на узком месте не бегает, а присаживается 
   }
   for (const key of Object.keys(spots)) expect(visits[key], key).toBeGreaterThan(2);
 });
+
+it('летает только кувырком: посреди прыжка — клубок, на карточку встаёт лапами', () => {
+  const random = seeded(9);
+  const ledges = page(CARDS);
+  const r = startRunner<string>();
+  leap(r, { x: -60, y: 400 }, ledges, random);
+  let flight: { curl: number; turn: number }[] = [];
+  let flights = 0;
+  for (let i = 0; i < 60 * 40; i++) {
+    const { pose } = stepRunner(r, DT, ledges, random)!;
+    if (r.mode === 'jump' && (pose.curl > 0 || pose.turn > 0)) flight.push(pose);
+    else if (flight.length) {
+      flights++;
+      expect(Math.max(...flight.map(({ curl }) => curl))).toBe(1);
+      expect(flight.at(-1)!.curl).toBeLessThan(0.3);
+      flight = [];
+    }
+  }
+  expect(flights).toBeGreaterThan(5);
+});

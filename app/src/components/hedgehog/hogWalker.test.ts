@@ -166,7 +166,7 @@ it('под горящим фонарём садится погреться, не
   expect(w.x).toBeGreaterThan(450);
 });
 
-it('зимой ловит снежинку и съезжает с горки на пузе, а потом снова идёт', () => {
+it('зимой ловит снежинку, с горки катится клубком и крутит сальто, а потом снова идёт', () => {
   const random = seeded(8);
   const w = startWalker(WIDTH, random);
   const world = { height: (x: number) => 60 + Math.sin(x / 105) * 34, pointer: null, snow: true };
@@ -178,7 +178,7 @@ it('зимой ловит снежинку и съезжает с горки н�
     expect(w.x).toBeGreaterThanOrEqual(0);
     expect(w.x).toBeLessThanOrEqual(WIDTH - HOG_W);
   }
-  for (const mode of ['slide', 'roll', 'catch', 'shake', 'walk']) expect(seen).toContain(mode);
+  for (const mode of ['roll', 'tumble', 'catch', 'shake', 'walk']) expect(seen).toContain(mode);
 });
 
 it('лапы не скользят: за шаг он проходит примерно столько, сколько лапа отмеряет', () => {
@@ -189,4 +189,27 @@ it('лапы не скользят: за шаг он проходит приме
   const step = (w.x - from.x) / ((w.gait - from.gait) / Math.PI);
   expect(step).toBeGreaterThan(8);
   expect(step).toBeLessThan(26);
+});
+
+it('сальто с разгона: оборот целый, посреди полёта — клубок, на землю встаёт лапами и без скачков', () => {
+  const world = { height: (x: number) => 90 * Math.min(1, Math.max(0, (500 - x) / 300)), pointer: null };
+  const random = seeded(4);
+  const w = startWalker(1600, random);
+  Object.assign(w, { x: 60, dir: 1, speed: 120, target: 120, spawnIn: 99, paceIn: 99, rollIn: 0 });
+  const flight: { lift: number; turn: number; curl: number }[] = [];
+  let before = { x: w.x, y: 0 };
+  for (let i = 0; i < 400; i++) {
+    const pose = stepWalker(w, DT, 1600, random, world);
+    const y = world.height(w.x + HOG_W / 2) + pose.lift;
+    if (i) expect(Math.hypot(w.x - before.x, y - before.y), `кадр ${i}`).toBeLessThan(12);
+    before = { x: w.x, y };
+    if (w.mode === 'tumble') flight.push(pose);
+  }
+  expect(flight.length).toBeGreaterThan(20);
+  expect(Math.max(...flight.map((pose) => pose.lift))).toBeGreaterThan(24);
+  expect(flight[flight.length >> 1]!.curl).toBe(1);
+  const last = flight.at(-1)!;
+  expect(last.curl).toBeLessThan(0.2);
+  expect(last.lift).toBeLessThan(10);
+  expect(Math.abs(last.turn / (Math.PI * 2) - Math.round(last.turn / (Math.PI * 2)))).toBeLessThan(0.08);
 });

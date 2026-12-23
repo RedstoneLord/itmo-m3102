@@ -81,6 +81,46 @@ export function lightsOf(scene: HTMLElement | null, lamp: number, body: (skyX: n
   return lights;
 }
 
+/** Цвета мордочки — как у рисунка в игре */
+const SKIN = { face: '#ffd3b6', shade: '#f7c291', ear: '#f27ab0', dark: '#3d3f43' };
+
+/**
+ * Поджатая мордочка и лапки на клубке. У игры клубок — ровный коричневый круг: пока он маленький, вращения не видно, и кажется, что ёжик
+ * скользит. С мордочкой читается кувырок. Стоит там же, где голова у развёрнутого, — сворачивается на глазах.
+ */
+function paintTucked(g: CanvasRenderingContext2D, roll: number) {
+  const blob = (x: number, y: number, rx: number, ry: number, turn: number, color: string) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(x * R, y * R, rx * R, ry * R, turn, 0, Math.PI * 2);
+    g.fill();
+  };
+  g.save();
+  g.rotate(roll);
+  g.save();
+  g.beginPath();
+  g.arc(0, 0, R * 0.96, 0, Math.PI * 2);
+  g.clip();
+  // Брюшко прикрыто лапками
+  blob(0.2, 0.72, 0.52, 0.3, -0.35, SKIN.shade);
+  blob(0.56, 0.3, 0.37, 0.44, -0.3, SKIN.face);
+  g.restore();
+  // Нос уткнулся в лапки
+  blob(0.52, 0.66, 0.2, 0.17, 0.5, SKIN.face);
+  blob(0.08, 0.84, 0.17, 0.11, -0.1, SKIN.face);
+  blob(-0.2, 0.86, 0.15, 0.1, 0.15, SKIN.face);
+  blob(0.3, 0.02, 0.15, 0.17, 0.3, SKIN.face);
+  blob(0.31, 0.03, 0.08, 0.1, 0.3, SKIN.ear);
+  blob(0.42, 0.76, 0.085, 0.07, 0.4, SKIN.dark);
+  g.strokeStyle = SKIN.dark;
+  g.lineWidth = R * 0.06;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.arc(R * 0.66, R * 0.3, R * 0.1, 0.5, Math.PI * 0.95);
+  g.stroke();
+  g.restore();
+}
+
 interface HogLook {
   pose: Pose;
   dir: 1 | -1;
@@ -110,7 +150,24 @@ export function paintHog(
   g.scale(dir * pose.face * pose.sx, pose.sy);
   g.translate(0, -R * (1 + 0.12 * pose.curl));
   g.rotate(pose.turn);
-  art.drawHog(g, R, { curl: pose.curl, roll: pose.roll, run: pose.run, leg: pose.leg, blink, hat, sleepy: asleep ? 1 : 0 });
+  // Тело сжимается, а из середины поверх него растёт клубок того же цвета. У игры они просто сменяются прозрачностью: на полпути
+  // ёжик становился стеклянным
+  const ball = Math.min(1, pose.curl * 1.7);
+  if (ball < 1) {
+    g.save();
+    g.scale(1 - 0.32 * ball, 1 - 0.32 * ball);
+    art.drawHog(g, R, { curl: 0, run: pose.run, leg: pose.leg, blink, hat, sleepy: asleep ? 1 : 0 });
+    g.restore();
+  }
+  if (ball > 0.02) {
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, R * 1.4 * ball, 0, Math.PI * 2);
+    g.clip();
+    art.drawHog(g, R, { curl: 1, roll: pose.roll });
+    paintTucked(g, pose.roll);
+    g.restore();
+  }
   if (carry && pose.curl < 0.6) {
     const size = 0.5 * Math.min(1, carry.age * 5, (CARRY_SECONDS - carry.age) * 4) * (1 - pose.curl);
     g.translate(-R * 0.42, -R * 0.98);

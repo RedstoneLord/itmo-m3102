@@ -4,9 +4,11 @@
  * съедает, цветок нюхает. У края — притормозил и развернулся с подскоком. Владелец: «максимально живым, интересным и
  * реалистичным», прежние случайные трюки на постоянной скорости выглядели «пластмассово». Чистые функции — проверяются тестом.
  *
- * Земля бывает неровной (World): в гору он идёт медленнее, под гору быстрее, а с длинного склона сворачивается клубком и катится.
+ * Земля бывает неровной (World): в гору он идёт медленнее, под гору быстрее. Двигается, как в самой игре: с длинного склона сворачивается
+ * клубком и катится, а внизу с разгона взлетает и крутит сальто; через препятствия — тоже кувырком. Съезд на пузе был — владелец: «кувыркаться,
+ * а не слайдить».
  * Яблоко или гриб иногда уносит на колючках. Курсор рядом — останавливается и смотрит на него: так по нему и попасть проще.
- * Ночью прыгает за светлячками (leapWalker). Зимой с горки ещё и съезжает на пузе, ловит носом снежинку, а под горящим фонарём
+ * Ночью прыгает за светлячками (leapWalker). Зимой ловит носом снежинку, а под горящим фонарём
  * садится погреться. После кувырка отряхивается.
  */
 
@@ -50,7 +52,7 @@ export interface Thing {
   sway?: number;
 }
 
-type Mode = 'walk' | 'jump' | 'eat' | 'sniff' | 'turn' | 'pause' | 'sneeze' | 'roll' | 'leap' | 'greet' | 'slide' | 'shake' | 'catch' | 'bask';
+type Mode = 'walk' | 'jump' | 'eat' | 'sniff' | 'turn' | 'pause' | 'sneeze' | 'roll' | 'tumble' | 'leap' | 'greet' | 'shake' | 'catch' | 'bask';
 
 /** Что вокруг ёжика; без неё — ровная дорожка */
 export interface World {
@@ -58,7 +60,7 @@ export interface World {
   height(x: number): number;
   /** Где над дорожкой курсор, px; null — далеко */
   pointer: number | null;
-  /** Лежит снег: можно съехать на пузе и поймать снежинку */
+  /** Лежит снег: можно поймать снежинку */
   snow?: boolean;
   /** Фонарь: где стоит, px, и горит ли. У столба ничего не растёт и не лежит */
   lamp?: { x: number; lit: boolean } | null;
@@ -92,6 +94,8 @@ export interface Walker {
   /** Насколько свёрнут в клубок (0–1) и на сколько повернулся, рад */
   curl: number;
   spin: number;
+  /** Сальто с разгона: сколько секунд летит, сколько оборотов и где была земля при взлёте и где будет при посадке, px */
+  flight: { seconds: number; turns: number; from: number; to: number };
   /** Через сколько секунд снова можно скатиться и снова поздороваться */
   rollIn: number;
   greetIn: number;
@@ -151,6 +155,7 @@ export function startWalker(width: number, random = Math.random): Walker {
     jumpSpeed: 0,
     curl: 0,
     spin: 0,
+    flight: { seconds: 0, turns: 0, from: 0, to: 0 },
     rollIn: 1,
     greetIn: 0,
     catchIn: 7,
@@ -199,6 +204,25 @@ function spawn(w: Walker, width: number, random: () => number, world: World): bo
 
 const STILL: Pose = { lift: 0, turn: 0, curl: 0, roll: 0, run: 0, leg: 0, sx: 1, sy: 1, face: 1 };
 
+/** Путь на радиан фазы лап при run = 1, px */
+export const PAW = 3.2;
+
+/** Оборот сальто, с, — как в игре */
+export const TURN_SECONDS = 0.5;
+/** Высота сальто на один оборот, px */
+const TUMBLE_HEIGHT = 34;
+
+/**
+ * Сальто, как в игре: клубок целиком крутится вперёд, целое число оборотов за полёт. f — доля полёта; from — был ли уже клубком на взлёте.
+ * Сворачивается в первой четверти, раскрывается в последней — видно, как переворачивается сам, и на землю встаёт лапами, а не боком.
+ */
+export function somersault(f: number, turns: number, from = 0): Pick<Pose, 'turn' | 'curl'> {
+  const ease = (t: number) => t * t * (3 - 2 * t);
+  const tuck = from || ease(Math.min(1, f / 0.22));
+  const open = ease(Math.min(1, Math.max(0, (f - 0.74) / 0.24)));
+  return { turn: Math.PI * 2 * turns * f, curl: tuck * (1 - open) };
+}
+
 /** Подпрыгнуть за светлячком; занятый ёжик не отвлекается */
 export function leapWalker(w: Walker): boolean {
   if (w.mode !== 'walk') return false;
@@ -238,7 +262,7 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
   }
 
   const prev = w.speed;
-  // Размах лапы — около 3 px × run: шаг частый и мелкий, как у настоящего ежа, и на земле она стоит, а не едет
+  // Размах лапы — около 3 px × run. На столько же за радиан фазы он и проходит — тогда лапа на земле стоит, а не едет
   const stride = () => 0.75 + 0.75 * Math.min(1, w.speed / 190);
   const legs = () => -w.gait;
   // Наклон: разгоняется — носом вперёд, тормозит — назад
@@ -246,7 +270,7 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
   const move = (dx: number) => {
     const before = w.x;
     w.x = Math.max(0, Math.min(span, w.x + w.dir * dx));
-    w.gait += Math.abs(w.x - before) / (4.4 * stride());
+    w.gait += Math.abs(w.x - before) / (PAW * stride());
   };
 
   switch (w.mode) {
@@ -287,8 +311,8 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
         w.mode = 'bask';
         w.t = 0;
       } else if (w.rollIn <= 0 && room > 200 && gap > 200 && climb(90) < -0.17) {
-        // Впереди длинный свободный склон — клубком быстрее, а по снегу можно и на пузе
-        w.mode = world.snow && random() < 0.45 ? 'slide' : 'roll';
+        // Впереди длинный свободный склон — клубком быстрее
+        w.mode = 'roll';
         w.t = 0;
         w.spin = 0;
       } else if (world.snow && w.catchIn <= 0 && gap > 120 && room > 120 && Math.abs(slope) < 0.14 && warm === Infinity) {
@@ -332,8 +356,8 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
         move(speed * dt);
         const a = (w.t - 0.08) / 0.45;
         const air = Math.sin(Math.PI * a);
-        // В воздухе лапы поджаты, нос сначала вверх, потом вниз — к земле
-        return { ...STILL, lift: air * height, leg: legs(), run: 0.1, sx: 1 - 0.04 * air, sy: 1 + 0.07 * air, turn: -0.18 * Math.cos(Math.PI * a) };
+        // Перелетает кувырком: свернулся, полный оборот вперёд, раскрылся к самой земле
+        return { ...STILL, ...somersault(a, 1), lift: air * height, leg: legs(), run: 0.1 };
       }
       if (w.t < 0.63) {
         move(speed * dt * 0.6);
@@ -412,43 +436,41 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
       const next = ahead(w);
       const gap = next ? Math.abs(next.x - noseX(w)) - THING_HALF[next.kind] : Infinity;
       if (!entering && ((w.t > 0.6 && slope > -0.04) || w.t > 2.6 || room < 80 || gap < 90)) {
-        // Докатился: по инерции проезжает ещё немного, раскрывается и отряхивается
-        w.mode = room < 80 || gap < 90 || (w.entry === undefined && random() < 0.35) ? 'walk' : 'shake';
         w.entry = undefined;
         w.t = 0;
-        w.speed = Math.min(w.speed, 200);
-        w.target = PACES[1]!.speed;
         w.paceIn = 1.5;
+        w.target = PACES[1]!.speed;
         w.rollIn = 2.5 + random() * 4;
+        // Внизу с разгона взлетает, как с бугра в игре; места мало — просто раскрывается
+        const turns = w.speed > 260 ? 2 : 1;
+        const seconds = turns * TURN_SECONDS;
+        const clear = w.speed * seconds + 70;
+        if (w.speed > 150 && room > clear && gap > clear) {
+          w.mode = 'tumble';
+          w.flight = { seconds, turns, from: world.height(midX(w)), to: world.height(midX(w) + w.dir * w.speed * seconds) };
+        } else {
+          w.mode = room < 80 || gap < 90 ? 'walk' : 'shake';
+          w.speed = Math.min(w.speed, 200);
+        }
       }
       return { ...STILL, curl: w.curl, roll: w.spin };
     }
 
-    case 'slide': {
-      // На пузе с горки: лапы вытянуты, нос вперёд; внизу тормозит снегом, а не лапами
-      const slope = climb(24);
-      if (slope < -0.05) w.speed += (Math.min(380, 150 - slope * 480) - w.speed) * Math.min(1, dt * 3);
-      else w.speed *= Math.max(0, 1 - dt * 2);
+    case 'tumble': {
+      // Летит по дуге: земля под ним уходит вниз или поднимается, а он — по своей траектории
+      const { seconds, turns, from, to } = w.flight;
       move(w.speed * dt);
-      const room = w.dir > 0 ? span - w.x : w.x;
-      const next = ahead(w);
-      const gap = next ? Math.abs(next.x - noseX(w)) - THING_HALF[next.kind] : Infinity;
-      const flat = Math.min(1, w.t / 0.18);
-      if (w.speed < 75 || room < 40 || gap < 70) {
-        w.mode = w.speed < 110 && gap > 100 ? 'shake' : 'walk';
+      const f = Math.min(1, w.t / seconds);
+      const path = from + (to - from) * f + 4 * TUMBLE_HEIGHT * turns * f * (1 - f);
+      if (f >= 1) {
+        // Приземлился на лапы и бежит дальше; иногда ещё и отряхивается
+        w.mode = random() < 0.4 ? 'shake' : 'walk';
         w.t = 0;
-        w.paceIn = 1.5;
-        w.rollIn = 3 + random() * 4;
+        w.curl = 0;
+        w.speed = Math.min(w.speed, 200);
+        return { ...STILL, leg: legs(), run: 0.4, sx: 1.1, sy: 0.88 };
       }
-      return {
-        ...STILL,
-        leg: Math.PI / 2,
-        run: 1.5 * flat,
-        lift: -3.4 * flat,
-        turn: 0.05 * flat - 0.03 * Math.sin(w.t * 14),
-        sx: 1 + 0.09 * flat,
-        sy: 1 - 0.13 * flat,
-      };
+      return { ...STILL, ...somersault(f, turns, 1), roll: w.spin, lift: Math.max(0, path - world.height(midX(w))), leg: legs(), run: 0.1 };
     }
 
     case 'shake': {

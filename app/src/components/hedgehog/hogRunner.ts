@@ -1,8 +1,9 @@
-import { HOG_R, HOG_W, type Pose } from './hogWalker';
+import { HOG_R, HOG_W, PAW, somersault, TURN_SECONDS, type Pose } from './hogWalker';
 
 /**
  * «Ёжик вырвался на свободу»: носится по всей главной — вкатывается на холм, прыгает на перекладину фонаря, на цифры времени, на
- * карточки, дальние прыжки — кувырком. На узком месте присаживается и принюхивается, на холм приземляется клубком и катится дальше.
+ * карточки. Летает только кувырком, как в игре, под гору катится клубком. На узком месте присаживается и принюхивается, на холм
+ * приземляется клубком и катится дальше.
  * Прокрутили страницу — догоняет то, что видно. Чистые функции — проверяются тестом.
  */
 
@@ -43,8 +44,8 @@ export interface Runner<Key> {
   /** Клубок: насколько свернулся и на сколько повернулся */
   curl: number;
   spin: number;
-  /** Прыжок: откуда (экран), сколько секунд, какой высоты, с кувырком ли */
-  jump: { x: number; y: number; seconds: number; height: number; spin: boolean };
+  /** Прыжок: откуда (экран), сколько секунд, какой высоты, сколько оборотов */
+  jump: { x: number; y: number; seconds: number; height: number; turns: number };
 }
 
 export interface RunnerStep {
@@ -86,7 +87,7 @@ export function startRunner<Key>(): Runner<Key> {
     gait: 0,
     curl: 0,
     spin: 0,
-    jump: { x: 0, y: 0, seconds: 0, height: 0, spin: false },
+    jump: { x: 0, y: 0, seconds: 0, height: 0, turns: 1 },
   };
 }
 
@@ -139,12 +140,8 @@ export function leap<Key>(r: Runner<Key>, from: { x: number; y: number }, ledges
   r.t = 0;
   r.laps = 0;
   r.curl = 0;
-  r.jump = {
-    ...from,
-    seconds: Math.min(1.1, 0.46 + distance / 1300),
-    height: 54 + Math.max(0, from.y - y) / 3,
-    spin: distance > 190 && (Boolean(ledge.ground) || random() < 0.5),
-  };
+  const seconds = Math.min(1.1, 0.46 + distance / 1300);
+  r.jump = { ...from, seconds, height: 54 + Math.max(0, from.y - y) / 3, turns: Math.max(1, Math.floor(seconds / (TURN_SECONDS * 0.85))) };
   return true;
 }
 
@@ -153,7 +150,7 @@ export function stepRunner<Key>(r: Runner<Key>, dt: number, ledges: Ledges<Key>,
   const ledge = r.on === null ? null : ledges.at(r.on);
   if (!ledge) return null;
   const brisk = Math.min(1, r.speed / RUN_SPEED);
-  const stride = 0.8 + 0.9 * brisk;
+  const stride = 0.9 + 1.3 * brisk;
   const here = (pose: Partial<Pose>): RunnerStep => ({
     x: ledge.left + r.x,
     y: heightAt(ledge, r.x),
@@ -189,12 +186,17 @@ export function stepRunner<Key>(r: Runner<Key>, dt: number, ledges: Ledges<Key>,
       r.speed += (goal - r.speed) * Math.min(1, dt * 6);
       const step = Math.min(Math.abs(way), r.speed * dt);
       r.x = clamp(r.x + r.dir * step, EDGE, widthOf(ledge) - EDGE);
-      r.gait += step / (4.4 * stride);
+      r.gait += step / (PAW * stride);
+      // Впереди склон — под гору клубком, как в игре
+      if (Math.abs(way) > 160 && slopeAt(ledge, r.x) * r.dir > 0.2) {
+        Object.assign(r, { mode: 'roll', t: 0, spin: 0, speed: Math.max(r.speed, 200) });
+        return here({});
+      }
       // Галоп: корпус ходит вслед за лапами — нос вниз, нос вверх
       const bound = Math.sin(r.gait);
       return here({
         run: stride,
-        lift: (0.5 + 0.5 * Math.cos(2 * r.gait)) * (0.5 + 3 * brisk),
+        lift: (0.5 + 0.5 * Math.cos(r.gait)) * (0.5 + 3 * brisk),
         turn: clamp(((r.speed - before) / Math.max(dt, 1e-3)) * 0.0004, -0.14, 0.14) + bound * 0.06 * brisk,
         sx: 1 + 0.03 * bound * brisk,
         sy: 1 - 0.03 * bound * brisk,
@@ -217,7 +219,7 @@ export function stepRunner<Key>(r: Runner<Key>, dt: number, ledges: Ledges<Key>,
     }
 
     case 'jump': {
-      const { x, y, seconds, height, spin } = r.jump;
+      const { x, y, seconds, height, turns } = r.jump;
       if (r.t < CROUCH) {
         const s = r.t / CROUCH;
         return { x, y, slope: 0, pose: { ...POSE, turn: -0.12 * s, sx: 1 + 0.1 * s, sy: 1 - 0.2 * s } };
@@ -225,20 +227,12 @@ export function stepRunner<Key>(r: Runner<Key>, dt: number, ledges: Ledges<Key>,
       const f = Math.min(1, (r.t - CROUCH) / seconds);
       const [toX, toY] = [ledge.left + r.x - x, heightAt(ledge, r.x) - y];
       if (f < 1) {
-        const air = Math.sin(Math.PI * f);
-        // Летит носом вперёд: вверх — на взлёте, вниз — на спуске
-        const dive = Math.atan2(toY - 4 * height * (1 - 2 * f), Math.abs(toX) + 60) * 0.55;
-        const tuck = ledge.ground ? Math.min(1, f * 6) : Math.min(1, air * 1.6);
-        return {
-          x: x + toX * f,
-          y: y + toY * f - 4 * height * f * (1 - f),
-          slope: 0,
-          pose: spin
-            ? { ...POSE, curl: tuck, roll: Math.PI * 4 * f, turn: Math.PI * 2 * f }
-            : { ...POSE, run: 1.3, leg: Math.PI / 2, turn: dive, sx: 1 + 0.08 * air, sy: 1 - 0.05 * air },
-        };
+        // На холм прилетает клубком, на узкое место — уже раскрывшись, лапами вниз
+        const { turn, curl } = somersault(f, turns);
+        const tight = ledge.ground && f > 0.5 ? 1 : curl;
+        return { x: x + toX * f, y: y + toY * f - 4 * height * f * (1 - f), slope: 0, pose: { ...POSE, turn, curl: tight } };
       }
-      if (spin && ledge.ground) {
+      if (ledge.ground) {
         // На холм — клубком, и катится дальше
         Object.assign(r, { mode: 'roll', t: 0, curl: 1, spin: 0, speed: clamp(Math.abs(toX) / seconds, 240, 420) });
         return here({});
@@ -254,8 +248,8 @@ export function stepRunner<Key>(r: Runner<Key>, dt: number, ledges: Ledges<Key>,
         settle(r, ledge, random);
         return here({});
       }
-      const air = Math.sin(Math.PI * f);
-      return here({ lift: air * 44, turn: -Math.PI * 2 * f, curl: Math.max(0, air * 1.3 - 0.5), sx: 1 - 0.05 * air, sy: 1 + 0.08 * air });
+      const { turn, curl } = somersault(f, 1);
+      return here({ lift: Math.sin(Math.PI * f) * 44, turn: -turn, curl, roll: 0 });
     }
 
     case 'look': {

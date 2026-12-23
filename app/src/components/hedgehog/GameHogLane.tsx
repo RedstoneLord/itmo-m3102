@@ -15,6 +15,7 @@ import {
   noseX,
   OBSTACLES,
   startWalker,
+  somersault,
   stepWalker,
   THING_HALF,
   type Pose,
@@ -80,8 +81,8 @@ interface GameHogLaneProps {
 /**
  * Ёжик на главной — тот же, что в игре «Ёжик-кувырок» (как на главной классической версии): его и вещи на дорожке рисует сам
  * код игры (drawHog, drawObstacle, drawPickup). Модуль игры грузится лениво, после отрисовки страницы (страница игры и так
- * докачивается в простое). Поведение — hogWalker.ts: гуляет по ближнему холму сцены, под длинный склон катится клубком, через камни,
- * брёвна и улитку перепрыгивает, яблоки, ягоды и грибы ест или уносит на колючках, цветы нюхает, у края разворачивается, к
+ * докачивается в простое). Поведение — hogWalker.ts: гуляет по ближнему холму сцены, под длинный склон катится клубком и внизу крутит сальто, через
+ * камни, брёвна и улитку перелетает кувырком, яблоки, ягоды и грибы ест или уносит на колючках, цветы нюхает, у края разворачивается, к
  * курсору рядом поворачивается. Днём, если минуту ничего не трогают, ложится спать до первого клика, клавиши или прокрутки;
  * ночью — его время: не спит и ловит светлячков. Первым делом говорит приветствие дня. Нажатие — сальто с репликой. Пауза вне экрана и в скрытой вкладке;
  * «Анимации: Спокойные» и меньше — стоит на месте.
@@ -476,11 +477,11 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
         // Хочет спать — ляжет, когда закончит прыжок или еду
         if (sleepy && walker.mode === 'walk') asleep = true;
       }
-      if ((mode === 'jump' || mode === 'leap') && walker.mode === 'walk') dust(4, 0);
-      // Докатился — затормозил, снег из-под бока
-      if ((mode === 'roll' || mode === 'slide') && walker.mode !== mode) dust(9, walker.dir);
+      if ((mode === 'jump' || mode === 'leap' || mode === 'tumble') && walker.mode !== mode) dust(mode === 'tumble' ? 10 : 4, 0);
+      // Докатился — затормозил или взлетел, снег из-под бока
+      if (mode === 'roll' && walker.mode !== mode) dust(9, walker.dir);
       if (walker.mode === 'shake' && walker.t > 0.24 && walker.t < 0.62) shed();
-      const rolled = walker.mode === 'roll' || walker.mode === 'slide';
+      const rolled = walker.mode === 'roll';
       if (snowy && Math.abs(walker.x - printed) > (rolled ? 4 : PRINT_EVERY) && (rolled || walker.mode === 'walk')) {
         printed = walker.x;
         const pair = prints.length % 2;
@@ -494,7 +495,7 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       for (const print of prints) print.age += dt;
       prints = prints.filter((print) => print.age < PRINT_LIFE).slice(-420);
       if (mode === 'sneeze' && walker.mode === 'sneeze' && walker.t >= 0.4 && walker.t - dt < 0.4) petals();
-      if ((walker.mode === 'roll' || walker.mode === 'slide') && (puffIn -= dt) <= 0) {
+      if (rolled && (puffIn -= dt) <= 0) {
         dust(1, -walker.dir);
         puffIn = 0.07;
       }
@@ -515,10 +516,8 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
         pose = {
           ...pose,
           lift: pose.lift + air * 32,
-          turn: -Math.PI * 2 * f,
-          curl: Math.max(pose.curl, air),
-          sx: 1 - 0.05 * air,
-          sy: 1 + 0.08 * air,
+          turn: -somersault(f, 1).turn,
+          curl: Math.max(pose.curl, somersault(f, 1).curl),
         };
         if (!flip) {
           dust(6, 0);
