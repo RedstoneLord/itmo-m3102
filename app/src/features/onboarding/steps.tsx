@@ -5,6 +5,7 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { onRovingKeyDown } from '../../lib/rovingKeys';
 import { useMeChoice } from '../group/studentOptions';
 import { accentColor } from '../settings/appearance';
+import { SceneryPicker } from '../settings/SceneryPicker';
 import { useSettingsStore } from '../settings/settingsStore';
 import { STYLE_OPTIONS, THEME_OPTIONS } from '../settings/themeOptions';
 import { PALETTE_PAIRS, type PalettePair } from './palettePairs';
@@ -15,20 +16,21 @@ import styles from './FirstRun.module.css';
 function StyleStep() {
   const style = useSettingsStore((state) => state.style);
   const setAppearance = useSettingsStore((state) => state.setAppearance);
-  return (
-    <>
-      <SegmentedControl label="Стиль" options={STYLE_OPTIONS} value={style} onChange={(value) => setAppearance({ style: value })} />
-    </>
-  );
+  return <SegmentedControl label="Стиль" options={STYLE_OPTIONS} value={style} onChange={(value) => setAppearance({ style: value })} />;
 }
 
 function ThemeStep() {
   const theme = useSettingsStore((state) => state.theme);
   const setTheme = useSettingsStore((state) => state.setTheme);
+  return <SegmentedControl label="Тема" options={THEME_OPTIONS} value={theme} onChange={setTheme} />;
+}
+
+/** Полная сетка видов с картинками — в настройках; здесь та же, лентой */
+function SceneryStep() {
   return (
-    <>
-      <SegmentedControl label="Тема" options={THEME_OPTIONS} value={theme} onChange={setTheme} />
-    </>
+    <div className={styles.views}>
+      <SceneryPicker />
+    </div>
   );
 }
 
@@ -86,7 +88,7 @@ function WhoStep() {
         value={choice.value}
         onChange={choice.onChange}
       />
-      <p className={styles.hint}>Подсветим ваши места в очередях сдачи. Не из группы — «Я гость».</p>
+      <p className={styles.hint}>Подсветим ваши места в очередях сдачи. Не из группы — выберите «Я гость».</p>
     </>
   );
 }
@@ -99,8 +101,9 @@ export interface FirstRunStep {
 
 /** Шаги окна по порядку. Новый шаг — ещё одна запись со своим телом: выбор применяется сразу, как у этих */
 export const STEPS: FirstRunStep[] = [
+  { id: 'who', title: 'Кто вы?', Body: WhoStep },
+  { id: 'scenery', title: 'Вид', Body: SceneryStep },
+  { id: 'palette', title: 'Палитра', Body: PaletteStep },
   { id: 'style', title: 'Стиль', Body: StyleStep },
   { id: 'theme', title: 'Тема', Body: ThemeStep },
-  { id: 'palette', title: 'Палитра', Body: PaletteStep },
-  { id: 'who', title: 'Кто вы?', Body: WhoStep },
 ];

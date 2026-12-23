@@ -1,0 +1,83 @@
+/* ice-own-file: живая сцена главной в шапке окна — картинка этого сайта */
+.frame {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: 232px;
+  overflow: hidden;
+}
+
+/* Ноги ёжика — на линии холма (Welcome.tsx); 0,3 и 2,15 — земля и место в сцене студента (hogs/stage.ts) */
+.hog {
+  --r: 27px;
+
+  position: absolute;
+  bottom: calc(var(--y) - var(--r) * 0.3);
+  left: calc(50% + var(--x) - var(--r) * 2.15);
+  z-index: 1;
+}
+
+.stage {
+  display: block;
+  width: calc(var(--r) * 6.2);
+  height: calc(var(--r) * 6.2);
+}
+
+.words {
+  position: absolute;
+  bottom: calc(var(--y) + 62px);
+  left: calc(50% + var(--x));
+  z-index: 2;
+  padding: 7px 14px;
+  border-radius: var(--ice-r-item, 12px);
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(10 12 30 / 0.22);
+  color: #14151f;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50%;
+  animation: say 420ms 700ms var(--ease) backwards;
+}
+
+.words::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words {
+    animation: none;
+  }
+}
+
+:global(:root:is([data-motion='minimal'], [data-motion='off'])) .words {
+  animation: none;
+}
+
+@media (max-width: 767px) {
+  .frame {
+    height: 208px;
+  }
+
+  .hog {
+    --r: 23px;
+  }
+
+  .words {
+    bottom: calc(var(--y) + 54px);
+  }
+}
