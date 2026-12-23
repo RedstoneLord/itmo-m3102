@@ -17,9 +17,9 @@ interface ModalProps {
   footer?: ReactNode;
   /** Откуда окно вырастает и куда возвращается: карточка, лист, картинка. Нет — появляется как обычно */
   from?: () => Element | null;
-  size?: 'sm' | 'md' | 'lg' | 'full';
-  /** Без заголовка и отступов, ближе к верху экрана — для окон со своей раскладкой (поиск) */
-  bare?: boolean;
+  size?: 'sm' | 'md' | 'lg' | 'full' | 'media';
+  /** Без заголовка и отступов — для окон со своей раскладкой: ближе к верху экрана (поиск) или посередине (лист, картинка) */
+  bare?: boolean | 'center';
   /** false — окно нельзя закрыть мимо кнопок: нет крестика, Esc и клик по фону ничего не делают */
   dismissible?: boolean;
 }
@@ -148,7 +148,7 @@ export function Modal({
 
   if (!mounted) return null;
   return createPortal(
-    <div ref={layerRef} className={cn(styles.layer, bare && styles.bareLayer, closing && styles.closing)} data-modal>
+    <div ref={layerRef} className={cn(styles.layer, bare === true && styles.bareLayer, closing && styles.closing)} data-modal>
       {/* Закрываем по клику на фон: и нажатие, и отпускание — на фоне, чтобы выделение текста в поле,
           законченное за пределами окна, его не закрывало */}
       <div
@@ -163,7 +163,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cn('ice-material', styles.dialog, styles[size], bare && styles.bare)}
+        className={cn('ice-material', styles.dialog, bare && size === 'md' ? styles.bare : styles[size])}
         onPointerDown={() => (pressedOnBackdrop.current = false)}
         onAnimationEnd={handleAnimationEnd}
       >

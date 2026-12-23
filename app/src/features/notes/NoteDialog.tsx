@@ -68,7 +68,7 @@ export function NoteDialog({ target, onClose }: NoteDialogProps) {
         open={target !== null}
         onClose={onClose}
         title={isEditing ? 'Изменить заметку' : 'Новая заметка'}
-        bare
+        bare="center"
         from={source}
         footer={
           <>

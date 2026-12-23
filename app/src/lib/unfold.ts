@@ -8,6 +8,20 @@ import { reducedMotionNow } from './motion';
 function frames(panel: HTMLElement, source: Element) {
   const to = panel.getBoundingClientRect();
   const from = source.getBoundingClientRect();
+  // В окне та же картинка — её как раз масштабируем: плитка увеличивается до полного вида, остальное окно открывается вокруг
+  const media = panel.querySelector('[data-unfold-media]')?.getBoundingClientRect();
+  if (media?.width) {
+    const scale = from.width / media.width;
+    const [left, top] = [media.left - to.left, media.top - to.top];
+    return [
+      {
+        transformOrigin: '0 0',
+        transform: `translate(${from.left - to.left - left * scale}px, ${from.top - to.top - top * scale}px) scale(${scale})`,
+        clipPath: `inset(${top}px ${to.right - media.right}px ${to.bottom - media.bottom}px ${left}px round 12px)`,
+      },
+      { transformOrigin: '0 0', transform: 'none', clipPath: 'inset(-60px -60px -90px -60px round 12px)' },
+    ];
+  }
   const radius = getComputedStyle(source).borderTopLeftRadius;
   return [
     {

@@ -53,6 +53,10 @@
   animation: backdrop-out 170ms var(--ease) both;
 }
 
+.bare {
+  max-width: 560px;
+}
+
 .sm {
   max-width: 400px;
 }
@@ -65,8 +69,10 @@
   max-width: 680px;
 }
 
-.bare {
-  max-width: 560px;
+/* Окно по картинке */
+.media {
+  width: auto;
+  max-width: min(1080px, 100%);
 }
 
 /* Просмотр схемы: почти весь экран, содержимое занимает окно целиком и прокручивается само */

@@ -1,21 +1,38 @@
+/* Стена карточек: каждая висит чуть по-своему, под курсором выравнивается и поднимается */
 .grid {
-  columns: 260px;
-  column-gap: var(--space-4);
+  columns: 270px;
+  column-gap: 26px;
 }
 
 .card {
+  --tilt: -0.9deg;
+
   position: relative;
   break-inside: avoid;
-  margin: 0 0 var(--space-4);
-  overflow: hidden;
-  border-radius: var(--ice-r-pane);
-  background: var(--ice-pane-bg);
+  margin: 0 0 26px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--panel);
   box-shadow: var(--sheet-edge);
+  rotate: var(--tilt);
+  transition:
+    rotate 320ms var(--ease-luxury-out),
+    translate 320ms var(--ease-luxury-out);
 }
 
-:global(:root[data-style='glass']) .card {
-  background: var(--surface-tile);
-  box-shadow: var(--surface-shadow);
+.card:nth-child(3n + 2) {
+  --tilt: 0.8deg;
+}
+
+.card:nth-child(4n + 3) {
+  --tilt: -0.4deg;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    rotate: 0deg;
+    translate: 0 -5px;
+  }
 }
 
 .image {
@@ -24,6 +41,8 @@
   padding: 0;
   border: 0;
   background: none;
+  overflow: hidden;
+  border-radius: 7px;
   cursor: zoom-in;
 }
 
@@ -56,7 +75,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px 16px;
+  padding: 11px 6px 4px;
   font-size: var(--ice-text);
 }
 
@@ -64,11 +83,42 @@
   color: var(--color-text-muted);
 }
 
+.view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .full {
   display: block;
+  width: auto;
   max-width: 100%;
-  max-height: 75vh;
+  height: auto;
+  max-height: calc(100dvh - 170px);
   margin: 0 auto;
+}
+
+.viewFoot {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  /* Подпись не шире картинки: иначе узкий мем получил бы широкие поля */
+  width: 0;
+  min-width: 100%;
+  padding: 10px 12px 10px 18px;
+}
+
+.viewFoot p {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ice-text);
+}
+
+.viewFoot small {
+  color: var(--color-text-muted);
 }
 
 .form {
