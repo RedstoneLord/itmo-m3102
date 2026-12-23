@@ -219,7 +219,7 @@ export function mountPalette(dialog, {items, placeholder = words(dialog).ask, em
   return {open, close:() => dialog.close(), destroy() { events.abort(); marker.destroy() }}
 }
 
-/** Mounted by mountIce: sliders, the marker of the current item in .ice-nav and the sidebar button (data-ice-side="id of .ice-side"). @param {HTMLElement} root */
+/** Mounted by mountIce: sliders, the marker of the current item in .ice-nav and .ice-tabbar and the sidebar button (data-ice-side="id of .ice-side"). @param {HTMLElement} root */
 export function mountParts(root) {
   const doc = root.ownerDocument
   const events = new AbortController()
@@ -227,8 +227,9 @@ export function mountParts(root) {
   const navs = new Map()
   function scan() {
     for (const input of root.querySelectorAll('input.ice-range')) setRange(/** @type {HTMLInputElement} */ (input))
+    for (const area of /** @type {NodeListOf<HTMLTextAreaElement>} */ (root.querySelectorAll('.ice-field textarea[rows]'))) area.style.setProperty('--ice-rows', String(area.rows))
     for (const [nav, handle] of navs) if (!root.contains(nav)) { handle.destroy(); navs.delete(nav) }
-    for (const nav of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('.ice-nav'))) {
+    for (const nav of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('.ice-nav, .ice-tabbar'))) {
       if (!navs.has(nav)) navs.set(nav, mountHighlight(nav, {mode:'value', items:':is(button, a)', selected:'[aria-current]:not([aria-current=false])', spring:{stiffness:350, damping:35}}))
     }
   }

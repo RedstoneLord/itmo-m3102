@@ -52,10 +52,11 @@ export function mountDate(field) {
   panel.className = 'ice-calendar'
   panel.setAttribute('role', inline ? 'group' : 'dialog')
   panel.setAttribute('aria-label', label)
-  panel.innerHTML = `<header><button type="button" class="ice-quiet ice-square" data-step="-1"><i data-ice-icon="chevron-left"></i></button>
-    <button type="button" class="ice-quiet" data-title aria-live="polite"></button><button type="button" class="ice-quiet ice-square" data-step="1"><i data-ice-icon="chevron-right"></i></button></header>
-    <div class="ice-days"><div></div></div><footer></footer>`
-  const title = /** @type {HTMLElement} */ (panel.querySelector('[data-title]')), box = /** @type {HTMLElement} */ (panel.querySelector('.ice-days')), sheet = /** @type {HTMLElement} */ (box.firstElementChild), foot = /** @type {HTMLElement} */ (panel.querySelector('footer'))
+  // A calendar opens anywhere on the page. A <header> or a <footer> here would be read out as those of the whole page.
+  panel.innerHTML = `<div data-top><button type="button" class="ice-quiet ice-square" data-step="-1"><i data-ice-icon="chevron-left"></i></button>
+    <button type="button" class="ice-quiet" data-title aria-live="polite"></button><button type="button" class="ice-quiet ice-square" data-step="1"><i data-ice-icon="chevron-right"></i></button></div>
+    <div class="ice-days"><div></div></div><div data-end></div>`
+  const title = /** @type {HTMLElement} */ (panel.querySelector('[data-title]')), box = /** @type {HTMLElement} */ (panel.querySelector('.ice-days')), sheet = /** @type {HTMLElement} */ (box.firstElementChild), foot = /** @type {HTMLElement} */ (panel.querySelector('[data-end]'))
 
   let mode = 'days', aim = now(), draft = '', over = ''
   const values = () => inputs.map(input => input.value)

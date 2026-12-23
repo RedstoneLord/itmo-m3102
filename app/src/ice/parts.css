@@ -1,7 +1,9 @@
 /* App parts: everything a screen needs around the animated controls. Plain classes, no JavaScript required
    except where parts.js says so. Both styles share the markup; only the variables below change. See CATALOG.md. */
-:where(.ice-ui) { --ice-row: 42px; --ice-bar: 54px; --ice-r: 10px; --ice-r-pane: 14px; --ice-text: 14px; --ice-small: 12.5px; --ice-thumb: 16px; --ice-item: 34px }
-[data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-row: 36px; --ice-bar: 48px; --ice-r: 6px; --ice-r-pane: 10px; --ice-text: 13px; --ice-small: 12px; --ice-thumb: 14px; --ice-item: 30px }
+:where(.ice-ui) { --ice-row: 42px; --ice-bar: 54px; --ice-r: 10px; --ice-r-pane: 14px; --ice-text: 14px; --ice-small: calc(var(--ice-text) - 1.5px); --ice-thumb: 16px; --ice-item: 34px;
+  /* Where the words begin on every sheet: headings, rows, cells, settings. */
+  --ice-sheet-pad: 16px; --ice-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace }
+[data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-row: 36px; --ice-bar: 48px; --ice-r: 6px; --ice-r-pane: 10px; --ice-text: 13px; --ice-small: calc(var(--ice-text) - 1px); --ice-thumb: 14px; --ice-item: 30px }
 /* The pane is always the lighter of the two layers: white on grey in light, a step above black in AMOLED. */
 [data-tone=dark] { --ice-side-bg: var(--panel); --ice-pane-bg: color-mix(in srgb, var(--ink) 5.5%, var(--panel)) }
 [data-tone=light] { --ice-side-bg: color-mix(in srgb, var(--ink) 3.5%, var(--panel)); --ice-pane-bg: var(--panel) }
@@ -22,6 +24,8 @@
 .ice-field:has(> :disabled) { opacity: .5 }
 .ice-field :is(input, textarea, select) { all: unset; box-sizing: border-box; flex: 1; min-width: 0; font-size: var(--ice-text); color: var(--ink) }
 .ice-field textarea { padding: calc((var(--control) - 1.45em) / 2) 0; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; field-sizing: content; min-height: calc(var(--control) * 2) }
+/* rows is the least height, as it is without field-sizing. parts.js writes the number. */
+.ice-field textarea[rows] { min-height: calc(var(--control) + (var(--ice-rows, 2) - 1) * 1.45em) }
 .ice-field :is(input, textarea)::placeholder { color: var(--faint); opacity: 1 }
 .ice-field input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none }
 .ice-field:has(select) { cursor: pointer; padding-inline-end: 30px }
@@ -34,7 +38,7 @@
 .ice-label > span:first-child { font-weight: 500; font-size: calc(var(--ice-text) - .5px) }
 .ice-label > small { font-size: var(--ice-small); line-height: 1.4; color: var(--faint) }
 .ice-label:has([aria-invalid=true]) > small { color: var(--ice-danger-ink) }
-.ice-ui kbd { font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1; color: var(--faint) }
+.ice-ui kbd { font-family: inherit; font-size: max(11px, var(--ice-small) - 1.5px); font-weight: 500; line-height: 1; color: var(--faint) }
 
 /* A control with its words. Two sides: a setting. Side by side: one of several. The label makes the words clickable. */
 .ice-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--ice-row); font-size: var(--ice-text) }
@@ -43,12 +47,12 @@
 .ice-setting small { font-size: var(--ice-small); line-height: 1.4; color: var(--faint) }
 /* A sheet of settings. A control that does not fit next to its words goes under them. */
 .ice-settings { min-width: 0; overflow: clip; border-radius: var(--ice-r-pane); background: var(--ice-pane-bg, var(--panel)); box-shadow: inset 0 0 0 1px var(--line) }
-.ice-settings > * { padding: 10px 18px }
+.ice-settings > * { padding: 10px var(--ice-sheet-pad) }
 .ice-settings > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--line) }
 .ice-settings > .ice-setting { flex-wrap: wrap; gap: 8px 16px; min-height: calc(var(--ice-row) + 10px) }
 .ice-settings > .ice-setting > span:not([class]) { flex: 1 1 150px }
 .ice-settings > .ice-setting > :not(span:not([class])) { flex: none; max-width: 100% }
-[data-ice-style=strict] .ice-settings > * { padding: 8px 14px }
+[data-ice-style=strict] .ice-settings > * { padding-block: 8px }
 .ice-choice { display: inline-flex; align-items: center; gap: 8px; font-size: var(--ice-text); cursor: pointer }
 [role=radiogroup]:has(> .ice-choice) { display: flex; flex-wrap: wrap; gap: 8px 20px }
 /* A short form: a heading, fields, the actions at the end. */
@@ -109,7 +113,7 @@
 .ice-avatar { --ice-avatar-size: 32px; width: var(--ice-avatar-size); height: var(--ice-avatar-size); border-radius: 50%; flex: none; display: grid; place-items: center; object-fit: cover; font-size: max(9px, var(--ice-avatar-size) * .375); font-weight: 600; line-height: 1; letter-spacing: 0; color: var(--ink);
   background: color-mix(in oklab, var(--ice-tint, var(--ink)) 24%, var(--ice-pane-bg, var(--panel))); position: relative }
 .ice-avatar[data-online]::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; border-radius: 50%; background: #35B36B; box-shadow: 0 0 0 2px var(--ice-pane-bg, var(--panel)) }
-.ice-tag { display: inline-flex; align-items: center; flex: none; gap: 6px; height: 22px; padding: 0 8px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 6%, transparent); font-size: 12px; font-weight: 500; line-height: 1; color: var(--faint); white-space: nowrap }
+.ice-tag { display: inline-flex; align-items: center; flex: none; gap: 6px; height: max(22px, var(--ice-small) * 1.76); padding: 0 8px; border-radius: min(var(--ice-r) * 1.15, var(--ice-r) * .1 + 6px); background: color-mix(in srgb, var(--ink) 6%, transparent); font-size: max(12px, var(--ice-small) - .5px); font-weight: 500; line-height: 1; color: var(--faint); white-space: nowrap }
 .ice-tag i:not([data-ice-icon]) { width: 7px; height: 7px; border-radius: 50%; background: var(--ice-tint, var(--accent)) }
 /* data-ice-tone: the whole tag says it. Any color is given the lightness that reads on its own tint. */
 .ice-tag[data-ice-tone] { --ice-tag: var(--ice-tint, var(--accent)); background: color-mix(in oklab, var(--ice-tag) 15%, transparent); color: color-mix(in oklab, var(--ice-tag) 45%, var(--ink)) }
@@ -121,7 +125,7 @@
   [data-tone=light] .ice-tag[data-ice-tone] { color: oklch(from var(--ice-tag) min(l, .47) min(c, .19) h) }
   [data-tone=dark] .ice-tag[data-ice-tone] { background: color-mix(in oklab, oklch(from var(--ice-tag) max(l, .62) c h) 22%, transparent); color: oklch(from var(--ice-tag) max(l, .8) min(c, .12) h) }
 }
-.ice-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; background: var(--solid); color: var(--on) }
+.ice-count { min-width: max(18px, 1.6em); height: max(18px, 1.6em); padding: 0 5px; border-radius: 99px; display: inline-grid; place-items: center; font-size: max(11px, var(--ice-small) - 1.5px); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; background: var(--solid); color: var(--on) }
 .ice-empty { padding: 72px 24px; text-align: center; color: var(--faint) }
 .ice-empty strong { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 500 }
 
@@ -150,6 +154,19 @@
   .ice-bar[data-wrap] > .ice-field.ice-push + * { margin-left: auto }
 }
 
+/* The name of the product over the menu. As tall as leaves it level with the bar of the pane beside it. */
+.ice-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: none; height: calc(var(--ice-bar) - 8px); padding: 0 8px; border-radius: var(--ice-r); font-size: calc(var(--ice-text) + 1px); font-weight: 600; letter-spacing: -.015em; line-height: 1.25 }
+.ice-ui a.ice-brand { color: inherit; text-decoration: none }
+.ice-side > .ice-brand { margin-bottom: -10px }
+.ice-bar > .ice-brand { padding: 0; font-size: calc(var(--ice-text) + 1px) }
+.ice-brand > :is(i, img, svg) { flex: none; width: 24px; height: 24px; border-radius: 7px; object-fit: cover }
+.ice-brand > i:not([data-ice-icon]) { display: grid; place-items: center; background: var(--ice-tint, var(--ink)); color: var(--panel); font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1 }
+/* On a color of its own the letter is white or black, whichever is read. */
+@supports (color: oklch(from red round(1.21 - l) 0 0)) { .ice-brand > i:not([data-ice-icon]) { color: oklch(from var(--ice-tint, var(--ink)) round(1.21 - l) 0 0) } }
+.ice-brand > [data-ice-icon] { display: grid; place-items: center; font-size: 19px }
+.ice-brand > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ice-brand small { display: block; font-size: var(--ice-small); font-weight: 400; letter-spacing: 0; color: var(--faint); overflow: hidden; text-overflow: ellipsis }
+
 /* The top of a page: its name, a line about it, actions at the end. data-ice-title="wide" on it or on the page sets the name in Unbounded, which is a third wider. */
 :where(.ice-ui) { --ice-title: 28px }
 [data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-title: 24px }
@@ -157,9 +174,18 @@
 .ice-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px }
 .ice-head > div:first-child { flex: 1 1 180px; min-width: 0 }
 .ice-head h1 { margin: 0; font-family: var(--ice-title-font, inherit); font-size: calc(var(--ice-title) * var(--ice-title-fit, 1)); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance }
+/* The same a level lower, with an <h2>: the name of several cards. */
+.ice-head h2 { margin: 0; font-size: calc(var(--ice-text) + 3px); font-weight: 600; line-height: 1.35; letter-spacing: -.018em; overflow-wrap: anywhere; text-wrap: balance }
+.ice-head h2 + p { margin-top: 2px }
+.ice-head:has(h2) { align-items: center }
 .ice-head p { margin: 6px 0 0; font-size: var(--ice-text); line-height: 1.45; color: var(--faint) }
 @media (max-width: 560px) { :where(.ice-ui) { --ice-title: 24px } }
 @media (max-width: 560px) { [data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-title: 22px } }
+
+/* Cards under one name. --ice-section is the least width of a card when they stand side by side. */
+.ice-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ice-section, 100%)), 1fr)); gap: 12px; min-width: 0 }
+.ice-section > .ice-head { grid-column: 1 / -1 }
+.ice-section + .ice-section { margin-top: 32px }
 
 /* Over a table or a list: a search, filters, then the actions pushed to the end. On a phone the search has a line of its own. */
 .ice-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
@@ -178,6 +204,28 @@
 .ice-nav :is(button, a):is(:hover, [aria-current]) { color: var(--ink) }
 .ice-nav :is(button, a):hover:not([aria-current]), .ice-nav:not(.ice-highlighted) [aria-current] { background: color-mix(in srgb, var(--ink) 5%, transparent) }
 .ice-nav :is(button, a) > :last-child:is(b, small) { margin-left: auto; font-weight: 400; font-size: var(--ice-small); color: var(--faint); font-variant-numeric: tabular-nums }
+
+/* The sections at the bottom of a phone, where a thumb is: an icon over its name, five at most. Wider screens have the sidebar. */
+.ice-tabbar { position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 4px env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); background: var(--ice-pane-bg, var(--panel)); color: var(--ink) }
+@media not all and (max-width: 820px) { .ice-tabbar { display: none } }
+@media (max-width: 820px) {
+  :where(.ice-ui) { --ice-tabbar: 56px }
+  .ice-ui:has(> .ice-tabbar, > .ice-app > .ice-tabbar) { --ice-toast-bottom: calc(var(--ice-tabbar) + env(safe-area-inset-bottom, 0px) + 12px) }
+  .ice-ui:has(> .ice-tabbar):not(.ice-app) { padding-bottom: calc(var(--ice-tabbar) + env(safe-area-inset-bottom, 0px)) }
+  /* In the shell it takes a line of its own, and the pane ends above it. */
+  .ice-app:has(> .ice-tabbar) { grid-template-rows: minmax(0, 1fr) auto } .ice-app > .ice-tabbar { position: relative; grid-row: 2 }
+}
+.ice-ui .ice-tabbar > :is(a, button) { display: grid; grid-template-rows: 28px auto; align-content: center; justify-items: center; gap: 2px; min-width: 0; height: var(--ice-tabbar, 56px); border-radius: var(--ice-r); font-size: max(11px, var(--ice-small) - 1.5px); font-weight: 500; line-height: 1.2; letter-spacing: -.004em; text-decoration: none; color: var(--faint); transition: color .16s ease-out }
+.ice-ui .ice-tabbar > [aria-current]:not([aria-current=false]) { color: var(--ink) }
+.ice-tabbar > * > [data-ice-icon] { place-self: center; font-size: 19px; transition: scale var(--ice-release) } .ice-tabbar > :active > [data-ice-icon] { scale: .9; transition: scale var(--ice-press-in) }
+.ice-tabbar > * > span { max-width: 100%; padding-inline: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ice-tabbar > :is(a, button):focus-visible { outline: 2px solid var(--focus); outline-offset: -3px }
+/* The mark glides behind the icon, not behind the whole place. */
+.ice-tabbar > .ice-highlight { background: none; box-shadow: none; outline: none }
+.ice-tabbar > .ice-highlight::after { content: ""; position: absolute; inset: calc(50% - 23px) auto auto calc(50% - 26px); width: 52px; height: 28px; border-radius: min(14px, var(--ice-r) * 1.4); background: color-mix(in srgb, var(--mark, var(--accent)) 14%, transparent) }
+[data-ice-style=strict] .ice-tabbar > .ice-highlight::after { background: color-mix(in srgb, var(--ink) 9%, transparent) }
+.ice-tabbar .ice-count { position: absolute; top: calc(50% - 25px); left: calc(50% + 6px); box-shadow: 0 0 0 2px var(--ice-pane-bg, var(--panel)) }
+.ice-tabbar .ice-count:empty { width: 8px; height: 8px; min-width: 0; padding: 0; top: calc(50% - 21px); left: calc(50% + 8px); background: var(--mark, var(--accent)) }
 
 /* People in a row: the one under the pointer steps up (Animate UI Avatar Group, spring 300/17). */
 .ice-avatars { display: inline-flex; padding-inline-start: 8px }
@@ -204,6 +252,8 @@
 /* The chosen one keeps its tick while the mark goes along the lines. */
 .ice-select [aria-selected=true]::after { content: ""; position: absolute; inset-inline-end: 12px; top: 50%; width: 11px; height: 6px; margin-top: -6px; border: solid var(--mark, var(--accent)); border-width: 0 0 1.75px 1.75px; rotate: -45deg }
 [data-ice-style=strict] .ice-select [aria-selected=true]::after { border-color: var(--ink) }
+/* data-image on an <option>: a face or a cover before the name. */
+.ice-select [role=option] > .ice-avatar { --ice-avatar-size: 22px }
 .ice-select [role=option] > small { margin-inline-start: auto; font-weight: 400; font-size: var(--ice-small); color: var(--faint); white-space: nowrap }
 .ice-select [role=option][aria-selected=true] { font-weight: 500; color: var(--ink) }
 .ice-select [role=option][aria-disabled=true] { opacity: .45; pointer-events: none }
@@ -249,17 +299,21 @@
 .ice-ui .ice-swatches > .control.radio[aria-checked=true] { outline-color: color-mix(in oklab, var(--ice-tint) 72%, var(--ink)); outline-offset: 2px }
 .ice-ui .ice-swatches > .control.radio:focus-visible { outline-color: var(--focus); outline-offset: 4px }
 
-/* Rows: a <ul class="ice-list"> of <li class="ice-row">. The .ice-open button stretches over the row, so the
-   whole line is the target while other buttons in it stay separate (give them class ice-above). */
-.ice-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--ice-row); padding-block: 0; padding-inline: calc(16px + var(--ice-level, 0) * 28px + var(--ice-spare, 0px)) 12px; transition: background-color .12s ease-out }
-.ice-list { list-style: none; margin: 0; padding: 0; font-size: var(--ice-text) }
-.ice-list[data-lines] .ice-row { border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent) }
+/* Rows: a <ul class="ice-list"> of <li class="ice-row">, or of <li> with a row and what it opens. The .ice-open button stretches over
+   the row, so the whole line is the target while other buttons in it stay separate (give them class ice-above). */
+.ice-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--ice-row); padding-block: 0; padding-inline: calc(var(--ice-sheet-pad, 16px) + var(--ice-level, 0) * 28px + var(--ice-spare, 0px)) 12px; transition: background-color .12s ease-out }
+/* Every list starts anew: one that lies in the opened part of a row is a list, not a branch. */
+.ice-list { --ice-level: 0; --ice-spare: 0px; list-style: none; margin: 0; padding: 0; font-size: var(--ice-text) }
+/* Rows inside a row: a list straight in an <li>, or data-level="1" to "3" on rows that lie flat. A step is a tick and its gap, so a tick stands under the words above it. */
+.ice-list > * > .ice-list { --ice-level: 1 } .ice-list > * > .ice-list > * > .ice-list { --ice-level: 2 } .ice-list > * > .ice-list > * > .ice-list > * > .ice-list { --ice-level: 3 }
+.ice-row[data-level="1"] { --ice-level: 1 } .ice-row[data-level="2"] { --ice-level: 2 } .ice-row[data-level="3"] { --ice-level: 3 }
+:is(.ice-list > * > .ice-list > .ice-row, .ice-list > * > .ice-list > * > .ice-row, .ice-row[data-level]:not([data-level="0"]))::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--ice-sheet-pad, 16px) + 8px); width: calc(var(--ice-level) * 28px); background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 28px); pointer-events: none }
+/* data-lines: a line between the items. An item that opens has it under everything it holds, so a row is never cut off from its own content. */
+:where(.ice-list[data-lines], .ice-list[data-lines] > * > .ice-list, .ice-list[data-lines] > * > .ice-list > * > .ice-list) > :is(.ice-row, :has(> .ice-row)) { border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent) }
+.ice-list > :has(> .ice-row) > .ice-list > :last-child { border-bottom: 0 }
 /* data-sheet: a list that stands on the page by itself lies on a sheet, like settings and a table do. */
 .ice-list[data-sheet] { overflow: clip; border-radius: var(--ice-r-pane); background: var(--ice-pane-bg, var(--panel)); box-shadow: inset 0 0 0 1px var(--line) }
-.ice-list[data-sheet] > :last-child, .ice-list[data-sheet] > :last-child .ice-row:last-child { border-bottom: 0 }
-/* Rows inside a row: a list in an <li> after it, or data-level="1" to "3" on rows that lie flat. A step is a tick and its gap, so a tick stands under the words above it. */
-.ice-list .ice-list, .ice-row[data-level="1"] { --ice-level: 1 } .ice-list .ice-list .ice-list, .ice-row[data-level="2"] { --ice-level: 2 } .ice-list .ice-list .ice-list .ice-list, .ice-row[data-level="3"] { --ice-level: 3 }
-.ice-list .ice-list > .ice-row::before, .ice-row[data-level]:not([data-level="0"])::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 24px; width: calc(var(--ice-level) * 28px); background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 28px); pointer-events: none }
+.ice-list[data-sheet] > :is(:last-child, :has(+ [hidden]:last-child)), .ice-list[data-sheet] > :last-child > .ice-list > :last-child, .ice-list[data-sheet] > :last-child > .ice-list > :last-child > .ice-list > :last-child { border-bottom: 0 }
 /* Neighbours without rows of their own begin where the others do. */
 .ice-list:has(> .ice-row > [data-ice-disclosure]) > .ice-row:not(:has(> [data-ice-disclosure])) { --ice-spare: 28px }
 .ice-ui .ice-row > .ice-square.ice-square[data-ice-disclosure] { width: 24px; height: 24px; margin-inline: -3px; border-radius: 6px }
@@ -267,17 +321,18 @@
 .ice-ui :is(.ice-row, figcaption) > .ice-quiet[data-ice-disclosure][aria-expanded=true]:not(:hover) { background: none; color: var(--faint) }
 .ice-row > .ice-square[data-ice-disclosure]::after { content: ""; position: absolute; inset: -8px -6px }
 .ice-row > [data-ice-disclosure] > [data-ice-icon=chevron-right] { transition: rotate var(--ice-release) } .ice-row > [data-ice-disclosure][aria-expanded=true] > [data-ice-icon=chevron-right] { rotate: 90deg }
-/* data-tall: two lines in a row, a name and a <small> under it. */
-.ice-list[data-tall] .ice-row { min-height: calc(var(--ice-row) + 16px); padding-block: 8px }
-.ice-list[data-tall] .ice-row small { font-size: var(--ice-small); font-weight: 400; color: var(--faint); overflow: hidden; text-overflow: ellipsis }
+/* data-tall: two lines in a row, a name and a <small> under it. For the rows of this list; one inside it says so for itself. */
+.ice-list[data-tall] > .ice-row, .ice-list[data-tall] > * > .ice-row { min-height: calc(var(--ice-row) + 16px); padding-block: 8px }
+:is(.ice-list[data-tall] > .ice-row, .ice-list[data-tall] > * > .ice-row) small { font-size: var(--ice-small); font-weight: 400; color: var(--faint); overflow: hidden; text-overflow: ellipsis }
 .ice-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); transition: none }
 .ice-row[data-current] { background: color-mix(in srgb, var(--ink) 7%, transparent) }
 .ice-row:has(.ice-open:focus-visible) { box-shadow: inset 2px 0 0 var(--focus) }
-.ice-ui .ice-open { display: flex; align-items: center; flex: 1; min-width: 0; justify-content: flex-start; text-align: left; font-weight: 500; color: inherit; text-decoration: none; outline: none }
+/* Its layout is in base.css and weighs nothing. */
+.ice-ui .ice-open { flex: 1; min-width: 0; outline: none }
 .ice-open::after { content: ""; position: absolute; inset: 0 }
 .ice-open > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.ice-list[data-tall] .ice-open > span { flex: 1; min-width: 0; display: grid; gap: 3px; line-height: 1.4 }
-.ice-list[data-tall] .ice-open strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis }
+:is(.ice-list[data-tall] > .ice-row, .ice-list[data-tall] > * > .ice-row) > .ice-open > span { flex: 1; min-width: 0; display: grid; gap: 3px; line-height: 1.4 }
+:is(.ice-list[data-tall] > .ice-row, .ice-list[data-tall] > * > .ice-row) > .ice-open strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis }
 .ice-open strong > .ice-tag { margin-inline-end: 4px }
 .ice-above { position: relative; z-index: 1 }
 /* The item that travels furthest in moveList. */
@@ -398,7 +453,7 @@ dialog.ice-dialog > .ice-form > footer:not(:has(~ :not(.ice-close))) { bottom: 0
   --ice-mat-bg: color-mix(in srgb, var(--pop, var(--panel)) var(--ice-dialog-fill, 84%), transparent) }
 :is([data-ice-surface=clear], [data-ice-surface=acrylic], [data-ice-surface=glass])[data-tone=light] dialog.ice-dialog.ice-material { --ice-dialog-fill: 95% }
 .ice-ask { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--faint) }
-.ice-ask input { all: unset; flex: 1; min-width: 0; font-size: 15px; letter-spacing: -.01em; color: var(--ink) }
+.ice-ask input { all: unset; flex: 1; min-width: 0; font-size: calc(var(--ice-text) + 1px); letter-spacing: -.01em; color: var(--ink) }
 .ice-ask input::placeholder { color: var(--faint) }
 .ice-found { max-height: min(380px, 50vh); overflow-y: auto; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--idle) transparent }
 .ice-found h3 { margin: 0; padding: 8px 10px 4px; font-size: var(--ice-small); font-weight: 500; color: var(--faint) }
@@ -419,19 +474,20 @@ dialog.ice-dialog > .ice-form > footer:not(:has(~ :not(.ice-close))) { bottom: 0
   .ice-ui .ice-side-button { display: inline-flex; margin-left: -8px }
   .ice-side { position: fixed; z-index: 45; inset: 0 auto 0 0; width: var(--ice-side-phone, min(300px, 84vw)); visibility: hidden; translate: -100% 0; touch-action: pan-y; transition: box-shadow .28s ease-out }
   .ice-side[data-open] { visibility: visible; translate: 0 0; box-shadow: 0 0 0 100vmax #0000006b }
-  .ice-field :is(input, textarea), .ice-ask input { font-size: 16px }
+  .ice-field :is(input, textarea), .ice-ask input { font-size: max(16px, var(--ice-text)) }
 }
 @media (max-width: 460px) { .ice-aside { width: 100%; border: 0 } }
 @media (pointer: coarse) { :where(.ice-ui) { --ice-row: 48px; --ice-item: 42px; --ice-thumb: 20px } }
 @media (pointer: coarse) { [data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-row: 44px; --ice-item: 40px; --ice-thumb: 18px } }
-.still :is(.ice-side, .ice-field, .ice-row, .ice-row > [data-ice-disclosure] > *, dialog.ice-dialog), .still dialog.ice-dialog::backdrop { transition: none }
+.still :is(.ice-side, .ice-tabbar > * > [data-ice-icon], .ice-field, .ice-row, .ice-row > [data-ice-disclosure] > *, dialog.ice-dialog), .still dialog.ice-dialog::backdrop { transition: none }
 @media (prefers-reduced-motion: reduce) {
-  .ice-side, .ice-field, .ice-row, .ice-row > [data-ice-disclosure] > *, dialog.ice-dialog, dialog.ice-dialog::backdrop { transition: none !important }
+  .ice-side, .ice-tabbar > * > [data-ice-icon], .ice-field, .ice-row, .ice-row > [data-ice-disclosure] > *, dialog.ice-dialog, dialog.ice-dialog::backdrop { transition: none !important }
   .ice-range::-webkit-slider-thumb, .ice-range-pair::before, .ice-range-pair::after { transition: none }
 }
 @media (forced-colors: active) {
   .ice-field, .ice-pane, dialog.ice-dialog { border: 1px solid CanvasText }
   .ice-tag, .ice-list[data-sheet], .ice-code > i { outline: 1px solid; outline-offset: -1px }
+  .ice-tabbar > .ice-highlight::after { background: none; outline: 2px solid Highlight }
   .ice-grip { background: CanvasText } .ice-pages > [aria-current] { outline: 2px solid Highlight; outline-offset: -2px }
   /* The line is a gradient, which this mode takes away. */
   .ice-ui :is(.ice-range, .ice-range-pair) { forced-color-adjust: none; --ice-range-fill: Highlight; --ice-range-rest: GrayText }

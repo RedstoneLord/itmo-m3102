@@ -9,7 +9,7 @@ Ice is a UI kit of plain HTML, CSS and ES modules. A screen is **markup copied f
 
 ## Where it is
 
-The kit's folder is the one with `ice.lock.json`, usually `src/ice` or `ice`. No such file: [install](#install) it. Everything below is relative to that folder.
+The kit's folder is the one with `ice.lock.json`, usually `src/ice` or `ice`; `update` and `check` find it by themselves, with two copies name the folder. No such file: [install](#install) it. Everything below is relative to that folder.
 
 `CATALOG.md` is the one file to read. It holds the index, the markup, the events and the calls of every part; the source has nothing more that a page needs.
 
@@ -31,9 +31,12 @@ An interface that already exists is moved by [MOVE.md](./MOVE.md): the same prod
 | A tool, admin panel, dashboard | `data-ice-style="strict"`, surface `acrylic` or none, the brand's color as the accent or none |
 | A player, launcher, personal app | `soft`; `glass` when there is color or pictures behind the panels |
 | A page that opens with its name | `.ice-head`; `data-ice-title="wide"` when the product has a character of its own, not in an admin panel |
+| The main sections of an app on a phone | `.ice-tabbar`, up to five; more of them, or a tool for a desk: the drawer of `.ice-side` |
 | Sections of a page | `data-ice-tabs="line"`; a view, a period or a filter inside a section: plain `data-ice-tabs` |
 | A state in every row | `.ice-tag` with `data-ice-tone` |
 | A card, a topic with a heading | `.ice-sheet`; a list alone on the page: `data-sheet`. `.ice-material` only floats |
+| Several cards on one topic | `.ice-section` with its `.ice-head` over them, not a heading glued to the first card |
+| A report, notes, Markdown | `.ice-prose`; a line or two in a card is a plain `<p>` |
 | What is known about one thing | `.ice-facts`, not a table and not a line of tags |
 | Output of a program, history, comments | `.ice-log`; people and events: `.ice-feed`; code and a diff: `.ice-source` |
 | A settings page | `.ice-settings`, one sheet per topic, a heading over each |

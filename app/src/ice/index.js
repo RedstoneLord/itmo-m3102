@@ -32,12 +32,14 @@ export { tableOf } from './data.js'
 export { setChart } from './chart.js'
 export { setDate } from './calendar.js'
 export { icon, icons, flows, playIcon, restIcon, swapIcon } from './icons.js'
-export { burst, rollTo, togglePanel, easeHeight, mountMagnetic, liveMotion } from './live.js'
+export { burst, rollTo, togglePanel, easeHeight, mountMagnetic, setCopy, liveMotion } from './live.js'
 export { springTo, springStop, springEase, follow } from './spring.js'
 export { surfaces, setSurface, mountRefraction, refractionSupported, mountGlare, glareTargets } from './surface.js'
 
 export const motion = { duration:320, easing:'cubic-bezier(0.3, 0.06, 0.21, 1)' }
-const selector = 'button:is([role=switch],[role=checkbox],[role=radio])'
+const named = 'button:is([role=switch],[role=checkbox],[role=radio])'
+/** A radio in a row of tabs has words inside and looks like a tab: mountTabs moves it, here it only takes part in the form. */
+const selector = named + ':not([data-ice-tabs] > *, .ice-tabs > *)'
 const available = ':enabled:not([aria-disabled=true])'
 /** What a control showed when it was mounted: a form goes back to it. @type {WeakMap<Element, string>} */
 const initial = new WeakMap()
@@ -96,6 +98,10 @@ export function setStyle(root, style) {
 }
 
 function prepare(root) {
+  for (const button of root.querySelectorAll(named)) {
+    if (!button.hasAttribute('type')) button.type = 'button'
+    if (!initial.has(button)) initial.set(button, button.getAttribute('aria-checked') ?? 'false')
+  }
   for (const button of root.querySelectorAll(selector)) {
     const role = button.getAttribute('role')
     if (role === 'radio' && !button.closest('[role=radiogroup]')) {
@@ -103,8 +109,6 @@ function prepare(root) {
     }
     button.classList.add('control', role)
     if (!button.hasAttribute('aria-checked')) button.setAttribute('aria-checked', 'false')
-    if (!initial.has(button)) initial.set(button, button.getAttribute('aria-checked'))
-    if (!button.hasAttribute('type')) button.type = 'button'
     if (!button.querySelector('i')) {
       if (!button.hasAttribute('aria-label') && button.textContent.trim()) {
         button.setAttribute('aria-label', button.textContent.trim())
@@ -144,12 +148,12 @@ function handleClick(event) {
 
 /** Switches, ticks and radios with a name take part in a form like native ones. */
 function handleFormData(event) {
-  for (const button of event.target.querySelectorAll(selector)) {
+  for (const button of event.target.querySelectorAll(named)) {
     if (button.name && button.matches(available) && button.getAttribute('aria-checked') === 'true') event.formData.append(button.name, button.value || 'on')
   }
 }
 function handleReset(event) {
-  const buttons = [...event.target.querySelectorAll(selector)]
+  const buttons = [...event.target.querySelectorAll(named)]
   // A handler of the page may still cancel the reset.
   queueMicrotask(() => {
     if (event.defaultPrevented) return
@@ -166,7 +170,7 @@ function handleReset(event) {
 
 function handleArrow(event) {
   const button = event.target
-  if (!button.matches('button[role=radio]')) return
+  if (!button.matches(selector) || button.getAttribute('role') !== 'radio') return
   const step = {ArrowUp:-1, ArrowLeft:-1, ArrowRight:1, ArrowDown:1}[event.key]
   if (!step) return
   event.preventDefault()

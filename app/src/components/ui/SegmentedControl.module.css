@@ -1,41 +1,11 @@
-/*
- * Вид — .ice-tabs набора. Свои пункты у набора — только [role=tab], а здесь выбор из вариантов, [role=radio]: для них повторены
- * те же размеры и цвета. Не помещается (телефон, много вариантов) — листается вбок пальцем, а не обрезается.
- */
+/* Вид — .ice-tabs набора. Не помещается (телефон, много вариантов) — листается вбок пальцем, а не обрезается */
 .root {
   min-width: 0;
 }
 
-.root > [role='radio'] {
-  flex: none;
-  gap: 7px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 7px;
-  font-weight: 500;
-  color: var(--faint);
-  white-space: nowrap;
-  transition: color 0.2s ease-out;
-}
-
-.root > [aria-checked='true'] {
-  color: var(--ink);
-}
-
-@media (hover: hover) {
-  .root > [role='radio']:hover {
-    color: var(--ink);
-  }
-}
-
-.root > [role='radio']:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
 /* Узкий экран: кнопки уже, чтобы четыре варианта («Актуальные … Все») помещались без прокрутки (на 320px листаются, край гаснет) */
 @media (max-width: 420px) {
-  .root.root > [role='radio'] {
+  .root > [role='radio'] {
     padding: 0 6px;
     font-size: 0.78rem;
   }

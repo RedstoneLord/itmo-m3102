@@ -4,7 +4,8 @@ import { words } from './words.js'
 
 /* ---------------------------------------------------------------- Code */
 
-/** @typedef {{kind:string, text:string, number?:number, mark?:[number, number], quiet?:number}} Line */
+/** `say` is for a file that has nothing to compare line by line: keys of words.js, or a key and what follows it.
+ * @typedef {{kind:string, text:string, number?:number, mark?:[number, number], quiet?:number, say?:(string|[string, string])[]}} Line */
 
 const word = /[\p{L}\p{N}_]/u
 /** The part in which two lines differ, whole words. Lines with little in common have no such part. @returns {[number, number]} */
@@ -20,26 +21,53 @@ function middle(a, b) {
   return same / Math.max(1, Math.max(a.trim().length, b.trim().length) - 1) < .4 ? [0, 0] : [start, end]
 }
 
+/** What git says about a file before its lines, or instead of them. */
+const facts = /^(?:(?<gone>deleted file mode)|(?<born>new file mode)|old mode (?<was>\d+)|new mode (?<now>\d+)|rename from (?<renamed>.+)|copy from (?<copied>.+)|(?<binary>Binary files .* differ|GIT binary patch))/
+
 /** A diff as `git diff` prints it, one file or many, or bare lines that begin with + and -. @param {string} text @returns {Line[]} */
 export function readDiff(text) {
-  const rows = /** @type {Line[]} */ ([]), strict = /^@@ -\d/m.test(text)
+  const rows = /** @type {Line[]} */ ([]), strict = /^(@@ -\d|diff --git )/m.test(text)
   let before = 1, after = 1, left = strict ? 0 : Infinity, right = left
+  /** Of the file that is being read. @type {Record<string, string>} */
+  let about = {}
+  let last = /** @type {Line|null} */ (null), empty = false
+  /** A picture, a new name, other rights: the last of the hidden lines says it in words. */
+  function close() {
+    if (!last) return
+    const say = /** @type {(string|[string, string])[]} */ ([])
+    if (about.renamed) say.push(['renamedFrom', about.renamed])
+    if (about.copied) say.push(['copiedFrom', about.copied])
+    if (about.was && about.now) say.push(['fileMode', about.was + ' \u2192 ' + about.now])
+    if (empty && about.binary) say.unshift('binaryFile')
+    else if (empty && (about.born || about.gone)) say.unshift('emptyFile')
+    if (empty && (about.born || about.gone)) say.push(about.born ? 'fileAdded' : 'fileDeleted')
+    if (say.length) Object.assign(last, {kind:'note', say})
+    last = null
+  }
   for (const line of text.split('\n')) {
     const part = line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/)
     if (part) {
+      empty = false
+      close();
       [before, left, after, right] = [Number(part[1]), Number(part[2] ?? 1), Number(part[3]), Number(part[4] ?? 1)]
       rows.push({kind:'@', text:line})
     } else if (/^diff --git /.test(line)) {
+      close()
       // Everything before the name is kept for copying and not shown.
       const at = line.lastIndexOf(' b/')
       rows.push({kind:'file', text:line, quiet:at < 0 ? 11 : at + 3})
+      about = {}
+      empty = true
       if (strict) left = right = 0
     } else if (line[0] === '\\') rows.push({kind:'note', text:line})
-    else if (strict ? left <= 0 && right <= 0 : /^(---|\+\+\+|index|(new|deleted) file) /.test(line) && before === 1 && after === 1) rows.push({kind:'head', text:line})
-    else if (line[0] === '+') { rows.push({kind:'+', text:line, number:after++}); right-- }
+    else if (strict ? left <= 0 && right <= 0 : /^(---|\+\+\+|index|(new|deleted) file) /.test(line) && before === 1 && after === 1) {
+      rows.push(last = {kind:'head', text:line})
+      if (strict) for (const [name, value] of Object.entries(line.match(facts)?.groups ?? {})) if (value) about[name] = value
+    } else if (line[0] === '+') { rows.push({kind:'+', text:line, number:after++}); right-- }
     else if (line[0] === '-') { rows.push({kind:'-', text:line, number:before++}); left-- }
     else { rows.push({kind:' ', text:line, number:after}); before++; after++; left--; right-- }
   }
+  close()
   // As many lines went as came: they answer each other one by one.
   for (let i = 0; i < rows.length; i++) if (rows[i].kind === '-') {
     let went = 0, came = 0
@@ -57,6 +85,8 @@ export function readDiff(text) {
 }
 
 let count = 0
+/** From so many lines on a text is drawn in blocks, a block at a time. */
+const LONG = 1500, BLOCK = 300
 /** @param {HTMLElement} el */
 function mountSource(el) {
   const doc = el.ownerDocument, pre = /** @type {HTMLElement|null} */ (el.querySelector(':scope > pre'))
@@ -64,31 +94,66 @@ function mountSource(el) {
   const code = () => /** @type {HTMLElement} */ (pre.querySelector(':scope > code') ?? pre)
   const make = (tag, className, text = '') => Object.assign(doc.createElement(tag), {className, textContent:text})
 
+  /** @param {Line} row @param {boolean} named The file has its name in the caption. @param {string} end */
+  function drawn(row, named, end) {
+    const line = make('span', 'ice-line')
+    if (row.kind) line.dataset.line = row.kind
+    if (row.number) line.dataset.number = String(row.number)
+    line.hidden = row.kind === 'head' || row.kind === 'file' && named
+    const quiet = row.say ? row.text.length : row.quiet
+    if (quiet) {
+      const hidden = make('span', '', row.text.slice(0, quiet) + (row.say ? end : ''))
+      hidden.hidden = true
+      line.append(hidden, row.say ? '' : row.text.slice(quiet) + end)
+      if (row.say) {
+        const say = words(el), text = row.say.map(part => typeof part === 'string' ? say[part] : say[part[0]] + ' ' + part[1]).join(', ')
+        line.dataset.say = text
+      }
+    } else if (row.mark) line.append(row.text.slice(0, row.mark[0]), make('mark', '', row.text.slice(...row.mark)), row.text.slice(row.mark[1]) + end)
+    else line.textContent = row.text + end
+    return line
+  }
+
   /** The numbers and the marks. The text itself stays the same letter for letter: it is what gets copied and what a framework compares. */
   function lines() {
     const box = code(), mode = el.dataset.iceSource, text = box.textContent
-    if (mode !== 'diff' && mode !== 'lines') { if (box.querySelector(':scope > .ice-line')) box.textContent = text; return null }
+    near.disconnect()
+    later.clear()
+    if (mode !== 'diff' && mode !== 'lines') { if (box.querySelector(':scope > :is(.ice-line, .ice-lines)')) box.textContent = text; return null }
     const body = text.endsWith('\n') ? text.slice(0, -1) : text, first = Number(el.dataset.iceFrom ?? 1) || 1
     const rows = mode === 'diff' ? readDiff(body) : body.split('\n').map((line, i) => /** @type {Line} */ ({kind:'', text:line, number:first + i}))
-    const named = el.querySelector(':scope > figcaption') && rows.filter(row => row.kind === 'file').length < 2
-    const list = doc.createDocumentFragment()
-    rows.forEach((row, i) => {
-      const line = make('span', 'ice-line'), end = i < rows.length - 1 || text.endsWith('\n') ? '\n' : ''
-      if (row.kind) line.dataset.line = row.kind
-      if (row.number) line.dataset.number = String(row.number)
-      line.hidden = row.kind === 'head' || row.kind === 'file' && !!named
-      if (row.quiet) {
-        const quiet = make('span', '', row.text.slice(0, row.quiet))
-        quiet.hidden = true
-        line.append(quiet, row.text.slice(row.quiet) + end)
-      } else if (row.mark) line.append(row.text.slice(0, row.mark[0]), make('mark', '', row.text.slice(...row.mark)), row.text.slice(row.mark[1]) + end)
-      else line.textContent = row.text + end
-      list.append(line)
-    })
-    box.style.setProperty('--ice-digits', String(Math.max(2, ...rows.map(row => String(row.number ?? '').length))))
-    box.replaceChildren(list)
+    const named = Boolean(el.querySelector(':scope > figcaption')) && rows.filter(row => row.kind === 'file').length < 2
+    const draw = (from, to) => rows.slice(from, to).map((row, i) => drawn(row, named, from + i < rows.length - 1 || text.endsWith('\n') ? '\n' : ''))
+    box.style.setProperty('--ice-digits', String(Math.max(2, String(rows.reduce((most, row) => Math.max(most, row.number ?? 0), 0)).length)))
+    if (rows.length <= LONG) box.replaceChildren(...draw(0, rows.length))
+    else {
+      // Thousands of lines go in blocks: plain text at first, lines when a block comes near. So all of it can be found and copied at once.
+      const blocks = []
+      for (let from = 0; from < rows.length; from += BLOCK) {
+        const to = Math.min(rows.length, from + BLOCK), block = make('span', 'ice-lines')
+        block.style.setProperty('--ice-count', String(to - from))
+        const fill = () => { later.delete(block); near.unobserve(block); block.replaceChildren(...draw(from, to)); observer.takeRecords() }
+        if (from < BLOCK) block.append(...draw(from, to))
+        else {
+          block.textContent = rows.slice(from, to).map(row => row.text).join('\n') + (to < rows.length || text.endsWith('\n') ? '\n' : '')
+          later.set(block, fill)
+        }
+        blocks.push(block)
+      }
+      box.style.setProperty('--ice-wide', String(rows.reduce((most, row) => Math.max(most, row.text.length + (row.text.split('\t').length - 1)), 0)))
+      box.replaceChildren(...blocks)
+      for (const block of later.keys()) near.observe(block)
+    }
     return rows
   }
+  /** Blocks that are still plain text, and what turns them into lines. @type {Map<Element, () => void>} */
+  const later = new Map()
+  const near = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) if (isIntersecting) {
+      // The neighbours too: a step of the wheel finds them ready.
+      for (const block of [target, target.nextElementSibling, target.previousElementSibling]) later.get(block)?.()
+    }
+  })
 
   /** The copy button and how much has changed. @param {Line[]|null} rows */
   function face(rows) {
@@ -99,14 +164,16 @@ function mountSource(el) {
       const button = /** @type {HTMLButtonElement} */ (make('button', 'ice-quiet ice-square ice-source-copy'))
       button.type = 'button'
       button.setAttribute('aria-label', say.copy)
-      button.dataset.iceCopy = '#' + box.id
       button.innerHTML = '<i data-ice-icon="copy"></i>'
       place.append(button)
     }
+    /** @type {HTMLElement} */ (place.querySelector(':scope > .ice-source-copy')).dataset.iceCopy = el.dataset.iceCopy || '#' + box.id
     let sum = name?.querySelector(':scope > .ice-changes')
     if (!rows || el.dataset.iceSource !== 'diff') return sum?.remove()
     if (!name) return
     const plus = rows.filter(row => row.kind === '+').length, minus = rows.filter(row => row.kind === '-').length
+    // A picture or a new name has nothing to count.
+    if (!plus && !minus && rows.some(row => row.say)) return sum?.remove()
     if (!sum) name.insertBefore(sum = make('span', 'ice-changes'), name.children[1] ?? name.firstElementChild)
     sum.setAttribute('role', 'img')
     sum.setAttribute('aria-label', `${say.added}: ${plus}, ${say.removed}: ${minus}`)
@@ -120,11 +187,11 @@ function mountSource(el) {
     observer.disconnect()
     face(lines())
     observer.observe(pre, watched)
-    observer.observe(el, {attributes:true, attributeFilter:['data-ice-source', 'data-ice-from'], childList:true})
+    observer.observe(el, {attributes:true, attributeFilter:['data-ice-source', 'data-ice-from', 'data-ice-copy'], childList:true})
   }
   const observer = new MutationObserver(draw)
   draw()
-  return {destroy() { observer.disconnect() }}
+  return {destroy() { observer.disconnect(); near.disconnect() }}
 }
 
 /* ---------------------------------------------------------------- Follow */

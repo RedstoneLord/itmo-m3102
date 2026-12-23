@@ -87,6 +87,7 @@ export function mountSelect(select) {
         el.setAttribute('role', 'option')
         el.setAttribute('aria-selected', String(option.selected))
         if (option.disabled || parent?.disabled) el.setAttribute('aria-disabled', 'true')
+        if (option.dataset.image !== undefined) el.append(face(option))
         el.append(Object.assign(doc.createElement('span'), {textContent:option.text}))
         if (option.dataset.note) el.append(Object.assign(doc.createElement('small'), {textContent:option.dataset.note}))
         list.append(el)
@@ -94,6 +95,15 @@ export function mountSelect(select) {
       if (!found.length) list.append(Object.assign(doc.createElement('div'), {className:'ice-empty', textContent:words(select).nothing}))
       list.scrollTop = 0
       aim(want ? 0 : Math.max(0, found.findIndex(option => option.selected)), !want)
+    }
+    /** The picture of a line, or its letters while there is none: names stay in one column. @param {HTMLOptionElement} option */
+    function face(option) {
+      const letters = Object.assign(doc.createElement('span'), {className:'ice-avatar', textContent:option.text.trim().split(/\s+/).slice(0, 2).map(part => part[0] ?? '').join('').toUpperCase()})
+      letters.setAttribute('aria-hidden', 'true')
+      if (!option.dataset.image) return letters
+      const image = Object.assign(doc.createElement('img'), {className:'ice-avatar', alt:'', loading:'lazy', decoding:'async', src:option.dataset.image})
+      image.addEventListener('error', () => image.replaceWith(letters), {once:true})
+      return image
     }
     const marker = mountHighlight(list, {mode:'value', items:'[role=option]', selected:'[data-aim]', spring:{stiffness:350, damping:35}})
     const popover = mountPopover(select, panel, {area, press:false, onOpen() {

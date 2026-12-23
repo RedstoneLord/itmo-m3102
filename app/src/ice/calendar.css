@@ -11,12 +11,12 @@
 [data-ice-style=strict] .ice-calendar { --ice-day: 32px; gap: 6px }
 .ice-popover.ice-calendar { min-width: 0; max-height: none; padding: 10px; border-radius: 14px }
 [data-ice-style=strict] .ice-popover.ice-calendar { padding: 8px; border-radius: 10px }
-.ice-calendar > header { display: flex; align-items: center; justify-content: space-between }
-.ice-ui .ice-calendar > header > .ice-quiet { height: 32px; font-weight: 600; color: var(--ink) } .ice-ui .ice-calendar > header > .ice-square { width: 32px; padding: 0 }
+.ice-calendar > [data-top] { display: flex; align-items: center; justify-content: space-between }
+.ice-ui .ice-calendar > [data-top] > .ice-quiet { height: 32px; font-weight: 600; color: var(--ink) } .ice-ui .ice-calendar > [data-top] > .ice-square { width: 32px; padding: 0 }
 /* Months slide past each other inside this box; the ring of a focused day still fits. */
 .ice-days { overflow: clip; margin: -4px; padding: 4px; width: calc(var(--ice-day) * 7 + 8px); box-sizing: border-box }
 .ice-calendar table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: calc(var(--ice-day) * 7) }
-.ice-calendar th { height: 28px; padding: 0; font-size: 12px; font-weight: 400; color: var(--faint); text-align: center }
+.ice-calendar th { height: 28px; padding: 0; font-size: max(12px, var(--ice-small) - .5px); font-weight: 400; color: var(--faint); text-align: center }
 .ice-calendar td { height: calc(var(--ice-day) + 2px); padding: 1px 0; text-align: center }
 .ice-ui .ice-calendar :is([data-day], [data-month]) { position: relative; width: 100%; height: var(--ice-day); border-radius: var(--ice-r); font-size: inherit; transition: color .14s ease-out, background-color .14s ease-out, scale var(--ice-release) }
 .ice-ui .ice-calendar :is([data-day], [data-month]):active { scale: .92; transition: scale var(--ice-press-in) }
@@ -40,8 +40,8 @@
 .ice-ui .ice-calendar :is([data-from], [data-to]) > button { background: var(--ice-accent-fill, var(--solid)) }
 .ice-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px }
 .ice-ui .ice-calendar [data-month] { height: calc(var(--ice-day) * 1.3) }
-.ice-calendar > footer { display: flex; flex-wrap: wrap; gap: 2px; max-width: calc(var(--ice-day) * 7); padding-top: 6px; border-top: 1px solid var(--line) }
-.ice-ui .ice-calendar > footer > .ice-quiet { height: 30px; padding-inline: 9px; font-size: var(--ice-small) }
-@media (pointer: coarse) { .ice-calendar, [data-ice-style=strict] .ice-calendar { --ice-day: 42px } .ice-ui .ice-calendar > header > .ice-quiet, .ice-ui .ice-calendar > footer > .ice-quiet { height: 40px } .ice-ui .ice-calendar > header > .ice-square { width: 40px } }
+.ice-calendar > [data-end] { display: flex; flex-wrap: wrap; gap: 2px; max-width: calc(var(--ice-day) * 7); padding-top: 6px; border-top: 1px solid var(--line) }
+.ice-ui .ice-calendar > [data-end] > .ice-quiet { height: 30px; padding-inline: 9px; font-size: var(--ice-small) }
+@media (pointer: coarse) { .ice-calendar, [data-ice-style=strict] .ice-calendar { --ice-day: 42px } .ice-ui .ice-calendar > :is([data-top], [data-end]) > .ice-quiet { height: 40px } .ice-ui .ice-calendar > [data-top] > .ice-square { width: 40px } }
 @media (prefers-reduced-motion: reduce) { .ice-ui .ice-calendar :is([data-day], [data-month]) { transition: none } }
 @media (forced-colors: active) { .ice-ui .ice-calendar [data-on] { outline: 2px solid Highlight; outline-offset: -2px } .ice-calendar [data-in] { background: Highlight } }

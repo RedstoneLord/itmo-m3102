@@ -47,6 +47,8 @@ const playing = new WeakMap()
 const isLive = el => el.dataset.iceLive !== undefined
 /** Follows aria-expanded: a sign of a state, not only a movement. */
 const byState = el => icons[el.dataset.iceIcon]?.[2] === 'open'
+/** Shows what a press does, so it stays still under the pointer. */
+const byPress = el => icons[el.dataset.iceIcon]?.[2] === 'press'
 /** Play an icon from code: ring the bell when a message arrives.
  * @param {Element} el The [data-ice-icon] element. @param {boolean} [atOnce] Show the end of a held motion without the way to it. */
 export function playIcon(el, atOnce = false) {
@@ -176,7 +178,7 @@ export function swapIcon(el, name) {
 }
 
 const hosts = 'button, a, label, [role^=menuitem], [role=option], [data-ice-icons]'
-/** Draw every <i data-ice-icon="name"> and move it when its button gets the pointer or the focus. @param {HTMLElement} root */
+/** Draw every <i data-ice-icon="name"> and move it when its button gets the pointer or the focus, or a press for those that show one. @param {HTMLElement} root */
 export function mountIcons(root) {
   const events = new AbortController(), options = {signal:events.signal, passive:true}
   function scan() {
@@ -200,7 +202,7 @@ export function mountIcons(root) {
   const each = (el, run) => { for (const item of el.matches('[data-ice-icon]') ? [el] : [...el.querySelectorAll('[data-ice-icon]'), ...cover(el)]) run(item) }
   const cross = (event, run) => {
     const el = host(event.target)
-    if (el && root.contains(el) && !(event.relatedTarget && el.contains(event.relatedTarget))) each(el, item => { if (!byState(item)) run(item) })
+    if (el && root.contains(el) && !(event.relatedTarget && el.contains(event.relatedTarget))) each(el, item => { if (!byState(item) && !byPress(item)) run(item) })
   }
   root.addEventListener('pointerover', event => { if (event.pointerType !== 'touch') cross(event, playIcon) }, options)
   root.addEventListener('pointerout', event => { if (event.pointerType !== 'touch') cross(event, restIcon) }, options)
@@ -212,6 +214,15 @@ export function mountIcons(root) {
     cross(event, playIcon)
     setTimeout(() => cross(event, restIcon), 450)
   }, options)
+  // A click is a mouse, a finger and a key alike. Caught on its way down: the handler of the button may stop it. A second press starts over.
+  root.addEventListener('click', event => {
+    const el = host(event.target)
+    if (el && root.contains(el) && !el.matches('[aria-disabled=true]')) each(el, item => {
+      if (!byPress(item)) return
+      for (const {animation} of playing.get(item) ?? []) animation.cancel()
+      playIcon(item)
+    })
+  }, {...options, capture:true})
   // Changing the attribute is enough to change the icon, from any framework.
   const observer = new MutationObserver(records => {
     for (const {target, attributeName} of records) {

@@ -40,7 +40,9 @@ The frame first (side, bar, pane), then the content, then the windows. Change th
 | A search and filters over a table | `.ice-tools` |
 | A heading of the page with a note and a button | `.ice-head` |
 | Underlined tabs, sections of a page | `role="tablist" data-ice-tabs="line"`, `ice-change` |
-| A segmented switch, small tabs | `role="tablist" data-ice-tabs`, `ice-change` |
+| A segmented switch, small tabs | `role="tablist" data-ice-tabs`, `ice-change`; radios stay radios, `role="radiogroup" data-ice-tabs` |
+| A bottom navigation of a phone | `.ice-tabbar` |
+| Rendered Markdown, `.prose`, `.markdown-body` | `.ice-prose` |
 | `<div class="card">`, a panel with a heading | `.ice-sheet` |
 | A `<dl>`, a table of two columns with names and values | `.ice-facts` |
 | `<pre>`, a diff viewer, a copy button over code | `.ice-source` |

@@ -137,7 +137,7 @@ export function mountHighlight(container, options = {}) {
     }, options_)
   } else {
     const observer = new view.MutationObserver(sync)
-    observer.observe(container, {subtree:true, attributes:true, childList:true, attributeFilter:['aria-pressed','aria-selected','aria-current']})
+    observer.observe(container, {subtree:true, attributes:true, childList:true, attributeFilter:['aria-pressed','aria-selected','aria-checked','aria-current']})
     events.signal.addEventListener('abort', () => observer.disconnect())
   }
   // A resize mid-move (a tab turning bold, a scrollbar appearing) retargets the spring

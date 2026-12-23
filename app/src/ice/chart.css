@@ -54,12 +54,12 @@ svg > defs:has(> [id^=ice-area]) { color: var(--ice-series) }
 .ice-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ice-stat, 190px)), 1fr)); gap: 12px }
 .ice-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 12px; padding: 14px 16px; border-radius: var(--ice-r-pane); background: var(--ice-pane-bg); box-shadow: 0 0 0 1px var(--line) }
 .ice-stat > span:not(.ice-spark) { grid-column: 1 / -1; font-size: var(--ice-small); font-weight: 500; color: var(--faint) }
-.ice-stat > strong { font-size: 26px; font-weight: 600; letter-spacing: -.024em; line-height: 1.25; white-space: nowrap }
+.ice-stat > strong { font-size: calc(var(--ice-text) + 12px); font-weight: 600; letter-spacing: -.024em; line-height: 1.25; white-space: nowrap }
 .ice-stat > .ice-spark { grid-column: 2; grid-row: 2 / span 2; align-self: center }
 .ice-stat > small { grid-column: 1; font-size: var(--ice-small); color: var(--faint) }
 .ice-stat > small > [data-ice-icon] { margin-inline-end: 5px; vertical-align: -.125em }
 .ice-stat > small[data-good] { color: var(--ice-ok) } .ice-stat > small[data-bad] { color: var(--ice-danger-ink) }
-[data-ice-style=strict] .ice-stat > strong { font-size: 23px }
+[data-ice-style=strict] .ice-stat > strong { font-size: calc(var(--ice-text) + 10px) }
 /* Two in a row on a phone: the trend goes under the figure. */
 @media (max-width: 560px) {
   .ice-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ice-stat, 140px)), 1fr)); gap: 8px }

@@ -9,6 +9,7 @@ import { REPO_URL } from '../../services/github';
 import { useQueueStore } from '../deadlines/queueStore';
 import { useGroupStore } from './groupStore';
 import { useProfileStore } from './profileStore';
+import '../../ice/sheet.css';
 import styles from './StudentProfile.module.css';
 
 /**

@@ -3,7 +3,8 @@ import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/onest';
 import '@fontsource-variable/unbounded';
-import './ice/ice.css';
+// Редкие части набора (sheet.css, calendar.css…) подключает тот, кому они нужны: в первой загрузке им не место
+import './ice/core.css';
 import './components/ice/site.css';
 import './styles/tokens.css';
 import './styles/global.css';

@@ -49,8 +49,8 @@
 .ice-table > .ice-scroll { overflow: auto; max-height: var(--ice-table-height, none); border-radius: inherit }
 .ice-table table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--ice-table-bg) }
 .ice-table :is(th, td) { padding: 0 12px; height: var(--ice-row); text-align: start; white-space: nowrap; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent) }
-.ice-table :is(th, td):first-child { padding-inline-start: 16px }
-.ice-table :is(th, td):last-child { padding-inline-end: 16px }
+.ice-table :is(th, td):first-child { padding-inline-start: var(--ice-sheet-pad, 16px) }
+.ice-table :is(th, td):last-child { padding-inline-end: var(--ice-sheet-pad, 16px) }
 .ice-table th { position: sticky; top: 0; z-index: 2; height: max(38px, var(--ice-row) - 6px); font-size: var(--ice-small); font-weight: 500; color: var(--faint); background: var(--ice-table-bg); border-bottom-color: var(--line) }
 .ice-table tbody tr:last-child td { border-bottom-color: transparent }
 .ice-table tbody tr { transition: background-color .12s ease-out }

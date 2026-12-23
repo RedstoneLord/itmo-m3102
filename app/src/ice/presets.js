@@ -446,24 +446,28 @@ export function toast(message, {title = '', tone = 'info', duration = 4000, them
 /* ---------------------------------------------------------------- Tabs */
 
 /**
- * role="tablist" with role="tab" buttons and aria-controls panels. A pill slides to the selected tab
- * (Animate UI Tabs, spring 200/25) and the panel slides in from the side of travel.
+ * role="tablist" with role="tab" buttons and aria-controls panels, or role="radiogroup" with role="radio" buttons for a
+ * choice that opens nothing. A pill slides to the chosen one (Animate UI Tabs, spring 200/25) and a panel slides in from
+ * the side of travel.
  * @param {HTMLElement} tablist
  */
 export function mountTabs(tablist) {
-  const tabs = () => /** @type {HTMLElement[]} */ ([...tablist.querySelectorAll(':scope > [role=tab]')])
+  const radio = tablist.getAttribute('role') === 'radiogroup', state = radio ? 'aria-checked' : 'aria-selected', kind = radio ? '[role=radio]' : '[role=tab]'
+  const tabs = () => /** @type {HTMLElement[]} */ ([...tablist.querySelectorAll(':scope > ' + kind)])
+  const free = () => tabs().filter(tab => !tab.matches(':disabled, [aria-disabled=true]'))
   const doc = tablist.ownerDocument
   const panelOf = tab => tab && doc.getElementById(tab.getAttribute('aria-controls'))
-  const chosen = () => tabs().find(tab => tab.getAttribute('aria-selected') === 'true')
+  const chosen = () => tabs().find(tab => tab.getAttribute(state) === 'true')
   const events = new AbortController()
   tablist.classList.add('ice-tabs')
   /** The page may fill the list later or draw it again: the tabs that are there now get their state. */
   function settle() {
-    const current = chosen() ?? tabs()[0]
+    // A panel is always open. A choice may be not made yet.
+    const current = chosen() ?? (radio ? undefined : tabs()[0]), way = current ?? free()[0]
     for (const tab of tabs()) {
       const on = tab === current
-      if (tab.getAttribute('aria-selected') !== String(on)) tab.setAttribute('aria-selected', String(on))
-      tab.tabIndex = on ? 0 : -1
+      if (tab.getAttribute(state) !== String(on)) tab.setAttribute(state, String(on))
+      tab.tabIndex = tab === way ? 0 : -1
       const panel = panelOf(tab)
       if (panel) panel.hidden = !on
     }
@@ -476,10 +480,10 @@ export function mountTabs(tablist) {
     if (left < tablist.scrollLeft) tablist.scrollTo({left, behavior})
     else if (right > tablist.scrollLeft + tablist.clientWidth) tablist.scrollTo({left:right - tablist.clientWidth, behavior})
   }
-  const highlight = mountHighlight(tablist, {mode:'value', items:':scope > [role=tab]'})
+  const highlight = mountHighlight(tablist, {mode:'value', items:':scope > ' + kind, selected:`[${state}=true]`})
   settle()
   const filled = new MutationObserver(records => {
-    if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node => /** @type {Element} */ (node).matches?.('[role=tab]')))) settle()
+    if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node => /** @type {Element} */ (node).matches?.(kind)))) settle()
   })
   filled.observe(tablist, {childList:true})
   function select(tab, focus = false) {
@@ -489,7 +493,7 @@ export function mountTabs(tablist) {
     const forward = list.indexOf(tab) > list.indexOf(current)
     const previous = panelOf(current)
     for (const item of list) {
-      item.setAttribute('aria-selected', String(item === tab))
+      item.setAttribute(state, String(item === tab))
       item.tabIndex = item === tab ? 0 : -1
     }
     if (focus) tab.focus({preventScroll:true})
@@ -500,16 +504,16 @@ export function mountTabs(tablist) {
       next.hidden = false
       enter(next, {frames:[{opacity:0, translate:(forward ? 24 : -24) + 'px 0'}, {opacity:1, translate:'0 0'}], spring:{stiffness:200, damping:22}})
     }
-    tablist.dispatchEvent(new CustomEvent('ice-change', {bubbles:true, detail:{value:tab.dataset.value ?? tab.id}}))
+    tablist.dispatchEvent(new CustomEvent('ice-change', {bubbles:true, detail:{value:tab.dataset.value ?? (/** @type {HTMLButtonElement} */ (tab).value || tab.id)}}))
   }
   tablist.addEventListener('click', event => {
-    const tab = /** @type {HTMLElement} */ (event.target).closest('[role=tab]')
+    const tab = /** @type {HTMLElement} */ (event.target).closest(kind)
     if (tab && tablist.contains(tab)) select(tab)
   }, {signal:events.signal})
   tablist.addEventListener('keydown', event => {
-    const list = tabs()
+    const list = free()
     const step = {ArrowRight:1, ArrowLeft:-1, ArrowDown:1, ArrowUp:-1}[event.key]
-    const index = list.indexOf(chosen())
+    const index = list.indexOf(chosen() ?? doc.activeElement)
     if (step) select(list[(index + step + list.length) % list.length], true)
     else if (event.key === 'Home') select(list[0], true)
     else if (event.key === 'End') select(list.at(-1), true)
@@ -701,7 +705,7 @@ export function mountPresets(root) {
       panel.classList.add('ice-card')
       contexts.set(panel, mountPopover(el, panel, {context:true, placement:/** @type {any} */ (panel.dataset.icePlacement) || 'bottom-start', offset:8}))
     }
-    add('[role=tablist][data-ice-tabs]', mountTabs)
+    add(':is([role=tablist], [role=radiogroup])[data-ice-tabs]', mountTabs)
     add('[data-ice-disclosure]', mountDisclosure)
     add('[data-ice-reveal]', list => reveal(list, {preset:/** @type {any} */ (list.dataset.iceReveal) || 'blur'}))
   }

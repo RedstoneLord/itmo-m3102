@@ -231,19 +231,48 @@ export function easeHeight(box, update) {
 
 /* ---------------------------------------------------------------- Mount */
 
+/** @typedef {string | (() => string | Promise<string>)} CopySource */
+/** @type {WeakMap<Element, CopySource>} */
+const sources = new WeakMap()
+/**
+ * What a copy button copies when it is not what the page shows: the whole key behind “sk-••••4f2a”. A function is asked at
+ * the press and may return a promise, so a secret does not have to be in the page. `null` brings the usual text back.
+ * @param {Element} el A button with data-ice-copy, or a whole .ice-source. @param {CopySource|null} source
+ */
+export function setCopy(el, source) {
+  if (source === null) sources.delete(el)
+  else sources.set(el, source)
+}
+/** The text of a press, and its way to the clipboard. @returns {{text:string|Promise<string>, write:Promise<void>}} */
+function clip(button) {
+  const doc = button.ownerDocument, view = doc.defaultView, attribute = button.dataset.iceCopy
+  // Of a source only the button of the kit: one of yours next to it may copy the name of the file.
+  const own = sources.get(button) ?? (button.matches('.ice-source-copy') ? sources.get(button.closest('.ice-source')) : undefined)
+  const target = own === undefined && /^#[\w-]+$/.test(attribute) ? doc.querySelector(attribute) : null
+  const text = own === undefined ? target ? /** @type {any} */ (target).value ?? target.textContent : attribute : typeof own === 'function' ? own() : own
+  if (typeof text === 'string') return {text, write:view.navigator.clipboard.writeText(text)}
+  // Safari lets a page write only during the press: it takes the promise itself. Others may wait for the text.
+  const later = view.ClipboardItem?.supports?.('text/plain') || /Apple/.test(view.navigator.vendor)
+  return {text, write:later ? view.navigator.clipboard.write([new view.ClipboardItem({'text/plain':text.then(words => new view.Blob([words], {type:'text/plain'}))})]) : text.then(words => view.navigator.clipboard.writeText(words))}
+}
+/** Copy icons that show their tick now, and when it goes. A second press in that time finds the same icon. @type {WeakMap<HTMLElement, number>} */
+const ticks = new WeakMap()
 /** Copy text; the copy icon turns into a tick, a button without one shows the tick itself. */
 async function copy(button) {
-  const source = button.dataset.iceCopy, doc = button.ownerDocument
-  const target = /^#[\w-]+$/.test(source) ? doc.querySelector(source) : null
-  const text = target ? /** @type {any} */ (target).value ?? target.textContent : source
-  const write = doc.defaultView.navigator.clipboard.writeText(text)
-  const mark = /** @type {HTMLElement|null} */ (button.querySelector('[data-ice-icon=copy]'))
+  let made
+  // A source that throws at once is a copy that failed, like one whose promise did.
+  try { made = clip(button) } catch (error) { made = {text:'', write:Promise.reject(error)} }
+  const {text, write} = made
+  const mark = [.../** @type {NodeListOf<HTMLElement>} */ (button.querySelectorAll('[data-ice-icon]'))].find(el => el.dataset.iceIcon === 'copy' || ticks.has(el))
+  const said = async () => button.dispatchEvent(new CustomEvent('ice-copy', {bubbles:true, detail:{text:await text}}))
+  if (!mark) write.then(said, () => {})
   if (!mark) return busy(button, write, {busy:words(button).copying, done:words(button).copied, error:words(button).notCopied}).catch(() => {})
   try {
     await write
     mark.dataset.iceIcon = 'check'
-    setTimeout(() => { mark.dataset.iceIcon = 'copy' }, 1600)
-    button.dispatchEvent(new CustomEvent('ice-copy', {bubbles:true, detail:{text}}))
+    clearTimeout(ticks.get(mark))
+    ticks.set(mark, setTimeout(() => { ticks.delete(mark); mark.dataset.iceIcon = 'copy' }, 1600))
+    await said()
   } catch {
     if (motionAllowed(button)) button.animate({translate:['0', '-4px', '4px', '-2px', '0']}, {duration:260, easing:'ease-out'})
   }
@@ -268,7 +297,7 @@ export function mountLive(root) {
     // The app changes aria-pressed in its own handler, so look a frame later; switching off is quiet.
     const spark = event.target.closest?.('[data-ice-burst]')
     if (spark) doc.defaultView.requestAnimationFrame(() => { if (spark.getAttribute('aria-pressed') !== 'false') burst(spark) })
-    const source = event.target.closest?.('[data-ice-copy]')
+    const source = event.target.closest?.('[data-ice-copy]:not(.ice-source)')
     if (source) copy(source)
   }, {signal})
   const number = el => { if (el.dataset.iceNumber !== '') rollTo(el, Number(el.dataset.iceNumber)) }

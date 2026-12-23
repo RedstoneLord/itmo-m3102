@@ -2,6 +2,45 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.7.0
+
+What two moves to the kit ran into, a study planner and a panel for agents.
+
+**New**
+
+- `.ice-tabbar`: the sections of an app at the bottom of a phone, an icon over a name.
+- `.ice-prose`: text to read, a report or Markdown turned into HTML.
+- `.ice-section`: one name over several cards. `.ice-head` takes an `<h2>` for it.
+- `data-ice-tabs` on `role="radiogroup"` with `role="radio"`: the segmented choice as a field of a form, with `aria-checked`.
+- `data-image` on an `<option>`: a photo in the list of a select, initials where there is none.
+- `setCopy(el, text)`: a copy button gives what the page does not show, a key or a text that is fetched. `data-ice-copy` works on a whole `.ice-source` too.
+- A diff names files without lines: pictures, new names, empty files, rights. A picture can be shown in `.ice-source`.
+- `core.css`: the kit without the styles of rarely used parts, which are files of their own.
+- Types for TypeScript: `index.d.ts`, `theme.d.ts`, `spring.d.ts`, `auto.d.ts`.
+
+**Changed**
+
+- `--ice-sheet-pad` is 16px in both styles, was 18px in soft and 14px in strict: the name of a sheet stands in one line with its rows. Settings and forms on a sheet too.
+- Tags, tabs, menus, keys and counters are sized from `--ice-text`, `--ice-small` and `--ice-r`. With the values of the kit they look as before.
+- Links in `.ice-feed` and `.ice-log` have the color of the text; in the words of a comment, a `<p>`, they stay links.
+- The calendar is made of `<div>` instead of `<header>` and `<footer>`, so rules of a page for these tags do not reach it.
+
+**Fixed**
+
+- A layout of your own on `.ice-open` was overridden: `display` and `gap` of the kit have no weight now.
+- A list of files or links inside an opened row was taken for a branch of a tree and got its step, two lines from `data-tall` and lines from `data-lines`.
+- `data-lines` drew a line between a row and its own content.
+- `rows` of a textarea had no effect.
+- A diff of 20,000 lines took over a second to draw. The lines are drawn as they come into sight.
+- `ice-copy` did not come from a copy button without the copy icon, and a second press while the tick was there spoiled the button with one.
+- `update` and `check` find the kit in a folder with any name, `web/ice`, and ask when there are two. `check` leaves out what git ignores and other copies of the kit.
+
+## 2.6.1
+
+**Fixed**
+
+- `next` and `prev` flew away as soon as the pointer came and did not answer the press. Now they stay still under it, and a press by mouse, finger or key sends the triangle into the bar with the next one after it; the bar stays. A press while they move starts them over.
+
 ## 2.6.0
 
 What a panel for several agents had to make by itself, and a long form that could not be sent.

@@ -13,6 +13,8 @@ const speaker = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.
 /* The same arrow turned: it flies the way it points, and one direction turns into another. */
 const arrow = turn => `<g${turn ? ` data-turn="${turn}" transform="rotate(${turn} 12 12)"` : ''}><g data-m="group"><path d="M12 19 19 12 12 5"/><path d="M5 12 19 12"/></g></g>`
 const forward = {group:{x:'25%', time:.3}}
+const skip = way => ({go:{x:[0, 5 * way, -6 * way, .7 * way, 0], scale:[1, .45, .45, 1, 1], opacity:[1, 0, 0, 1, 1], at:[0, .24, .25, .62, 1], time:.46, ease:'cubic-bezier(.3, .3, .5, 1)'},
+  bar:{x:[0, 0, 1.3 * way, 0], at:[0, .1, .34, 1], time:.46, ease:'ease-out'}})
 const tray = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>'
 const person = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" data-m="path"/><circle cx="9" cy="7" r="4" data-m="circle"/>'
 const nod = {path:{y:[0, 2, -2, 0], time:.6}, circle:{y:[0, 4, -2, 0], time:.6}}
@@ -26,7 +28,7 @@ const rings = [6, 10, 14, 18].map(y => `<path d="M2 ${y}h4"/>`).join('')
 const pop = {group:{scale:[1, .92, 1.06, 1], time:.6}}
 
 /** `loop` repeats while the pointer stays; data-ice-live on the element repeats any motion until it is removed.
- * name: [shapes, {part: motion}, 'open']. 'open' follows aria-expanded of the button instead of the pointer. Lengths are units of the 24×24 grid, times are seconds. */
+ * name: [shapes, {part: motion}, 'open' or 'press']. 'open' follows aria-expanded of the button instead of the pointer, 'press' waits for the button to be pressed. Lengths are units of the 24×24 grid, times are seconds. */
 /** @type {Record<string, any[]>} */
 export const icons = {
   arrow:[arrow(0), forward],
@@ -93,10 +95,9 @@ export const icons = {
     {line1:{rotate:90, time:.4}, line2:{rotate:90, time:.4, delay:.1}}],
 
   /* Music. next, prev, shuffle, repeat and queue move by our own keyframes, there is no source for them. */
-  next:['<g data-m="group"><path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" fill="currentColor"/></g>',
-    {group:{x:[0, 11, -11, 0], opacity:[1, 0, 0, 1], at:[0, .45, .46, 1], time:.62}}],
-  prev:['<g data-m="group"><path d="M3 20V4"/><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" fill="currentColor"/></g>',
-    {group:{x:[0, -11, 11, 0], opacity:[1, 0, 0, 1], at:[0, .45, .46, 1], time:.62}}],
+  // The triangle goes into the bar and the next one comes after it. Before the press nothing has been skipped, so they wait for it.
+  next:['<path d="M21 4v16" data-m="bar"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" fill="currentColor" data-m="go"/>', skip(1), 'press'],
+  prev:['<path d="M3 20V4" data-m="bar"/><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" fill="currentColor" data-m="go"/>', skip(-1), 'press'],
   shuffle:['<path d="m18 14 4 4-4 4" data-m="tip"/><path d="m18 2 4 4-4 4" data-m="tip"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" data-m="long"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" data-m="near"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" data-m="far"/>',
     {tip:{x:[0, -3, 0], opacity:[1, 0, 1], time:.7}, long:{draw:[0, 1], time:.7}, near:{draw:[0, 1], time:.3}, far:{opacity:[0, 0, 1], time:.7}}],
   repeat:['<g data-m="group"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>',

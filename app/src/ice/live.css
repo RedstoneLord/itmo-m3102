@@ -1,9 +1,9 @@
 /* Icons that move, tooltip, ripple, beam, rolling digits, waiting text. See CATALOG.md. */
 [data-ice-icon] { display: inline-grid; place-items: center; flex: none; font-style: normal; line-height: 0 }
 [data-ice-icon] > svg { width: 1.3em; height: 1.3em; stroke-width: 1.75 }
-/* A swinging icon may leave its box; the ones that fly through it are cut at the edge. */
+/* A swinging icon may leave its box; the one that flies through it is cut at the edge. */
 [data-ice-icon] > svg { overflow: visible }
-[data-ice-icon]:is([data-ice-icon=send], [data-ice-icon=next], [data-ice-icon=prev]) > svg { overflow: hidden }
+[data-ice-icon=send] > svg { overflow: hidden }
 [data-ice-icon] [data-m] { transform-box: fill-box; transform-origin: center }
 
 /* Tooltip: an inverted plate, so it never blends with the panel under it. */
@@ -12,9 +12,9 @@
   border-radius: 9px; background: var(--ink); color: var(--panel); box-shadow: 0 6px 20px -8px #0000004d; font-family: inherit;
 }
 .ice-tip[hidden] { display: none }
-.ice-tip > span { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 240px; box-sizing: border-box; padding: 6px 10px; font-size: 12.5px; font-weight: 500; line-height: 1.35; letter-spacing: -.003em }
+.ice-tip > span { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 240px; box-sizing: border-box; padding: 6px 10px; font-size: var(--ice-small); font-weight: 500; line-height: 1.35; letter-spacing: -.003em }
 .ice-ui .ice-tip kbd { color: inherit; opacity: .6 }
-[data-ice-style=strict] .ice-tip { border-radius: 6px } [data-ice-style=strict] .ice-tip > span { font-size: 12px; padding: 5px 8px }
+[data-ice-style=strict] .ice-tip { border-radius: 6px } [data-ice-style=strict] .ice-tip > span { padding: 5px 8px }
 
 .ice-ripples { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none }
 .ice-ripples > span { position: absolute; border-radius: 50%; background: currentColor; opacity: 0 }

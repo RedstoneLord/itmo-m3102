@@ -1,6 +1,6 @@
 /*
  * Набор Ice (src/ice) на всём сайте: <body> — его корень (look.ts), а размеры, шрифт и цвет главных кнопок — из настроек сайта.
- * Сам набор не правим: здесь только его переменные. Подключается сразу после ice.css (main.tsx).
+ * Сам набор не правим: здесь только его переменные. Подключается сразу после core.css (main.tsx).
  */
 .ice-ui {
   /* Шрифты у сайта уже загружены — свои файлы набора не нужны */
@@ -26,26 +26,8 @@
   --ice-pane-bg: var(--panel);
 }
 
-/* Размеры, которые в наборе заданы числом, а не переменной */
-.ice-tabs.ice-tabs > :is([role='tab'], [role='radio']) {
-  font-size: 0.8125rem;
-}
-
-.ice-tabs.ice-tabs[data-ice-tabs='line'] > [role='tab'] {
-  font-size: var(--ice-text);
-}
-
-.ice-ui .ice-tag {
-  height: 1.375rem;
-  font-size: 0.75rem;
-}
-
-.ice-ui .ice-popover [role^='menuitem'] {
-  font-size: var(--ice-text);
-}
-
-/* Строка-ссылка: воздух между названием и тем, что справа */
-:where(.ice-ui a.ice-open) {
+/* Воздух между названием строки и тем, что справа */
+:where(.ice-ui .ice-open) {
   gap: 12px;
 }
 
@@ -61,9 +43,9 @@
   color: var(--color-text-secondary);
 }
 
-/* Узкий экран: набор ставит полям 16px, чтобы iOS не увеличивала страницу. Крупный текст из настроек — крупнее и там */
+/* Узкий экран: набор ставит полям 16px, чтобы iOS не увеличивала страницу. Поле даты — кнопка, ей столько же */
 @media (max-width: 820px) {
-  .ice-field.ice-field :is(input, textarea, button) {
+  .ice-field.ice-field button {
     font-size: max(16px, var(--ice-text));
   }
 }
@@ -87,28 +69,9 @@
   --ice-r-pane: 20px;
 }
 
-:root[data-radius='sharp'] :is(.ice-popover, .ice-tabs:not([data-ice-tabs='line']), .ice-tag, .ice-tabs > button, .ice-popover [role^='menuitem']) {
-  border-radius: 3px;
-}
-
-:root[data-radius='sharp'] :is(.ice-tabs, .ice-popover) > .ice-highlight {
-  --ice-highlight-radius: 2px;
-}
-
+/* Угол флажка в наборе — числом, а не от --ice-r */
 :root[data-radius='sharp'] .ice-ui .control.checkbox {
   border-radius: 2px;
-}
-
-:root[data-radius='round'] :is(.ice-popover, .ice-tabs:not([data-ice-tabs='line'])) {
-  border-radius: 16px;
-}
-
-:root[data-radius='round'] :is(.ice-tag, .ice-tabs > button, .ice-popover [role^='menuitem']) {
-  border-radius: 12px;
-}
-
-:root[data-radius='round'] :is(.ice-tabs, .ice-popover) > .ice-highlight {
-  --ice-highlight-radius: 13px;
 }
 
 /*

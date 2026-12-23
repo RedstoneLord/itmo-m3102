@@ -8,6 +8,7 @@ import type { ISODate } from '../../types/models';
 import { Button } from './Button';
 import field from './Dropdown/Dropdown.module.css';
 import { IconButton } from './IconButton';
+import '../../ice/calendar.css';
 import styles from './DateInput.module.css';
 
 interface DateInputProps {
@@ -156,12 +157,11 @@ export function DateInput({
       aria-label="Выбор даты"
       style={isMobile || !coords ? undefined : { position: 'fixed', top: coords.top ?? 'auto', bottom: coords.bottom ?? 'auto', left: coords.left }}
     >
-      {/* presentation: иначе скринридер назовёт их шапкой и подвалом страницы */}
-      <header role="presentation">
+      <div data-top="">
         <IconButton icon={ChevronLeft} label="Предыдущий месяц" onClick={() => setCursor(addMonths(month, -1))} />
         <strong aria-live="polite">{formatMonthLabel(month)}</strong>
         <IconButton icon={ChevronRight} label="Следующий месяц" onClick={() => setCursor(addMonths(month, 1))} />
-      </header>
+      </div>
 
       <table role="grid" onKeyDown={onGridKey}>
         <thead>
@@ -208,7 +208,7 @@ export function DateInput({
         </tbody>
       </table>
 
-      <footer role="presentation">
+      <div data-end="">
         <Button variant="ghost" size="sm" onClick={() => pick(today)} disabled={!allowed(today)}>
           Сегодня
         </Button>
@@ -224,7 +224,7 @@ export function DateInput({
             Очистить
           </Button>
         )}
-      </footer>
+      </div>
     </div>
   );
 

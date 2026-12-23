@@ -2,7 +2,8 @@
 // classes that do not exist, icon buttons without a name, and what the project made by itself although Ice has it (own.mjs).
 // Node 20+, no network, changes nothing.
 //   node check.mjs [folder of the kit]
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -16,9 +17,19 @@ export const walk = (dir, skip = () => false) => readdirSync(dir, {withFileTypes
 })
 export const names = dir => walk(dir, name => name === LOCK || name === '.DS_Store').map(path => relative(dir, path).split(sep).join('/'))
 export const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
-/** The kit's folder in this project: the one with a lock file. */
+/** What the project wrote, from the current folder down. In a git repository what git ignores, a built site or an archive, is not anybody's source. */
+export function sources() {
+  const quiet = name => /^(node_modules|dist|build|out|coverage|vendor|target)$/.test(name) || (name.startsWith('.') && name !== '.')
+  const git = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {encoding:'utf8', maxBuffer:1e9})
+  const listed = git.status === 0 ? [...new Set(git.stdout.split('\0'))].filter(path => path && !path.split('/').some(quiet) && lstatSync(path, {throwIfNoEntry:false})?.isFile()) : []
+  return listed.length ? listed.map(path => join(path)) : walk('.', quiet)
+}
+/** The kit's folder in this project: the one with a lock file. Several of them, in a repository with several apps, are for a person to choose from. */
 export function find(given) {
-  const dir = given ?? ['src/ice', 'ice', 'public/ice', 'app/ice', 'static/ice', 'assets/ice'].find(name => existsSync(join(name, LOCK)))
+  const usual = ['src/ice', 'ice', 'public/ice', 'app/ice', 'static/ice', 'assets/ice'].find(name => existsSync(join(name, LOCK)))
+  const found = given ? [given] : usual ? [usual] : sources().filter(path => path.split(sep).at(-1) === LOCK).map(path => join(path, '..'))
+  if (found.length > 1) throw new Error(`Ice is in several folders, say which one:\n  ${found.join('\n  ')}`)
+  const [dir] = found
   if (!dir || !existsSync(join(dir, LOCK))) return null
   return {dir, lock:JSON.parse(readFileSync(join(dir, LOCK), 'utf8'))}
 }
@@ -36,9 +47,10 @@ export async function check(now) {
   const attributes = known(/data-ice-[a-z-]*[a-z]/g), classes = known(/ice-[a-z-]*[a-z]/g)
   // dataset.iceTip in the code is data-ice-tip in the markup.
   for (const [, name] of source.matchAll(/dataset\.ice([A-Z]\w*)/g)) attributes.add('data-ice' + name.replace(/[A-Z]/g, c => '-' + c.toLowerCase()))
-  const own = path => relative(now.dir, path).startsWith('..')
-  const files = walk('.', (name, path) => /^(node_modules|dist|build|out|coverage|vendor|target)$/.test(name) || (name.startsWith('.') && name !== '.') || !own(path))
-    .filter(path => /^\.(html|js|jsx|ts|tsx|mjs|vue|svelte|astro|php|erb|css|scss|sass|less|pcss)$/.test(extname(path)) && statSync(path).size < 1e6)
+  // Neither this copy of the kit nor another one, in a repository with several apps, is the project's own code.
+  const all = sources(), kits = [now.dir, ...all.filter(path => path.split(sep).at(-1) === LOCK).map(path => join(path, '..'))]
+  const own = path => kits.every(dir => relative(dir, path).startsWith('..'))
+  const files = all.filter(path => own(path) && /^\.(html|js|jsx|ts|tsx|mjs|vue|svelte|astro|php|erb|css|scss|sass|less|pcss)$/.test(extname(path)) && statSync(path).size < 1e6)
   for (const file of files) {
     const text = readFileSync(file, 'utf8')
     const report = (index, message) => problems.push(`${file}:${text.slice(0, index).split('\n').length}: ${message}`)
@@ -56,7 +68,8 @@ export async function check(now) {
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const now = find(process.argv[2])
+  let now
+  try { now = find(process.argv[2]) } catch (error) { console.error(error.message); process.exit(1) }
   if (!now) { console.error('No ice.lock.json found. Run from the root of the project or pass the folder of the kit.'); process.exit(1) }
   const {problems, files, advice} = await check(now)
   if (problems.length) { console.error([...problems, advice && '\n' + advice].filter(Boolean).join('\n')); process.exit(1) }

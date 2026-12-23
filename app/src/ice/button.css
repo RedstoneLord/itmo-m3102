@@ -45,7 +45,7 @@
 .ice-ui .ice-button:not(.ice-square):has(> :is(svg, [data-ice-icon]):first-child) { padding-inline-start: 11px }
 .ice-ui .ice-button:not(.ice-square):has(> kbd:last-child, > kbd + .ice-layer, > * + :is(svg, [data-ice-icon]):last-child, > * + :is(svg, [data-ice-icon]) + .ice-layer) { padding-inline-end: 10px }
 .ice-ui .ice-quiet:not(.ice-square):has(> :is(svg, [data-ice-icon]):first-child) { padding-inline-start: 9px }
-.ice-ui :is(.ice-button, .ice-quiet) kbd { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; display: inline-grid; place-items: center; font-size: 11px; color: inherit; opacity: .62; background: color-mix(in srgb, currentColor 13%, transparent) }
+.ice-ui :is(.ice-button, .ice-quiet) kbd { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; display: inline-grid; place-items: center; font-size: max(11px, var(--ice-small) - 1.5px); color: inherit; opacity: .62; background: color-mix(in srgb, currentColor 13%, transparent) }
 .ice-ui .ice-square.ice-square { width: calc(var(--control) - 4px); padding: 0; flex: none }
 .ice-ui .ice-button.ice-square.ice-square { width: var(--control) }
 .ice-icon { width: 1.25em; height: 1.25em; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }

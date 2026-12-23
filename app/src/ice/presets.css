@@ -17,7 +17,8 @@
   overflow: auto;
   padding: 4px;
   border: 1px solid var(--hair, var(--line));
-  border-radius: 12px;
+  /* Corners inside corners: all of them follow --ice-r, down to square ones. */
+  border-radius: min(var(--ice-r) * 2, var(--ice-r) * .5 + 7px);
   background: var(--pop, var(--surface, var(--panel)));
   color: var(--ink);
   box-shadow: 0 0 0 .5px color-mix(in srgb, var(--shade, #0003) 25%, transparent), 0 12px 32px -12px var(--shade, #0003),
@@ -28,14 +29,14 @@
 .ice-popover[popover] { inset: auto; margin: 0 }
 .ice-popover[role=menu] { display: flex; flex-direction: column; gap: 1px }
 .ice-popover [role^=menuitem] {
-  display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 34px; padding: 0 10px;
-  border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 14px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: max(34px, var(--ice-text) * 2.4); padding: 0 10px;
+  border: 0; border-radius: min(var(--ice-r), var(--ice-r) * .5 + 3px); background: none; color: inherit; font: inherit; font-size: var(--ice-text);
   font-weight: 400; letter-spacing: -.01em; text-align: start; cursor: pointer; transition: color .15s;
   color: color-mix(in srgb, var(--ink) 86%, transparent);
 }
 .ice-popover [role^=menuitem]:focus-visible { outline: none }
 .ice-popover [role^=menuitem] svg { flex: none; width: 16px; height: 16px; color: var(--faint) }
-.ice-popover [role^=menuitem] kbd { margin-inline-start: auto; font-family: inherit; font-size:12px;line-height:1; color: var(--faint) }
+.ice-popover [role^=menuitem] kbd { margin-inline-start: auto; font-family: inherit; font-size: .86em; line-height: 1; color: var(--faint) }
 .ice-popover :is([role=menuitemradio],[role=menuitemcheckbox])::after {
   content: ""; margin-inline-start: auto; width: 14px; height: 8px; flex: none;
   border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -2px;
@@ -48,36 +49,40 @@
 .ice-popover [role=menuitem][data-ice-danger] { color: var(--ice-danger, #E5484D) }
 .ice-popover [role=menuitem][data-ice-danger]:is(:hover, :focus-visible) { color: var(--ice-danger, #E5484D) }
 .ice-popover :is([role=separator], hr) { border: 0; height: 1px; margin: 3px 6px; background: var(--line) }
-.ice-popover .ice-highlight { --ice-highlight: color-mix(in srgb, var(--ink) 6%, transparent); --ice-highlight-radius: 9px }
+.ice-popover .ice-highlight { --ice-highlight: color-mix(in srgb, var(--ink) 6%, transparent); --ice-highlight-radius: min(var(--ice-r), var(--ice-r) * .75 + 1.5px) }
 
-/* Tabs */
+/* Tabs. A choice of one that is not a tab, a theme or a size, is role="radiogroup" with role="radio" and looks the same. */
 .ice-tabs {
   box-shadow: var(--ice-track-shadow, none);
-  display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--wash);
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: min(var(--ice-r) * 1.4, var(--ice-r) * .5 + 5px); background: var(--wash);
   max-width: 100%; overflow-x: auto; scrollbar-width: none;
 }
-.ice-tabs > [role=tab] {
-  height: 30px; gap: 7px; padding: 0 12px; border: 0; border-radius: 7px; background: none; flex: none;
-  color: var(--faint); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: color .2s ease-out;
+.ice-tabs > :is([role=tab], [role=radio]) {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  height: max(30px, var(--ice-text) * 2.14); gap: 7px; padding: 0 12px; border: 0; border-radius: min(var(--ice-r), var(--ice-r) * .25 + 4.5px); background: none; flex: none;
+  color: var(--faint); font: inherit; font-size: calc(var(--ice-text) - 1px); font-weight: 500; cursor: pointer; transition: color .2s ease-out;
 }
-.ice-tabs > [aria-selected=true], .ice-tabs > [role=tab]:hover { color: var(--ink) }
-.ice-tabs > [role=tab]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px }
+.ice-tabs > :is([aria-selected=true], [aria-checked=true]), .ice-tabs > :is([role=tab], [role=radio]):hover { color: var(--ink) }
+/* Before the script comes, or without it. */
+.ice-tabs:not(.ice-highlighted, [data-ice-tabs=line]) > :is([aria-selected=true], [aria-checked=true]) { background: var(--ice-raised-fill, var(--surface, var(--panel))) }
+.ice-tabs > :is([role=tab], [role=radio]):disabled { opacity: .45; pointer-events: none }
+.ice-tabs > :is([role=tab], [role=radio]):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px }
 .ice-tabs .ice-highlight {
-  --ice-highlight: var(--ice-raised-fill, var(--surface, var(--panel))); --ice-highlight-radius: 10px;
+  --ice-highlight: var(--ice-raised-fill, var(--surface, var(--panel))); --ice-highlight-radius: min(var(--ice-r), var(--ice-r) * .25 + 4.5px);
   box-shadow: var(--ice-raised-shadow, 0 0 0 .5px #0000000a, 0 1px 2px #00000012, 0 2px 8px #0000000a);
 }
 
 /* A trailing number. */
-.ice-tabs > [role=tab] > small { font-size: .9em; font-variant-numeric: tabular-nums; color: var(--faint) }
+.ice-tabs > :is([role=tab], [role=radio]) > small { font-size: .9em; font-variant-numeric: tabular-nums; color: var(--faint) }
 /* data-ice-tabs="line": the sections of a page, a level above the switches in it. The mark runs along one line. */
 .ice-tabs[data-ice-tabs=line] { display: flex; gap: 24px; padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px var(--line) }
-.ice-tabs[data-ice-tabs=line] > [role=tab] { height: 40px; padding: 0; border-radius: 4px; font-size: var(--ice-text) }
+.ice-tabs[data-ice-tabs=line] > :is([role=tab], [role=radio]) { height: 40px; padding: 0; border-radius: 4px; font-size: var(--ice-text) }
 /* The gap belongs to the tabs around it: no dead zone between two names. */
-.ice-tabs[data-ice-tabs=line] > [role=tab]::before { content: ""; position: absolute; inset: 0 -12px }
+.ice-tabs[data-ice-tabs=line] > :is([role=tab], [role=radio])::before { content: ""; position: absolute; inset: 0 -12px }
 .ice-tabs[data-ice-tabs=line] > .ice-highlight { background: none; box-shadow: none; border-radius: 0; outline: none }
 .ice-tabs[data-ice-tabs=line] > .ice-highlight::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--mark, var(--accent)) }
 @media (forced-colors: active) { .ice-tabs[data-ice-tabs=line] > .ice-highlight::after { background: Highlight } }
-@media (pointer: coarse) { .ice-tabs[data-ice-tabs=line] > [role=tab] { height: 46px } }
+@media (pointer: coarse) { .ice-tabs[data-ice-tabs=line] > :is([role=tab], [role=radio]) { height: 46px } }
 
 /* Toasts */
 .ice-toasts {
@@ -94,7 +99,7 @@
   transition: translate .45s cubic-bezier(.16, 1, .3, 1), scale .45s cubic-bezier(.16, 1, .3, 1), opacity .25s ease-out;
   display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; pointer-events: auto;
   border: 1px solid var(--hair, var(--line)); border-radius: 12px; background: var(--pop, var(--panel)); color: var(--ink);
-  font-size: 14px; line-height: 1.35;
+  font-size: var(--ice-text, 14px); line-height: 1.35;
   box-shadow: 0 0 0 .5px #00000008, 0 12px 32px -12px #00000045, 0 3px 10px -6px #00000024;
 }
 /* One line with an action: everything on one axis. With a title the icon stays at the first line. */
@@ -116,11 +121,11 @@
 .ice-toast > div { flex: 1; display: grid; gap: 2px; min-width: 0 }
 .ice-toast strong { font-weight: 600 }
 .ice-toast span { color: var(--faint) }
-.ice-toast strong + span { font-size: 13px }
+.ice-toast strong + span { font-size: max(13px, var(--ice-text, 14px) - 1px) }
 .ice-toast > div > span:only-child { color: inherit }
 .ice-toast > button {
   flex: none; align-self: center; height: 28px; padding: 0 10px; border: 0; border-radius: 8px;
-  background: var(--wash); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: var(--wash); color: var(--ink); font: inherit; font-size: calc(var(--ice-text, 14px) - 1px); font-weight: 600; cursor: pointer;
 }
 
 /* Disclosure: height is animated by presets.js; the open state needs no extra style. */
