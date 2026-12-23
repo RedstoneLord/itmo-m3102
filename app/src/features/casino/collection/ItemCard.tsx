@@ -26,8 +26,6 @@ interface ItemCardProps {
   note: string;
   rarity?: Rarity;
   preview: ReactNode;
-  /** Предмета ещё нет: картинка гаснет, вместо названия — подсказка */
-  locked?: boolean;
   /** Надето прямо сейчас */
   active?: boolean;
   /** Сколько раз выпало */
@@ -37,10 +35,10 @@ interface ItemCardProps {
   hint?: ReactNode;
 }
 
-/** Карточка предмета коллекции: картинка, название, что даёт, редкость и одно действие. Состояние — рамкой и словом, а не цветом заливки. */
-export function ItemCard({ name, note, rarity, preview, locked = false, active = false, count = 0, action, hint }: ItemCardProps) {
+/** Найденный предмет: картинка, название, что даёт, редкость и одно действие. Чего ещё нет — одной строкой под карточками (Missing). */
+export function ItemCard({ name, note, rarity, preview, active = false, count = 0, action, hint }: ItemCardProps) {
   return (
-    <article className={cn(styles.card, active && styles.cardActive, locked && styles.cardLocked)} data-rarity={rarity}>
+    <article className={cn(styles.card, active && styles.cardActive)} data-rarity={rarity}>
       <div className={styles.preview}>{preview}</div>
       <div className={styles.cardBody}>
         <h4 className={styles.cardName}>{name}</h4>

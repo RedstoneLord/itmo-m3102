@@ -11,37 +11,6 @@
   max-width: 1100px;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.stat {
-  display: grid;
-  gap: var(--space-0-5);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-tile);
-  box-shadow: var(--surface-shadow);
-}
-
-.stat > span {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-}
-
-.stat b {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
 .tabs {
   margin-bottom: var(--space-5);
 }
@@ -54,20 +23,55 @@
 
 .now {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: center;
-  padding: var(--space-5);
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
   border: 1px solid var(--surface-border);
-  border-radius: var(--radius-xl);
-  background: radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 60%), var(--surface-tile);
+  border-radius: var(--ice-r-pane);
+  background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
 }
 
-.nowHog {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+/* Ёжик сидит на бортике своего стола — всё, что надето, видно на них сразу */
+.stage {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  padding: 18px 22px 22px;
+  background: color-mix(in oklab, var(--color-accent) 9%, var(--color-bg-subtle));
+}
+
+.model {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 -13px 84px;
+  transform-origin: 50% 100%;
+  animation: try-on 460ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.model canvas {
+  display: block;
+}
+
+@keyframes try-on {
+  0% {
+    transform: scale(1.06, 0.92);
+  }
+
+  35% {
+    transform: translateY(-16px) scale(0.97, 1.05);
+  }
+
+  75% {
+    transform: scale(1.04, 0.95);
+  }
+}
+
+.nowSide {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-5);
+  padding: 22px;
 }
 
 .nowList {
@@ -93,7 +97,6 @@
 
 .shelf {
   display: flex;
-  grid-column: 1 / -1;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
@@ -119,10 +122,8 @@
 
 .filters {
   display: flex;
-  gap: var(--space-2);
-  margin-bottom: calc(var(--space-2) * -1);
-  overflow-x: auto;
-  padding: 2px 1px var(--space-1);
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .filter {
@@ -130,9 +131,10 @@
   flex: none;
   align-items: center;
   gap: var(--space-1-5);
-  padding: var(--space-1-5) var(--space-3);
+  min-height: 34px;
+  padding: 0 12px;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 9px;
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
@@ -164,9 +166,21 @@
   }
 }
 
+/* Разделы, где пока одна-две вещи, стоят по два в ряд; шляпы и раздел, выбранный один, — во всю ширину */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+}
+
 .kind {
   display: grid;
+  align-content: start;
   gap: var(--space-3);
+}
+
+.kind:first-child {
+  grid-column: 1 / -1;
 }
 
 .kindHead {
@@ -196,8 +210,29 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(158px, 45%), 1fr));
   gap: var(--space-3);
+}
+
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.missing li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.missing i {
+  display: grid;
 }
 
 /* ---------- карточка предмета ---------- */
@@ -235,11 +270,7 @@
   place-items: center;
   min-height: 132px;
   padding: var(--space-3);
-  background: radial-gradient(100% 120% at 50% 0%, color-mix(in srgb, var(--rar) 16%, transparent), transparent 70%), var(--surface-inner);
-}
-
-.cardLocked .preview > * {
-  opacity: 0.55;
+  background: color-mix(in oklab, var(--rar) 10%, var(--surface-inner));
 }
 
 .cardBody {
@@ -310,7 +341,7 @@
 }
 
 .tableLarge {
-  width: 236px;
+  width: 100%;
   max-width: none;
 }
 
@@ -696,7 +727,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .shaking,
-  .crack {
+  .crack,
+  .model {
     animation: none;
   }
 }
@@ -707,31 +739,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .daily {
+  .daily,
+  .kinds {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 560px) {
-  .stats {
-    gap: var(--space-2);
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
 
-  .stat {
-    padding: var(--space-2-5) var(--space-3);
-  }
-
-  .nowHog {
-    gap: var(--space-3);
-  }
-
-  .nowHog > :last-child {
-    flex: 1 1 0;
-    min-width: 0;
+  .stage {
+    padding: 14px 16px 16px;
   }
 
   .tableLarge {
-    width: auto;
+    width: 232px;
+  }
+
+  .nowSide {
+    padding: 16px;
   }
 
   .grid {

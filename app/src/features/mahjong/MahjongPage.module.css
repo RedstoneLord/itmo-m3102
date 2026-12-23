@@ -1,151 +1,456 @@
+/*
+ * Маджонг группы (css/mahjong.css, его файл не трогаем) в виде сайта: слева стол во всю высоту экрана, справа — ход партии и кнопки.
+ * Части страницы — соседи в одной разметке, по местам их ставит сетка. Кости не меняем: они одинаковы в обеих версиях (e2e/mahjong.spec.ts).
+ * Селекторы через .host — специфичнее его `.mj-page …`, порядок CSS не важен.
+ */
 .host {
   --accent: var(--color-accent);
   --accent2: var(--color-accent-2);
   --card: var(--color-bg-elevated);
   --bg: var(--color-bg);
   --text: var(--color-text);
-  --muted: var(--color-text-muted);
+  --muted: var(--color-text-secondary);
   --border: var(--color-border);
   --radius: var(--radius-lg);
   --rs: 1;
+
+  /* Сколько высоты остаётся столу под шапкой */
+  --table: max(440px, calc(100dvh - 240px));
 }
 
-/*
- * Интерфейс игры группы (css/mahjong.css, его файл не трогаем) — в стиле сайта: заголовок как у страниц, плитки на токенах
- * поверхностей (стекло в Liquid Glass, плоско в Minimalism), скругления из настройки, кнопки как Button. Само сукно и кости —
- * доска игры, их не меняем. Селекторы через .host — специфичнее его `.mj-page …`, порядок CSS не важен.
- */
 .host :global(.mj-page) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  grid-template-rows: auto auto auto auto auto auto auto minmax(0, 1fr);
+  column-gap: 16px;
   max-width: none;
+  padding: 0;
+}
+
+.host :global(:is(.mj-back, .sched-eyebrow, .mj-hero > div:first-child)) {
+  display: none;
+}
+
+.host :global(:is(.mj-page p, .mj-page h1, .mj-page h2)) {
+  margin: 0;
+}
+
+/* ---------- шапка: название, справа — раскладка и новая партия ---------- */
+.host :global(.mj-page .mj-intro) {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0 0 var(--space-6);
 }
 
 .host :global(.mj-page .mj-intro h1) {
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1rem + 1.2vw, 1.75rem);
+  font-size: calc(var(--ice-title) * var(--ice-title-fit, 1));
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.025em;
 }
 
-/* Подпись над заголовком — обычным регистром, без разрядки (капс на сайте не используем) */
-.host :global(.mj-page .sched-eyebrow) {
-  font-size: var(--text-sm);
-  letter-spacing: 0;
-  text-transform: none;
+.host :global(.mj-page .mj-intro .sub) {
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: 1.45;
 }
 
-.host :global(.mj-page .sub),
-.host :global(.mj-page .mj-back) {
-  font-size: var(--text-sm);
+.host :global(.mj-page .mj-setup) {
+  display: flex;
+  flex-wrap: nowrap;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-items: flex-start;
+  align-self: start;
+  justify-self: end;
+  gap: 8px;
+  height: 40px;
+  margin: 0;
 }
 
-.host :global(:is(.mj-hero, .mj-stats > div, .mj-welcome, .mj-victory)) {
+/* Что это раскладка, видно по самим вариантам; слово остаётся для чтения вслух */
+.host :global(.mj-page .mj-setup label) {
+  display: block;
+  font-size: 0;
+}
+
+.host :global(.mj-page .mj-setup select) {
+  max-width: 100%;
+  height: var(--ice-control, 36px);
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background-color: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.host :global(.mj-page .mj-setup > *) {
+  margin-left: 0;
+}
+
+.host :global(.mj-page .mj-notice) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0 0 14px;
+  padding: 10px 10px 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  font-weight: 500;
+}
+
+/* ---------- стол ---------- */
+.host :global(:is(.mj-table, .mj-welcome, .mj-victory)) {
+  box-sizing: border-box;
+  grid-column: 1;
+  grid-row: 3 / -1;
+  align-self: start;
+  width: 100%;
+  min-height: var(--table);
+  margin: 0;
+  border: 0;
+  border-radius: var(--ice-r-pane);
+  background: var(--table-glow), linear-gradient(170deg, var(--table-a), var(--table-b));
+  box-shadow: inset 0 0 0 1px var(--table-line);
+  color: #fff;
+}
+
+.host :global(.mj-table) {
+  display: grid;
+  align-items: center;
+  padding: 24px 20px 26px;
+}
+
+/* Поле ровно такой ширины, чтобы по высоте поместиться на экран целиком */
+.host :global(.mj-board) {
+  aspect-ratio: 8 / calc(var(--rows) * 1.12);
+  width: 100%;
+  max-width: min(760px, calc((var(--table) - 50px) * 8 / (var(--rows) * 1.12)));
+}
+
+.host :global(.mj-tile > span) {
+  font-size: 0.75rem;
+}
+
+.host :global(:is(.mj-welcome, .mj-victory)) {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+}
+
+.host :global(:is(.mj-welcome, .mj-victory) h2) {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.host :global(:is(.mj-welcome, .mj-victory) p) {
+  color: rgb(255 255 255 / 0.76);
+  font-size: var(--text-base);
+}
+
+.host :global(.mj-victory strong) {
+  color: #ffd76a;
+}
+
+.host :global(.mj-victory button) {
+  --control: 44px;
+
+  margin-top: 12px;
+}
+
+/* Пока партии нет, выбор раскладки и «Начать игру» стоят на самом столе, под ёжиком */
+.host :global(.mj-welcome) {
+  padding-bottom: 112px;
+}
+
+.host :global(.mj-page:has(.mj-welcome) .mj-setup) {
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 3 / -1;
+  align-self: start;
+  justify-self: center;
+  margin-top: calc(var(--table) / 2 + 74px);
+}
+
+@media (min-width: 1081px) {
+  .host :global(.mj-page:has(.mj-welcome) .mj-setup > a) {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+}
+
+/* ---------- ход партии: одна панель, её части — соседи в сетке ---------- */
+.host :global(.mj-page)::before {
+  content: '';
+  grid-column: 2;
+  grid-row: 3 / -1;
   border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--ice-r-pane);
   background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
-  backdrop-filter: var(--surface-filter);
 }
 
-.host :global(.mj-hero h2),
-.host :global(:is(.mj-welcome, .mj-victory) h2) {
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
+.host :is(:global(.mj-progress), :global(.mj-stats), :global(.mj-status), :global(.mj-rules), :global(.mj-hero), .tools) {
+  grid-column: 2;
+  margin: 0 18px;
 }
 
-.host :global(.mj-stats b),
-.host :global(.mj-harvest strong) {
+.host :global(.mj-progress) {
+  grid-row: 3;
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.host :global(.mj-progress > span:last-of-type) {
+  color: var(--color-accent-text);
+  font-weight: 500;
+}
+
+.host :global(.mj-progress progress) {
+  height: 6px;
+  background: var(--color-bg-subtle);
+}
+
+.host :global(.mj-progress progress::-webkit-progress-bar) {
+  background: var(--color-bg-subtle);
+}
+
+.host :global(.mj-progress progress::-webkit-progress-value) {
+  background: var(--color-accent);
+}
+
+.host :global(.mj-progress progress::-moz-progress-bar) {
+  background: var(--color-accent);
+}
+
+.host :global(.mj-stats) {
+  grid-template-columns: 1fr 1fr;
+  grid-row: 4;
+  gap: 14px 12px;
+  margin-top: 20px;
+}
+
+.host :global(.mj-stats > div) {
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.host :global(.mj-stats span) {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.host :global(.mj-stats b) {
   font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.host .tools {
+  display: grid;
+  grid-row: 5;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.host .tools > button {
+  --control: 40px;
+
+  width: 100%;
+}
+
+.host :global(.mj-page .mj-status) {
+  grid-row: 6;
+  min-height: 3.2em;
+  margin: 16px 18px 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.host :global(.mj-rules) {
+  grid-row: 7;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-sm);
+}
+
+.host :global(.mj-rules summary) {
   font-weight: 600;
 }
 
-.host :global(.mj-notice) {
-  border-color: var(--surface-border);
-  border-radius: var(--radius-md);
+.host :global(.mj-page .mj-rules p) {
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
 }
 
-/* Кнопки — как Button сайта: вторичная — фон поля и рамка, главная — градиент акцентов */
-.host :global(.mj-page :is(.btn2, .mj-boardHeading button)) {
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--control-bg);
+.host :global(.mj-hero) {
+  display: block;
+  grid-row: 8;
+  align-self: end;
+  margin-block: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.host :global(.mj-page .mj-harvest) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.host :global(.mj-harvest > svg) {
+  width: 26px;
+  height: 26px;
+}
+
+.host :global(.mj-harvest strong) {
   color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
-.host :global(.mj-page .btn-primary) {
-  border-color: transparent;
-  background: var(--accent-gradient);
-  background-origin: border-box;
-  color: var(--color-on-accent);
-}
-
-.host :global(.mj-page select) {
-  min-height: 40px;
-  border-color: var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--control-bg);
+.host :global(.mj-harvest span) {
+  color: var(--color-text-secondary);
   font-size: var(--text-sm);
 }
 
-/* Подсказка, перемешать, отмена — те же вторичные кнопки, крупные, с иконкой над подписью (вместо зелёных с жёлтой рамкой) */
-.host :global(.mj-page .mj-tools > button) {
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-tile);
-  box-shadow: var(--surface-shadow);
-  color: var(--color-text);
-  font-weight: var(--weight-medium);
+/* «Крупнее» нужно там, где кости мелкие, — на телефоне */
+.host :global(.mj-boardHeading) {
+  display: none;
 }
 
-.host :global(.mj-page .mj-tools > button > svg) {
-  filter: none;
-}
-
-@media (hover: hover) {
-  .host :global(.mj-page :is(.btn2, .mj-boardHeading button):not(:disabled):hover) {
-    background: var(--color-bg-hover);
-  }
-
-  .host :global(.mj-page .btn-primary:not(:disabled):hover) {
-    background: var(--accent-gradient-hover);
-  }
-
-  .host :global(.mj-page .mj-tools > button:not(:disabled):hover) {
-    border-color: var(--color-border-hover);
-    filter: none;
-  }
-}
-
-.host :global(.mj-page :is(button, a):focus-visible) {
+.host :global(.mj-page :is(button, a, select, summary):not(.mj-tile):focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* Прогресс сада — полоса акцентов, как остальные полосы сайта */
-.host :global(.mj-progress progress) {
-  background: var(--color-control-track);
-}
+/* Рядом с открытым меню панели и столу тесно — всё в один столбец, как на телефоне */
+@media (max-width: 1080px) {
+  .host {
+    --table: 420px;
+  }
 
-.host :global(.mj-progress progress::-webkit-progress-bar) {
-  background: var(--color-control-track);
-}
+  .host :global(.mj-page) {
+    display: flex;
+    flex-direction: column;
+  }
 
-.host :global(.mj-progress progress::-webkit-progress-value) {
-  background: var(--accent-gradient);
-}
+  .host :global(.mj-page)::before {
+    display: none;
+  }
 
-.host :global(.mj-progress progress::-moz-progress-bar) {
-  background: var(--accent-gradient);
-}
+  .host :global(.mj-page .mj-intro) {
+    margin-bottom: 14px;
+  }
 
-/* Сукно — доска игры, но скругление — как у остальных карточек */
-.host :global(.mj-table) {
-  border-radius: var(--radius-lg);
-}
+  .host :global(.mj-page .mj-setup) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-self: stretch;
+    height: auto;
+    margin-bottom: 16px;
+  }
 
-.host :global(.mj-rules) {
-  border-top-color: var(--surface-border);
+  .host :global(.mj-page .mj-setup label) {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  .host :global(.mj-page .mj-setup select) {
+    width: 100%;
+  }
+
+  .host :global(.mj-page:has(.mj-welcome) .mj-setup) {
+    align-self: stretch;
+    margin-top: 0;
+  }
+
+  .host :global(.mj-welcome) {
+    padding-bottom: 24px;
+  }
+
+  .host :is(:global(.mj-progress), :global(.mj-stats), :global(.mj-status), :global(.mj-rules), :global(.mj-hero), .tools) {
+    margin-inline: 0;
+  }
+
+  .host :global(.mj-progress) {
+    margin-top: 0;
+  }
+
+  .host :global(.mj-stats) {
+    grid-template-columns: repeat(4, auto);
+    align-items: end;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .host :global(.mj-stats span) {
+    min-height: 0;
+    font-size: var(--text-xs);
+  }
+
+  .host :global(.mj-stats b) {
+    font-size: 1.125rem;
+  }
+
+  .host :global(.mj-boardHeading) {
+    display: flex;
+    margin: 10px 0 6px;
+    font-size: var(--text-sm);
+  }
+
+  .host :global(.mj-table) {
+    display: block;
+    min-height: 0;
+    padding: 20px 8px 18px;
+  }
+
+  .host :global(.mj-board) {
+    max-width: 640px;
+    aspect-ratio: 8 / calc(var(--rows) * 1.3);
+  }
+
+  .host .tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 12px;
+  }
+
+  .host .tools > button {
+    --control: 60px;
+
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 4px;
+    font-size: var(--text-sm);
+  }
+
+  .host :global(.mj-page .mj-status) {
+    min-height: 3em;
+    margin: 12px 0 0;
+  }
+
+  .host :global(.mj-hero),
+  .host :global(.mj-hero.mj-playing) {
+    display: block;
+    align-self: start;
+    order: 1;
+  }
 }

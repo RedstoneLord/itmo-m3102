@@ -1,16 +1,19 @@
 import { ensureSprite, sym } from '../../../../js/slots-art.js';
 
-/** На сайте эмодзи нет: у игр группы в текстах 🍓 вместо слова и 🦔 у реплик крупье — заменяем на странице, не трогая их файлы */
+/** На сайте эмодзи нет: у игр группы в текстах 🍓 вместо слова, а остальные стоят перед словами — заменяем на странице, не трогая их файлы */
 const REPLACEMENTS: [RegExp, string][] = [
   [/\s*🍓/gu, ' ягод'],
-  [/🦔\s*/gu, ''],
+  [/(7️⃣|🦔|🔥|🍀|🂠|🎁|💰|🃏|🐈|🎉|🤔|🤸|🏆|🌿|🪄|💥)\s*/gu, ''],
 ];
+/** «Карта [H] или хватит [S]?» — клавиши уже есть на самих кнопках, в речи крупье они только мешают */
+const KEYS = /\s*\[(H|S|Enter)\]/g;
 
 function clean(node: Node) {
   if (node.nodeType === Node.TEXT_NODE) {
     const text = node as Text;
     let next = text.data;
     for (const [pattern, to] of REPLACEMENTS) next = next.replace(pattern, to);
+    if (text.parentElement?.closest('.bj-outcome, .bj-dealer-bubble')) next = next.replace(KEYS, '');
     if (next !== text.data) text.data = next;
   } else node.childNodes.forEach(clean);
 }

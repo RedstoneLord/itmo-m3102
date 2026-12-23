@@ -1,4 +1,4 @@
-import { ITEM, RARITY, type Rarity } from '../../../../../js/slots-math.js';
+import { ITEM, type Rarity } from '../../../../../js/slots-math.js';
 import { HATS } from '../../game/hedgehogGame.js';
 
 /** Шляпа гардероба: магазин игры «Ёжик» (за ягоды) плюс секретные шляпы из капсул и находок */
@@ -11,8 +11,6 @@ export interface Hat {
   cost: number;
   /** Редкость у шляп из капсул (из каталога группы) */
   rarity?: Rarity;
-  /** Как получить, пока шляпы нет */
-  source: string;
 }
 
 const PERK_PREFIX = /^Игра:\s*/;
@@ -22,11 +20,6 @@ export function allHats(): Hat[] {
   return HATS.map((hat): Hat => {
     const catalog = ITEM[`hat:${hat.id}`];
     const perk = hat.perk ?? catalog?.desc.replace(PERK_PREFIX, '') ?? '';
-    const source = catalog
-      ? `Выпадает из капсул (${RARITY[catalog.rarity].name.toLowerCase()})`
-      : hat.cost > 0
-        ? `Продаётся в магазине за ${hat.cost}`
-        : 'Секретная — её находят в игре';
-    return { id: hat.id, name: hat.name, perk, cost: hat.secret ? 0 : hat.cost, rarity: catalog?.rarity, source };
+    return { id: hat.id, name: hat.name, perk, cost: hat.secret ? 0 : hat.cost, rarity: catalog?.rarity };
   });
 }

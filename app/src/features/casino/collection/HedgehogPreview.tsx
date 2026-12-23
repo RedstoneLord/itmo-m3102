@@ -7,14 +7,12 @@ interface HedgehogPreviewProps {
   /** Ширина в px; высота — 0,8 от неё */
   width?: number;
   className?: string;
-  /** Тёмный силуэт — шляпа ещё не найдена */
-  silhouette?: boolean;
 }
 
 const RATIO = 0.82;
 
 /** Ёжик в шляпе — тем же кодом рисования, что и в игре (drawHog), поэтому примерка точная */
-export function HedgehogPreview({ hat, width = 112, className, silhouette = false }: HedgehogPreviewProps) {
+export function HedgehogPreview({ hat, width = 112, className }: HedgehogPreviewProps) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -33,12 +31,5 @@ export function HedgehogPreview({ hat, width = 112, className, silhouette = fals
     context.restore();
   }, [hat, width]);
 
-  return (
-    <canvas
-      ref={ref}
-      className={className}
-      style={{ width, height: Math.round(width * RATIO), filter: silhouette ? 'brightness(0.2) contrast(0.8) opacity(0.5)' : undefined }}
-      aria-hidden="true"
-    />
-  );
+  return <canvas ref={ref} className={className} style={{ width, height: Math.round(width * RATIO) }} aria-hidden="true" />;
 }

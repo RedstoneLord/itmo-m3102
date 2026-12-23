@@ -73,6 +73,14 @@ export function keepSiteColors(root: HTMLElement) {
   if (root.dataset.tone === 'dark') root.style.setProperty('--pop', 'var(--panel)');
 }
 
+/** Тёмный островок в любой теме — сукно, автомат, сцена: кнопки и подписи на нём берут тёмные цвета набора, акцент остаётся выбранный */
+export const nightZone = (root: HTMLElement, panel = '#1c1a27') =>
+  watchLook(root, ({ accent, surface }) => {
+    applyTokens(root, themeTokens(parseHex(panel)!, parseHex(accent ?? '#3366E6')!));
+    keepSiteColors(root);
+    setSurface(root, surface);
+  });
+
 /**
  * Вид набора Ice для всей страницы: цвета, материал и блик под курсором у частей с классами ice-*. Поведение общих компонентов
  * (components/ui) остаётся в React, поэтому весь набор (mountIce) здесь не нужен — он только там, где стоит IceRoot.

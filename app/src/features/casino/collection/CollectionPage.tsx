@@ -4,7 +4,6 @@ import { Link, useNavigate, useParams } from 'react-router';
 import '../../../../../css/casino.css';
 import '../../../../../css/casino-themes.css';
 import '../casino.css';
-import { AnimatedNumber } from '../../../components/ui/AnimatedNumber';
 import { buttonClass } from '../../../components/ui/Button';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { Tabs, type TabItem } from '../../../components/ui/Tabs';
@@ -12,6 +11,7 @@ import { applyItem, perksOf } from '../../../../../js/casino-common.js';
 import { THEMES } from '../../../../../js/casino-themes.js';
 import { ensureSprite } from '../../../../../js/slots-art.js';
 import { cryptoRng, openCapsule } from '../../../../../js/slots-math.js';
+import { Purse } from '../Purse';
 import { applySiteTheme } from '../siteTheme';
 import { AlbumTab } from './AlbumTab';
 import { CapsuleDialog, type CapsuleResult } from './CapsuleDialog';
@@ -62,27 +62,14 @@ export default function CollectionPage() {
         title="Коллекция"
         subtitle="Шляпы и оформление столов надеваются сразу — перезаходить в игру не нужно."
         actions={
-          <Link to="/casino" className={buttonClass('ghost', 'sm')}>
-            <ArrowLeft size={14} strokeWidth={2} aria-hidden /> Казино
-          </Link>
+          <>
+            <Purse berries={Math.max(0, Math.floor(H.berries))} free={(S.free | 0) + (H.bonusSpins | 0)} />
+            <Link to="/casino" className={buttonClass('ghost', 'sm')}>
+              <ArrowLeft size={14} strokeWidth={2} aria-hidden /> Казино
+            </Link>
+          </>
         }
       />
-      <div className={styles.stats}>
-        <div className={styles.stat}>
-          <span>Ягоды</span>
-          <b>
-            <AnimatedNumber value={Math.max(0, Math.floor(H.berries))} />
-          </b>
-        </div>
-        <div className={styles.stat}>
-          <span>Бесплатные спины</span>
-          <b>{(S.free | 0) + (H.bonusSpins | 0)}</b>
-        </div>
-        <div className={styles.stat}>
-          <span>Капсулы</span>
-          <b>{S.capsules | 0}</b>
-        </div>
-      </div>
       <Tabs
         items={TABS}
         value={tab}

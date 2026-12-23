@@ -121,6 +121,15 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
   /*
+   * Стол игр (казино, маджонг) — тёмный в любой теме. Графит не смешан с акцентом: тёмный жёлтый и зелёный выходили болотными.
+   * Акцент остаётся светом лампы над столом и кромкой
+   */
+  --table-a: #262331;
+  --table-b: #14131b;
+  --table-glow: radial-gradient(75% 60% at 50% -12%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent);
+  --table-line: color-mix(in oklab, var(--color-accent) 30%, rgb(255 255 255 / 0.12));
+
+  /*
    * Именованные кривые для конкретных задач (не голый ease/ease-in-out):
    * -out — уверенное появление с едва заметным overshoot в конце;
    * -spring — лёгкий пружинный акцент, только для маленьких переключателей (Tabs/SegmentedControl).

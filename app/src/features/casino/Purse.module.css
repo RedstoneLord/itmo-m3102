@@ -1,0 +1,43 @@
+/* .purse.purse — отступ абзаца в шапке набора сильнее одного класса */
+.purse.purse {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.purse b {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.purse > span {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.purse small {
+  display: block;
+  font-size: inherit;
+}
+
+/* На телефоне рядом с заголовком хватает места только на ягоду и число */
+@media (max-width: 600px) {
+  .purse > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .purse b {
+    font-size: 1.5rem;
+  }
+}

@@ -18,9 +18,6 @@ declare module '*/js/rewards.js' {
 }
 
 /** Страницы казино группы: каждая рисует себя в элемент #content и регистрирует очистку в window.__hhDestroy */
-declare module '*/js/casino.js' {
-  export function renderCasinoPage(): void;
-}
 declare module '*/js/blackjack.js' {
   export function renderBlackjackPage(): void;
 }
@@ -88,6 +85,8 @@ declare module '*/js/slots-math.js' {
   export const DAILY_SPINS: number[];
   export const DAILY_BET: number;
   export const WHEEL: WheelSegment[];
+  /** Что ждёт в слотах: «ежедневный спин готов», «3 бесплатных» или пусто */
+  export function slotsChipText(shared: unknown, rawSlots: string | null, now?: Date): string;
   export function albumProgress(state: SlotsState): { have: number; total: number };
   export function equipItem(state: SlotsState, id: string): boolean;
   export function isEquipped(state: SlotsState, id: string): boolean;
@@ -126,6 +125,10 @@ declare module '*/js/casino-common.js' {
   export const EMOTES: Record<string, string>;
   export function loadAll(): { S: SlotsState; H: SharedSave; notes: string[] };
   export function saveAll(state: SlotsState, shared: SharedSave): void;
+  /** Ключ сохранения слотов в localStorage */
+  export const KEY: string;
+  export function isOnBreak(state: SlotsState, now?: number): boolean;
+  export function clock(time: number): string;
   export function applyItem(shared: SharedSave, item: CatalogItem): void;
   export function perksOf(shared: SharedSave, state?: SlotsState): { dailyExtra?: number; crown?: boolean } & Record<string, unknown>;
   export function itemName(id: string): string;
