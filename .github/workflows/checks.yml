@@ -1,0 +1,103 @@
+# Все проверки сайта — на каждый пуш в любую ветку. Публикацию (deploy-pages.yml) они не держат: упавший тест кнопки не
+# должен оставлять группу со старым расписанием. Красный крестик — повод починить, а не остановка сайта.
+name: Checks
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  # Откроются ли на сайте формулы, схемы, тесты и ссылки. Замечания видны у строк файла на вкладке Files changed
+  notes:
+    name: Конспекты
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run notes
+
+  # Каждая проверка идёт до конца, даже если соседняя упала: видно сразу всё, а не по одной ошибке за пуш
+  code:
+    name: Код
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+        if: ${{ !cancelled() }}
+      - run: npm test -- --maxWorkers=4
+        if: ${{ !cancelled() }}
+      - run: npm run test:classic
+        if: ${{ !cancelled() }}
+      - run: npm run test:itmo
+        if: ${{ !cancelled() }}
+
+  site:
+    name: Сайт в браузере
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      # Бюджет размера сборки (scripts/check-size.mjs)
+      - run: npm run size
+        if: ${{ !cancelled() }}
+      - run: npm run site
+      - run: npm run ics
+        env:
+          ITMO_DATA_DIR: site
+      - run: npx playwright install --with-deps chromium
+      # Автотесты в браузере по собранному сайту (e2e/); упали — трассы в артефакте e2e-traces
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-traces
+          path: app/test-results
+          overwrite: true
+      # Lighthouse по собранному сайту (lighthouserc.json): доступность, практики и сдвиг вёрстки — порог,
+      # производительность — только предупреждение (эмуляция слабого телефона шумит). Отчёт — в артефакте
+      - run: npm run lighthouse
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse
+          path: app/lighthouse-report
+          overwrite: true

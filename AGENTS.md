@@ -44,6 +44,7 @@ npm run format:check
 npm test               # Vitest; один файл: npx vitest run src/lib/ics.test.ts
 npm run build          # типы и сборка
 npm run size           # бюджет размера, после build
+npm run notes          # конспекты группы: формулы, схемы, тесты, ссылки
 npm run ics            # календарь m3102.ics
 npm run site           # готовый сайт целиком в app/site
 npm run test:e2e       # Playwright по app/site, если менялся интерфейс

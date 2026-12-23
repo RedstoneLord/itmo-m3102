@@ -10,6 +10,7 @@
 | `npm run test:classic` · `test:itmo` | дополнения классики · выгрузка My ITMO (`node --test`) |
 | `npm run typecheck` · `build` · `preview` | типы · типы и сборка в `dist/` · раздать `dist/` |
 | `npm run size` | бюджет размера, после `build` |
+| `npm run notes` | все конспекты: формулы, схемы, тесты, картинки и ссылки, с файлом и строкой |
 | `npm run ics` | `dist/m3102.ics` из данных группы, после `build` |
 | `npm run site` | готовый сайт `app/site`; `-- --fresh` — со свежими `data/` и `Дедлайны/` |
 | `npm run classic` | классика для dev в `public/classic`; `-- --pull` скачивает её файлы с `master` в корень репозитория |
@@ -47,7 +48,6 @@ Markdown, `scripts/` и `e2e/` он не проверяет.
 
 **Известные падения** (23.12.2026), от твоей правки не зависят:
 
-- пять сценариев `study-diagrams.spec.ts` падают и на `master`;
 - «Legacy restores the original surfaces» на телефоне (`classic-versions.spec.ts`) проходит через раз: ёжик классики не успевает сдвинуться;
 - `mahjong.spec.ts`, `casino.spec.ts` и `App.test.tsx` иногда не успевают на загруженной машине, по одному проходят.
 
@@ -55,12 +55,22 @@ Markdown, `scripts/` и `e2e/` он не проверяет.
 
 ## CI
 
-`.github/workflows/deploy-pages.yml` — пуш в `master` и каждый час на 17-й минуте (ради My ITMO, календаря и данных):
+Два воркфлоу, и второй первого не держит: в декабре 2026 группа переименовала лекцию, тест её не нашёл, и сайт четыре дня не обновлялся.
 
-приватная выгрузка My ITMO → Prettier → Vitest, `test:classic`, `test:itmo` → сборка → бюджет → `site -- --fresh` → `ics` → Playwright → Lighthouse → Pages.
+**`deploy-pages.yml` — публикация.** Пуш в `master` и каждый час на 17-й минуте (ради My ITMO, календаря и данных): выгрузка My ITMO → сборка → `site -- --fresh` → `ics` →
+`e2e/smoke.spec.ts` → Pages.
 
-Любой шаг упал — публикации нет. Трассы — в артефакте `e2e-traces`, отчёт — в `lighthouse`. Lighthouse: доступность и практики ≥ 0,9 и CLS ≤ 0,12 — ошибка,
-производительность ≥ 0,5 — предупреждение. Воркфлоу группы (`normalize-names`, `lectures-index`, `label-deadline-signups`) от публикации не зависят.
+- Останавливают её только сборка и `smoke.spec.ts`. В нём — открываются ли главные страницы; ничего про вид, подписи и файлы группы туда не добавляй.
+- My ITMO не ответил — сайт выходит с расписанием, которое уже опубликовано (`scripts/last-timetable.ts`).
+- О сбое сообщает задача в репозитории, и закрывается она сама (`scripts/report-publish.mjs`): после пуша — сразу, по часам — со второго сбоя подряд, о расписании — когда
+  ему больше суток.
+
+**`checks.yml` — все проверки**, на пуш в любую ветку: конспекты (`npm run notes`), код (Prettier, Vitest, `test:classic`, `test:itmo`), сайт в браузере (бюджет, весь
+Playwright, Lighthouse). Трассы — в артефакте `e2e-traces`, отчёт — в `lighthouse`. Lighthouse: доступность и практики ≥ 0,9 и CLS ≤ 0,12 — ошибка, производительность ≥ 0,5 —
+предупреждение.
+
+Тесты кода не должны открывать настоящие лекции: группа их переименовывает. Нужен конспект — клади свой в `e2e/fixtures/`. Воркфлоу группы (`normalize-names`,
+`lectures-index`, `label-deadline-signups`) от публикации не зависят.
 
 `npm run ics` работает через `tsx`, без Vite: `import.meta.glob` и другое, что знает только Vite, в `src/services` статически не тянем.
 
