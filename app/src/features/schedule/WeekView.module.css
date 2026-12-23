@@ -162,9 +162,18 @@
   container-type: inline-size;
   position: absolute;
   top: calc(var(--top) * var(--ppm) + 1px);
-  left: calc((100% - 8px) * var(--lane) / var(--lanes) + 4px);
-  width: calc((100% - 8px) / var(--lanes));
+  left: calc(var(--wide) * var(--lane) / var(--lanes) + 4px);
+  width: calc(var(--wide) / var(--lanes));
   height: calc(var(--len) * var(--ppm) - 2px);
+
+  /* Ширина колонки без полосок отменённых пар справа */
+  --wide: calc(100% - 8px - var(--strips) * 29px);
+}
+
+/* Отменённая пара на месте той, что состоится: узкая полоска с названием вдоль, ширины у неё не отнимает */
+.strip {
+  left: calc(100% - 4px - (var(--strips) - var(--lane)) * 29px + 3px);
+  width: 26px;
 }
 
 .free {

@@ -132,11 +132,11 @@ export function WeekView({ days, today, time, onOpenDay, onAddDate, onAction }: 
                   окно {formatDuration(end - start)}
                 </span>
               ))}
-              {slots.map(({ occurrence, start, end, lane, lanes }) => (
+              {slots.map(({ occurrence, start, end, lane, lanes, strips, strip }) => (
                 <div
                   key={occurrence.key}
-                  className={styles.slot}
-                  style={{ '--top': start - from, '--len': end - start, '--lane': lane, '--lanes': lanes } as CSSProperties}
+                  className={cn(styles.slot, strip && styles.strip)}
+                  style={{ '--top': start - from, '--len': end - start, '--lane': lane, '--lanes': lanes, '--strips': strips } as CSSProperties}
                 >
                   <WeekOccurrenceCard
                     occurrence={occurrence}
@@ -145,6 +145,7 @@ export function WeekView({ days, today, time, onOpenDay, onAddDate, onAction }: 
                     onAction={onAction}
                     past={day.date < today || (isToday && end <= now)}
                     next={occurrence === upcoming}
+                    strip={strip}
                     ownTime={!times.some((pair) => pair.start === start && pair.endTime === occurrence.details.endTime)}
                   />
                 </div>

@@ -1,14 +1,18 @@
 import { timeToMinutes } from '../../lib/dates';
-import type { ClassOccurrence, DaySchedule } from './occurrences';
+import { takesPlace, type ClassOccurrence, type DaySchedule } from './occurrences';
 
 export interface GridSlot {
   occurrence: ClassOccurrence;
   /** Минуты от начала суток */
   start: number;
   end: number;
-  /** Пары в одно время (перенос сюда и отменённая на её месте) — рядом, каждая в своей дорожке */
+  /** Пары в одно время — рядом, каждая в своей дорожке; у полосок дорожки свои */
   lane: number;
   lanes: number;
+  /** Сколько полосок отменённых пар стоит справа */
+  strips: number;
+  /** Эта пара сама — такая полоска */
+  strip: boolean;
 }
 
 /** Края сетки: от начала первой пары недели до конца последней; пустая неделя — 9:00–18:00 */
@@ -57,7 +61,20 @@ export function freeTimes(slots: GridSlot[]): { start: number; end: number }[] {
   return free;
 }
 
-/** Раскладка дня: пересекающиеся по времени пары делят ширину колонки поровну */
+/** Каждой паре — первая свободная дорожка; возвращает, сколько дорожек вышло */
+function spread(slots: GridSlot[]): number {
+  const laneEnds: number[] = [];
+  for (const slot of slots) {
+    while ((laneEnds[slot.lane] ?? -1) > slot.start) slot.lane++;
+    laneEnds[slot.lane] = slot.end;
+  }
+  return laneEnds.length;
+}
+
+/**
+ * Раскладка дня: пересекающиеся по времени пары делят ширину колонки поровну. Отменённая ширину у той, что состоится, не отнимает:
+ * она — полоска сбоку. Иначе длинный зачёт поверх отменённых пар сжимался вдвое, и аудитория на нём обрезалась.
+ */
 export function layoutDay(occurrences: ClassOccurrence[]): GridSlot[] {
   const slots = occurrences
     .map((occurrence) => ({
@@ -66,22 +83,25 @@ export function layoutDay(occurrences: ClassOccurrence[]): GridSlot[] {
       end: Math.max(timeToMinutes(occurrence.details.endTime), timeToMinutes(occurrence.details.startTime) + 30),
       lane: 0,
       lanes: 1,
+      strips: 0,
+      strip: false,
     }))
     .sort((a, b) => a.start - b.start || a.end - b.end);
 
-  // Группа — пары, связанные пересечениями; внутри неё каждая занимает первую свободную дорожку
+  // Группа — пары, связанные пересечениями
   let group: GridSlot[] = [];
   let groupEnd = -1;
   const close = () => {
-    const lanes = Math.max(0, ...group.map((slot) => slot.lane)) + 1;
-    for (const slot of group) slot.lanes = lanes;
+    const real = group.filter((slot) => takesPlace(slot.occurrence));
+    const strip = real.length > 0;
+    const wide = strip ? real : group;
+    const lanes = spread(wide);
+    const strips = strip ? spread(group.filter((slot) => !wide.includes(slot))) : 0;
+    for (const slot of group) Object.assign(slot, { lanes, strips, strip: !wide.includes(slot) });
     group = [];
   };
   for (const slot of slots) {
     if (slot.start >= groupEnd) close();
-    const laneEnds = new Map<number, number>();
-    for (const other of group) laneEnds.set(other.lane, Math.max(laneEnds.get(other.lane) ?? 0, other.end));
-    while ((laneEnds.get(slot.lane) ?? -1) > slot.start) slot.lane++;
     group.push(slot);
     groupEnd = Math.max(groupEnd, slot.end);
   }

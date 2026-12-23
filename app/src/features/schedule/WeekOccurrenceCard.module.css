@@ -4,7 +4,8 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  padding: 9px 10px 8px 16px;
+  /* Две строки названия, метка и аудитория помещаются в 102px — высоту полуторачасовой пары на ноутбуке */
+  padding: 8px 10px 6px 16px;
   border-radius: var(--radius-card);
   /* Чистая поверхность без цветной заливки (цвет на тёмном даёт грязь), почти плотная: за сеткой — картина страницы */
   background: color-mix(in srgb, var(--color-bg-elevated) 94%, transparent);
@@ -58,7 +59,7 @@
 }
 
 /* Есть метка — названию две строки: место для аудитории остаётся всегда */
-.about:has(.badges:not(:empty)) .subject {
+.card:not([data-long]) .about:has(.badges:not(:empty)) .subject {
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
@@ -92,6 +93,12 @@
   text-wrap: pretty;
 }
 
+/* Зачёт или экзамен на несколько часов: карточка высокая, название помещается целиком */
+.card[data-long] .subject {
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
 /* Узкая колонка (ноутбук, планшет): длинное слово — мельче и с переносом, а не «программировани-я» */
 @container (max-width: 176px) {
   .card .subject {
@@ -115,7 +122,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 5px;
+  margin-top: 3px;
 }
 
 .badges:empty {
@@ -135,7 +142,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 4px;
+  padding-top: 1px;
   font-size: var(--ice-small);
 }
 
@@ -178,7 +185,7 @@
 }
 
 /* Бледное (opacity) встаёт поверх кнопки карточки — прошедшая пара не открывалась по нажатию на текст */
-.past > :is(.about, .place) {
+.past > :is(.about, .place, .subject) {
   pointer-events: none;
 }
 
@@ -222,6 +229,48 @@
 
 .cancelled .room {
   color: var(--color-text-muted);
+}
+
+/* Полоска: черта вида занятия слева, как у карточки, и зачёркнутое название вдоль — от начала пары вниз */
+.strip {
+  align-items: center;
+  padding: 7px 1px 7px 8px;
+}
+
+.strip::before {
+  top: 8px;
+  bottom: 8px;
+  left: 4px;
+  width: 3px;
+}
+
+.strip .subject.subject {
+  display: block;
+  min-height: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+/* Рядом с полоской на ноутбуке: длинная метка («Дополнительно») помещается целиком, а если нет — кончается многоточием */
+.badges > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (min-width: 60px) and (max-width: 132px) {
+  .card {
+    padding: 8px 6px 6px 14px;
+  }
+
+  .card .badges > * {
+    padding-inline: 5px;
+    font-size: 0.75rem;
+  }
 }
 
 /* Minimalism: идущая пара — рамка без цветного свечения */

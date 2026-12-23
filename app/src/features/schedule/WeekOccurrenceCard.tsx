@@ -7,7 +7,7 @@ import { SPRING_SNAPPY } from '../../lib/motion';
 import { useCursorGlow } from '../../lib/useCursorGlow';
 import { useSubjectName } from '../subjects/subjectsStore';
 import { ClassDetailsPopover } from './ClassDetailsPopover';
-import { classTypeColorVar, CLASS_TYPE_LABELS, CLASS_TYPE_SHORT, describeMove } from './labels';
+import { classTypeColorVar, CLASS_TYPE_LABELS, CLASS_TYPE_SHORT, describeMove, OCCURRENCE_BADGES } from './labels';
 import { OccurrenceBadge } from './OccurrenceBadge';
 import { OccurrenceMenuButton } from './OccurrenceMenuButton';
 import { isHappeningNow, takesPlace, type ClassOccurrence } from './occurrences';
@@ -25,6 +25,8 @@ interface WeekOccurrenceCardProps {
   next?: boolean;
   /** Время не совпало с подписями сетки (перенос) — карточка пишет его сама */
   ownTime?: boolean;
+  /** Отменена, а в это время идёт другая: узкая полоска, на ней только название */
+  strip?: boolean;
 }
 
 /**
@@ -32,7 +34,16 @@ interface WeekOccurrenceCardProps {
  * Нажимается невидимая кнопка на всю карточку, а меню «⋯» лежит поверх неё: кнопка внутри role="button"
  * — две вложенные интерактивные области, и Пробел у div-кнопки не работал.
  */
-export function WeekOccurrenceCard({ occurrence, today, time, onAction, past = false, next = false, ownTime = false }: WeekOccurrenceCardProps) {
+export function WeekOccurrenceCard({
+  occurrence,
+  today,
+  time,
+  onAction,
+  past = false,
+  next = false,
+  ownTime = false,
+  strip = false,
+}: WeekOccurrenceCardProps) {
   const subjectName = useSubjectName(occurrence.details.subjectId);
   const isNow = isHappeningNow(occurrence, today, time);
   const isCancelled = !takesPlace(occurrence);
@@ -48,6 +59,14 @@ export function WeekOccurrenceCard({ occurrence, today, time, onAction, past = f
   }
 
   const interactive = !isNow && !isCancelled;
+  const label = `${subjectName}, ${CLASS_TYPE_LABELS[details.type]}, ${details.startTime}–${details.endTime}`;
+  // На полоске нет ни метки, ни времени — говорим их словами
+  const status = strip && OCCURRENCE_BADGES[occurrence.status]?.label;
+  const menu = (
+    <span className={styles.menu}>
+      <OccurrenceMenuButton occurrence={occurrence} onAction={onAction} />
+    </span>
+  );
 
   return (
     <motion.div
@@ -55,7 +74,15 @@ export function WeekOccurrenceCard({ occurrence, today, time, onAction, past = f
       data-lit=""
       onPointerMove={glow.onPointerMove}
       onPointerLeave={glow.onPointerLeave}
-      className={cn(styles.card, past && styles.past, next && styles.next, isNow && styles.now, isCancelled && styles.cancelled)}
+      data-long={minutesBetween(details.startTime, details.endTime) > 120 || undefined}
+      className={cn(
+        styles.card,
+        past && styles.past,
+        next && styles.next,
+        isNow && styles.now,
+        isCancelled && styles.cancelled,
+        strip && styles.strip,
+      )}
       style={
         {
           '--type-color': classTypeColorVar(details.type),
@@ -71,49 +98,57 @@ export function WeekOccurrenceCard({ occurrence, today, time, onAction, past = f
       <button
         type="button"
         className={styles.open}
-        aria-label={`${subjectName}, ${CLASS_TYPE_LABELS[occurrence.details.type]}, ${occurrence.details.startTime}–${occurrence.details.endTime}`}
+        aria-label={status ? `${label}, ${status.toLowerCase()}` : label}
+        title={status ? `${status}: ${label}` : undefined}
         onClick={() => setPopoverOpen(true)}
       />
-      <div className={styles.about}>
-        <div className={styles.top}>
+      {strip ? (
+        <>
+          {menu}
           <p className={styles.subject}>{subjectName}</p>
-          <span className={styles.menu}>
-            <OccurrenceMenuButton occurrence={occurrence} onAction={onAction} />
-          </span>
-        </div>
-        {ownTime && (
-          <p className={styles.time}>
-            {details.startTime}–{details.endTime}
-          </p>
-        )}
-        <div className={styles.badges}>
-          <OccurrenceBadge occurrence={occurrence} />
-          {isNow && <Badge tone="accent">ещё {formatDuration(minutesBetween(time, details.endTime))}</Badge>}
-          {next && !occurrence.sourceChange && (
-            <Badge tone="accent">
-              {occurrence.date === today ? `через ${formatDuration(minutesBetween(time, details.startTime))}` : 'следующая'}
-            </Badge>
-          )}
-        </div>
-        {/* Куда перенесли — на карточке; что изменилось в My ITMO — в подробностях: метка уже говорит, что изменилось */}
-        {moveNote && <p className={styles.note}>{moveNote}</p>}
-      </div>
+        </>
+      ) : (
+        <>
+          <div className={styles.about}>
+            <div className={styles.top}>
+              <p className={styles.subject}>{subjectName}</p>
+              {menu}
+            </div>
+            {ownTime && (
+              <p className={styles.time}>
+                {details.startTime}–{details.endTime}
+              </p>
+            )}
+            <div className={styles.badges}>
+              <OccurrenceBadge occurrence={occurrence} />
+              {isNow && <Badge tone="accent">ещё {formatDuration(minutesBetween(time, details.endTime))}</Badge>}
+              {next && !occurrence.sourceChange && (
+                <Badge tone="accent">
+                  {occurrence.date === today ? `через ${formatDuration(minutesBetween(time, details.startTime))}` : 'следующая'}
+                </Badge>
+              )}
+            </div>
+            {/* Куда перенесли — на карточке; что изменилось в My ITMO — в подробностях: метка уже говорит, что изменилось */}
+            {moveNote && <p className={styles.note}>{moveNote}</p>}
+          </div>
 
-      <p className={styles.place}>
-        {/* Вид занятия — словом: цвет уже несёт полоска слева */}
-        <span className={styles.type} title={CLASS_TYPE_LABELS[details.type]}>
-          {CLASS_TYPE_SHORT[details.type]}
-        </span>
-        {details.room && (
-          <span
-            className={styles.room}
-            data-changed={occurrence.sourceChange?.changes.includes('room') || undefined}
-            title={occurrence.sourceChange?.message || `Аудитория ${details.room}`}
-          >
-            {details.room}
-          </span>
-        )}
-      </p>
+          <p className={styles.place}>
+            {/* Вид занятия — словом: цвет уже несёт полоска слева */}
+            <span className={styles.type} title={CLASS_TYPE_LABELS[details.type]}>
+              {CLASS_TYPE_SHORT[details.type]}
+            </span>
+            {details.room && (
+              <span
+                className={styles.room}
+                data-changed={occurrence.sourceChange?.changes.includes('room') || undefined}
+                title={occurrence.sourceChange?.message || `Аудитория ${details.room}`}
+              >
+                {details.room}
+              </span>
+            )}
+          </p>
+        </>
+      )}
 
       <AnimatePresence>
         {popoverOpen && <ClassDetailsPopover occurrence={occurrence} anchorRef={cardRef} onClose={() => setPopoverOpen(false)} onEdit={handleEdit} />}
