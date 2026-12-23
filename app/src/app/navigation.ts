@@ -77,20 +77,13 @@ export const SIDEBAR_SECONDARY: Section[] = [...SIDEBAR_GROUP, ...SIDEBAR_GAMES]
 /** Нижняя панель на телефоне (плюс кнопка «Ещё»). */
 export const MOBILE_TABS: Section[] = [SECTIONS.today, SECTIONS.schedule, SECTIONS.materials, SECTIONS.deadlines];
 
-/** Всё, что не поместилось в нижнюю панель, — на странице «Ещё». */
-export const MORE_PAGE_SECTIONS: Section[] = [
-  SECTIONS.tasks,
-  SECTIONS.subjects,
-  SECTIONS.review,
-  SECTIONS.notes,
-  SECTIONS.students,
-  SECTIONS.diagrams,
-  SECTIONS.memes,
-  SECTIONS.game,
-  SECTIONS.mahjong,
-  SECTIONS.casino,
-  SECTIONS.settings,
+/** Страница «Ещё»: всё, что не поместилось в нижнюю панель, — теми же группами, что в боковом меню */
+export const MORE_GROUPS: { title: string; sections: Section[] }[] = [
+  { title: 'Учёба', sections: [SECTIONS.subjects, SECTIONS.tasks, SECTIONS.review, SECTIONS.notes] },
+  { title: 'Группа', sections: SIDEBAR_GROUP },
+  { title: 'Игры', sections: SIDEBAR_GAMES },
 ];
+export const MORE_PAGE_SECTIONS: Section[] = [...MORE_GROUPS.flatMap((group) => group.sections), SECTIONS.settings];
 
 const ALL_SECTIONS: Section[] = Object.values(SECTIONS);
 
