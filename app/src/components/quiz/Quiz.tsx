@@ -79,12 +79,14 @@ interface QuizRunnerProps {
   onAnswer?: (index: number, ok: boolean, ms: number) => void;
   /** Конец прохождения (в том числе повтора ошибок): строка про награду для экрана итога или null */
   settle?: () => string | null;
+  /** Рисунок на заставке вместо листа под ней: билеты перед контрольной. start — начать тест с него */
+  cover?: (start: () => void) => ReactNode;
   /** Пройден весь тест (не «повтор ошибок») */
   onFinish?: (correct: number, total: number) => void;
 }
 
 /** Прохождение готового набора вопросов — его же используют повторение и тест перед контрольной */
-export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish, settle }: QuizRunnerProps) {
+export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish, settle, cover }: QuizRunnerProps) {
   const all = data.questions.map((_, index) => index);
   const [phase, setPhase] = useState<Phase>(full ? 'intro' : 'question');
   const [order, setOrder] = useState(all);
@@ -104,6 +106,8 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
 
   const total = order.length;
   const progress = phase === 'result' ? 100 : phase === 'intro' ? 0 : (pos / total) * 100;
+
+  const start = useCallback(() => setPhase('question'), []);
 
   function keepInView() {
     const root = rootRef.current;
@@ -149,7 +153,7 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
 
   return (
     // data-pdf-hide: в «Скачать PDF» тестов нет (notePdf.ts), как и в печати
-    <div ref={rootRef} className={cn(styles.quiz, full && styles.full)} data-spot data-pdf-hide>
+    <div ref={rootRef} className={cn(styles.quiz, full && styles.full, cover && phase === 'intro' && styles.open)} data-spot={cover && phase === 'intro' ? undefined : ''} data-pdf-hide>
       {!(pageTitled && phase === 'intro') && (
         <>
           <div className={styles.head}>
@@ -178,7 +182,7 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
       )}
 
       <Swap id={`${phase}-${round}-${pos}`} direction={1}>
-        {phase === 'intro' && <Intro data={data} onStart={() => setPhase('question')} />}
+        {phase === 'intro' && <Intro data={data} onStart={start} cover={cover} />}
         {phase === 'question' && (
           <QuestionCard
             key={`${round}-${pos}`}
@@ -199,7 +203,7 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
   );
 }
 
-function Intro({ data, onStart }: { data: QuizData; onStart: () => void }) {
+function Intro({ data, onStart, cover }: { data: QuizData; onStart: () => void; cover?: QuizRunnerProps['cover'] }) {
   const count = (type: QuizQuestion['type']) => data.questions.filter((question) => question.type === type).length;
   const kinds = [
     [count('single'), 'с одним ответом'],
@@ -216,18 +220,21 @@ function Intro({ data, onStart }: { data: QuizData; onStart: () => void }) {
   }, [onStart]);
 
   return (
-    <div className={styles.intro}>
-      <p className={styles.introCount}>{pluralize(data.questions.length, ['вопрос', 'вопроса', 'вопросов'])}</p>
-      <p className={styles.kinds}>{kinds.length === 1 ? `Все ${kinds[0]![1]}` : kinds.map(([amount, words]) => `${amount} ${words}`).join(', ')}</p>
-      {data.description && <Markdown content={data.description} className={styles.description} />}
-      <div className={styles.start}>
-        <Button variant="primary" onClick={onStart} autoFocus>
-          Начать
-        </Button>
-        <p className={styles.hint}>
-          <kbd>1</kbd>–<kbd>9</kbd> выбирают вариант, <kbd>Enter</kbd> проверяет ответ
-        </p>
+    <div className={styles.stage}>
+      <div className={styles.intro}>
+        <p className={styles.introCount}>{pluralize(data.questions.length, ['вопрос', 'вопроса', 'вопросов'])}</p>
+        <p className={styles.kinds}>{kinds.length === 1 ? `Все ${kinds[0]![1]}` : kinds.map(([amount, words]) => `${amount} ${words}`).join(', ')}</p>
+        {data.description && <Markdown content={data.description} className={styles.description} />}
+        <div className={styles.start}>
+          <Button variant="primary" onClick={onStart} autoFocus>
+            Начать
+          </Button>
+          <p className={styles.hint}>
+            <kbd>1</kbd>–<kbd>9</kbd> выбирают вариант, <kbd>Enter</kbd> проверяет ответ
+          </p>
+        </div>
       </div>
+      {cover?.(onStart)}
     </div>
   );
 }

@@ -1,0 +1,16 @@
+.rest {
+  max-width: 34ch;
+  margin: 0;
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.rest strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.quiz {
+  margin-bottom: 40px;
+}

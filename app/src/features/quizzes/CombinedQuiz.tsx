@@ -32,13 +32,15 @@ interface CombinedQuizProps {
   limit?: number;
   /** Вместо теста, если ни одного вопроса в тестах уже нет: конспект переписали, а запись об ошибке осталась */
   empty?: ReactNode;
+  /** Рисунок на заставке (QuizRunner) */
+  cover?: (start: () => void) => ReactNode;
 }
 
 /**
  * Вопросы из нескольких тестов одним прохождением — повторение ошибок и тест перед контрольной.
  * Каждый ответ записывается в повторение исходного вопроса: ошибся здесь — вопрос вернётся завтра.
  */
-export function CombinedQuiz({ picks, title, description = '', limit, empty = null }: CombinedQuizProps) {
+export function CombinedQuiz({ picks, title, description = '', limit, empty = null, cover }: CombinedQuizProps) {
   const recordAnswer = useQuizStore((state) => state.recordAnswer);
   const [built, setBuilt] = useState<{ data: QuizData; origins: Origin[] } | null>(null);
   const picksKey = JSON.stringify(picks);
@@ -75,6 +77,7 @@ export function CombinedQuiz({ picks, title, description = '', limit, empty = nu
       data={built.data}
       full
       pageTitled
+      cover={cover}
       onAnswer={(index, ok) => {
         const origin = built.origins[index];
         if (origin) recordAnswer(origin.key, origin.index, ok, toISODate(new Date()));

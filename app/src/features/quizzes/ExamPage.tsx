@@ -9,6 +9,7 @@ import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { useSubjectsStore } from '../subjects/subjectsStore';
 import { CombinedQuiz } from './CombinedQuiz';
 import { quizzesOfSubject } from './quizSources';
+import { Tickets } from './Tickets';
 
 const EXAM_QUESTIONS = 15;
 
@@ -22,13 +23,14 @@ export function ExamPage() {
   if (!subject) return <Navigate to={SECTIONS.subjects.path} replace />;
   return (
     <>
-      <PageHeader title="Перед контрольной" subtitle={`${subject.name} · ${pluralize(sources.length, ['тест', 'теста', 'тестов'])} вперемешку`} />
+      <PageHeader title="Перед контрольной" subtitle={`${subject.name}, ${pluralize(sources.length, ['тест', 'теста', 'тестов'])} вперемешку`} />
       {sources.length ? (
         <CombinedQuiz
           picks={sources.map((source) => ({ key: source.key }))}
           title={subject.name}
           description="Случайные вопросы из всех тестов предмета. Ошибки попадут в «Повторение»."
           limit={EXAM_QUESTIONS}
+          cover={(start) => <Tickets subjectId={subject.id} name={subject.name} onPick={start} />}
         />
       ) : (
         <EmptyState icon={ListChecks} title="У предмета пока нет тестов" description="Тесты появляются под конспектами — «Проверь себя»." />

@@ -1,6 +1,4 @@
-import { Repeat2 } from 'lucide-react';
 import { useState } from 'react';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { formatShortDate } from '../../lib/dates';
@@ -8,9 +6,12 @@ import { pluralize } from '../../lib/pluralize';
 import { useClock } from '../../lib/useClock';
 import { useSyncReady } from '../../services/syncStore';
 import type { ISODate } from '../../types/models';
+import { DeckShelf } from '../cards/DeckShelf';
 import { CombinedQuiz, type QuizPick } from './CombinedQuiz';
+import { MemoryCurve } from './MemoryCurve';
 import { useQuizStore, type ReviewCard } from './quizStore';
 import { useDueCards } from './useDueCards';
+import styles from './ReviewPage.module.css';
 
 /**
  * Повторение: вопросы, на которых ошибся в тестах «Проверь себя», возвращаются через 1, 3, 7 и 14 дней
@@ -26,7 +27,7 @@ export function ReviewPage() {
     <>
       <PageHeader
         title="Повторение"
-        subtitle={due.length ? `${pluralize(due.length, ['вопрос', 'вопроса', 'вопросов'])} на сегодня` : 'Вопросы, на которых вы ошиблись в тестах'}
+        subtitle={due.length ? `${pluralize(due.length, ['вопрос', 'вопроса', 'вопросов'])} на сегодня` : 'Ошибки из тестов и карточки к конспектам'}
       />
       {ready ? <Questions due={due} today={today} /> : <LinesSkeleton label="Загружаем вопросы" />}
     </>
@@ -45,24 +46,30 @@ function Questions({ due, today }: { due: ReviewCard[]; today: ISODate }) {
     .filter((card) => card.due > today)
     .sort((a, b) => a.due.localeCompare(b.due));
 
-  const empty = (
-    <EmptyState
-      icon={Repeat2}
-      title="На сегодня повторять нечего"
-      description={
-        upcoming.length
-          ? `Следующие вопросы — ${formatShortDate(upcoming[0]!.due, 'long')}, всего ${upcoming.length}.`
-          : 'Ошибки в тестах «Проверь себя» попадут сюда и вернутся через день, три, неделю и две.'
-      }
-    />
+  const rest = (
+    <p className={styles.rest}>
+      <strong>На сегодня повторять нечего.</strong>{' '}
+      {upcoming.length
+        ? `Следующие вопросы вернутся ${formatShortDate(upcoming[0]!.due, 'long')}.`
+        : 'Сюда попадут вопросы, на которых вы ошибётесь в тестах «Проверь себя».'}
+    </p>
   );
-  if (!picks.length) return empty;
   return (
-    <CombinedQuiz
-      picks={picks}
-      title="Повторение ошибок"
-      description="Верный ответ отложит вопрос на несколько дней, ошибка вернёт его завтра."
-      empty={empty}
-    />
+    <>
+      {picks.length ? (
+        <div className={styles.quiz}>
+          <CombinedQuiz
+            picks={picks}
+            title="Повторение ошибок"
+            description="Верный ответ отложит вопрос на несколько дней, ошибка вернёт его завтра."
+            empty={rest}
+          />
+        </div>
+      ) : (
+        rest
+      )}
+      <MemoryCurve upcoming={upcoming} today={today} />
+      <DeckShelf today={today} />
+    </>
   );
 }

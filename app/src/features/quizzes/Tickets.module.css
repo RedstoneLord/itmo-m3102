@@ -1,0 +1,59 @@
+/* ice-own-file: билеты — свои */
+.fan {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 400px;
+}
+
+.ticket {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 196px;
+  aspect-ratio: 5 / 7;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow:
+    var(--sheet-edge),
+    -8px 6px 20px -8px rgb(0 0 0 / 0.28);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ticket::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1.5px solid color-mix(in oklab, var(--pen) 42%, transparent);
+  border-radius: 9px;
+}
+
+.ticket > span {
+  width: 82%;
+}
+
+.ticket > b {
+  position: absolute;
+  top: 22px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .fan {
+    height: 268px;
+    overflow-x: clip;
+  }
+
+  .ticket {
+    width: 128px;
+  }
+
+  .ticket > b {
+    top: 17px;
+    font-size: 12px;
+  }
+}

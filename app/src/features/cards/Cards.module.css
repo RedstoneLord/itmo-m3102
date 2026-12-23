@@ -1,24 +1,22 @@
+/* Стол: колода посередине, под ней — ход занятия и настройка */
 .session {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  align-items: start;
-  gap: var(--space-4);
+  gap: 6px;
 }
 
-/* Ход занятия и настройка — сбоку от карточки, на телефоне под ней */
 .side {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--ice-r-pane);
-  background: var(--ice-pane-bg);
-  box-shadow: var(--sheet-edge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
 }
 
-@media (max-width: 1023px) {
-  .session {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.side .mastery {
+  flex: 1 1 260px;
 }
 
 /* ---------- прогресс ---------- */
@@ -87,13 +85,16 @@
 /* ---------- карточка занятия ---------- */
 .study {
   --hue: var(--color-accent);
+
   position: relative;
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 400px;
+  padding: 26px 32px 28px;
   overflow: hidden;
-  border-radius: var(--ice-r-pane);
-  background: var(--ice-pane-bg);
+  border-radius: 20px;
+  background: var(--panel);
   box-shadow: var(--sheet-edge);
 }
 
@@ -128,11 +129,26 @@
   color: var(--hue);
 }
 
+/* Вопрос держит середину карточки; открылся ответ — отъезжает наверх */
 .question {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  font-size: clamp(19px, 1.9vw, 25px);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.question :is(pre, ul, ol, table) {
+  text-align: left;
+}
+
+.study:has(.answer) :is(.question, .source) {
+  flex: none;
+  text-align: left;
 }
 
 .question > * > :first-child {
@@ -144,7 +160,8 @@
 }
 
 .source {
-  margin: calc(var(--space-2) * -1) 0 0;
+  margin: 0;
+  text-align: center;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
 }
@@ -177,6 +194,7 @@
 .reveal {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
 }
 
@@ -204,7 +222,7 @@
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(16px);
   }
 }
 
@@ -479,4 +497,11 @@
 :global(:root[data-style='glass']) :is(.study, .side, .done, .block) {
   background: var(--surface-tile);
   box-shadow: var(--surface-shadow);
+}
+
+@media (max-width: 767px) {
+  .study {
+    min-height: 360px;
+    padding: 20px 18px 20px;
+  }
 }

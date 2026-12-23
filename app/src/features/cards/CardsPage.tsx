@@ -17,6 +17,7 @@ import { useCardStore } from './cardStore';
 import { MasteryBar } from './MasteryBar';
 import type { Card } from './parse';
 import { buildQueue, masteryOf, type Rating } from './schedule';
+import { Deck } from './Deck';
 import { StudyCard } from './StudyCard';
 import styles from './Cards.module.css';
 
@@ -120,6 +121,7 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
   const [at, setAt] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [weak, setWeak] = useState<Item[]>([]);
+  const [last, setLast] = useState<Rating | null>(null);
   const [counts, setCounts] = useState<Record<Rating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
 
   const currentId = queue[at];
@@ -130,6 +132,7 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
     (rating: Rating) => {
       if (!currentId || !current) return;
       rateCard(currentId, rating, today);
+      setLast(rating);
       setCounts((previous) => ({ ...previous, [rating]: previous[rating] + 1 }));
       // «Не помню» возвращается в конец этого же занятия
       if (rating === 'again') setQueue((previous) => [...previous, currentId]);
@@ -208,17 +211,18 @@ function Session({ items, all, lectureNotes, onRestart }: SessionProps) {
 
   return (
     <div className={styles.session}>
-      <StudyCard
-        key={currentId}
-        card={current.card}
-        file={current.file}
-        state={states[current.id]}
-        position={{ at: at + 1, of: queue.length }}
-        writeFirst={writeFirst}
-        revealed={revealed}
-        onReveal={reveal}
-        onRate={rate}
-      />
+      <Deck id={`${currentId}|${at}`} last={last} left={queue.length - at - 1} open={revealed} onSwipe={rate}>
+        <StudyCard
+          card={current.card}
+          file={current.file}
+          state={states[current.id]}
+          position={{ at: at + 1, of: queue.length }}
+          writeFirst={writeFirst}
+          revealed={revealed}
+          onReveal={reveal}
+          onRate={rate}
+        />
+      </Deck>
       <aside className={styles.side} aria-label="Ход занятия">
         <MasteryBar mastery={mastery} />
         <Checkbox label="Сначала писать ответ по памяти" checked={writeFirst} onChange={(event) => setWriteFirst(event.target.checked)} />

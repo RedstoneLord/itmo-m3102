@@ -1,0 +1,162 @@
+/* ice-own-file: рисунок «как возвращаются вопросы» — свой */
+.figure {
+  margin: 0 0 44px;
+}
+
+.plot {
+  position: relative;
+  margin: 64px 0 0;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.plot > svg {
+  display: block;
+  width: 100%;
+  height: 200px;
+  overflow: visible;
+}
+
+.plot path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.without {
+  stroke: var(--ink);
+  stroke-dasharray: 1 8;
+  opacity: 0.4;
+}
+
+.with {
+  stroke: var(--pen);
+}
+
+.jump {
+  stroke: var(--pen-2);
+  stroke-dasharray: 0.1 7;
+}
+
+/* Линия проводится одним движением слева направо, отметки повторений вспыхивают под пером */
+.plot > svg {
+  animation: trace 1.9s 160ms linear backwards;
+}
+
+@keyframes trace {
+  from {
+    clip-path: inset(-12px 100% -12px 0);
+  }
+
+  to {
+    clip-path: inset(-12px 0 -12px 0);
+  }
+}
+
+@keyframes mark {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+.step {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 100%);
+  animation: mark 420ms calc(var(--x) * 1.9s + 160ms) var(--ease-luxury-out) backwards;
+}
+
+.step > i {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--pen-2);
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+
+.step > span {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  font-size: var(--ice-small);
+  font-weight: 550;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.lost {
+  position: absolute;
+  bottom: 24px;
+  left: calc(var(--x) * 100%);
+  font-size: var(--ice-small);
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* Вопросы на своих днях — под осью */
+.days {
+  position: relative;
+  height: 30px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.days li {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  translate: -50% 0;
+}
+
+.days b {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: var(--solid);
+  font-size: var(--ice-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-accent);
+}
+
+.figure > figcaption {
+  max-width: 62ch;
+  margin-top: 14px;
+  font-size: var(--ice-text);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .plot > svg {
+    height: 150px;
+  }
+
+  .step:nth-of-type(1) > span {
+    translate: -62% 0;
+  }
+
+  .step:nth-of-type(4) > span {
+    translate: -78% 0;
+  }
+
+  .lost {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plot * {
+    animation: none;
+  }
+}
+
+:global(:is([data-motion='minimal'], [data-motion='off'])) .plot * {
+  animation: none;
+}
