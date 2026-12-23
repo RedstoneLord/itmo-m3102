@@ -66,7 +66,8 @@ Edge не установлен — `PLAYWRIGHT_CHROMIUM=1 npm run test:e2e`. М�
 | любой вид: цвета, стили, отступы, движение, набор Ice, фон | [design.md](docs/agents/design.md) |
 | меню, шапку, окна, прокрутку, скорость, офлайн, доступность | [shell.md](docs/agents/shell.md) |
 | классическую версию, переключатель, Legacy и Classic | [classic.md](docs/agents/classic.md) |
-| игру, казино, маджонг | [games.md](docs/agents/games.md) |
+| игру, «Равновесие», казино, маджонг | [games.md](docs/agents/games.md) |
+| рейтинг и таблицы преподавателей | [rating.md](docs/agents/rating.md) |
 
 ## Где что лежит в `app/`
 
