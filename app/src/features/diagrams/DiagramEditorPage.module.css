@@ -115,8 +115,16 @@
   transform-origin: 50% 0;
 }
 
+@media (max-width: 480px) {
+  .viewport {
+    padding: var(--space-3);
+  }
+}
+
 /* Рисунок лежит прямо на холсте: своя рамка из конспекта была бы карточкой в карточке */
-.canvasPanel .stage .viewport.viewport figure {
+.canvasPanel .stage .viewport.viewport > figure {
+  --pad: 0px;
+
   margin: 0;
   border: 0;
   background: none;

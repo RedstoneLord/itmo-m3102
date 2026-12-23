@@ -13,6 +13,8 @@ export interface View {
 const MIN_K = 0.1;
 const MAX_K = 8;
 const PAD = 24;
+/** Внизу окна — кнопки масштаба: схема вписывается над ними, а не под них */
+const BAR = 48;
 
 /** Масштаб вокруг точки окна (cx, cy): то, что под курсором или пальцами, остаётся на месте */
 export function zoomAt(view: View, factor: number, cx: number, cy: number): View {
@@ -44,8 +46,15 @@ interface DiagramViewerProps {
 
 /** Схема на весь экран: колесо или щипок — масштаб, перетаскивание — сдвиг. Широкие деревья и графы в конспекте иначе мелкие и уезжают за край. */
 export function DiagramViewer({ open, onClose, title, markup }: DiagramViewerProps) {
+  const touch = open && matchMedia('(pointer: coarse)').matches;
   return (
-    <Modal open={open} onClose={onClose} title={title} description="Колесо или щипок — масштаб, перетаскивание — сдвиг" size="full">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      description={touch ? 'Щипок меняет масштаб, палец двигает' : 'Колесо или щипок — масштаб, перетаскивание — сдвиг'}
+      size="full"
+    >
       <Viewer markup={markup} />
     </Modal>
   );
@@ -68,11 +77,11 @@ function Viewer({ markup }: { markup: string }) {
 
   const fit = useCallback(() => {
     const stage = stageRef.current;
-    if (stage && size) setView(fitView(size.w, size.h, stage.clientWidth, stage.clientHeight));
+    if (stage && size) setView(fitView(size.w, size.h, stage.clientWidth, stage.clientHeight - BAR));
   }, [size]);
   useEffect(() => {
     const stage = stageRef.current;
-    if (stage && size) setView(startView(size.w, size.h, stage.clientWidth, stage.clientHeight));
+    if (stage && size) setView(startView(size.w, size.h, stage.clientWidth, stage.clientHeight - BAR));
   }, [size]);
 
   const zoomCenter = useCallback((factor: number) => {

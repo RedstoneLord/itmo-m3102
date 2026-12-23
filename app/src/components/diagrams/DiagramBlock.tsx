@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion';
-import { Copy, Download, Maximize2, PencilLine } from 'lucide-react';
+import { Check, Copy, Download, Maximize2, PencilLine } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { LiveIcon } from '../ice/LiveIcon';
+import { cn } from '../../lib/cn';
 import { usePrefersReducedMotion } from '../../lib/motion';
+import { Button, buttonClass } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
 import { CanvasView, parseCanvas } from './Canvas';
 import { GraphView, parseGraph } from './Graph';
@@ -31,7 +33,7 @@ function render(lang: DiagramLanguage, source: string): Rendered {
   try {
     if (isStudyLanguage(lang)) {
       const model = parseStudyDiagram(lang, source);
-      return { header: model.header, view: <StudyDiagram model={model} />, player: true };
+      return { header: model.header, view: <StudyDiagram key={source} model={model} />, player: true };
     }
     const lines = splitLines(source, lang);
     const { header } = lines;
@@ -127,22 +129,31 @@ export function DiagramBlock({ lang, source, editable = true }: DiagramBlockProp
       viewport={{ once: true, margin: '-40px' }}
       transition={{ type: 'spring', stiffness: 260, damping: 30 }}
     >
-      {rendered.header.title && (
-        <div className={styles.title}>
-          <InlineMath text={rendered.header.title} />
-        </div>
-      )}
-      {(editable || !rendered.player) && (
-        <div className={styles.corner} data-pdf-hide>
-          {!rendered.player && <IconButton icon={Maximize2} label="Увеличить" size="sm" onClick={openZoom} />}
-          {editable && (
-            <Link className={styles.editLink} to="/diagrams" state={{ lang, source }} aria-label="Редактировать" title="Редактировать">
-              <LiveIcon icon={PencilLine} size={15} />
-            </Link>
+      {(rendered.header.title || editable || !rendered.player) && (
+        <div className={styles.head}>
+          <div className={styles.title}>{rendered.header.title && <InlineMath text={rendered.header.title} />}</div>
+          {(editable || !rendered.player) && (
+            <div className={styles.corner} data-pdf-hide>
+              {!rendered.player && <IconButton icon={Maximize2} label="Увеличить" size="sm" onClick={openZoom} />}
+              {editable && (
+                <Link
+                  className={cn(buttonClass('ghost', 'sm'), 'ice-square')}
+                  to="/diagrams"
+                  state={{ lang, source }}
+                  aria-label="Редактировать"
+                  title="Редактировать"
+                >
+                  <LiveIcon icon={PencilLine} size={14} />
+                </Link>
+              )}
+            </div>
           )}
         </div>
       )}
-      <div className={styles.canvas}>{rendered.view}</div>
+      {/* Широкая схема листается вбок: край, за которым есть ещё, гаснет */}
+      <div className={styles.canvas} data-fade-x>
+        {rendered.view}
+      </div>
       {rendered.header.caption && (
         <figcaption className={styles.caption}>
           <InlineMath text={rendered.header.caption} />
@@ -179,8 +190,10 @@ function DiagramTools({ figureRef, name }: DiagramToolsProps) {
 
   return (
     <div className={styles.tools} data-pdf-hide>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={copied ? Check : Copy}
         onClick={() => {
           const element = svg();
           if (element)
@@ -190,17 +203,14 @@ function DiagramTools({ figureRef, name }: DiagramToolsProps) {
             });
         }}
       >
-        <LiveIcon icon={Copy} size={13} />
         {copied ? 'Скопировано' : 'Копировать SVG'}
-      </button>
-      <button type="button" onClick={() => svg() && downloadSvg(svg()!, name)}>
-        <LiveIcon icon={Download} size={13} />
+      </Button>
+      <Button variant="ghost" size="sm" icon={Download} onClick={() => svg() && downloadSvg(svg()!, name)}>
         SVG
-      </button>
-      <button type="button" onClick={() => svg() && void downloadPng(svg()!, name, background())}>
-        <LiveIcon icon={Download} size={13} />
+      </Button>
+      <Button variant="ghost" size="sm" icon={Download} onClick={() => svg() && void downloadPng(svg()!, name, background())}>
         PNG
-      </button>
+      </Button>
     </div>
   );
 }

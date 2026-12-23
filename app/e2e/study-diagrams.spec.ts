@@ -145,6 +145,35 @@ test('матрица прокручивается внутри конспект�
   await rotateScene(page);
 });
 
+test('палец по 3D-сцене: вниз листается конспект, вбок поворачивается сцена @phone', async ({ page }) => {
+  await prepare(page, false);
+  await page.goto('./' + modernNote);
+  const stage = page.locator('[data-study-kind="geometry3d"] [data-study-stage]').last();
+  await stage.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(stage).toBeInViewport({ ratio: 0.9 });
+  const picture = () => stage.locator('[data-study-current]').innerHTML();
+  const top = async () => (await stage.boundingBox())!.y;
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (dx: number, dy: number) => {
+    const box = (await stage.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+
+  const [initial, start] = [await picture(), await top()];
+  await swipe(90, 0);
+  const turned = await picture();
+  expect(turned).not.toBe(initial);
+  expect(Math.abs((await top()) - start)).toBeLessThan(2);
+  // Вверх: ниже сцены в проверочном конспекте места может не быть
+  await swipe(0, 120);
+  await expect.poll(async () => Math.abs((await top()) - start)).toBeGreaterThan(40);
+  expect(await picture()).toBe(turned);
+});
+
 for (const view of ['legacy', 'classic']) {
   test('конвейер C++ сохраняет уровни и отдельные входы · ' + view, async ({ page }) => {
     const path = 'Конспекты/Основы_программирования/Лекция_7/Компилятор_и_препроцессор.md';

@@ -34,10 +34,9 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--ice-r-pane);
   background: var(--color-bg-elevated);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--sheet-edge);
   transform: translateX(-50%);
 }
 
