@@ -62,6 +62,13 @@ function useResolveWikiLink() {
   };
 }
 
+/** Обычная ссылка на соседний конспект (`[…](Файл.md)`) → путь в репозитории без расширения; остальные — null */
+export function siblingNote(href: string | undefined, sourceRef: string | undefined): string | null {
+  if (!href || !sourceRef || /^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return null;
+  const path = decodeURIComponent(new URL(href, `https://notes/${encodeURI(sourceRef)}`).pathname).slice(1);
+  return path.endsWith('.md') ? path.slice(0, -3) : null;
+}
+
 interface WikiLinkAnchorProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /** source_ref конспекта/материала, внутри которого встретилась ссылка — для относительного резолва */
   sourceRef?: string;
@@ -91,6 +98,16 @@ export function WikiLinkAnchor({ href, children, sourceRef, ...rest }: WikiLinkA
       <span className={styles.missing} title={`«${target}» не синхронизировано с этим приложением`}>
         {children}
       </span>
+    );
+  }
+
+  const sibling = siblingNote(href, sourceRef);
+  const to = sibling && resolve(sibling, sourceRef);
+  if (to) {
+    return (
+      <Link to={to} className={styles.link}>
+        {children}
+      </Link>
     );
   }
 
