@@ -18,8 +18,6 @@
     font-size: var(--ice-text);
     line-height: 1.35;
     white-space: normal;
-    /* «Инструментальные» целиком в колонку не помещается */
-    hyphens: auto;
   }
 }
 
@@ -39,16 +37,19 @@
 }
 
 .stat {
-  width: 104px;
-  text-align: right;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
 
+/* Сроки стоят колонкой по правому краю: по ним и выбирают, что открыть */
 .deadline {
-  width: 112px;
+  min-width: 112px;
   text-align: right;
   white-space: nowrap;
+}
+
+.overdue {
+  color: var(--color-danger);
 }
 
 @media (max-width: 767px) {
@@ -56,11 +57,17 @@
     width: 52px;
   }
 
-  .stat {
+  .stat,
+  .none {
     display: none;
   }
 
   .deadline {
-    width: auto;
+    min-width: 0;
+  }
+
+  /* Срок — под именем преподавателя, по тому же левому краю */
+  .row .deadline.deadline {
+    margin-left: 0;
   }
 }

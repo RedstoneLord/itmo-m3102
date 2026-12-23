@@ -23,7 +23,7 @@ export function SubjectNotesTab({ notes, today, onAdd, onEdit }: SubjectNotesTab
       {sorted.length === 0 ? (
         <EmptyState icon={NotebookPen} title="Пока нет заметок" description="Храните здесь всё, что стоит запомнить." />
       ) : (
-        <List>
+        <List sheet>
           {sorted.map((note) => (
             <NoteRow key={note.id} note={note} today={today} onEdit={onEdit} />
           ))}

@@ -9,6 +9,7 @@ import { useEditMode } from '../settings/EditModeContext';
 import { useOptionalSubjectName } from '../subjects/subjectsStore';
 import { useMaterialsStore } from './materialsStore';
 import { MATERIAL_TYPES } from './labels';
+import { cameLater, firstSyncOf } from './readingStore';
 import styles from './MaterialRow.module.css';
 
 interface MaterialRowProps {
@@ -26,6 +27,9 @@ export function MaterialRow({ material, today, onEdit, showSubject = false }: Ma
   const subjectName = useOptionalSubjectName(material.subjectId);
   const { label, icon: Icon } = MATERIAL_TYPES[material.type];
   const confirmDelete = useConfirmDelete<Material>();
+  // Дата файла группы — когда его увидел этот браузер. У всего, что пришло с первой синхронизацией, она одна и ничего не говорит
+  const firstSync = useMaterialsStore((state) => firstSyncOf(state.materials));
+  const dated = !material.id.startsWith('gh:') || cameLater(material.createdAt, firstSync);
 
   return (
     <>
@@ -43,7 +47,7 @@ export function MaterialRow({ material, today, onEdit, showSubject = false }: Ma
         meta={showSubject ? [subjectName, label].filter(Boolean).join(' · ') : label}
         trailing={
           <>
-            <span className={styles.date}>{formatDayLabel(material.createdAt.slice(0, 10), today)}</span>
+            {dated && <span className={styles.date}>{formatDayLabel(material.createdAt.slice(0, 10), today)}</span>}
             <IconButton
               icon={ExternalLink}
               label={`Открыть ${material.name}`}

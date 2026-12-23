@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { ListItem } from '../../components/ui/List';
+import { cn } from '../../lib/cn';
 import { formatShortDate } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
 import { useClock } from '../../lib/useClock';
@@ -17,7 +18,7 @@ interface SubjectRowProps {
   subject: Subject;
 }
 
-/** Строка предмета: буква-монограмма, название (ссылка на страницу предмета), преподаватель, счётчики, ближайший дедлайн. */
+/** Строка предмета: рисунок, название (ссылка на страницу предмета), преподаватель, непустые счётчики, ближайший дедлайн. */
 export function SubjectRow({ subject }: SubjectRowProps) {
   const { today } = useClock();
   const ready = useSyncReady();
@@ -38,6 +39,7 @@ export function SubjectRow({ subject }: SubjectRowProps) {
   return (
     <ListItem
       className={styles.row}
+      wrapOnPhone
       leading={<SubjectDrawing subjectId={subject.id} name={subject.name} className={styles.drawing} />}
       title={
         <Link to={`/subjects/${subject.id}`} className={styles.titleLink} data-morph data-row-action>
@@ -47,9 +49,9 @@ export function SubjectRow({ subject }: SubjectRowProps) {
       meta={subject.teacherPrimary ?? 'Преподаватель не указан'}
       trailing={
         <>
-          <span className={styles.stat}>{pluralize(openTaskCount, ['задача', 'задачи', 'задач'])}</span>
-          <span className={styles.stat}>{ready ? pluralize(materialCount, ['материал', 'материала', 'материалов']) : '—'}</span>
-          <span className={styles.deadline}>
+          {openTaskCount > 0 && <span className={styles.stat}>{pluralize(openTaskCount, ['задача', 'задачи', 'задач'])}</span>}
+          {ready && materialCount > 0 && <span className={styles.stat}>{pluralize(materialCount, ['материал', 'материала', 'материалов'])}</span>}
+          <span className={cn(styles.deadline, overdue > 0 ? styles.overdue : !nextDeadline && styles.none)}>
             {overdue > 0 ? `Просрочено: ${overdue}` : nextDeadline ? `Срок ${formatShortDate(nextDeadline)}` : ready ? 'Нет дедлайнов' : '—'}
           </span>
         </>

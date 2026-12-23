@@ -46,13 +46,18 @@ const FRESH_DAYS = 14;
 export function noteNews(note: NoteTimes, reading: Reading | undefined, firstSync: string, now = Date.now()): 'new' | 'updated' | undefined {
   if (note.source !== 'github') return undefined;
   if (reading) return note.updatedAt > reading.at ? 'updated' : undefined;
-  const seen = Date.parse(note.createdAt);
-  return seen - Date.parse(firstSync) > HOUR && now - seen < FRESH_DAYS * 24 * HOUR ? 'new' : undefined;
+  return cameLater(note.createdAt, firstSync) && now - Date.parse(note.createdAt) < FRESH_DAYS * 24 * HOUR ? 'new' : undefined;
 }
 
-/** Когда этот браузер скачал конспекты впервые */
-export const firstSyncOf = (notes: NoteTimes[]) =>
-  notes.reduce((first, note) => (note.source === 'github' && (!first || note.createdAt < first) ? note.createdAt : first), '');
+/** Появилось в репозитории группы уже после первой синхронизации этого браузера — значит, дата что-то говорит */
+export const cameLater = (createdAt: string, firstSync: string) => Date.parse(createdAt) - Date.parse(firstSync) > HOUR;
+
+/** Когда этот браузер скачал конспекты (или файлы) группы впервые */
+export const firstSyncOf = (synced: { id: string; createdAt: string; source?: string }[]) =>
+  synced.reduce(
+    (first, item) => ((item.source === 'github' || item.id.startsWith('gh:')) && (!first || item.createdAt < first) ? item.createdAt : first),
+    '',
+  );
 
 /** Начатый, но не дочитанный конспект, который открывали последним */
 export function unfinished(notes: LectureNote[], reads: Record<string, Reading>): LectureNote | undefined {

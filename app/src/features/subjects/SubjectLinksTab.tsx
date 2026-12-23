@@ -40,7 +40,7 @@ export function SubjectLinksTab({ links, groupLinks, today, onAdd, onEdit }: Sub
           <EmptyState icon={Link2} title="Пока нет ссылок" description="Страница курса, видеозвонок, учебник — всё, что открываете часто." />
         )
       ) : (
-        <List>
+        <List sheet>
           {sorted.map((link) => (
             <MaterialRow key={link.id} material={link} today={today} onEdit={onEdit} />
           ))}

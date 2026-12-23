@@ -1,9 +1,7 @@
-import { FolderOpen, Link2, NotebookText, SquareCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SECTIONS } from '../../app/navigation';
 import { Button, buttonClass } from '../../components/ui/Button';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { LinesSkeleton } from '../../components/ui/LinesSkeleton';
 import { List } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
@@ -99,7 +97,7 @@ export function SubjectOverview({
         {!ready ? (
           <LinesSkeleton label="Загружаем конспекты" />
         ) : lastNotes.length === 0 ? (
-          <EmptyState compact icon={NotebookText} title="Конспектов пока нет" />
+          <p className={styles.empty}>Конспектов пока нет.</p>
         ) : (
           <List>
             {lastNotes.map((note) => (
@@ -114,7 +112,7 @@ export function SubjectOverview({
         {!ready ? (
           <LinesSkeleton label="Загружаем ссылки" />
         ) : quickLinks.length === 0 ? (
-          groupLinks.length === 0 && <EmptyState compact icon={Link2} title="Пока нет ссылок" />
+          groupLinks.length === 0 && <p className={styles.empty}>Ссылок пока нет.</p>
         ) : (
           <List>
             {quickLinks.map((link) => (
@@ -126,7 +124,7 @@ export function SubjectOverview({
 
       <Section title="Мой план" meta={plan.length || undefined} action={seeAll('tasks')}>
         {plan.length === 0 ? (
-          <EmptyState compact icon={SquareCheck} title="Своих задач по предмету нет" />
+          <p className={styles.empty}>Своих задач по предмету нет.</p>
         ) : (
           <List>
             {plan.map((task) => (
@@ -136,11 +134,11 @@ export function SubjectOverview({
         )}
       </Section>
 
-      <Section title="Недавние материалы" action={seeAll('materials')}>
+      <Section title="Материалы" action={seeAll('materials')}>
         {!ready ? (
           <LinesSkeleton label="Загружаем материалы" />
         ) : recentMaterials.length === 0 ? (
-          <EmptyState compact icon={FolderOpen} title="Пока нет материалов" />
+          <p className={styles.empty}>Материалов пока нет.</p>
         ) : (
           <List>
             {recentMaterials.map((material) => (

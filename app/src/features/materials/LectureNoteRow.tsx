@@ -13,6 +13,7 @@ import { LECTURE_NOTE_CONTENT_ICONS } from './labels';
 import { useLectureNotesStore } from './lectureNotesStore';
 import styles from './LectureNoteRow.module.css';
 import { fullTitle, noteFormat } from './noteTopics';
+import { cameLater, firstSyncOf } from './readingStore';
 
 interface LectureNoteRowProps {
   note: LectureNote;
@@ -30,6 +31,9 @@ export function LectureNoteRow({ note, today, onEdit, showSubject = false }: Lec
   const subjectName = useOptionalSubjectName(note.subjectId);
   const title = [fullTitle(note, subjectName), noteFormat(note) && `(${noteFormat(note)})`].filter(Boolean).join(' ');
   const confirmDelete = useConfirmDelete<LectureNote>();
+  // У пришедшего с первой синхронизацией дата — день этой синхронизации, а не конспекта: «Сегодня» стояло у всех
+  const firstSync = useLectureNotesStore((state) => firstSyncOf(state.lectureNotes));
+  const dated = note.source !== 'github' || cameLater(note.createdAt, firstSync);
   const ContentIcon = LECTURE_NOTE_CONTENT_ICONS[note.contentType];
 
   return (
@@ -49,7 +53,7 @@ export function LectureNoteRow({ note, today, onEdit, showSubject = false }: Lec
         meta={[showSubject && subjectName, note.source !== 'github' && 'Добавлен на этом устройстве'].filter(Boolean).join(' · ') || undefined}
         trailing={
           <>
-            <span className={styles.date}>{formatDayLabel(note.createdAt.slice(0, 10), today)}</span>
+            {dated && <span className={styles.date}>{formatDayLabel(note.createdAt.slice(0, 10), today)}</span>}
             {isEditMode && (
               <span className="ice-above">
                 <DropdownMenu align="end" trigger={(props) => <IconButton icon={Ellipsis} label="Действия с конспектом" size="sm" {...props} />}>
