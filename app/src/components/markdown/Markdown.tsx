@@ -6,12 +6,12 @@ import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
-import { LiveIcon } from '../ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { fitDisplayMath } from '../../lib/fitMath';
 import { normalizeMath } from '../../lib/mathCompat';
 import { convertContainerCallouts, remarkCallouts } from '../../lib/remarkCallouts';
 import { convertWikiLinks } from '../../lib/wikiLinks';
+import { IconButton } from '../ui/IconButton';
 import { WikiLinkAnchor } from '../../features/materials/WikiLink';
 import { DIAGRAM_LANGUAGES, isDiagramLanguage } from '../diagrams/languages';
 import { Quiz } from '../quiz/Quiz';
@@ -124,12 +124,12 @@ function CodeBlock(props: ComponentProps<'pre'>) {
   return (
     <div className={styles.codeBlock}>
       <pre {...props} />
-      <button
-        type="button"
+      <IconButton
+        icon={copied ? Check : Copy}
+        label={copied ? 'Скопировано' : 'Копировать код'}
+        size="sm"
         className={cn(styles.copy, copied && styles.copied)}
         data-pdf-hide
-        aria-label={copied ? 'Скопировано' : 'Копировать код'}
-        title={copied ? 'Скопировано' : 'Копировать код'}
         onClick={(event) => {
           const code = event.currentTarget.parentElement?.querySelector('code')?.textContent ?? '';
           void navigator.clipboard.writeText(code).then(() => {
@@ -137,9 +137,7 @@ function CodeBlock(props: ComponentProps<'pre'>) {
             setTimeout(() => setCopied(false), 1500);
           });
         }}
-      >
-        <LiveIcon icon={copied ? Check : Copy} size={14} />
-      </button>
+      />
     </div>
   );
 }

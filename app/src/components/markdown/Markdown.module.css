@@ -123,52 +123,41 @@
   position: relative;
 }
 
-/* Иконка вместо слова: на телефоне «Копировать» закрывала начало длинной строки кода */
-.copy {
+/* Иконка вместо слова: на телефоне «Копировать» закрывала начало длинной строки кода. Два класса — иначе положение
+   перебивает кнопка набора (у неё position: relative) */
+.codeBlock > .copy {
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-elevated);
-  font-size: var(--text-2xs);
-  color: var(--color-text-secondary);
+  /* Под кнопкой может оказаться длинная строка кода */
+  background-color: var(--color-bg-elevated);
   opacity: 0;
-  transition:
-    opacity var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
 }
 
-.copy:focus-visible,
-.copied {
+.codeBlock > .copy:focus-visible,
+.codeBlock > .copied {
   opacity: 1;
 }
 
 @media (hover: hover) {
-  .codeBlock:hover .copy {
+  .codeBlock:hover > .copy {
     opacity: 1;
   }
 }
 
-.copied {
-  border-color: var(--color-success, #22c55e);
-  color: var(--color-success, #22c55e);
+.codeBlock > .copied {
+  color: var(--color-success);
 }
 
 /* На телефоне наведения нет — кнопка видна всегда */
 @media (hover: none) {
-  .copy {
+  .codeBlock > .copy {
     opacity: 1;
   }
 }
 
 @media print {
-  .copy {
+  .codeBlock > .copy {
     display: none;
   }
 }
