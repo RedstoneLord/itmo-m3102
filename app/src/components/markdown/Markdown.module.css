@@ -365,15 +365,25 @@
 }
 
 /* ---------- mermaid ---------- */
+/* Лист — как у остальных схем (Diagrams.module.css) */
 .mermaid {
-  margin: var(--space-4) 0;
+  margin: var(--space-6) 0;
+  padding: var(--space-4);
   overflow-x: auto;
+  border-radius: var(--ice-r-pane);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--sheet-edge);
   text-align: center;
 }
 
 .mermaid :global(svg) {
   max-width: 100%;
   height: auto;
+}
+
+.mermaid :global(:is(.node rect, .cluster rect, rect.actor, rect.note)) {
+  rx: 8px;
+  ry: 8px;
 }
 
 .blockLoading {
