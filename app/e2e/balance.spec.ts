@@ -26,6 +26,8 @@ async function playOut(page: Page) {
 
 for (const name of ['«Равновесие»: партия до конца, рекорд остаётся', '«Равновесие» пальцем: партия до конца @phone'])
   test(name, async ({ page }) => {
+    // Партия целиком, с анимацией каждого хода, — секунд двадцать пять даже на быстрой машине
+    test.slow();
     await page.addInitScript(() => {
       if (!localStorage.getItem('m3102:settings')) localStorage.setItem('m3102:settings', JSON.stringify({ state: { onboarded: true }, version: 7 }));
     });
