@@ -5,7 +5,7 @@ import { toISODate } from '../../lib/dates';
 import { isWinter, type Sky } from '../../lib/landscape';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { hillside } from './hillside';
-import { BOX, FOOT, hatOf, lightsOf, paintBadge, paintHog, STILL, TINT, useGameArt, usePhrase } from './hogArt';
+import { BOX, FOOT, hatOf, lightsOf, paintBadge, paintHog, STILL, TINT, useGameArt, usePhrase, type HogWear } from './hogArt';
 import {
   capLift,
   CATCH_SECONDS,
@@ -103,8 +103,8 @@ interface GameHogLaneProps {
 export interface HogGear {
   /** Дышать нечем: в стеклянном шлеме, прыгает выше и дольше */
   helmet?: boolean;
-  /** В тёмных очках */
-  shades?: boolean;
+  /** Что надето, кроме шлема */
+  wear?: HogWear;
   /** Нарисован клетками такого размера, px экрана */
   cell?: number;
   /** Что лежит на пути */
@@ -188,7 +188,7 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
     let leaning = 0;
     let prints: { x: number; low: number; age: number; rolled: boolean }[] = [];
     let printed = 0;
-    const hat = gear?.helmet || gear?.shades ? 'none' : hatOf(art);
+    const hat = gear?.helmet || gear?.wear ? 'none' : hatOf(art);
     const { color: ink, fontFamily: font } = getComputedStyle(lane);
     const palette = { night: DUSK[sky] };
     let blinkIn = 2 + Math.random() * 3;
@@ -452,7 +452,7 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
         tint: TINT[sky],
         lights,
         helmet: gear?.helmet,
-        shades: gear?.shades,
+        wear: gear?.wear,
         bold: gear?.cell !== undefined,
       });
       context.drawImage(hogCanvas, x - BOX / 2, floor - FOOT - pose.lift, BOX, BOX);

@@ -44,7 +44,7 @@ export const retro: SceneView = {
   },
   ground: [0.1, 0.05, 0.16],
   city: { zoom: 1.2, base: () => 171 },
-  gear: { shades: true, things: ['rock', 'apple', 'badge'] },
+  gear: { wear: 'shades', things: ['rock', 'apple', 'badge'] },
   art: { ...ROADSIDE, draw: drawRoadside },
   backdrop: BACKDROP,
   glsl: /* glsl */ `${STRIP}

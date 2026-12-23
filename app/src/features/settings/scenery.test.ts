@@ -7,7 +7,7 @@ describe('вид на день', () => {
     expect(sceneryOn('space', '2026-10-22')).toBe('space');
   });
 
-  it('«каждый день новый» за восемь дней показывает все виды по разу', () => {
+  it('«каждый день новый» показывает все виды по разу и только потом повторяется', () => {
     const week = SCENERIES.map((_, day) => sceneryOn('daily', addDays('2026-10-22', day)));
     expect(new Set(week).size).toBe(SCENERIES.length);
   });

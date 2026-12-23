@@ -237,6 +237,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     build(bridgeUp(date, clockOf(goal)));
     // Глубокой ночью город спит: горит каждое пятое окно
     const hour = (((minutes / 60) % 24) + 24) % 24;
+    set('uHour', hour);
     set('uAwake', hour > 12 ? 1 - smooth(22.5, 26, hour) * 0.8 : 0.45 - smooth(0, 1.5, hour) * 0.27 + smooth(5.5, 7.5, hour) * 0.7);
     const sun = sunAt(date, time);
     const light = sceneLight(sun);
@@ -253,7 +254,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     set('uMoon', moonX, view.horizon + (half < 400 ? 96 : 188) - turn ** 2 * 76, night);
     set('uNight', night);
     set('uDay', smooth(2, 9, sun.height));
-    set('uAurora', /-(0[5-7])-/.test(date) ? 0 : 1);
+    set('uAurora', view.noAurora || /-(0[5-7])-/.test(date) ? 0 : 1);
     set('uSkyTop', ...light.top);
     set('uSkyMid', ...light.mid);
     set('uSkyLow', ...light.low);

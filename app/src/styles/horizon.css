@@ -58,6 +58,25 @@
   --tone: oklch(0.75 0.14 150 / 0.18);
 }
 
+:root[data-scenery='cyber'] {
+  --view: url('../assets/land/cyber.svg?no-inline');
+  --tone: oklch(0.6 0.2 320 / 0.2);
+}
+
+:root[data-scenery='steam'] {
+  --view: url('../assets/land/steam.svg?no-inline');
+  --tone: oklch(0.68 0.1 65 / 0.24);
+}
+
+:root[data-scenery='anime'] {
+  --view: url('../assets/land/anime.svg?no-inline');
+  --tone: oklch(0.72 0.13 250 / 0.16);
+}
+
+:root[data-scenery='plain'] {
+  --view: url('../assets/land/plain.svg?no-inline');
+}
+
 @media screen {
   :root[data-theme='dark'] {
     --sky: color-mix(in oklab, var(--accent-base) 3%, #0e0f18);

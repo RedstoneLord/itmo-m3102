@@ -12,11 +12,16 @@ export const SCENERIES: { id: Scenery; name: string }[] = [
   { id: 'deep', name: 'Под водой' },
   { id: 'retro', name: 'Ретровейв' },
   { id: 'pixel', name: 'Пиксели' },
+  { id: 'cyber', name: 'Киберпанк' },
+  { id: 'steam', name: 'Стимпанк' },
+  { id: 'anime', name: 'Аниме' },
+  { id: 'plain', name: 'Минимализм' },
 ];
 
 /** Какой вид показать в этот день. Незнакомое значение (сайт откатили на версию раньше) — холмы */
 export function sceneryOn(choice: Scenery | 'daily', date: ISODate): Scenery {
-  // Шаг 3 вместо 1: соседние дни — непохожие виды, а не две набережные подряд; за восемь дней проходят все
-  if (choice === 'daily') return SCENERIES[(((daysBetween('2026-09-01', date) * 3) % 8) + 8) % 8]!.id;
+  // Шаг 5 вместо 1: соседние дни — непохожие виды, а не две набережные подряд. У пяти и числа видов нет общего делителя — пройдут все
+  const count = SCENERIES.length;
+  if (choice === 'daily') return SCENERIES[(((daysBetween('2026-09-01', date) * 5) % count) + count) % count]!.id;
   return SCENERIES.some(({ id }) => id === choice) ? choice : 'hills';
 }

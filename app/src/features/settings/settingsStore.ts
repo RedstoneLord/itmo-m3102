@@ -51,7 +51,7 @@ export type DeadlinesView = 'list' | 'cards';
 
 export type DynamicTheme = 'off' | 'launch' | '15' | '60';
 
-export type Scenery = 'hills' | 'quay' | 'roofs' | 'gulf' | 'space' | 'deep' | 'retro' | 'pixel';
+export type Scenery = 'hills' | 'quay' | 'roofs' | 'gulf' | 'space' | 'deep' | 'retro' | 'pixel' | 'cyber' | 'steam' | 'anime' | 'plain';
 
 export type AppStyle = 'minimal' | 'aurora' | 'glass';
 

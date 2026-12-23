@@ -121,6 +121,9 @@ function paintTucked(g: CanvasRenderingContext2D, roll: number) {
   g.restore();
 }
 
+/** Что надето: очки в ретровейве, визор в киберпанке, очки-гогглы в стимпанке, повязка в аниме */
+export type HogWear = 'shades' | 'visor' | 'goggles' | 'band';
+
 interface HogLook {
   pose: Pose;
   dir: 1 | -1;
@@ -136,8 +139,7 @@ interface HogLook {
   lights?: HogLight[];
   /** В стеклянном шлеме: в космосе и под водой. Свернулся — катится в стеклянном шаре */
   helmet?: boolean;
-  /** Тёмные очки — в ретровейве */
-  shades?: boolean;
+  wear?: HogWear;
   /** Крупнее глаз и нос: в клетках мелочь теряется */
   bold?: boolean;
 }
@@ -188,6 +190,82 @@ function paintShades(g: CanvasRenderingContext2D) {
   shape(glass, [0.92, -0.12], [1.06, -0.12], [1.04, 0.1], [0.98, 0.14]);
   shape('rgba(255, 255, 255, 0.75)', [0.55, -0.1], [0.64, -0.1], [0.57, 0.08], [0.53, 0.04]);
 }
+
+const trace = (g: CanvasRenderingContext2D, ink: string | CanvasGradient, w: number, path: () => void) => {
+  g.strokeStyle = ink;
+  g.lineWidth = w * R;
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  path();
+  g.stroke();
+};
+const patch = (g: CanvasRenderingContext2D, ink: string | CanvasGradient, path: () => void) => {
+  g.fillStyle = ink;
+  g.beginPath();
+  path();
+  g.fill();
+};
+
+/** Визор: чёрная дуга вокруг головы, по ней светится полоса */
+function paintVisor(g: CanvasRenderingContext2D) {
+  const at = (x: number, y: number) => [x * R, y * R] as const;
+  trace(g, '#10131f', 0.2, () => {
+    g.moveTo(...at(0.2, -0.02));
+    g.quadraticCurveTo(...at(0.7, -0.1), ...at(1.04, 0.02));
+  });
+  const glass = g.createLinearGradient(0.4 * R, 0, 1.1 * R, 0);
+  glass.addColorStop(0, '#0fb8ff');
+  glass.addColorStop(0.55, '#7df3ff');
+  glass.addColorStop(1, '#ffffff');
+  trace(g, glass, 0.11, () => {
+    g.moveTo(...at(0.46, -0.045));
+    g.quadraticCurveTo(...at(0.76, -0.07), ...at(1.04, 0.02));
+  });
+  patch(g, '#ff2f6d', () => g.arc(...at(0.27, -0.03), 0.045 * R, 0, Math.PI * 2));
+}
+
+/** Гогглы: кожаный ремень и два стекла в медной оправе */
+function paintGoggles(g: CanvasRenderingContext2D) {
+  trace(g, '#4a2a18', 0.13, () => {
+    g.moveTo(0.12 * R, -0.1 * R);
+    g.quadraticCurveTo(0.45 * R, -0.16 * R, 0.66 * R, -0.04 * R);
+  });
+  for (const [x, y, r] of [
+    [0.97, 0, 0.13],
+    [0.68, 0.01, 0.21],
+  ] as const) {
+    patch(g, '#6b3a14', () => g.arc(x * R, y * R, r * R, 0, Math.PI * 2));
+    patch(g, '#d9963c', () => g.arc(x * R, y * R, r * 0.86 * R, 0, Math.PI * 2));
+    const glass = g.createLinearGradient((x - r) * R, (y - r) * R, (x + r) * R, (y + r) * R);
+    glass.addColorStop(0, '#d8fff2');
+    glass.addColorStop(0.45, '#3f9c86');
+    glass.addColorStop(1, '#0f3b36');
+    patch(g, glass, () => g.arc(x * R, y * R, r * 0.62 * R, 0, Math.PI * 2));
+    patch(g, 'rgba(255, 255, 255, 0.85)', () => g.arc((x - r * 0.22) * R, (y - r * 0.24) * R, r * 0.15 * R, 0, Math.PI * 2));
+  }
+}
+
+/** Повязка на лоб: узел и два хвоста на ветру */
+function paintBand(g: CanvasRenderingContext2D) {
+  for (const drop of [0.02, 0.2])
+    trace(g, '#c8202c', 0.085, () => {
+      g.moveTo(0.2 * R, -0.36 * R);
+      g.quadraticCurveTo(-0.06 * R, (-0.5 + drop) * R, -0.3 * R, (-0.3 + drop) * R);
+    });
+  trace(g, '#f4f1ea', 0.15, () => {
+    g.moveTo(0.2 * R, -0.36 * R);
+    g.quadraticCurveTo(0.6 * R, -0.42 * R, 0.86 * R, -0.24 * R);
+  });
+  patch(g, '#e5272f', () => g.arc(0.62 * R, -0.35 * R, 0.07 * R, 0, Math.PI * 2));
+  patch(g, '#c8202c', () => g.arc(0.2 * R, -0.36 * R, 0.07 * R, 0, Math.PI * 2));
+}
+
+const WEAR: Record<HogWear, (g: CanvasRenderingContext2D) => void> = {
+  shades: paintShades,
+  visor: paintVisor,
+  goggles: paintGoggles,
+  band: paintBand,
+};
 
 /** Шлем: у головы — пузырь с воротником, у клубка — шар вокруг него. ball — насколько свёрнут */
 function paintHelmet(g: CanvasRenderingContext2D, ball: number) {
@@ -264,7 +342,7 @@ export function paintHog(
   g: CanvasRenderingContext2D,
   scale: number,
   art: GameArt,
-  { pose, dir, slope = 0, hat, blink, asleep, carry, tint, lights = [], helmet, shades, bold }: HogLook,
+  { pose, dir, slope = 0, hat, blink, asleep, carry, tint, lights = [], helmet, wear, bold }: HogLook,
 ) {
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.clearRect(0, 0, BOX, BOX);
@@ -282,7 +360,7 @@ export function paintHog(
     g.save();
     g.scale(1 - 0.32 * ball, 1 - 0.32 * ball);
     art.drawHog(g, R, { curl: 0, run: pose.run, leg: pose.leg, blink, hat, sleepy: asleep ? 1 : 0 });
-    if (shades) paintShades(g);
+    if (wear) WEAR[wear](g);
     if (bold) {
       const spot = (x: number, y: number, w: number, h: number, color: string) => {
         g.fillStyle = color;

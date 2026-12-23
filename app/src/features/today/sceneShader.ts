@@ -13,7 +13,7 @@ void main(){gl_Position=vec4(at,0.,1.);}`;
 
 const COMMON = `#version 300 es
 precision highp float;
-uniform vec2 uRes;uniform float uPx,uBase,uTime,uSeed,uNight,uSnow,uDim,uLampOn,uPhase,uAurora,uTop,uBare,uGold,uDay,uAwake,uCityZoom,uHorizon,uTower;
+uniform vec2 uRes;uniform float uPx,uBase,uTime,uSeed,uNight,uSnow,uDim,uLampOn,uPhase,uAurora,uTop,uBare,uGold,uDay,uAwake,uCityZoom,uHorizon,uTower,uHour;
 uniform sampler2D uLand,uCity,uArt;
 uniform vec4 uGrid,uCityBox,uWords,uArtBox;
 uniform vec3 uSun,uMoon,uSkyTop,uSkyMid,uSkyLow,uLight,uAir,uGround,uA,uB,uPage;
@@ -217,7 +217,7 @@ vec3 calm(vec3 c,vec2 p){
   float top=.75*smoothstep(uTop-170.,uTop-50.,p.y);
   float to=.08+.068*(l-.08)/(l+.1),high=min(l,.1+.16*(l-.08)/(l+.1));
   vec3 deep=uSkyTop*to/max(dot(uSkyTop,vec3(.2126,.7152,.0722)),.02);
-  return mix(c*mix(1.,high/l,top),mix(max(mix(vec3(l),c,1.25),0.)*to/l,min(deep,vec3(1.)),AIR*.45),m);
+  return mix(c*mix(1.,high/l,top),mix(max(mix(vec3(l),c,1.25),0.)*to/l,min(deep,vec3(1.)),AIR*.45*smoothstep(.08,.2,l)),m);
 }
 `;
 
@@ -268,5 +268,5 @@ const OPEN_AIR = `vec3 backdrop(vec2 p){return sky(p,uHorizon);}`;
 
 const PLAIN = `vec3 finish(vec3 c,vec2 p){return c;}`;
 
-export const fragment = ({ glsl, backdrop = OPEN_AIR, finish = PLAIN, cell = 0 }: SceneView) =>
-  `${COMMON}const float CELL=${cell.toFixed(2)},AIR=${backdrop === OPEN_AIR || cell ? '1.' : '0.'};\n${CALM}${backdrop}${glsl}${finish}${MAIN}`;
+export const fragment = ({ glsl, backdrop = OPEN_AIR, finish = PLAIN, cell = 0, blue }: SceneView) =>
+  `${COMMON}const float CELL=${cell.toFixed(2)},AIR=${backdrop === OPEN_AIR || cell || blue ? '1.' : '0.'};\n${CALM}${backdrop}${glsl}${finish}${MAIN}`;
