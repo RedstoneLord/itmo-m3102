@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { toISODate } from '../../lib/dates';
+import { sceneryOn } from './scenery';
 import { useSettingsStore, type DynamicTheme } from './settingsStore';
 
 /** Готовые акценты: насыщенные, но не «кислотные» — читаются и на светлом, и на тёмном фоне */
@@ -138,8 +140,9 @@ export function useApplyAppearance() {
     radius,
     density,
     motion,
+    scenery,
   } = useSettingsStore(
-    useShallow(({ accent, accent2, dynamicTheme, style, aurora, glow, radius, density, motion }) => ({
+    useShallow(({ accent, accent2, dynamicTheme, style, aurora, glow, radius, density, motion, scenery }) => ({
       accent,
       accent2,
       dynamicTheme,
@@ -149,6 +152,7 @@ export function useApplyAppearance() {
       radius,
       density,
       motion,
+      scenery,
     })),
   );
   // Minimalism — без фона и свечения; Aurora — как включено в настройках; Liquid Glass — фон нужен всегда (стекло без картинки под ним — серая муть)
@@ -174,7 +178,8 @@ export function useApplyAppearance() {
     root.dataset.radius = radius;
     root.dataset.density = density;
     root.dataset.motion = motion;
-  }, [accent, accent2, pair, style, aurora, glow, radius, density, motion]);
+    root.dataset.scenery = sceneryOn(scenery, toISODate(new Date()));
+  }, [accent, accent2, pair, style, aurora, glow, radius, density, motion, scenery]);
 
   // Подсветка под курсором: один обработчик на всю страницу пишет координаты в ту карточку
   // [data-spot], над которой курсор, — никаких слушателей на каждой карточке
@@ -202,7 +207,7 @@ export function useApplyAppearance() {
     };
   }, [glow]);
 
-  // Живой фон: холмы чуть сдвигаются вслед за курсором, ближние сильнее дальних (horizon.css). Значение плавно «доезжает» до цели
+  // Живой фон: гряды чуть сдвигаются вслед за курсором, ближние сильнее дальних (horizon.css). Значение плавно «доезжает» до цели
   // в цикле кадров, который сам останавливается, когда догнал, — без работы в покое
   useEffect(() => {
     const layer = document.querySelector<HTMLElement>('.horizon');
@@ -223,7 +228,7 @@ export function useApplyAppearance() {
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'mouse') aim((event.clientX / innerWidth - 0.5) * -2);
     };
-    // Телефон: курсора нет — холмы откликаются на наклон (gamma — влево-вправо)
+    // Телефон: курсора нет — гряды откликаются на наклон (gamma — влево-вправо)
     const onTilt = (event: DeviceOrientationEvent) => {
       if (event.gamma !== null) aim(event.gamma / -30);
     };

@@ -2,13 +2,13 @@ import { LAND, STEP, sunAt } from '../../lib/landscape';
 import type { ISODate } from '../../types/models';
 import { bridgeUp, CATHEDRAL, CITY, drawCity, SIGN_FONT } from './cityDrawing';
 import { clockOf, groundOf, moonPhase, placeOf, sceneLight, type RGB } from './sceneLight';
-import { FRAGMENT, VERTEX } from './sceneShader';
+import { fragment, VERTEX } from './sceneShader';
+import type { SceneView } from './views/view';
 
 /** Холст продолжается под холмами, px: там снег тает в лист страницы (то же число — в HomeScene.module.css) */
 export const MELT = 96;
-const HORIZON = 228;
-/** Город крупнее своего рисунка во столько раз */
-const CITY_ZOOM = 1.16;
+/** Высота Лахта Центра в панораме */
+const TOWER = 141;
 /** Между кадрами в покое, мс: туману и сиянию хватает тридцати в секунду */
 const CALM_FRAME = 32;
 
@@ -24,7 +24,8 @@ interface StageOptions {
   root: HTMLElement;
   date: ISODate;
   minutes: number;
-  /** Высоты четырёх гряд (landscape) */
+  view: SceneView;
+  /** Высоты четырёх гряд вида */
   hills: number[][];
   /** false — один неподвижный кадр («Анимации: Спокойные» и меньше) */
   moving: boolean;
@@ -52,7 +53,7 @@ const probe = () => {
 
 /** Сцена главной на видеокарте. null — видеокарты нет или её заменяет процессор: тогда остаётся рисунок (HomeScene) */
 export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): Stage | null {
-  const { root, date, hills, moving } = options;
+  const { root, date, view, hills, moving } = options;
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, failIfMajorPerformanceCaveat: true, powerPreference: 'low-power' });
   if (!gl) return null;
   const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -61,7 +62,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
   const program = gl.createProgram();
   for (const [type, source] of [
     [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
+    [gl.FRAGMENT_SHADER, fragment(view)],
   ] as const) {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
@@ -86,10 +87,11 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     else if (values.length === 3) gl.uniform3f(place, values[0]!, values[1]!, values[2]!);
     else gl.uniform4f(place, values[0]!, values[1]!, values[2]!, values[3]!);
   };
-  const texture = (unit: number, name: string, filter: number) => {
+  const texture = (unit: number, name: string, filter: number, wrap: number = gl.CLAMP_TO_EDGE) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
     gl.uniform1i(gl.getUniformLocation(program, name), unit);
@@ -103,17 +105,28 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
   set('uGrid', LAND.width / 2, STEP, count, 40);
 
   texture(1, 'uCity', gl.LINEAR);
-  const ground = groundOf(date);
+  const ground = view.ground ? { color: view.ground, bare: true } : groundOf(date);
   let raised: boolean | null = null;
-  const build = (up: boolean) => {
-    if (up === raised) return;
-    raised = up;
-    gl.activeTexture(gl.TEXTURE1);
+  const upload = (unit: number, picture: HTMLCanvasElement) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawCity(up, !ground.bare));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   };
+  const build = (up: boolean) => {
+    if (up === raised || !view.city) return;
+    raised = up;
+    upload(1, drawCity(up, !ground.bare));
+  };
+  if (view.art) {
+    const { width, height, strips } = view.art;
+    texture(2, 'uArt', gl.LINEAR, gl.REPEAT);
+    upload(2, view.art.draw(!ground.bare));
+    set('uArtBox', width, height, strips, 0);
+  }
+  set('uHorizon', view.horizon);
+  if (view.spot) set('uSpot', ...view.spot(date));
   set('uGround', ...ground.color);
   set('uBare', ground.bare ? 1 : 0);
   set('uSnow', ground.bare ? 0 : 1);
@@ -155,9 +168,20 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     minutes = from;
   }
 
+  /** Правый и нижний край самих слов на небе, без кнопок: под ними картинка темнее (calm в sceneShader.ts) */
+  const text = (header: HTMLElement, middle: number, floor: number): [number, number] => {
+    const range = document.createRange();
+    const lines = [...header.querySelectorAll('h1, p')].map((line) => {
+      range.selectNodeContents(line);
+      return range.getBoundingClientRect();
+    });
+    return [(Math.max(...lines.map((box) => box.right)) - middle) / zoom, (floor - Math.max(...lines.map((box) => box.bottom))) / zoom];
+  };
+
   const refresh = () => {
     const box = root.getBoundingClientRect();
-    const words = root.parentElement!.querySelector('header')?.getBoundingClientRect();
+    const header = root.parentElement!.querySelector('header');
+    const words = header?.getBoundingClientRect();
     const lamp = root.querySelector('[data-lamp]')?.getBoundingClientRect();
     if (!box.width) return;
     zoom = innerWidth < 768 ? 0.66 : 1;
@@ -173,7 +197,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     half = box.width / 2 / zoom;
     if (words) {
       content = words.width / 2 / zoom;
-      set('uWords', (words.left - middle + Math.min(words.width * 0.62, 760)) / zoom, (floor - words.bottom) / zoom, 0, 0);
+      set('uWords', (words.left - middle + Math.min(words.width * 0.62, 760)) / zoom, (floor - words.bottom) / zoom, ...text(header!, middle, floor));
     }
     if (lamp) {
       const x = (lamp.left + lamp.width / 2 - middle) / zoom;
@@ -182,11 +206,18 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
       set('uFoot', foot, hills[3]![Math.round((foot + LAND.width / 2) / STEP)]! - 12);
     }
     // Город — слева от фонаря: ни корпус ИТМО, ни Исаакий не заслоняют ни столб, ни табличка. Нева видна в низине за дальней грядой
-    const post = lamp ? (lamp.left + lamp.width / 2 - middle) / zoom : content * 0.7;
-    const west = post - (innerWidth < 1024 ? 210 : 165) - CATHEDRAL * CITY_ZOOM;
-    const at = (x: number) => Math.max(0, Math.min(count, Math.round((west + x * CITY_ZOOM + LAND.width / 2) / STEP)));
-    set('uCityBox', west, Math.min(...hills[0]!.slice(at(130), at(500))) + 21, CITY.width, CITY.height);
-    set('uCityZoom', CITY_ZOOM);
+    if (view.city) {
+      const size = view.city.zoom;
+      const post = lamp ? (lamp.left + lamp.width / 2 - middle) / zoom : content * 0.7;
+      const west = post - (innerWidth < 1024 ? 210 : 165) - CATHEDRAL * size;
+      const at = (x: number) => Math.max(0, Math.min(count, Math.round((west + x * size + LAND.width / 2) / STEP)));
+      const base = view.city.base(hills[0]!.slice(at(130), at(500)));
+      set('uCityBox', west, base, CITY.width, CITY.height);
+      // На телефоне слова и кнопки — прямо над городом: Лахта Центр ниже, чтобы шпиль не упирался в них
+      const room = words && innerWidth < 1024 ? ((floor - words.bottom) / zoom - base - 14) / size : TOWER;
+      set('uTower', Math.max(TOWER * 0.55, Math.min(TOWER, room)));
+      set('uCityZoom', size);
+    }
     const style = getComputedStyle(document.documentElement);
     const dark = document.documentElement.dataset.theme === 'dark';
     // Сияние — в двух акцентах сайта, но светящихся: у пыльных оттенков прибавлена насыщенность
@@ -210,12 +241,14 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     const night = smooth(-5, -13, sun.height);
     const place = placeOf(sun);
     // Путь солнца — справа от слов: от середины до края содержания
-    const [near, far] = half < 400 ? [half * 0.1, half * 0.78] : [content * 0.12, content * 0.98];
+    const wide = view.orbit?.sun ?? [0.12, 0.98];
+    const [near, far] = half < 400 ? [half * 0.1, half * 0.78] : [content * wide[0], content * wide[1]];
     const across = (x: number) => near + ((x + 1) / 2) * (far - near);
-    set('uSun', across(place.x), HORIZON + place.y, sun.height > -6 ? smooth(-6, -1, sun.height) : 0);
+    set('uSun', across(place.x), view.horizon + place.y, sun.height > -6 ? smooth(-6, -1, sun.height) : 0);
     // Луна идёт той же дорогой, только ночью
     const turn = (((sun.angle + 360) % 360) - 180) / 115;
-    set('uMoon', across(Math.max(-1, Math.min(1, turn)) * 0.8), HORIZON + (half < 400 ? 96 : 188) - turn ** 2 * 76, night);
+    const moonX = view.orbit && half >= 400 ? content * view.orbit.moon : across(Math.max(-1, Math.min(1, turn)) * 0.8);
+    set('uMoon', moonX, view.horizon + (half < 400 ? 96 : 188) - turn ** 2 * 76, night);
     set('uNight', night);
     set('uDay', smooth(2, 9, sun.height));
     set('uAurora', /-(0[5-7])-/.test(date) ? 0 : 1);
@@ -226,7 +259,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     set('uAir', ...light.air);
     // Откуда светит небо — для ёжика (GameHogLane): солнце — плюс, луна — минус
     const byMoon = night > 0.5;
-    const skyX = byMoon ? across(Math.max(-1, Math.min(1, turn)) * 0.8) : across(place.x);
+    const skyX = byMoon ? moonX : across(place.x);
     root.style.setProperty('--sky-x', String(Math.round(skyX * zoom)));
     root.style.setProperty('--sky-lit', (byMoon ? -0.6 * night : smooth(-4, 3, sun.height)).toFixed(2));
     // Фонарь зажигается в сумерках — моргнув, как настоящий
@@ -314,7 +347,9 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
   if (document.fonts && !document.fonts.check(SIGN_FONT, 'ИТМО'))
     void document.fonts.load(SIGN_FONT, 'ИТМО').then(() => {
       raised = null;
-      if (canvas.isConnected) wake(0);
+      if (!canvas.isConnected) return;
+      if (view.art) upload(2, view.art.draw(!ground.bare));
+      wake(0);
     });
   played = true;
   sizes.observe(root);

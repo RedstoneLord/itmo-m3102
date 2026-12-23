@@ -19,7 +19,9 @@ interface LocalSettings {
   dynamicTheme: DynamicTheme;
   /** Стиль оформления: Minimalism — без фона и свечения, Aurora — холмы на фоне и подсветка, Liquid Glass — стекло с бликами */
   style: AppStyle;
-  /** Холмы на фоне страниц (в стиле Aurora) */
+  /** Вид на главной и на фоне страниц (features/today/views); 'daily' — каждый день следующий (scenery.ts) */
+  scenery: Scenery | 'daily';
+  /** Рисунок этого вида на фоне страниц (в стиле Aurora) */
   aurora: boolean;
   /** Свечение карточек: подсветка под курсором и светящиеся кнопки */
   glow: boolean;
@@ -49,6 +51,8 @@ export type DeadlinesView = 'list' | 'cards';
 
 export type DynamicTheme = 'off' | 'launch' | '15' | '60';
 
+export type Scenery = 'hills' | 'quay' | 'roofs' | 'gulf' | 'space' | 'deep' | 'retro' | 'pixel';
+
 export type AppStyle = 'minimal' | 'aurora' | 'glass';
 
 export type TextSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -71,6 +75,7 @@ interface SettingsStore extends LocalSettings {
         | 'accent2'
         | 'dynamicTheme'
         | 'style'
+        | 'scenery'
         | 'aurora'
         | 'glow'
         | 'motion'
@@ -96,6 +101,7 @@ const DEFAULT_SETTINGS: LocalSettings = {
   accent2: 'dusty',
   dynamicTheme: 'off',
   style: 'aurora',
+  scenery: 'hills',
   aurora: true,
   glow: true,
   motion: 'full',

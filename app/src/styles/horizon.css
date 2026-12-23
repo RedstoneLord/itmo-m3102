@@ -1,9 +1,13 @@
+/* ice-own-file: пейзаж за страницей — картинка этого сайта, такого элемента в наборе нет */
+
 /*
- * Горизонт — фон страниц: та же долина, что на главной, но издалека и тише. Небо к горизонту светлеет, на нём заря выбранного акцента,
- * ниже три гряды холмов. Пятен света, сетки и зерна здесь нет намеренно: так выглядит любой сгенерированный сайт.
+ * Горизонт — фон страниц: тот же вид, что выбран для главной, но издалека и тише. Небо к горизонту светлеет, на нём заря выбранного
+ * акцента, ниже три гряды. Пятен света, сетки и зерна здесь нет намеренно: так выглядит любой сгенерированный сайт.
+ *   data-scenery на <html> — какой вид (index.html и appearance.ts);
  *   data-aurora="on" на <html> — фон включён (Aurora и Liquid Glass), в Minimalism его нет;
  *   data-bare — страница со своим пейзажем (главная): остаётся одно небо.
- * Гряды — маски из assets/land: цвет им дают переменные, поэтому один рисунок подходит всем темам и палитрам.
+ * Гряды — маски из assets/land, три друг под другом в одном файле: цвет им дают переменные, поэтому рисунок подходит всем темам и палитрам.
+ * --view берёт и рисунок главной без видеокарты (HomeScene.module.css). --tone — лёгкий тон вида поверх всего фона.
  */
 :root {
   --sky: color-mix(in oklab, var(--accent-base) 3%, #f9fafd);
@@ -15,6 +19,43 @@
   --ridge-mid-foot: color-mix(in oklab, var(--accent-base) 4%, #e3eaf8);
   --ridge-near: color-mix(in oklab, var(--accent-base) 6%, #ccd8ee);
   --ridge-near-foot: color-mix(in oklab, var(--accent-base) 3%, #dfe7f6);
+}
+
+:root {
+  --view: url('../assets/land/hills.svg?no-inline');
+}
+
+:root[data-scenery='quay'] {
+  --view: url('../assets/land/quay.svg?no-inline');
+}
+
+:root[data-scenery='roofs'] {
+  --view: url('../assets/land/roofs.svg?no-inline');
+}
+
+:root[data-scenery='gulf'] {
+  --view: url('../assets/land/gulf.svg?no-inline');
+  --tone: oklch(0.72 0.1 225 / 0.16);
+}
+
+:root[data-scenery='space'] {
+  --view: url('../assets/land/space.svg?no-inline');
+  --tone: oklch(0.5 0.05 290 / 0.14);
+}
+
+:root[data-scenery='deep'] {
+  --view: url('../assets/land/deep.svg?no-inline');
+  --tone: oklch(0.7 0.12 200 / 0.32);
+}
+
+:root[data-scenery='retro'] {
+  --view: url('../assets/land/retro.svg?no-inline');
+  --tone: oklch(0.65 0.22 345 / 0.22);
+}
+
+:root[data-scenery='pixel'] {
+  --view: url('../assets/land/pixel.svg?no-inline');
+  --tone: oklch(0.75 0.14 150 / 0.18);
 }
 
 @media screen {
@@ -44,7 +85,7 @@
 }
 
 .horizon i {
-  --ridge: url('../assets/land/far.svg?no-inline');
+  --at: 0%;
   --top: var(--ridge-far);
   --foot: var(--ridge-far-foot);
   --drift: 5px;
@@ -54,24 +95,32 @@
   inset: auto -20px 0;
   height: var(--land);
   background: linear-gradient(in oklab, var(--top) 40%, var(--foot));
-  -webkit-mask: var(--ridge) center bottom / auto 100% repeat-x;
-  mask: var(--ridge) center bottom / auto 100% repeat-x;
+  -webkit-mask: var(--view) center var(--at) / auto 300% repeat-x;
+  mask: var(--view) center var(--at) / auto 300% repeat-x;
   /* appearance.ts пишет --bg-x (курсор или наклон телефона, −1…1): ближние гряды отзываются сильнее дальних */
   translate: calc(var(--bg-x, 0) * var(--drift));
 }
 
 .horizon i:nth-child(2) {
-  --ridge: url('../assets/land/mid.svg?no-inline');
+  --at: 50%;
   --top: var(--ridge-mid);
   --foot: var(--ridge-mid-foot);
   --drift: 10px;
 }
 
 .horizon i:nth-child(3) {
-  --ridge: url('../assets/land/near.svg?no-inline');
+  --at: 100%;
   --top: var(--ridge-near);
   --foot: var(--ridge-near-foot);
   --drift: 18px;
+}
+
+/* К низу страницы тон гуще, у заголовка его нет */
+.horizon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(in oklab, transparent 30%, var(--tone, transparent));
 }
 
 @media (max-width: 767px) {
@@ -84,6 +133,7 @@
   background: linear-gradient(in oklab, var(--sky), var(--sky-low));
 }
 
+.horizon[data-bare]::after,
 .horizon[data-bare] i {
   display: none;
 }

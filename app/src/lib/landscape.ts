@@ -27,7 +27,7 @@ export function skyAt({ height, angle }: ReturnType<typeof sunAt>): Sky {
 export const isWinter = (date: ISODate) => /-(12|01|02)-/.test(date);
 
 /** Случайные числа, одинаковые для одного и того же слова */
-function seeded(text: string) {
+export function seeded(text: string) {
   let state = [...text].reduce((sum, char) => (Math.imul(sum, 31) + char.charCodeAt(0)) >>> 0, 7);
   return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32;
 }

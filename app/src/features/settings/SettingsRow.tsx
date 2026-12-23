@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '../../lib/cn';
 import styles from './settings.module.css';
 
 interface SettingsRowProps {
@@ -8,13 +9,15 @@ interface SettingsRowProps {
   htmlFor?: string;
   /** Строка сейчас не действует (например, пару акцентов ведёт динамическая тема): тускнеет, не нажимается, под описанием — пояснение */
   lockedNote?: string;
+  /** Элемент управления — под названием, во всю ширину */
+  wide?: boolean;
   children: ReactNode;
 }
 
 /** Строка настроек: название и пояснение слева, элемент управления справа. */
-export function SettingsRow({ label, description, htmlFor, lockedNote, children }: SettingsRowProps) {
+export function SettingsRow({ label, description, htmlFor, lockedNote, wide, children }: SettingsRowProps) {
   return (
-    <div className={lockedNote ? `${styles.row} ${styles.locked}` : styles.row}>
+    <div className={cn(styles.row, wide && styles.wide, lockedNote && styles.locked)}>
       <div>
         {htmlFor ? (
           <label htmlFor={htmlFor} className={styles.label}>

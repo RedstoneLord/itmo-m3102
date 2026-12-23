@@ -93,6 +93,34 @@
   --window: oklch(0.9 0.12 85);
 }
 
+/* Без видеокарты у космоса, воды и ретровейва небо всё равно своё */
+.scene[data-view='space'] {
+  --sky-top: oklch(0.14 0.03 285);
+  --sky-mid: oklch(0.2 0.04 300);
+  --sky-low: oklch(from var(--accent-base-2) 0.34 0.06 h);
+  --hill-1: oklch(0.48 0.015 280);
+  --hill-2: oklch(0.38 0.015 280);
+  --light: oklch(0.98 0.01 90);
+}
+
+.scene[data-view='deep'] {
+  --sky-top: oklch(0.44 0.09 235);
+  --sky-mid: oklch(0.36 0.08 240);
+  --sky-low: oklch(0.5 0.08 210);
+  --hill-1: oklch(0.42 0.07 220);
+  --hill-2: oklch(0.33 0.06 225);
+  --light: oklch(0.8 0.07 200 / 0.4);
+}
+
+.scene[data-view='retro'] {
+  --sky-top: oklch(0.22 0.09 290);
+  --sky-mid: oklch(0.4 0.17 320);
+  --sky-low: oklch(0.68 0.2 15);
+  --hill-1: oklch(0.36 0.14 310);
+  --hill-2: oklch(0.24 0.1 300);
+  --light: oklch(0.86 0.15 80);
+}
+
 /* Тёмная тема: тот же час, но тише — экран не слепит */
 :global(:root[data-theme='dark']) .scene:not([data-live])::before {
   content: '';
@@ -112,6 +140,41 @@
   width: calc(3600px * var(--zoom));
   height: var(--land);
   translate: -50%;
+}
+
+/* Дальние гряды остальных видов — маски фона страниц (--view в styles/horizon.css): верхняя и средняя полосы файла */
+.strip {
+  --at: 0%;
+
+  position: absolute;
+  bottom: var(--melt);
+  left: 50%;
+  width: calc(3600px * var(--zoom));
+  height: var(--land);
+  translate: -50%;
+  background: linear-gradient(in oklab, var(--hill-1) 45%, var(--mist));
+  -webkit-mask: var(--view) center var(--at) / auto 300% repeat-x;
+  mask: var(--view) center var(--at) / auto 300% repeat-x;
+}
+
+.strip + .strip {
+  --at: 50%;
+
+  background: linear-gradient(in oklab, var(--hill-2) 60%, var(--mist));
+}
+
+/* У ретровейва солнце уже есть в самой гряде: сверху оно жёлтое, к горам — розовое */
+.scene[data-view='retro'] > .light {
+  display: none;
+}
+
+.scene[data-view='retro'] > .light + .strip {
+  background: linear-gradient(in oklab, var(--light) 12%, var(--sky-low) 42%, var(--hill-1) 62%);
+}
+
+/* Островок пикселей не заходит под слова */
+.scene[data-view='pixel'] > .strip {
+  left: calc(50% - 150px * var(--zoom));
 }
 
 /* Гряда: сверху — свой цвет, к подножию — дымка. Зимой в нём ещё и снег (--bare — сколько цвета из-под него видно) */
@@ -313,6 +376,14 @@
 
 :global(:root[data-style='minimal']) .land {
   filter: none;
+}
+
+:global(:root[data-style='minimal']) .strip {
+  background: var(--hill-1);
+}
+
+:global(:root[data-style='minimal']) .strip + .strip {
+  background: var(--hill-2);
 }
 
 :global(:root[data-style='minimal']) .light {

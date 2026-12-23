@@ -8,6 +8,7 @@ import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Select } from '../../components/ui/Select';
 import { cn } from '../../lib/cn';
+import { SceneryPicker } from '../settings/SceneryPicker';
 import { useSettingsStore, type Density } from '../settings/settingsStore';
 import { arrangeBlocks, HOME_BLOCKS, moveBlock, START_PAGES, type HomeBlockId } from './homeLayout';
 import styles from './HomeCustomizeDialog.module.css';
@@ -29,13 +30,13 @@ export function HomeCustomizeDialog({ open, onClose }: { open: boolean; onClose:
       open={open}
       onClose={onClose}
       title="Настроить главную"
-      description="Порядок и видимость блоков, плотность и стартовая страница — только в этом браузере."
+      description="Вид, порядок и видимость блоков, плотность и стартовая страница — только в этом браузере."
       footer={
         <>
           <Button
             variant="ghost"
             icon={RotateCcw}
-            onClick={() => setAppearance({ homeOrder: [], homeHidden: [], startPage: '/today', density: 'comfortable' })}
+            onClick={() => setAppearance({ homeOrder: [], homeHidden: [], startPage: '/today', density: 'comfortable', scenery: 'hills' })}
           >
             Как было
           </Button>
@@ -46,6 +47,10 @@ export function HomeCustomizeDialog({ open, onClose }: { open: boolean; onClose:
       }
     >
       <div className={styles.body}>
+        <Field label="Вид">
+          <SceneryPicker />
+        </Field>
+
         <ol className="ice-list" aria-label="Блоки главной">
           {order.map((id, index) => (
             <li key={id} className={cn(rowClass, styles.block, hidden.has(id) && styles.off)}>

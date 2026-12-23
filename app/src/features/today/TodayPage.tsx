@@ -23,6 +23,8 @@ import { QueuesPanel } from './QueuesPanel';
 import { ReviewBanner, SubjectsPanel } from './SubjectsPanel';
 import { TodayHeader } from './TodayHeader';
 import { TodaySchedule } from './TodaySchedule';
+import { sceneryOn } from '../settings/scenery';
+import { VIEWS } from './views';
 import styles from './TodayPage.module.css';
 import { ScheduleSource } from '../schedule/ScheduleSource';
 
@@ -37,11 +39,13 @@ const GameHogLane = lazy(() => import('../../components/hedgehog/GameHogLane').t
 export function TodayPage() {
   const homeOrder = useSettingsStore((state) => state.homeOrder);
   const homeHidden = useSettingsStore((state) => state.homeHidden);
+  const scenery = useSettingsStore((state) => state.scenery);
   const [customizing, setCustomizing] = useState(false);
   const [greeting] = useState(pickGreeting);
   /** Время пары под курсором — небо наверху показывает его */
   const [peek, setPeek] = useState<string | null>(null);
   const { today, time } = useClock();
+  const scene = sceneryOn(scenery, today);
   const scheduleData = useScheduleData();
   const scheduleDialogs = useScheduleDialogs();
   const stamp = useSyncStamp();
@@ -90,7 +94,7 @@ export function TodayPage() {
   return (
     <div className={styles.page}>
       <div className={styles.top}>
-        <HomeScene date={today} time={time} peek={peek} room={visible.includes('next') ? upcoming?.details.room : null} />
+        <HomeScene scenery={scene} date={today} time={time} peek={peek} room={visible.includes('next') ? upcoming?.details.room : null} />
         <TodayHeader date={today} week={weekNote} greeting={greeting} onCustomize={() => setCustomizing(true)}>
           {visible.includes('next') && <NextClassBlock status={classStatus} todayOccurrences={getOccurrencesForDate(today, scheduleData)} />}
         </TodayHeader>
@@ -98,7 +102,13 @@ export function TodayPage() {
         {greeting !== RUNAWAY_GREETING && (
           <div className={styles.lane}>
             <Suspense fallback={null}>
-              <GameHogLane key={today} night={time < '06:00' || time >= '22:00'} sky={skyAt(sunAt(today, time))} greeting={greeting} />
+              <GameHogLane
+                key={today}
+                night={time < '06:00' || time >= '22:00'}
+                sky={skyAt(sunAt(today, time))}
+                greeting={greeting}
+                gear={VIEWS[scene].gear}
+              />
             </Suspense>
           </div>
         )}

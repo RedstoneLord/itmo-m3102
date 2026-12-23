@@ -75,3 +75,8 @@
   box-shadow: none;
   color: var(--color-bg);
 }
+
+/* Пиксельный вид сцены: клетки не размываются */
+.canvas[data-cells] {
+  image-rendering: pixelated;
+}

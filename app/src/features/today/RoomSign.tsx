@@ -1,5 +1,7 @@
 import styles from './RoomSign.module.css';
 
+// ice-own-file: фонарь с табличкой — часть картинки главной, а не значок
+
 /** Сколько знаков помещается на табличке: «2240», «1405-1». Имя аудитории словами на неё не ляжет — фонарь стоит без таблички */
 const FITS = 7;
 
@@ -8,10 +10,22 @@ const FITS = 7;
  * фонарь зажигается (--lit ставит sceneStage.ts), табличка — световая, как знаки с номерами домов. Только картинка: словами
  * аудитория написана рядом (NextClassBlock).
  */
-export function RoomSign({ room }: { room?: string }) {
+export function RoomSign({ room, cells }: { room?: string; cells?: boolean }) {
   const short = room && room.length <= FITS ? room : undefined;
   return (
-    <div className={styles.sign}>
+    <div className={styles.sign} data-cells={cells || undefined}>
+      {cells && (
+        // Клетки 3×3: из каждой берётся одна точка и растягивается на всю клетку
+        <svg className={styles.filter}>
+          <filter id="cells" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+            <feFlood x="1" y="1" width="1" height="1" />
+            <feComposite width="3" height="3" />
+            <feTile result="grid" />
+            <feComposite in="SourceGraphic" in2="grid" operator="in" />
+            <feMorphology operator="dilate" radius="1" />
+          </filter>
+        </svg>
+      )}
       <svg className={styles.post} viewBox="0 0 200 310">
         {/* столб с кольцами и чугунным основанием */}
         <path d="M33,302V290H36V236H34V230H37.4V74H42.6V230H46V236H44V290H47V302Z" />

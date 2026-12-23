@@ -10,6 +10,21 @@
   margin-left: calc(-40 * var(--s));
 }
 
+.filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Пиксельный вид: фонарь и табличка — из тех же клеток, что сцена */
+.sign[data-cells] {
+  filter: url('#cells');
+}
+
+.sign[data-cells]::after {
+  display: none;
+}
+
 .post {
   position: absolute;
   inset: 0;

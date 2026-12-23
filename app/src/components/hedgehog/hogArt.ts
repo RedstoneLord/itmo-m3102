@@ -134,13 +134,137 @@ interface HogLook {
   tint?: string;
   /** Со стороны, противоположной первому, — тень */
   lights?: HogLight[];
+  /** В стеклянном шлеме: в космосе и под водой. Свернулся — катится в стеклянном шаре */
+  helmet?: boolean;
+  /** Тёмные очки — в ретровейве */
+  shades?: boolean;
+  /** Крупнее глаз и нос: в клетках мелочь теряется */
+  bold?: boolean;
+}
+
+/** Значок ИТМО: синий, с белой каймой. Середина — в начале, r — половина ширины */
+export function paintBadge(g: CanvasRenderingContext2D, r: number) {
+  const disc = (radius: number, color: string | CanvasGradient) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(0, 0, radius, 0, Math.PI * 2);
+    g.fill();
+  };
+  const enamel = g.createLinearGradient(-r, -r, r, r);
+  enamel.addColorStop(0, '#5b8cff');
+  enamel.addColorStop(0.5, '#1f56e6');
+  enamel.addColorStop(1, '#1038a8');
+  disc(r, '#0c2a80');
+  disc(r * 0.94, '#f3f6ff');
+  disc(r * 0.84, enamel);
+  g.fillStyle = '#fff';
+  g.font = `800 ${(r * 0.5).toFixed(1)}px Unbounded, sans-serif`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('ИТМО', 0, r * 0.04, r * 1.5);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+  g.lineWidth = r * 0.08;
+  g.beginPath();
+  g.arc(0, 0, r * 0.7, Math.PI * 1.08, Math.PI * 1.42);
+  g.stroke();
+}
+
+/** Очки из восьмидесятых: полоска стекла, в которой садится солнце */
+function paintShades(g: CanvasRenderingContext2D) {
+  const shape = (color: string | CanvasGradient, ...points: [number, number][]) => {
+    g.fillStyle = color;
+    g.beginPath();
+    for (const [x, y] of points) g.lineTo(x * R, y * R);
+    g.closePath();
+    g.fill();
+  };
+  shape('#15101f', [0.26, -0.13], [0.52, -0.15], [0.52, -0.04], [0.26, -0.05]);
+  shape('#15101f', [0.44, -0.2], [1.12, -0.17], [1.09, 0.13], [0.98, 0.22], [0.9, 0.05], [0.84, 0.05], [0.76, 0.26], [0.54, 0.24], [0.45, 0.08]);
+  const glass = g.createLinearGradient(0, -0.16 * R, 0, 0.22 * R);
+  glass.addColorStop(0, '#5b2bd6');
+  glass.addColorStop(0.5, '#ff3d9a');
+  glass.addColorStop(1, '#ffc24d');
+  shape(glass, [0.5, -0.14], [0.85, -0.12], [0.73, 0.2], [0.57, 0.18], [0.5, 0.06]);
+  shape(glass, [0.92, -0.12], [1.06, -0.12], [1.04, 0.1], [0.98, 0.14]);
+  shape('rgba(255, 255, 255, 0.75)', [0.55, -0.1], [0.64, -0.1], [0.57, 0.08], [0.53, 0.04]);
+}
+
+/** Шлем: у головы — пузырь с воротником, у клубка — шар вокруг него. ball — насколько свёрнут */
+function paintHelmet(g: CanvasRenderingContext2D, ball: number) {
+  const k = ball * ball * (3 - 2 * ball);
+  const x = R * 0.68 * (1 - k);
+  const y = R * 0.14 * (1 - k);
+  const r = R * (0.86 + 0.4 * k);
+  if (k < 0.5) {
+    // Воротник — под пузырём, со стороны спины
+    g.save();
+    g.globalAlpha = 1 - k * 2;
+    g.lineCap = 'round';
+    for (const [color, width] of [
+      ['#7d86a6', 4.2],
+      ['#e7ebf7', 2.4],
+    ] as const) {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath();
+      g.arc(x, y, r - 0.4, Math.PI * 0.62, Math.PI * 1.12);
+      g.stroke();
+    }
+    g.restore();
+  }
+  const glass = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+  glass.addColorStop(0, 'rgba(214, 234, 255, 0.05)');
+  glass.addColorStop(0.72, 'rgba(180, 214, 255, 0.12)');
+  glass.addColorStop(1, 'rgba(206, 230, 255, 0.42)');
+  g.fillStyle = glass;
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = 'rgba(240, 247, 255, 0.85)';
+  g.lineWidth = 0.9;
+  g.stroke();
+  // Блики
+  g.lineCap = 'round';
+  g.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  g.lineWidth = 2.2;
+  g.beginPath();
+  g.arc(x, y, r * 0.76, -Math.PI * 0.42, -Math.PI * 0.14);
+  g.stroke();
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.arc(x, y, r * 0.78, Math.PI * 0.2, Math.PI * 0.32);
+  g.stroke();
+}
+
+/** Краски ёжика в клетках: каждая клетка — одна из них, без полутонов от сглаживания */
+const PALETTE = [0x160f12, 0x4a2f2a, 0x6c473d, 0x85594f, 0xb97d69, 0xe0a584, 0xffd3b6, 0xf27ab0, 0xffffff, 0x1f56e6, 0xe5342c, 0x35a83f].map(
+  (color) => [color >> 16, (color >> 8) & 255, color & 255],
+);
+function snap(g: CanvasRenderingContext2D) {
+  const picture = g.getImageData(0, 0, g.canvas.width, g.canvas.height);
+  const { data } = picture;
+  for (let at = 0; at < data.length; at += 4) {
+    if (data[at + 3]! < 128) {
+      data[at + 3] = 0;
+      continue;
+    }
+    let best = Infinity;
+    let pick = PALETTE[0]!;
+    for (const color of PALETTE) {
+      const far = (color[0]! - data[at]!) ** 2 + (color[1]! - data[at + 1]!) ** 2 + (color[2]! - data[at + 2]!) ** 2;
+      if (far < best) [best, pick] = [far, color];
+    }
+    data.set(pick, at);
+    data[at + 3] = 255;
+  }
+  g.putImageData(picture, 0, 0);
 }
 
 export function paintHog(
   g: CanvasRenderingContext2D,
   scale: number,
   art: GameArt,
-  { pose, dir, slope = 0, hat, blink, asleep, carry, tint, lights = [] }: HogLook,
+  { pose, dir, slope = 0, hat, blink, asleep, carry, tint, lights = [], helmet, shades, bold }: HogLook,
 ) {
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.clearRect(0, 0, BOX, BOX);
@@ -153,10 +277,24 @@ export function paintHog(
   // Тело сжимается, а из середины поверх него растёт клубок того же цвета. У игры они просто сменяются прозрачностью: на полпути
   // ёжик становился стеклянным
   const ball = Math.min(1, pose.curl * 1.7);
+  const body = g.getTransform();
   if (ball < 1) {
     g.save();
     g.scale(1 - 0.32 * ball, 1 - 0.32 * ball);
     art.drawHog(g, R, { curl: 0, run: pose.run, leg: pose.leg, blink, hat, sleepy: asleep ? 1 : 0 });
+    if (shades) paintShades(g);
+    if (bold) {
+      const spot = (x: number, y: number, w: number, h: number, color: string) => {
+        g.fillStyle = color;
+        g.fillRect(x * R, y * R, w * R, h * R);
+      };
+      spot(1.2, 0.02, 0.24, 0.22, '#23181a');
+      if (blink > 0.5 || asleep) spot(0.6, 0.06, 0.26, 0.1, '#23181a');
+      else {
+        spot(0.6, -0.1, 0.2, 0.32, '#160f12');
+        spot(0.7, -0.1, 0.1, 0.1, '#ffffff');
+      }
+    }
     g.restore();
   }
   if (ball > 0.02) {
@@ -173,9 +311,10 @@ export function paintHog(
     g.translate(-R * 0.42, -R * 0.98);
     g.rotate(-0.35);
     g.scale(size, size);
-    art.drawPickup(g, { kind: carry.kind as 'apple' | 'mush', x: 0, y: 0, ph: 0 }, 0, false);
+    if (carry.kind === 'badge') paintBadge(g, 19);
+    else art.drawPickup(g, { kind: carry.kind as 'apple' | 'mush', x: 0, y: 0, ph: 0 }, 0, false);
   }
-  if (!tint && !lights.length) return;
+  if (bold) snap(g);
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.globalCompositeOperation = 'source-atop';
   if (tint) {
@@ -192,4 +331,8 @@ export function paintHog(
   if (lights[0]) wash(-lights[0].side, 1.8, -0.5, '14, 16, 52', 0.4 * lights[0].power);
   for (const { side, power, color } of lights) wash(side, 1.7, -0.9, color, 0.6 * power);
   g.globalCompositeOperation = 'source-over';
+  if (helmet) {
+    g.setTransform(body);
+    paintHelmet(g, ball);
+  }
 }

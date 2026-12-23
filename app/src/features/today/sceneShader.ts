@@ -1,56 +1,41 @@
+import type { SceneView } from './views/view';
+
 /**
- * Рисунок сцены главной на видеокарте: небо, северное сияние, город, холмы со светом и туманом, снег, круг света от фонаря.
+ * Рисунок сцены главной на видеокарте: здесь — общее для всех видов (небо, северное сияние, город, свет на земле, снег, круг света
+ * от фонаря), а даль и земля — у каждого вида свои (views/). Вид задаёт четыре функции:
+ *   brim(p) — насколько земля выше своей линии: трава, снег на парапете;
+ *   hole(p) — просвет в ней: арка моста; distant(p,c,fog) — всё между небом и ближней землёй; soil(p,d,sl,drifts,fine) — цвет земли на глубине d под кромкой.
  * Единица — «пиксель рисунка» (LAND в lib/landscape.ts), начало — под серединой, у нижнего края холмов.
  */
 export const VERTEX = `#version 300 es
 in vec2 at;
 void main(){gl_Position=vec4(at,0.,1.);}`;
 
-export const FRAGMENT = `#version 300 es
+const COMMON = `#version 300 es
 precision highp float;
-uniform vec2 uRes;uniform float uPx,uBase,uTime,uSeed,uNight,uSnow,uDim,uLampOn,uPhase,uAurora,uTop,uBare,uGold,uDay,uAwake,uCityZoom;
-uniform sampler2D uLand,uCity;
-uniform vec4 uGrid,uCityBox,uWords;
+uniform vec2 uRes;uniform float uPx,uBase,uTime,uSeed,uNight,uSnow,uDim,uLampOn,uPhase,uAurora,uTop,uBare,uGold,uDay,uAwake,uCityZoom,uHorizon,uTower;
+uniform sampler2D uLand,uCity,uArt;
+uniform vec4 uGrid,uCityBox,uWords,uArtBox;
 uniform vec3 uSun,uMoon,uSkyTop,uSkyMid,uSkyLow,uLight,uAir,uGround,uA,uB,uPage;
 uniform vec2 uLamp,uDrift,uFoot;
-uniform vec4 uRise;
+uniform vec4 uRise,uSpot;
 out vec4 color;
+/* 0 — день, 1 — солнце село: горят окна, фонари и подсветка */
+float dusk;
+/* Клетка рисунка (вид «Пиксели»), px рисунка; 0 — рисунок гладкий */
+float cell;
 
 const vec3 WARM=vec3(1.,.56,.2);
 float hash(float n){return fract(sin(n*127.1)*43758.5453);}
 float hash2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+/* Порог упорядоченного растра 4×4: им растворяются клетки */
+float bayer(vec2 g){ivec2 i=ivec2(floor(g))&3;int a=(i.x^i.y),v=((a&1)<<3)|((i.y&1)<<2)|((a&2))|((i.y&2)>>1);return(float(v)+.5)/16.;}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash2(i),hash2(i+vec2(1,0)),f.x),mix(hash2(i+vec2(0,1)),hash2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+17.3;a*=.5;}return s;}
 
 float ridge(float x,int i){float u=clamp((x+uGrid.x)/uGrid.y,0.,uGrid.z-1.01);int k=int(u);
   return mix(texelFetch(uLand,ivec2(k,0),0)[i],texelFetch(uLand,ivec2(k+1,0),0)[i],u-float(k));}
-
-/* Ельник на гряде: x — сколько закрывает, y — снег на лапах, z — сторона к свету, w — своё у каждого дерева */
-vec4 forest(vec2 p,int i,float low,float high,float seed){
-  float hy=ridge(p.x,i);vec4 r=vec4(0.);
-  if(p.y>hy+high*1.15||p.y<hy-high*.25)return r;
-  float cell=high*.3,id0=floor(p.x/cell);
-  for(float k=-2.;k<=2.;k++){
-    float id=id0+k,a=hash(id+seed*17.),b=hash(id*1.7+seed*31.);
-    float cx=(id+.5+(a-.5)*.9)*cell;
-    float grove=smoothstep(.44,.82,noise(vec2(cx/(high*5.2)+seed*3.,seed*9.))*.72+a*.2+noise(vec2(cx/(high*1.4),seed))*.12);
-    if(grove<=0.)continue;
-    float h=mix(low,high,grove*(.25+.75*b*b));
-    float v=(p.y-ridge(cx,i)+h*.06)/h;
-    if(v<0.||v>1.)continue;
-    float u=(p.x-cx)/h-sin(uTime*.8+id*1.3)*.014*v*v;
-    float tier=fract(v*(4.6+b*1.6)+abs(u)*1.1);
-    float w=(1.-v)*(.115+.105*(1.-tier))+.004;
-    float soft=.9/(uPx*h);
-    float c=smoothstep(soft,-soft,abs(u)-w);
-    if(c<=0.)continue;
-    float white=smoothstep(.62,.12,tier)*smoothstep(.2,.75,noise(vec2(u*26.+id*3.,v*17.)));
-    float side=.5+.5*clamp(u/(w+.01)*sign(uSun.x-cx),-1.,1.);
-    r=vec4(max(r.x,c),mix(r.yzw,vec3(white,side,b),c));
-  }
-  return r;
-}
 
 vec3 aurora(vec2 p){
   vec3 c=vec3(0.);
@@ -118,11 +103,34 @@ vec3 paint(vec2 w){
   if(x>382.&&x<460.)return vec3(1.,.74,.26);
   if(x>464.&&x<584.)return vec3(.36,.74,.62);
   if(x>705.&&x<757.)return vec3(.78,.28,.18);
-  if(x>868.&&x<886.)return vec3(.5,.74,1.2);
   float h=hash(floor(x/21.));
   return h<.3?vec3(.86,.62,.42):h<.55?vec3(.74,.5,.42):h<.8?vec3(.8,.74,.6):vec3(.5,.62,.64);
 }
-vec3 cityColor(vec4 t,vec2 w,vec3 fog,float dusk){
+/* Лахта Центр: пять закрученных граней. Стоит в просвете над Дворцовым мостом — там небо открыто. q — от середины подножия, y — доля высоты */
+const float TOWER=331.;
+float towerHalf(float v){return 8.8*(1.-pow(clamp(v,0.,1.),1.35))*(.86+.24*smoothstep(0.,.3,v))+.42;}
+vec3 glass(vec2 q,vec3 fog,float from,float zoom){
+  float v=q.y,wide=towerHalf(v),u=clamp(q.x/wide,-1.,1.),side=(asin(u)+v*1.45+.35)/1.2566;
+  /* ребро ближайшее: граней по обе стороны от него — две, переход между ними не шире пикселя */
+  float rib=floor(side+.5),off=side-rib,soft=min(.4,.8/(uPx*zoom*wide*1.2566*max(.35,sqrt(1.-u*u)))),k=smoothstep(-soft,soft,off);
+  vec2 lit=max(vec2(0.),cos((rib+vec2(-.5,.5))*1.2566-v*1.45-.35-.75*sign(from)));
+  float sun=mix(lit.x,lit.y,k),face=rib-1.+step(0.,off);
+  /* день: в гранях — небо, та, что к солнцу, горит */
+  vec3 day=mix(uSkyTop,uSkyMid,.45)*(.26+.46*sun)+uAir*.1+uLight*uSun.z*(.05+.95*sun*sun*sun);
+  day*=.93+.14*smoothstep(.2,.8,abs(fract(v*34.)-.5)*2.);
+  day=mix(day,fog,.08);
+  /* ночь: рёбра и шпиль светятся, в гранях — редкие этажи */
+  vec3 glow=mix(vec3(.74,.88,1.12),uA*1.5,.3);
+  float line=exp(-abs(off)*wide*2.3),level=floor(v*44.),on=step(1.-uAwake*.8,hash(level*3.+face*17.))*(.35+.65*hash(level*7.+face));
+  vec3 night=vec3(.03,.05,.115)*(1.+1.4*v)+glow*(line*.95+.95*smoothstep(.66,.97,v)+.07*(1.+2.*sun))+vec3(1.,.72,.4)*on*.34*smoothstep(0.,.3,.5-abs(fract(v*44.)-.5))*(1.-smoothstep(.55,.72,v));
+  /* красные огни для самолётов: на рёбрах и на игле */
+  float red=max(smoothstep(.985,.99,v),line*max(smoothstep(.008,.003,abs(v-.7)),smoothstep(.008,.003,abs(v-.42))));
+  night=mix(night,vec3(1.7,.12,.08)*(.35+.65*step(.5,fract(uTime*.45))),red);
+  /* подножие далеко — в дымке */
+  return mix(mix(day,night,dusk),fog,.8*exp(-v*13.));
+}
+vec3 towerHalo(vec2 q){return mix(vec3(.74,.88,1.12),uA*1.5,.45)*dusk*(.2*exp(-length(vec2(q.x,max(q.y-1.,0.)*140.+max(.8-q.y,0.)*60.))/15.)+.06*exp(-abs(q.x)/26.)*smoothstep(1.3,.6,q.y));}
+vec3 cityColor(vec4 t,vec2 w,vec3 fog){
   float gold=smoothstep(.76,.81,t.b)*(1.-step(.5,t.r)),shine=clamp((t.b-.8)*5.,0.,1.);
   float warm=exp(-abs(w.x*uCityZoom+uCityBox.x-uSun.x)/300.);
   vec3 wall=mix(paint(w),vec3(.96,.94,.92),smoothstep(.55,.67,t.b));
@@ -144,6 +152,36 @@ vec3 cityColor(vec4 t,vec2 w,vec3 fog,float dusk){
   return mix(c,mix(vec3(.95),mix(uA,vec3(1.),.4)*1.6,dusk),sign);
 }
 
+/* Город вместе с башней за ним: цвет и сколько закрывает */
+vec4 town(vec2 w,vec3 fog){
+  vec4 t=cityAt(w);
+  vec3 c=t.a>0.?cityColor(t,w,fog):vec3(0.);
+  float big=uTower/141.,x=(w.x-TOWER)/big,a=.7/(uPx*uCityZoom);
+  if(w.y>=0.&&w.y<uTower+1.&&abs(x)<12.){
+    float on=smoothstep(a,-a,max((abs(x)-towerHalf(w.y/uTower))*big,w.y-uTower));
+    c=c*t.a+glass(vec2(x,w.y/uTower),fog,uSun.x-w.x*uCityZoom-uCityBox.x,uCityZoom*big)*on*(1.-t.a);
+    t.a+=on*(1.-t.a);
+    c/=max(t.a,.004);
+  }
+  return vec4(c,t.a);
+}
+
+/* Город над водой: w — место в его рисунке, shore — где у города есть берег, span — пролёт Дворцового моста */
+vec3 skyline(vec2 w,vec3 c,vec3 fog,float shore,float span){
+  /* зарево над крышами — позади домов */
+  c+=mix(WARM,uLight,.2)*.1*dusk*exp(-w.y/42.)*shore;
+  c+=towerHalo(vec2(w.x-TOWER,w.y/uTower));
+  vec4 t=town(w,fog);
+  c=mix(c,t.rgb,t.a);
+  /* машины по набережной */
+  if(w.y<3.4&&w.x>0.&&w.x<926.&&span<.5){
+    float lane=step(1.7,w.y),go=mix(1.,-1.,lane),id=floor(w.x/23.-uTime*.32*go);
+    float car=smoothstep(.055,.0,abs(fract(w.x/23.-uTime*.32*go)-.5))*smoothstep(.7,.2,abs(w.y-mix(.9,2.5,lane)))*step(.55,hash(id+lane*70.));
+    c+=mix(vec3(1.,.8,.5),vec3(1.,.1,.06),lane)*car*dusk*.9;
+  }
+  return c;
+}
+
 /* Свет на склоне: d — глубина под кромкой, s — уклон, dn — неровности */
 vec3 slope(vec2 p,float d,float s,vec3 mat,float dn){
   vec3 from=mix(uMoon,uSun,step(.02,uSun.z));
@@ -163,99 +201,72 @@ float flakes(vec2 p,float size,float speed,float radius,float seed){
   return smoothstep(big,big*.25,length((fract(p/size)-.5-o)*size));
 }
 
+`;
+
+/** Общий конец: небо, даль и земля вида, снегопад, перевод в цвета экрана */
+/**
+ * Под словами картинка не светлее, чем нужно белому тексту для контраста 4,5:1, — какой бы вид и час ни был. Темнеет плавно: чем дальше от
+ * слов, тем слабее, а возле солнца почти нет. Под кнопками верхней полосы своя тёмная подложка, поэтому там предел выше.
+ */
+const CALM = `
+vec3 calm(vec3 c,vec2 p){
+  float l=dot(min(c,vec3(1.)),vec3(.2126,.7152,.0722));
+  if(l<=.08)return c;
+  vec2 away=vec2(max(p.x-uWords.z-6.,0.)/250.,max(uWords.w-6.-p.y,0.)/124.);float r=dot(away,away);
+  float m=exp(-2.6*r)*mix(1.,smoothstep(30.,190.,length(p-uSun.xy)),uSun.z*smoothstep(0.,.3,r));
+  float top=.75*smoothstep(uTop-170.,uTop-50.,p.y);
+  float to=.08+.068*(l-.08)/(l+.1),high=min(l,.1+.16*(l-.08)/(l+.1));
+  vec3 deep=uSkyTop*to/max(dot(uSkyTop,vec3(.2126,.7152,.0722)),.02);
+  return mix(c*mix(1.,high/l,top),mix(max(mix(vec3(l),c,1.25),0.)*to/l,min(deep,vec3(1.)),AIR*.45),m);
+}
+`;
+
+const MAIN = `
 void main(){
-  vec2 p=vec2((gl_FragCoord.x-uRes.x*.5)/uPx,gl_FragCoord.y/uPx-uBase);
+  dusk=1.-smoothstep(-2.,14.,uSun.y-uHorizon);
+  vec2 at=gl_FragCoord.xy;cell=0.;
+  if(CELL>0.){float u=max(1.,floor(CELL*uPx+.5));cell=u/uPx;at=(floor(at/u)+.5)*u;}
+  vec2 p=vec2((at.x-uRes.x*.5)/uPx,at.y/uPx-uBase);
   vec3 c=vec3(0.);float alpha=1.;
   float seen=uRes.y/uPx;
   vec2 near=p;near.y+=uRise.w;
-  float hn=ridge(near.x,3),blade=0.;
-  if(uBare>0.){float g=near.x*.42;blade=(noise(vec2(g,3.))*.6+abs(fract(g*1.7)-.5))*4.2*noise(vec2(near.x*.03,8.));}
-  float dn0=hn+blade-near.y;
-  float cover=smoothstep(-.7/uPx,.7/uPx,dn0);
+  float dn0=ridge(near.x,3)+brim(near)-near.y;
+  float under=smoothstep(-.7/uPx,.7/uPx,dn0),cover=under>0.?under*(1.-hole(near)):0.;
 
   if(cover<1.){
-    float horizon=228.;
-    c=sky(p,horizon);
+    c=backdrop(p);
     vec3 fog=mix(uSkyLow,uSkyMid,mix(.34,.16,uDay))*mix(.92,1.02,uDay)+uLight*uSun.z*.2*exp(-abs(p.x-uSun.x)/300.);
-    /* город и Нева */
-    vec2 w=(p+uDrift*.95+vec2(0.,uRise.x)-uCityBox.xy)/uCityZoom;
-    float dusk=1.-smoothstep(-2.,14.,uSun.y-horizon),shore=smoothstep(-70.,-6.,w.x)*smoothstep(1006.,926.,w.x),span=step(313.,w.x)*step(w.x,349.);
-    if(w.y<0.&&w.y>-60.&&shore>0.){
-      /* вода: небо в ней темнее, огни тянутся дорожками вниз и дрожат */
-      float deep=-w.y;
-      vec3 water=mix(uSkyLow,uSkyMid,.45)*mix(.66,.5,uNight)+uLight*uSun.z*.5*exp(-abs(p.x-uSun.x)/46.)*smoothstep(.35,.75,noise(vec2(p.x*.22,deep*1.5-uTime*.8)));
-      float wob=(noise(vec2(p.x*.16+uTime*.35,deep*.9-uTime*.5))-.5)*(1.5+deep*.3);
-      vec3 streak=vec3(0.);
-      for(int k=0;k<6;k++){
-        vec2 at=vec2(w.x+wob*(1.+float(k)*.3),deep*(1.+float(k)*.62)+float(k)*2.2);
-        vec4 t=cityAt(at);
-        streak+=(cityColor(t,at,fog,dusk)-water)*t.a/6.;
-      }
-      water+=streak*(1.-.5*smoothstep(4.,40.,deep));
-      water*=.86+.28*noise(vec2(p.x*.05,deep*1.6-uTime*.4));
-      /* гранит набережной */
-      water=mix(water,uAir*.4+WARM*.12*dusk,smoothstep(1.5,.9,deep)*(1.-span));
-      c=mix(c,water,shore);
-    }
-    if(w.y>=0.){
-      vec4 t=cityAt(w);
-      /* зарево над крышами — позади домов */
-      c+=mix(WARM,uLight,.2)*.1*dusk*exp(-w.y/42.)*shore;
-      c=mix(c,cityColor(t,w,fog,dusk),t.a);
-      /* машины по набережной */
-      if(w.y<3.4&&w.x>0.&&w.x<926.&&span<.5){
-        float lane=step(1.7,w.y),go=mix(1.,-1.,lane),id=floor(w.x/23.-uTime*.32*go);
-        float car=smoothstep(.055,.0,abs(fract(w.x/23.-uTime*.32*go)-.5))*smoothstep(.7,.2,abs(w.y-mix(.9,2.5,lane)))*step(.55,hash(id+lane*70.));
-        c+=mix(vec3(1.,.8,.5),vec3(1.,.1,.06),lane)*car*dusk*.9;
-      }
-    }
-    vec3 wood=mix(vec3(.05,.085,.075),vec3(.11,.09,.05),uBare*.25);
-    for(int i=0;i<3;i++){
-      float f=float(i);
-      vec2 s=p+uDrift*(.85-f*.27);s.y+=uRise[i];
-      float h=ridge(s.x,i),d=h-s.y,on=smoothstep(-.7/uPx,.7/uPx,d);
-      float far=mix(vec3(.7,.46,.2),vec3(.6,.32,.09),uDay)[i];
-      float mist=smoothstep(4.,118.,d)*(.5+.55*fbm(vec2(p.x*.0045+uTime*(.012+f*.006)+f*9.,p.y*.013)));
-      if(on>0.){
-        float sl=(ridge(s.x+7.,i)-ridge(s.x-7.,i))/14.;
-        float dn=fbm(vec2(s.x*.013+f*31.,d*.045+sl*2.));
-        vec3 g=slope(s,d,sl,uGround*mix(1.,.86,f*.5),dn);
-        c=mix(c,mix(g,fog,clamp(far+(1.-far)*mist*mix(.8,.62,uDay),0.,.94)),on);
-      }
-      if(i>0){
-        vec4 t=i==1?forest(s,1,11.,28.,uSeed+1.):forest(s,2,24.,60.,uSeed+2.);
-        vec3 leaf=mix(wood,mix(vec3(.62,.3,.05),vec3(.5,.13,.05),fract(t.w*7.)),uGold*step(.62,fract(t.w*13.)));
-        vec3 tc=leaf*(uAir*1.1+uLight*.62*t.z)+uGround*uSnow*t.y*(uAir*.55+uLight*.5*t.z);
-        c=mix(c,mix(tc,fog,far*.86),t.x);
-      }
-    }
+    c=distant(p,c,fog);
     c+=lamp(p)*.16+WARM*uLampOn*.9*exp(-length(p-uLamp)/13.);
   }
 
   if(cover>0.){
     float d=max(dn0,0.),sl=(ridge(near.x+9.,3)-ridge(near.x-9.,3))/18.;
     float drifts=fbm(vec2(near.x*.011+uSeed*7.,d*.034-sl*1.5)),fine=fbm(vec2(near.x*.07,d*.16));
-    float dn=mix(drifts,fine,.3);
-    vec3 mat=uGround;
-    if(uBare>0.)mat*=.72+.6*noise(vec2(near.x*.9,d*.22))*exp(-d/26.)+.25*drifts;
-    vec3 g=slope(near,d,sl,mat,dn)+mat*pool(p)*(.62+.8*dn)*(.7+.5*exp(-d/30.));
-    if(uSnow>0.){float s=hash2(floor(near*1.15)+3.);
-      g+=step(.9972,s)*(.5+.5*sin(uTime*2.+s*4e3))*(uLight*.55+pool(p)*1.6)*exp(-d/70.);}
-    /* к содержанию страницы холм тает: дальше — сам лист */
-    float melt=smoothstep(uGrid.w,-uBase*.5,p.y)*smoothstep(0.,40.,d);
-    g=mix(g,mix(uSkyLow,uPage,.6),uDay*(1.-uSnow)*smoothstep(8.,86.,d)*.62);
+    vec3 g=soil(near,d,sl,drifts,fine);
     c=mix(c,g,cover);
-    alpha=mix(1.,1.-melt,cover);
   }
+  /* к содержанию страницы земля тает: дальше — сам лист */
+  alpha=mix(1.,1.-(CELL>0.?smoothstep(uGrid.w+16.,-4.,p.y):smoothstep(uGrid.w,-uBase*.5,p.y))*smoothstep(0.,40.,dn0),under);
 
   if(uSnow>0.){
     float quiet=mix(1.,.16,smoothstep(uWords.x+120.,uWords.x-60.,p.x)*smoothstep(uWords.y-30.,uWords.y+60.,p.y));
     float s=flakes(p,30.,17.,1.,1.)*.6+flakes(p,52.,27.,1.7,7.)*.8+flakes(p,110.,44.,3.2,13.)*.7*quiet;
     c+=s*quiet*(uAir*.9+uLight*.35+lamp(p)*3.4)*alpha;
   }
-  c=mix(c,c*uDim,1.);
+  c=finish(c*uDim,p);
+  /* у картинки из клеток темнеет само небо — до того, как его разложили по цветам (views/pixel.ts) */
+  if(CELL==0.)c=calm(c,p);
   c=min(c,vec3(1.));
   c=mix(c*12.92,1.055*pow(max(c,.0031),vec3(1./2.4))-.055,step(.0031,c));
-  c+=(hash2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.026;
+  if(CELL>0.)alpha=step(bayer(at/(cell*uPx)),alpha-.001);
+  else c+=(hash2(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.026;
   color=vec4(clamp(c,0.,1.)*alpha,alpha);
 }`;
+
+const OPEN_AIR = `vec3 backdrop(vec2 p){return sky(p,uHorizon);}`;
+
+const PLAIN = `vec3 finish(vec3 c,vec2 p){return c;}`;
+
+export const fragment = ({ glsl, backdrop = OPEN_AIR, finish = PLAIN, cell = 0 }: SceneView) =>
+  `${COMMON}const float CELL=${cell.toFixed(2)},AIR=${backdrop === OPEN_AIR || cell ? '1.' : '0.'};\n${CALM}${backdrop}${glsl}${finish}${MAIN}`;

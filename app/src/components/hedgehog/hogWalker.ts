@@ -17,10 +17,10 @@ export const HOG_R = 20;
 /** Ширина рисунка ёжика, px */
 export const HOG_W = HOG_R * 3.4;
 
-export type ThingKind = 'rock' | 'log' | 'snail' | 'apple' | 'berry' | 'mush' | 'flower';
+export type ThingKind = 'rock' | 'log' | 'snail' | 'apple' | 'berry' | 'mush' | 'flower' | 'badge';
 export const OBSTACLES: ThingKind[] = ['rock', 'log', 'snail'];
 /** Полуширина вещи на дорожке, px (в масштабе ёжика) */
-export const THING_HALF: Record<ThingKind, number> = { rock: 18, log: 28, snail: 16, apple: 10, berry: 7, mush: 10, flower: 8 };
+export const THING_HALF: Record<ThingKind, number> = { rock: 18, log: 28, snail: 16, apple: 10, berry: 7, mush: 10, flower: 8, badge: 9 };
 /** Высота прыжка через препятствие, px */
 const JUMP_HEIGHT: Partial<Record<ThingKind, number>> = { rock: 30, log: 28, snail: 24 };
 /** Путь за прыжок в долях «скорость × секунда»: присед 0,08×0,5 + полёт 0,45 + приземление 0,1×0,6 */
@@ -33,7 +33,7 @@ const BASK_AT = 54;
 export const CATCH_SECONDS = 1.5;
 /** Уклон, на котором вещь ещё лежит, а не съезжает */
 const MAX_SLOPE = 0.28;
-const THING_WEIGHT: Record<ThingKind, number> = { rock: 3, log: 2, snail: 1.5, apple: 2.5, berry: 2, mush: 1.2, flower: 1.5 };
+const THING_WEIGHT: Record<ThingKind, number> = { rock: 3, log: 2, snail: 1.5, apple: 2.5, berry: 2, mush: 1.2, flower: 1.5, badge: 0.5 };
 
 export interface Thing {
   id: number;
@@ -62,6 +62,8 @@ export interface World {
   pointer: number | null;
   /** Лежит снег: можно поймать снежинку */
   snow?: boolean;
+  /** Что здесь лежит на пути; без списка — всё, что бывает в эту погоду */
+  things?: ThingKind[];
   /** Фонарь: где стоит, px, и горит ли. У столба ничего не растёт и не лежит */
   lamp?: { x: number; lit: boolean } | null;
 }
@@ -189,7 +191,8 @@ function ahead(w: Walker): Thing | null {
 function spawn(w: Walker, width: number, random: () => number, world: World): boolean {
   if (w.things.filter((thing) => !thing.gone).length >= 3) return true;
   // Цветы, грибы и улитки в снегу не живут
-  const kinds = (Object.keys(THING_WEIGHT) as ThingKind[]).filter((item) => !world.snow || !['flower', 'mush', 'snail'].includes(item));
+  const kinds =
+    world.things ?? (Object.keys(THING_WEIGHT) as ThingKind[]).filter((item) => !world.snow || !['flower', 'mush', 'snail'].includes(item));
   const kind = pick(kinds, (item) => THING_WEIGHT[item], random);
   const x = midX(w) + w.dir * (150 + random() * 220);
   const half = THING_HALF[kind];
@@ -377,7 +380,8 @@ export function stepWalker(w: Walker, dt: number, width: number, random = Math.r
       if (thing && !thing.gone && w.t > 0.5) {
         thing.gone = true;
         // Каждое второе яблоко или гриб — не съел, а наколол на спину и понёс
-        if (!w.carry && (thing.kind === 'apple' || thing.kind === 'mush') && random() < 0.5) w.carry = { kind: thing.kind, age: 0 };
+        if (thing.kind === 'badge') w.carry = { kind: 'badge', age: 0 };
+        else if (!w.carry && (thing.kind === 'apple' || thing.kind === 'mush') && random() < 0.5) w.carry = { kind: thing.kind, age: 0 };
       }
       w.speed = 0;
       if (w.t > 1.4) {

@@ -11,6 +11,7 @@ import { ACCENTS, SHUFFLE_EVENT, accentColor } from './appearance';
 import { PALETTE_PAIRS } from '../onboarding/palettePairs';
 import { FIRST_RUN_EVENT, useSettingsStore, type DynamicTheme, type MotionLevel, type RadiusPreference, type TextSize } from './settingsStore';
 import styles from './settings.module.css';
+import { SceneryPicker } from './SceneryPicker';
 import { SettingsRow } from './SettingsRow';
 import { STYLE_OPTIONS, THEME_OPTIONS } from './themeOptions';
 
@@ -74,8 +75,12 @@ export function AppearanceSettings() {
 
   return (
     <>
-      <SettingsRow label="Стиль" description="Minimalism — чистые поверхности, Aurora — холмы на горизонте, Liquid Glass — те же холмы под стеклом.">
+      <SettingsRow label="Стиль" description="Minimalism — чистые поверхности, Aurora — вид на горизонте, Liquid Glass — тот же вид под стеклом.">
         <SegmentedControl label="Стиль" options={STYLE_OPTIONS} value={style} onChange={(value) => setAppearance({ style: value })} />
+      </SettingsRow>
+
+      <SettingsRow wide label="Вид" description="Живая картина на главной и тихий фон остальных страниц. Свет в ней — по времени суток.">
+        <SceneryPicker />
       </SettingsRow>
 
       <SettingsRow label="Тема" description="«Системная» — как на вашем устройстве. Общая с классической версией.">
@@ -223,9 +228,9 @@ export function AppearanceSettings() {
         </SettingsRow>
 
         {style === 'aurora' && (
-          <SettingsRow label="Холмы на фоне" description="Долина с главной за каждой страницей, заря — в цвете акцента.">
+          <SettingsRow label="Вид на фоне страниц" description="Тот же вид, что на главной, но тихо и в цвете акцента.">
             <SegmentedControl
-              label="Холмы на фоне"
+              label="Вид на фоне страниц"
               options={ON_OFF}
               value={aurora ? 'on' : 'off'}
               onChange={(value) => setAppearance({ aurora: value === 'on' })}

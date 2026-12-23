@@ -1,12 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { minutesBetween } from '../../lib/dates';
-import { isWinter, LAND, landscape, skyAt, STEP, sunAt } from '../../lib/landscape';
+import { isWinter, LAND, skyAt, STEP, sunAt } from '../../lib/landscape';
 import { usePrefersReducedMotion } from '../../lib/motion';
 import type { ISODate } from '../../types/models';
-import { useSettingsStore } from '../settings/settingsStore';
+import { useSettingsStore, type Scenery } from '../settings/settingsStore';
 import { RoomSign } from './RoomSign';
 import { stageScene, type Stage } from './sceneStage';
+import { VIEWS } from './views';
 import styles from './HomeScene.module.css';
+
+// ice-own-file: холмы и город — картинка этого сайта, а не значки
 
 const { width: W, height: H } = LAND;
 
@@ -80,6 +83,8 @@ function cut(ridge: string, trees: string) {
 }
 
 interface HomeSceneProps {
+  /** Какой вид рисовать */
+  scenery: Scenery;
   date: ISODate;
   time: string;
   /** Аудитория ближайшей пары — на табличке фонаря; null — пара скрыта в настройках, и фонаря нет: ему не хватит высоты */
@@ -93,15 +98,16 @@ interface HomeSceneProps {
  * Рисует видеокарта (sceneStage.ts): свет — от настоящего положения солнца, ночью — северное сияние в акцентах сайта. Нет видеокарты
  * или выбран «Минимализм» — тот же вид рисунком SVG. По краю ближнего холма (data-ground) гуляет ёжик. Только картинка: от скринридеров скрыта.
  */
-export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
+export function HomeScene({ scenery, date, time, room, peek }: HomeSceneProps) {
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const plain = useSettingsStore((state) => state.style === 'minimal');
+  const view = VIEWS[scenery];
   const calm = useSettingsStore((state) => state.motion === 'calm');
   const still = usePrefersReducedMotion() || calm;
   const [live, setLive] = useState(true);
   const { layers, hills, city, mask, near } = useMemo(() => {
-    const layers = landscape(date);
+    const layers = view.layers(date);
     const front = layers.at(-1)!;
     // Город стоит за дальней грядой: у самой низкой её точки на этом отрезке, чтобы не висел в воздухе
     const under = layers[0]!.heights.slice(CITY_AT / STEP, (CITY_AT + 480) / STEP);
@@ -112,7 +118,7 @@ export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
       city: Math.min(...under) - 2,
       mask: cut(front.ridge, front.trees),
     };
-  }, [date]);
+  }, [date, view]);
   const minutes = minutesBetween('00:00', peek ?? time);
   const start = useRef(minutes);
 
@@ -145,6 +151,7 @@ export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
     stage.current = stageScene(canvas, {
       root: root.current!,
       date,
+      view,
       minutes: start.current,
       hills: layers.map((layer) => layer.heights),
       moving: !still,
@@ -156,7 +163,7 @@ export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
       stage.current = null;
       canvas.remove();
     };
-  }, [plain, still, date, layers]);
+  }, [plain, still, date, view, layers]);
 
   useEffect(() => {
     start.current = minutes;
@@ -172,6 +179,8 @@ export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
   const up = night ? 0.72 - across ** 2 * 0.3 : Math.max(-0.1, Math.min(1, sun.height / 34));
 
   const drawn = live && !plain;
+  // У холмов рисунок свой на каждый день, у остальных видов — те же гряды, что на фоне страниц (styles/horizon.css)
+  const own = scenery === 'hills';
 
   return (
     <div
@@ -179,6 +188,7 @@ export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
       className={styles.scene}
       data-scene
       data-live={drawn || undefined}
+      data-view={scenery}
       data-sky={sky}
       data-winter={isWinter(date) || undefined}
       aria-hidden
@@ -188,6 +198,12 @@ export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
         night &&
         STARS.map(({ left, top, big }) => <i key={left} data-big={big || undefined} style={{ left: `${left}%`, top: `${top}%` }} />)}
       {!drawn && <span className={styles.light} style={{ '--across': across.toFixed(3), '--up': up.toFixed(3) } as CSSProperties} />}
+      {!drawn && !own && (
+        <>
+          <b className={styles.strip} />
+          <b className={styles.strip} />
+        </>
+      )}
       <svg className={styles.land} viewBox={`0 0 ${W} ${H}`}>
         <defs>
           {/* У подножия гряды — дымка: так видно, что до следующей ещё далеко */}
@@ -206,17 +222,17 @@ export function HomeScene({ date, time, room, peek }: HomeSceneProps) {
             </linearGradient>
           ))}
         </defs>
-        {!drawn && (
+        {!drawn && own && (
           <g className={styles.city} transform={`translate(${CITY_AT} ${H - city})`}>
             <path d={CITY} />
             {sky !== 'day' && WINDOWS.map(([x, y]) => <rect key={x} x={x} y={y} width="1.6" height="2.2" />)}
           </g>
         )}
-        {!drawn && hills.map(({ ridge, trees }, layer) => <path key={layer} d={`M${ridge}V${H}H0Z${trees}`} fill={`url(#${id}${layer})`} />)}
+        {!drawn && own && hills.map(({ ridge, trees }, layer) => <path key={layer} d={`M${ridge}V${H}H0Z${trees}`} fill={`url(#${id}${layer})`} />)}
         <path className={styles.rim} d={`M${near.ridge}`} data-ground />
       </svg>
       {!drawn && isWinter(date) && <div className={styles.snow} style={SNOW} />}
-      {room !== null && <RoomSign room={room} />}
+      {room !== null && <RoomSign room={room} cells={drawn && view.cell !== undefined} />}
     </div>
   );
 }

@@ -150,17 +150,6 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   street(350, 900, 15, 24);
   pen.globalAlpha = 1;
 
-  // ---------- Лахта Центр: далеко, поэтому полупрозрачный
-  pen.globalAlpha = 0.72;
-  shape(SHADE, [886, 0], [887.4, 60], [893, 146], [893, 0]);
-  shape(LIGHT, [893, 0], [893, 146], [897.6, 64], [900, 0]);
-  pen.globalAlpha = 1;
-  pen.fillStyle = 'rgb(255 0 80)';
-  for (const y of [146, 104, 62]) pen.fillRect(892.4, y - 1, 1.3, 1.5);
-  // Ночью подсвечен снизу и сверху: без этого башня терялась, а её огни висели в небе
-  flood(885, 0, 16, 148, 0.5);
-  flood(885, 148, 16, -148, 0.55);
-
   // ---------- Петропавловская крепость: стена с бастионом, собор, колокольня со шпилем и ангелом
   pen.save();
   pen.translate(12, 0);
@@ -313,8 +302,9 @@ export function drawCity(raised: boolean, snowy: boolean): HTMLCanvasElement {
   flood(273, 0, 9, 40, 0.65);
 
   // Между стрелкой и Исаакием — Дворцовый мост (ниже): за ним только дальний берег
-  pen.globalAlpha = 0.45;
-  box(283, 0, 36, 2.6, SHADE);
+  // Низкие дома дальнего берега закрывают подножие Лахта Центра (его рисует видеокарта, sceneShader.ts): башня за рекой, а не на мосту
+  pen.globalAlpha = 0.6;
+  street(281, 321, 9, 14);
   pen.globalAlpha = 1;
   pen.translate(16, 0);
 

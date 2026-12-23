@@ -5,7 +5,7 @@ import { toISODate } from '../../lib/dates';
 import { isWinter, type Sky } from '../../lib/landscape';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { hillside } from './hillside';
-import { BOX, FOOT, hatOf, lightsOf, paintHog, STILL, TINT, useGameArt, usePhrase } from './hogArt';
+import { BOX, FOOT, hatOf, lightsOf, paintBadge, paintHog, STILL, TINT, useGameArt, usePhrase } from './hogArt';
 import {
   CATCH_SECONDS,
   HOG_R as R,
@@ -30,9 +30,21 @@ const CANVAS_H = 190;
 /** Вещи игры нарисованы под ёжика радиусом 26 — у нас 20 */
 const THING_SCALE = R / 26;
 /** Насколько поднять середину вещи, чтобы низ стоял на земле (в размерах игры) */
-const THING_Y: Partial<Record<ThingKind, number>> = { apple: -11, berry: -8, mush: -10, flower: -14 };
+const THING_Y: Partial<Record<ThingKind, number>> = { apple: -11, berry: -8, mush: -10, flower: -14, badge: -14 };
 const IDLE_MS = 60_000;
-const PHRASES = ['Фыр!', 'Сальто!', 'Почитай конспекты.', 'Тестик на пять минут?', 'Доо, доо.'];
+const PHRASES = [
+  'Фыр!',
+  'Сальто!',
+  'Почитай конспекты.',
+  'Тестик на пять минут?',
+  'Доо, доо.',
+  'Больше, чем ёжик.',
+  'Кронва или Ломо?',
+  'Сальто зачтено автоматом.',
+];
+const BADGE_PHRASES = ['Значок ИТМО!', 'Теперь я официально студент.', 'Ношу с гордостью.', 'Это на стипендию повлияет?'];
+/** Набрал это слово на клавиатуре — с неба сыплются значки */
+const SECRETS = ['итмо', 'itmo'];
 /** Рельеф для drawObstacle игры: место и наклон вещи уже заданы холстом */
 const FLAT = { y: () => 0, angle: () => 0 };
 /** Насколько камень и бревно вечером и ночью темнее (сама игра красит их так же) */
@@ -67,6 +79,10 @@ interface Puff {
   life: number;
   /** Цвет; без него — пыль цвета текста */
   color?: string;
+  /** Пузырёк: поднимается, а не падает */
+  rises?: boolean;
+  /** Значок ИТМО: падает с неба, отскакивает от земли */
+  badge?: boolean;
 }
 
 interface GameHogLaneProps {
@@ -76,6 +92,24 @@ interface GameHogLaneProps {
   sky: Sky;
   /** Приветствие дня — первое, что он говорит */
   greeting: string;
+  /** Снаряжение вида */
+  gear?: HogGear;
+}
+
+/** Чем ёжик в этом виде отличается от обычного */
+export interface HogGear {
+  /** Дышать нечем: в стеклянном шлеме, прыгает выше и дольше */
+  helmet?: boolean;
+  /** В тёмных очках */
+  shades?: boolean;
+  /** Нарисован клетками такого размера, px экрана */
+  cell?: number;
+  /** Что лежит на пути */
+  things: ThingKind[];
+  /** Идёт по пыли — остаются следы */
+  prints?: boolean;
+  /** Из шлема поднимаются пузырьки */
+  bubbles?: boolean;
 }
 
 /**
@@ -87,7 +121,7 @@ interface GameHogLaneProps {
  * ночью — его время: не спит и ловит светлячков. Первым делом говорит приветствие дня. Нажатие — сальто с репликой. Пауза вне экрана и в скрытой вкладке;
  * «Анимации: Спокойные» и меньше — стоит на месте.
  */
-export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
+export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
   const calm = useSettingsStore((state) => state.motion === 'calm');
   const still = usePrefersReducedMotion() || calm;
   const laneRef = useRef<HTMLDivElement>(null);
@@ -115,9 +149,9 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
     const lane = laneRef.current;
     const canvas = canvasRef.current;
     const button = buttonRef.current;
-    const context = canvas?.getContext('2d');
+    const context = canvas?.getContext('2d', { willReadFrequently: gear?.cell !== undefined });
     const hogCanvas = document.createElement('canvas');
-    const hogContext = hogCanvas.getContext('2d');
+    const hogContext = hogCanvas.getContext('2d', { willReadFrequently: gear?.cell !== undefined });
     if (!art || !lane || !canvas || !button || !context || !hogContext) return undefined;
 
     let zoom = zoomFor(innerWidth);
@@ -128,8 +162,8 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
     let visible = true;
     let clock = 0;
     let ground = groundUnder(lane, zoom);
-    const snowy = isWinter(toISODate(new Date()));
-    const world: World = { height: ground.height, pointer: null, snow: snowy };
+    const snowy = !gear && isWinter(toISODate(new Date()));
+    const world: World = { height: ground.height, pointer: null, snow: snowy, things: gear?.things };
     /** Всё, что выше земли, и сама земля — чтобы врытое в холм не просвечивало, а тень не висела в воздухе */
     let air = new Path2D();
     let soil = new Path2D();
@@ -146,7 +180,7 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
     let leaning = 0;
     let prints: { x: number; low: number; age: number; rolled: boolean }[] = [];
     let printed = 0;
-    const hat = hatOf(art);
+    const hat = gear?.helmet || gear?.shades ? 'none' : hatOf(art);
     const { color: ink, fontFamily: font } = getComputedStyle(lane);
     const palette = { night: DUSK[sky] };
     let blinkIn = 2 + Math.random() * 3;
@@ -160,9 +194,10 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
     let mode = walker.mode;
     let puffs: Puff[] = [];
     let puffIn = 0;
+    let bubbleIn = 1;
     let leapIn = 3;
     const flies = Array.from(
-      { length: night && document.documentElement.dataset.theme === 'dark' && !isWinter(toISODate(new Date())) ? 8 : 0 },
+      { length: night && !gear && document.documentElement.dataset.theme === 'dark' && !isWinter(toISODate(new Date())) ? 8 : 0 },
       (_, at) => ({
         home: (at + 0.2 + Math.random() * 0.6) / 8,
         phase: at * 2.4 + Math.random() * 7,
@@ -198,13 +233,15 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
     const resize = () => {
       zoom = zoomFor(innerWidth);
       width = lane.clientWidth / zoom;
-      scale = Math.min(devicePixelRatio || 1, 2) * zoom;
+      // В пиксельном виде точка холста — клетка: на телефоне она мельче, как и вся сцена
+      scale = (gear?.cell ? 1 / (gear.cell * (innerWidth < 768 ? 0.66 : 1)) : Math.min(devicePixelRatio || 1, 2)) * zoom;
       canvas.style.height = `${CANVAS_H * zoom}px`;
       button.style.width = `${HOG_W * zoom}px`;
       button.style.height = `${R * 2.6 * zoom}px`;
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(CANVAS_H * scale);
       context.setTransform(scale, 0, 0, scale, 0, 0);
+      context.imageSmoothingEnabled = !gear?.cell;
       hogCanvas.width = hogCanvas.height = Math.round(BOX * scale);
       survey();
       walker.x = Math.min(walker.x, Math.max(0, width - HOG_W));
@@ -226,7 +263,11 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
         context.rotate(lean);
         context.scale(THING_SCALE * pop, THING_SCALE * pop);
         context.globalAlpha = Math.min(1, thing.grow * 1.5);
-        if (OBSTACLES.includes(thing.kind)) {
+        if (thing.kind === 'badge') {
+          context.translate(0, THING_Y.badge!);
+          context.rotate(Math.sin(thing.id) * 0.3);
+          paintBadge(context, 15);
+        } else if (OBSTACLES.includes(thing.kind)) {
           art.drawObstacle(context, { kind: thing.kind as 'rock' | 'log' | 'snail', x: 0, ph: thing.id }, FLAT, palette, clock);
         } else {
           // Угощения в игре парят и покачиваются — у нас лежат на земле, а цветок качается от корня
@@ -255,6 +296,26 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
 
     const drawPuffs = () => {
       for (const puff of puffs) {
+        if (puff.badge) {
+          context.save();
+          context.globalAlpha = Math.min(1, puff.life * 3);
+          context.translate(puff.x, puff.y);
+          context.rotate(puff.x * 0.05 + puff.life * 2);
+          paintBadge(context, puff.size);
+          context.restore();
+          continue;
+        }
+        if (puff.rises) {
+          context.globalAlpha = Math.min(1, puff.life);
+          context.strokeStyle = 'rgba(214, 240, 255, 0.85)';
+          context.fillStyle = 'rgba(190, 230, 255, 0.2)';
+          context.lineWidth = 0.7;
+          context.beginPath();
+          context.arc(puff.x + Math.sin(puff.life * 9) * 2, puff.y, puff.size, 0, Math.PI * 2);
+          context.fill();
+          context.stroke();
+          continue;
+        }
         context.fillStyle = puff.color ?? ink;
         context.globalAlpha = Math.min(1, (puff.color ? 1 : 0.28) * puff.life);
         context.beginPath();
@@ -313,6 +374,25 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       context.restore();
     };
 
+    /** Пиксельный вид: край без сглаживания и с тёмной обводкой, цветов немного — как у спрайта старой игры */
+    const crisp = () => {
+      const { width: w, height: h } = canvas;
+      const picture = context.getImageData(0, 0, w, h);
+      const { data } = picture;
+      const solid = new Uint8Array(w * h);
+      for (let at = 0; at < solid.length; at++) solid[at] = data[at * 4 + 3]! > 128 ? 1 : 0;
+      for (let at = 0; at < solid.length; at++) {
+        const cell = at * 4;
+        if (solid[at]) {
+          for (let channel = cell; channel < cell + 3; channel++) data[channel] = Math.round(data[channel]! / 20) * 20;
+          data[cell + 3] = 255;
+        } else if (solid[at - 1] || solid[at + 1] || solid[at - w] || solid[at + w]) {
+          data.set([44, 24, 22, 255], cell);
+        } else data[cell + 3] = data[cell + 3]! > 34 ? 80 : 0;
+      }
+      context.putImageData(picture, 0, 0);
+    };
+
     const draw = (pose: Pose, dt = 1) => {
       const x = middle();
       const height = world.height(x);
@@ -350,6 +430,9 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
         carry: walker.carry,
         tint: TINT[sky],
         lights,
+        helmet: gear?.helmet,
+        shades: gear?.shades,
+        bold: gear?.cell !== undefined,
       });
       context.drawImage(hogCanvas, x - BOX / 2, floor - FOOT - pose.lift, BOX, BOX);
       drawFlake();
@@ -364,6 +447,7 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
         context.fillText('z', x + HOG_W * 0.25 + k * 4, floor - R * 2.8 - k * 8);
         context.globalAlpha = 1;
       }
+      if (gear?.cell) crisp();
       button.style.transform = `translate(${walker.x * zoom}px, ${(-height - pose.lift) * zoom}px)`;
       // Реплика не выезжает за край листа: у края она сдвигается, а хвостик остаётся над ним
       const bubble = button.firstElementChild;
@@ -473,7 +557,12 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       let pose: Pose = { ...STILL, sy: 1 + Math.sin(clock * 2.2) * 0.02 };
       if (!asleep) {
         world.lamp = Number.isFinite(lampAt) ? { x: lampAt, lit: Number(scene?.style.getPropertyValue('--lit') || 0) > 0.6 } : null;
-        pose = stepWalker(walker, dt, width, Math.random, world);
+        // Притяжение слабее: в воздухе всё происходит медленнее, а взлетает он выше
+        const floats = gear?.helmet && ['jump', 'leap', 'tumble'].includes(walker.mode);
+        const wore = walker.carry?.kind === 'badge';
+        pose = stepWalker(walker, floats ? dt * 0.6 : dt, width, Math.random, world);
+        if (!wore && walker.carry?.kind === 'badge') say(BADGE_PHRASES[Math.floor(Math.random() * BADGE_PHRASES.length)]!);
+        if (floats) pose = { ...pose, lift: pose.lift * 1.7 };
         // Хочет спать — ляжет, когда закончит прыжок или еду
         if (sleepy && walker.mode === 'walk') asleep = true;
       }
@@ -482,7 +571,7 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       if (mode === 'roll' && walker.mode !== mode) dust(9, walker.dir);
       if (walker.mode === 'shake' && walker.t > 0.24 && walker.t < 0.62) shed();
       const rolled = walker.mode === 'roll';
-      if (snowy && Math.abs(walker.x - printed) > (rolled ? 4 : PRINT_EVERY) && (rolled || walker.mode === 'walk')) {
+      if ((snowy || gear?.prints) && Math.abs(walker.x - printed) > (rolled ? 4 : PRINT_EVERY) && (rolled || walker.mode === 'walk')) {
         printed = walker.x;
         const pair = prints.length % 2;
         prints.push({
@@ -500,22 +589,40 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
         puffIn = 0.07;
       }
       mode = walker.mode;
+      if (gear?.bubbles && (bubbleIn -= dt) <= 0) {
+        bubbleIn = Math.random() < 0.7 ? 0.16 : 1.4 + Math.random() * 1.6;
+        puffs.push({
+          x: middle() + walker.dir * R * 0.9,
+          y: CANVAS_H - world.height(middle()) - R * 1.7,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -26,
+          size: 1 + Math.random() * 1.8,
+          life: 1.5,
+          rises: true,
+        });
+      }
       for (const puff of puffs) {
         puff.x += puff.vx * dt;
         puff.y += puff.vy * dt;
-        puff.vy += 40 * dt;
-        puff.life -= dt * 2;
+        puff.vy += (puff.rises ? -30 : puff.badge ? 420 : 40) * dt;
+        puff.life -= dt * (puff.rises ? 0.55 : puff.badge ? 0.3 : 2);
+        const floor = CANVAS_H - world.height(puff.x) - puff.size;
+        if (puff.badge && puff.y > floor) {
+          puff.y = floor;
+          puff.vy *= -0.55;
+          puff.vx *= 0.8;
+        }
       }
       puffs = puffs.filter((puff) => puff.life > 0);
 
       // Сальто по нажатию — поверх любого действия
       if (flip > 0) {
-        flip = Math.max(0, flip - dt / 0.6);
+        flip = Math.max(0, flip - dt / (gear?.helmet ? 1 : 0.6));
         const f = 1 - flip;
         const air = Math.sin(Math.PI * f);
         pose = {
           ...pose,
-          lift: pose.lift + air * 32,
+          lift: pose.lift + air * (gear?.helmet ? 54 : 32),
           turn: -somersault(f, 1).turn,
           curl: Math.max(pose.curl, somersault(f, 1).curl),
         };
@@ -562,6 +669,29 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       flip = still ? 0 : 1;
     };
     button.addEventListener('click', onPoke);
+    let typed = '';
+    const onSecret = (event: KeyboardEvent) => {
+      const field = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]');
+      if (field || event.ctrlKey || event.metaKey || event.altKey || event.key.length > 1) return;
+      typed = (typed + event.key.toLowerCase()).slice(-4);
+      if (!SECRETS.includes(typed)) return;
+      typed = '';
+      say('ИТМО! Больше, чем ёжик.', 4000);
+      if (still) return;
+      flip = 1;
+      encore = 1;
+      for (let at = 0; at < 34; at++)
+        puffs.push({
+          x: Math.random() * width,
+          y: -20 - Math.random() * 260,
+          vx: (Math.random() - 0.5) * 60,
+          vy: 40,
+          size: 7 + Math.random() * 6,
+          life: 1.1,
+          badge: true,
+        });
+    };
+    addEventListener('keydown', onSecret);
     // Человек закрыл весь список, а ёжик у него перед глазами — радуется он сам, второй снизу не выглядывает
     const onCleared = (event: Event) => {
       const box = lane.getBoundingClientRect();
@@ -603,15 +733,16 @@ export function GameHogLane({ night, sky, greeting }: GameHogLaneProps) {
       seen.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       button.removeEventListener('click', onPoke);
+      removeEventListener('keydown', onSecret);
       removeEventListener(CLEARED_EVENT, onCleared);
       removeEventListener('pointermove', onPointer);
       for (const name of rousing) removeEventListener(name, wake, { capture: true });
     };
-  }, [art, still, night, sky, say, mutter]);
+  }, [art, still, night, sky, gear, say, mutter]);
 
   return (
     <div ref={laneRef} className={styles.lane}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-hidden />
+      <canvas ref={canvasRef} className={styles.canvas} data-cells={gear?.cell !== undefined || undefined} aria-hidden />
       <button ref={buttonRef} type="button" className={styles.hog} data-hog aria-label="Ёжик: сальто">
         {(phrase || sound) && (
           <span className={styles.phrase} role={phrase ? 'status' : undefined} aria-hidden={!phrase || undefined}>
