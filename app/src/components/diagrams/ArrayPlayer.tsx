@@ -1,5 +1,6 @@
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { LiveIcon } from '../ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import type { ArrayStep } from './arrayCode.js';
 import type { ArrayModel } from './TreeArrayChart';
@@ -283,20 +284,20 @@ export function ArrayPlayer({ model }: { model: ArrayModel }) {
 
         <div className={styles.controls}>
           <button type="button" aria-label="В начало" disabled={index === 0} onClick={() => go(0)}>
-            <ChevronFirst size={16} aria-hidden />
+            <LiveIcon icon={ChevronFirst} size={16} />
           </button>
           <button type="button" aria-label="Шаг назад" disabled={index === 0} onClick={() => go(index - 1)}>
-            <ChevronLeft size={16} aria-hidden />
+            <LiveIcon icon={ChevronLeft} size={16} />
           </button>
           <button type="button" className={styles.play} onClick={togglePlay}>
-            {playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}
+            <LiveIcon icon={playing ? Pause : Play} size={16} />
             {playing ? 'Пауза' : 'Пуск'}
           </button>
           <button type="button" aria-label="Шаг вперёд" disabled={index === last} onClick={() => go(index + 1)}>
-            <ChevronRight size={16} aria-hidden />
+            <LiveIcon icon={ChevronRight} size={16} />
           </button>
           <button type="button" aria-label="В конец" disabled={index === last} onClick={() => go(last)}>
-            <ChevronLast size={16} aria-hidden />
+            <LiveIcon icon={ChevronLast} size={16} />
           </button>
           <input type="range" min={0} max={last} value={index} aria-label="Номер шага" onChange={(event) => go(Number(event.target.value))} />
           <span className={styles.count}>

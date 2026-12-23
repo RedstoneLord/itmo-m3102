@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Plus } from 'lucide-react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { formatShortDate, getDayOfMonth } from '../../lib/dates';
 import { pluralize } from '../../lib/pluralize';
@@ -72,7 +73,7 @@ export function MonthCell({
         <span className={styles.count}>{count}</span>
         {isEditMode && (
           <button type="button" className={styles.addButton} aria-label="Добавить событие" onClick={() => onAddEvent(date)}>
-            <Plus size={13} strokeWidth={2} aria-hidden />
+            <LiveIcon icon={Plus} size={13} />
           </button>
         )}
       </div>

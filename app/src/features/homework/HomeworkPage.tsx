@@ -1,6 +1,7 @@
 import { Copy, Download, ExternalLink, Plus, Upload } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type ReactNode } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Button, buttonClass } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
@@ -193,7 +194,7 @@ export function HomeworkPage({ tabs }: { tabs?: ReactNode }) {
             {copied ? 'Скопировано' : 'Копировать JSON'}
           </Button>
           <a className={buttonClass('ghost', 'md')} href={repoEditUrl(HOMEWORK_PATH)} target="_blank" rel="noopener noreferrer">
-            <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={ExternalLink} size={14} />
             Открыть на GitHub
           </a>
         </div>

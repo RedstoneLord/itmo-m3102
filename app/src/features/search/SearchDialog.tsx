@@ -1,6 +1,7 @@
 import { Search, SearchX } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Kbd } from '../../components/ui/Kbd';
 import { Modal } from '../../components/ui/Modal';
@@ -204,7 +205,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
                       onMouseEnter={() => setActiveIndex(globalIndex)}
                       onClick={() => handleSelect(result)}
                     >
-                      <Icon size={16} strokeWidth={1.75} className={styles.muted} aria-hidden />
+                      <LiveIcon icon={Icon} size={16} className={styles.muted} />
                       <span className={styles.resultTitle}>
                         {/* Почти все конспекты — .md: помечаем только то, что откроется иначе */}
                         {result.format === 'PDF' && <span className={styles.format}>PDF</span>}

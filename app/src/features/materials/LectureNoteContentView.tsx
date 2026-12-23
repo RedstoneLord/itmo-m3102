@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Markdown } from '../../components/markdown/Markdown';
 import { buttonClass } from '../../components/ui/Button';
 import { fitDisplayMath } from '../../lib/fitMath';
@@ -40,7 +41,7 @@ export function LectureNoteContentView({ contentType, content, sourceRef, baseUr
       <div className={styles.linkCard}>
         <p className={styles.linkUrl}>{safeDecode(content)}</p>
         <a href={content} target="_blank" rel="noopener noreferrer" className={buttonClass('secondary', 'sm')}>
-          <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
+          <LiveIcon icon={ExternalLink} size={14} />
           Открыть
         </a>
       </div>

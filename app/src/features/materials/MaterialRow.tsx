@@ -1,4 +1,5 @@
 import { Ellipsis, ExternalLink, Pencil, Trash } from 'lucide-react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { ConfirmDeleteModal, useConfirmDelete } from '../../components/ui/ConfirmDeleteModal';
 import { DropdownItem, DropdownMenu, DropdownSeparator } from '../../components/ui/DropdownMenu';
 import { IconButton } from '../../components/ui/IconButton';
@@ -36,7 +37,7 @@ export function MaterialRow({ material, today, onEdit, showSubject = false }: Ma
       <ListItem
         leading={
           <span className={styles.icon}>
-            <Icon size={14} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={Icon} size={14} />
           </span>
         }
         title={

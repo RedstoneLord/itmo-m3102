@@ -1,3 +1,4 @@
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { List, ListItem } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
 import { formatShortDate, getShortWeekdayName } from '../../lib/dates';
@@ -23,7 +24,7 @@ export function DueList({ entries, onSelect, dated = false }: DueListProps) {
           return (
             <ListItem
               key={entry.key}
-              leading={<Icon size={17} strokeWidth={1.9} className={styles.icon} data-tone={tone} aria-hidden />}
+              leading={<LiveIcon icon={Icon} size={17} className={styles.icon} data-tone={tone} />}
               title={
                 <button type="button" className={styles.open} onClick={() => onSelect(entry)} data-row-action>
                   {title}

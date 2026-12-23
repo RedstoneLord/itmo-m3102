@@ -1,3 +1,4 @@
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import type { DueEntry } from './calendarEntries';
 import { entryLook } from './entryLook';
 import styles from './CalendarEntryChip.module.css';
@@ -12,7 +13,7 @@ export function CalendarEntryChip({ entry, onSelect }: CalendarEntryChipProps) {
   const { icon: Icon, tone, title, note } = entryLook(entry);
   return (
     <button type="button" className={styles.chip} data-tone={tone} title={note ? `${title}. ${note}` : title} onClick={() => onSelect(entry)}>
-      <Icon size={12} strokeWidth={2} aria-hidden />
+      <LiveIcon icon={Icon} size={12} />
       <span>{title}</span>
     </button>
   );

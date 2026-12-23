@@ -1,6 +1,7 @@
 import { BookmarkCheck, ChevronDown, ChevronUp, ExternalLink, Expand, Maximize2, Minus, Moon, Plus, Shrink, Sun } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { pdfjs } from 'react-pdf';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { IconButton } from '../../components/ui/IconButton';
 import { cn } from '../../lib/cn';
 import { useSettingsStore } from '../settings/settingsStore';
@@ -245,7 +246,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
           />
           {pdf && resume > 1 && resume <= numPages && (
             <button type="button" className={styles.resume} onClick={() => void resumeReading()}>
-              <BookmarkCheck size={14} strokeWidth={1.75} aria-hidden />
+              <LiveIcon icon={BookmarkCheck} size={14} />
               <span className={styles.resumeText}>Продолжить с</span> {resume} стр.
             </button>
           )}
@@ -277,7 +278,7 @@ export function PdfViewer({ file }: PdfViewerProps) {
             onClick={() => setAppearance({ pdfDark: !dark })}
           />
           <a className={styles.open} href={file} target="_blank" rel="noopener noreferrer" title="Открыть файл в новой вкладке">
-            <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={ExternalLink} size={14} />
           </a>
         </div>
       </div>

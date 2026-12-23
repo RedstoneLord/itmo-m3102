@@ -1,6 +1,7 @@
 import { BookOpen, ClipboardList, ExternalLink, FolderOpen, Globe, Link2, Search, Table2, type LucideIcon } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { buttonLook } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { GithubMark } from '../../components/ui/GithubMark';
@@ -21,7 +22,7 @@ import styles from './LinksPage.module.css';
 
 const lucide =
   (Icon: LucideIcon) =>
-  ({ size }: { size: number }) => <Icon size={size} strokeWidth={1.75} aria-hidden />;
+  ({ size }: { size: number }) => <LiveIcon icon={Icon} size={size} />;
 
 type KindIcon = (props: { size: number }) => ReactNode;
 
@@ -77,7 +78,7 @@ export function LinksPage({ embedded = false }: { embedded?: boolean }) {
 
   const addButton = isEditMode && (
     <a {...buttonLook('primary', 'md')} href={repoEditUrl('data/links.json')} target="_blank" rel="noopener noreferrer">
-      <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
+      <LiveIcon icon={ExternalLink} size={14} />
       Добавить ссылку
     </a>
   );

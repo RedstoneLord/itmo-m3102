@@ -1,5 +1,6 @@
 import { CalendarDays, Plus } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { HogSpot } from '../../components/hedgehog/HogSpot';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { cn } from '../../lib/cn';
@@ -95,7 +96,7 @@ export function WeekView({ days, today, time, onOpenDay, onAddDate, onAction }: 
             </button>
             {isEditMode && (
               <button type="button" className={styles.addButton} aria-label="Добавить пару" title="Добавить пару" onClick={() => onAddDate(day.date)}>
-                <Plus size={13} strokeWidth={2} aria-hidden />
+                <LiveIcon icon={Plus} size={13} />
               </button>
             )}
           </div>

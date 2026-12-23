@@ -1,4 +1,5 @@
 import { Mail } from 'lucide-react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { TelegramMark } from '../../components/ui/TelegramMark';
 import { List, ListItem } from '../../components/ui/List';
 import { Section } from '../../components/ui/Section';
@@ -28,7 +29,7 @@ export function SubjectContactsSection({ contacts, telegramChatUrl }: SubjectCon
                 <>
                   {contact.email && (
                     <a className={styles.contactLink} href={`mailto:${contact.email}`} aria-label={`Написать на почту: ${contact.teacherName}`}>
-                      <Mail size={13} strokeWidth={1.75} aria-hidden />
+                      <LiveIcon icon={Mail} size={13} />
                     </a>
                   )}
                   {contact.telegram && (

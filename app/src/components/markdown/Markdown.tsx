@@ -6,6 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
+import { LiveIcon } from '../ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { fitDisplayMath } from '../../lib/fitMath';
 import { normalizeMath } from '../../lib/mathCompat';
@@ -137,7 +138,7 @@ function CodeBlock(props: ComponentProps<'pre'>) {
           });
         }}
       >
-        {copied ? <Check size={14} strokeWidth={2.25} aria-hidden /> : <Copy size={14} strokeWidth={1.75} aria-hidden />}
+        <LiveIcon icon={copied ? Check : Copy} size={14} />
       </button>
     </div>
   );

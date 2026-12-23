@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, Eye, EyeOff, Flame, ListChecks, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { LiveIcon } from '../ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { pluralize } from '../../lib/pluralize';
 import { Markdown } from '../markdown/Markdown';
@@ -163,7 +164,7 @@ export function QuizRunner({ data, full, pageTitled = false, onAnswer, onFinish,
         <>
           <div className={styles.head}>
             <div className={styles.title}>
-              <ListChecks size={18} strokeWidth={1.75} aria-hidden />
+              <LiveIcon icon={ListChecks} size={18} />
               {data.title || 'Проверь себя'}
             </div>
             <div className={styles.meta}>
@@ -378,7 +379,7 @@ function QuestionCard({ question, last, full, onAnswer, onNext }: QuestionCardPr
               'Результат'
             ) : (
               <>
-                Далее <ArrowRight size={14} strokeWidth={2} aria-hidden />
+                Далее <LiveIcon icon={ArrowRight} size={14} />
               </>
             )}
           </Button>

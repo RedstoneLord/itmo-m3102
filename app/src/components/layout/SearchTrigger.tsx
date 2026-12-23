@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import { LiveIcon } from '../ice/LiveIcon';
 import { MOD_KEY } from '../../lib/platform';
 import { cn } from '../../lib/cn';
 import { IconButton } from '../ui/IconButton';
@@ -14,7 +15,7 @@ export function SearchTrigger({ onClick }: SearchTriggerProps) {
   return (
     <>
       <button type="button" className={cn('ice-field', styles.field)} onClick={onClick}>
-        <Search size={14} strokeWidth={1.75} aria-hidden />
+        <LiveIcon icon={Search} size={14} />
         <span className={styles.placeholder}>Поиск…</span>
         <Kbd>{MOD_KEY} K</Kbd>
       </button>

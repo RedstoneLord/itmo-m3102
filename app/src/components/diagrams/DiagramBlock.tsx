@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import { LiveIcon } from '../ice/LiveIcon';
 import { usePrefersReducedMotion } from '../../lib/motion';
 import { IconButton } from '../ui/IconButton';
 import { CanvasView, parseCanvas } from './Canvas';
@@ -136,7 +137,7 @@ export function DiagramBlock({ lang, source, editable = true }: DiagramBlockProp
           {!rendered.player && <IconButton icon={Maximize2} label="Увеличить" size="sm" onClick={openZoom} />}
           {editable && (
             <Link className={styles.editLink} to="/diagrams" state={{ lang, source }} aria-label="Редактировать" title="Редактировать">
-              <PencilLine size={15} strokeWidth={1.75} aria-hidden />
+              <LiveIcon icon={PencilLine} size={15} />
             </Link>
           )}
         </div>
@@ -189,15 +190,15 @@ function DiagramTools({ figureRef, name }: DiagramToolsProps) {
             });
         }}
       >
-        <Copy size={13} strokeWidth={2} aria-hidden />
+        <LiveIcon icon={Copy} size={13} />
         {copied ? 'Скопировано' : 'Копировать SVG'}
       </button>
       <button type="button" onClick={() => svg() && downloadSvg(svg()!, name)}>
-        <Download size={13} strokeWidth={2} aria-hidden />
+        <LiveIcon icon={Download} size={13} />
         SVG
       </button>
       <button type="button" onClick={() => svg() && void downloadPng(svg()!, name, background())}>
-        <Download size={13} strokeWidth={2} aria-hidden />
+        <LiveIcon icon={Download} size={13} />
         PNG
       </button>
     </div>

@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import classicPalettes from 'virtual:classic-palettes';
 import { Link } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { SECTIONS } from '../../app/navigation';
 import { Button, buttonClass } from '../../components/ui/Button';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
@@ -221,7 +222,7 @@ export function AppearanceSettings() {
           </Button>
           <Link to={SECTIONS.design.path} className={buttonClass('ghost', 'sm')}>
             Дизайн-система
-            <ArrowRight size={14} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={ArrowRight} size={14} />
           </Link>
         </div>
       </div>

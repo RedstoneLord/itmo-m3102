@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Ellipsis, Pencil, Plus, Trash } from 'lucide-react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { ConfirmDeleteModal, useConfirmDelete } from '../../components/ui/ConfirmDeleteModal';
 import { DropdownItem, DropdownMenu, DropdownSeparator } from '../../components/ui/DropdownMenu';
 import { IconButton } from '../../components/ui/IconButton';
@@ -32,7 +33,7 @@ export function NoteSheets({ notes, today, onEdit, onAdd, showSubject = false }:
       <ul className={styles.desk}>
         <li>
           <button type="button" className={styles.blank} onClick={onAdd} data-note-blank>
-            <Plus size={22} strokeWidth={1.75} aria-hidden />
+            <LiveIcon icon={Plus} size={22} />
             Новая заметка
           </button>
         </li>

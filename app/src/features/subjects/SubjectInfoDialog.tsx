@@ -1,5 +1,6 @@
 import { Trash } from 'lucide-react';
 import { useState } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDeleteModal } from '../../components/ui/ConfirmDeleteModal';
 import { Modal } from '../../components/ui/Modal';
@@ -52,7 +53,7 @@ export function SubjectInfoDialog({ target, onClose }: SubjectInfoDialogProps) {
         footer={
           <>
             <Button variant="danger" onClick={() => setConfirmingDelete(true)}>
-              <Trash size={14} strokeWidth={1.75} aria-hidden />
+              <LiveIcon icon={Trash} size={14} />
               Удалить
             </Button>
             <Button variant="ghost" onClick={onClose}>

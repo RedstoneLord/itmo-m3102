@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { DiagramBlock, diagramError, isDiagramLanguage, type DiagramLanguage } from '../../components/diagrams/DiagramBlock';
 import { parseGraph } from '../../components/diagrams/Graph';
 import { splitLines } from '../../components/diagrams/parse';
@@ -526,7 +527,7 @@ function ToolButton({
       title={title ?? label}
       {...rest}
     >
-      <Icon size={16} strokeWidth={1.75} aria-hidden />
+      <LiveIcon icon={Icon} size={16} />
       {!iconOnly && <span>{label}</span>}
     </button>
   );

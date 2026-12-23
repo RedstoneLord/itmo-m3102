@@ -209,7 +209,7 @@ function Breakdown({
           {table && (
             <a className={cn(buttonClass('ghost', 'sm'), styles.sheet)} href={tableUrl(table)} target="_blank" rel="noopener noreferrer">
               Таблица преподавателя
-              <ExternalLink size={14} aria-hidden />
+              <LiveIcon icon={ExternalLink} size={14} />
             </a>
           )}
         </>

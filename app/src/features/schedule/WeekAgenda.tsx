@@ -1,5 +1,6 @@
 import { ChevronDown, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { LiveIcon } from '../../components/ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { formatShortDate, getWeekdayName } from '../../lib/dates';
 import type { ISODate } from '../../types/models';
@@ -69,7 +70,7 @@ export function WeekAgenda({ days, today, time, onAddDate, onAction }: WeekAgend
               )}
               {isEditMode && (
                 <button type="button" className={styles.add} aria-label="Добавить пару" onClick={() => onAddDate(date)}>
-                  <Plus size={16} strokeWidth={2} aria-hidden />
+                  <LiveIcon icon={Plus} size={16} />
                 </button>
               )}
             </header>

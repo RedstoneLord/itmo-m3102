@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Loader2, Pause, Play, Radio, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { LiveIcon } from '../ice/LiveIcon';
 import { cn } from '../../lib/cn';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import { storageKey } from '../../lib/storage';
@@ -203,7 +204,7 @@ export function RadioCapsule() {
           aria-expanded={open}
           aria-label="Радио: станции и громкость"
         >
-          {active ? <Bars playing={status === 'playing'} /> : <Radio size={14} strokeWidth={2} aria-hidden />}
+          {active ? <Bars playing={status === 'playing'} /> : <LiveIcon icon={Radio} size={14} />}
           <span className="sr-only">{status === 'error' ? 'Нет связи' : station.name}</span>
         </button>
       </div>
@@ -213,8 +214,7 @@ export function RadioCapsule() {
 
 function PlayIcon({ status, size }: { status: Status; size: number }) {
   if (status === 'loading') return <Loader2 size={size} strokeWidth={2.2} className={styles.spin} aria-hidden />;
-  if (status === 'playing') return <Pause size={size} strokeWidth={2.2} aria-hidden />;
-  return <Play size={size} strokeWidth={2.2} aria-hidden />;
+  return <LiveIcon icon={status === 'playing' ? Pause : Play} size={size} />;
 }
 
 /** Эквалайзер: три столбика, «танцуют», пока идёт звук */

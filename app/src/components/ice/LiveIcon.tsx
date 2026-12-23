@@ -36,11 +36,11 @@ interface LiveIconProps {
 
 /**
  * Иконка сайта. Сначала — обычная lucide, потом тот же рисунок из набора Ice: он двигается, когда на кнопку, ссылку или
- * плитку наводят курсор, и перетекает в другой, если иконку сменили. Чего в наборе нет, остаётся неподвижным.
+ * плитку наводят курсор, и перетекает в другой, если иконку сменили. Чего в наборе нет, двигается по списку MOVES в liveIcons.ts.
  */
 export function LiveIcon({ icon: Icon, size = 16, className }: LiveIconProps) {
   const kit = useSyncExternalStore(subscribe, () => live);
-  const name = kit?.nameOf(Icon.displayName);
+  const name = kit?.nameOf(Icon);
   if (!kit || !name) return <Icon size={size} strokeWidth={1.75} className={className} aria-hidden />;
   return <Drawing name={name} draw={kit.draw} size={size} className={className} />;
 }
