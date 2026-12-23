@@ -1,31 +1,120 @@
-/* Лист в две колонки: 22 человека видны сразу, а не тремя экранами карточек. Строка — .ice-row набора */
-.list {
-  --row-out: 0px;
-  --row-in: 16px;
-  --row-r: 0px;
+/*
+ * Снимок группы: ряды ёжиков на общих холмах, без карточек. Двадцать два человека и двойное место хинкалей — 24 клетки,
+ * поэтому ряды по 6, 4, 3 и 2 всегда полные.
+ */
+.photo {
+  --cols: 2;
+
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 26px 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (min-width: 1024px) {
-  .list {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(var(--half), auto);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* Верх второй колонки — линии над ним нет, как и над первой строкой */
-  .row[data-top]::before {
-    display: none;
+@media (min-width: 700px) {
+  .photo {
+    --cols: 3;
   }
 }
 
-.row {
-  min-height: 60px;
+@media (min-width: 960px) {
+  .photo {
+    --cols: 4;
+  }
+}
+
+@media (min-width: 1280px) {
+  .photo {
+    --cols: 6;
+
+    gap: 34px 10px;
+  }
+}
+
+.person {
+  --hill: color-mix(in oklab, var(--pen) 26%, var(--panel));
+
+  position: relative;
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 6.2 / 4.75;
+}
+
+.hog {
+  /* Выше сцены: сверху падают ёжики */
+  position: absolute;
+  inset: -34% 0 0;
+  z-index: 1;
+  width: 100%;
+  height: 134%;
+  pointer-events: none;
+}
+
+/* Пригорок: у каждого свой */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -16px;
+  height: 27px;
+  background: linear-gradient(var(--hill), color-mix(in oklab, var(--hill) 40%, transparent) 45%, transparent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M2 16C9 15 10 3 22 1.500S78 1.500 84 3S93 15 98 16V20H2Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+
+.person[data-me] {
+  --hill: color-mix(in oklab, var(--pen) 72%, var(--panel));
+}
+
+/* Кто это особенный — облачком над ёжиком */
+.badge {
+  position: absolute;
+  bottom: 56%;
+  left: 34.7%;
+  z-index: 1;
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity 160ms var(--ease);
+}
+
+.person[data-me] .badge {
+  background: var(--pen);
+  box-shadow: none;
+  color: var(--panel);
+}
+
+/* Ёжик подпрыгивает — облачко не мешает */
+@media (hover: hover) {
+  .person:hover .badge {
+    opacity: 0;
+  }
+
+  .person:hover {
+    --hill: color-mix(in oklab, var(--pen) 46%, var(--panel));
+  }
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 4px 0;
 }
 
 /* Инициалы видны, пока фото едет, и остаются, если его нет */
 .avatar {
-  --ice-avatar-size: 40px;
+  --ice-avatar-size: 30px;
 
   position: relative;
   overflow: hidden;
@@ -39,41 +128,128 @@
   object-fit: cover;
 }
 
-/* Метки — рядом с фактом, а не справа: там они отнимали место у имени */
-.about.about {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.open {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.khinkali {
+/* Нажимается вся клетка вместе с ёжиком */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: -6px 2px;
+  z-index: 2;
+  border-radius: var(--ice-r-pane);
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.open strong {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+  font-size: var(--ice-text);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.022em;
+}
+
+.open small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 1px;
+  font-size: var(--ice-small);
+  line-height: 1.35;
+  color: var(--faint);
+}
+
+.count {
   display: inline-flex;
   flex: none;
   align-items: center;
-  justify-content: flex-end;
-  gap: 5px;
-  min-width: 44px;
-  font-size: var(--ice-small);
-  color: var(--faint);
+  gap: 4px;
   font-variant-numeric: tabular-nums;
 }
 
+/* Контакты приходят под курсором; на телефоне они в профиле */
 .links {
-  display: flex;
-  flex: none;
-  margin-right: -8px;
+  display: none;
 }
 
-.foot {
-  margin: 12px 16px 0;
+@media (hover: hover) {
+  .links {
+    position: absolute;
+    top: 0;
+    left: 6px;
+    z-index: 3;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 160ms var(--ease),
+      transform 260ms var(--ease-luxury-out);
+  }
+
+  .person:is(:hover, :focus-within) .links {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.heap {
+  grid-column: span 2;
+}
+
+.heap .stage {
+  aspect-ratio: 12.4 / 4.75;
+  z-index: 1;
+}
+
+.heap .stage::after {
+  z-index: -1;
+}
+
+.total {
+  display: block;
+  padding: 14px 10px 0;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.total strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.total small {
   font-size: var(--ice-small);
   color: var(--faint);
 }
 
-/* Телефон: имя целиком важнее отчества и GitHub — они в профиле */
-@media (max-width: 600px) {
-  .patronymic,
-  .links .github.github {
-    display: none;
+@media (hover: hover) {
+  .total:hover small {
+    color: var(--ink);
   }
 }

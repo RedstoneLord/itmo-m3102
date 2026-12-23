@@ -11,6 +11,8 @@ interface ModalProps {
   title: string;
   description?: string;
   children: ReactNode;
+  /** Сцена во всю ширину над заголовком; крестик лежит поверх неё */
+  cover?: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'full';
   /** Без заголовка и отступов, ближе к верху экрана — для окон со своей раскладкой (поиск) */
@@ -41,7 +43,7 @@ function scrollsInside(target: EventTarget | null, layer: HTMLElement): boolean 
  * Фокус: при открытии — первое поле (крестик последний), Tab не выходит из окна, при закрытии фокус
  * возвращается туда, откуда открыли. Содержимое создаётся заново при каждом открытии — формы сбрасываются сами.
  */
-export function Modal({ open, onClose, title, description, children, footer, size = 'md', bare = false, dismissible = true }: ModalProps) {
+export function Modal({ open, onClose, title, description, children, cover, footer, size = 'md', bare = false, dismissible = true }: ModalProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedOnBackdrop = useRef(false);
@@ -141,6 +143,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         onAnimationEnd={handleAnimationEnd}
       >
         <div className={styles.panel}>
+          {cover}
           {bare ? (
             <h2 id={titleId} className="sr-only">
               {title}
