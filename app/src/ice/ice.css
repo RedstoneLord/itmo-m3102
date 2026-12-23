@@ -7,6 +7,7 @@
 @import './button.css';
 @import './live.css';
 @import './parts.css';
+@import './sheet.css';
 @import './calendar.css';
 @import './data.css';
 @import './chart.css';
@@ -43,6 +44,12 @@ body:is([data-ice-style], [data-ice-surface], [data-ice-theme], [data-ice-accent
 }
 :where(.ice-ui button, .ice-dock button):disabled { opacity:.5; cursor:default }
 :where(.ice-ui button, .ice-dock button):focus-visible { outline:2px solid var(--focus); outline-offset:3px }
+:where(.ice-ui a[href]) { color:var(--label, var(--accent)); text-decoration-color:color-mix(in srgb, currentColor 40%, transparent); text-underline-offset:.2em }
+:where(.ice-ui a[href]:hover) { text-decoration-color:currentColor }
+/* All of it weighs nothing: a button, a row or a tile that is a link keeps its own looks and corners. */
+:where(.ice-ui a[href]:focus-visible) { outline:2px solid var(--focus); outline-offset:2px; border-radius:3px }
+/* A link that is a part looks like the part. */
+:where(.ice-ui) a:is(.ice-tag, .ice-count, .ice-avatar, .ice-tile, .ice-stat, [role^=menuitem], [role=option], [role=tab]) { text-decoration:none }
 :where(.ice-ui) .ice-hover {
   height:var(--control); padding-inline:16px; border:0;
   border-radius:var(--radius); background:var(--ice-accent-fill, var(--solid)); color:var(--on);

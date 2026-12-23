@@ -5,7 +5,7 @@ The looks change, the product stays: the same screens, actions, texts, data, rou
 ## 1. Know what there is
 
 1. Run the project and look at every screen. Write down what a person can do on each one: buttons, menus, keys, states (loading, empty, error, nothing selected). Photograph every screen with the same data. The list and the pictures are what you check at the end.
-2. Install the kit ([SKILL.md](./SKILL.md#install)) and run `check`. Its report is the list of work: own icons, colors and libraries, by file and line.
+2. Install the kit ([SKILL.md](./SKILL.md#install)) and run `check`. Its report is the list of work: own icons, colors, libraries and parts, by file and line.
 3. Match the screens to the index of `CATALOG.md`. What has no match goes through [A part is missing](./SKILL.md#a-part-is-missing) before the work starts.
 4. Name what gives the old screens their character and their order: a display face in the headings, what is large, what is a section and what only a filter, how a state is marked. The kit has a place for each: `.ice-head` with `data-ice-title`, `data-ice-tabs="line"`, `data-ice-tone`. A move that makes everything equal is a loss, even when nothing is broken.
 5. Tell the user: the screens in order, what will look or work differently, what is missing in the kit. Start with one screen and show it before the rest.
@@ -41,6 +41,10 @@ The frame first (side, bar, pane), then the content, then the windows. Change th
 | A heading of the page with a note and a button | `.ice-head` |
 | Underlined tabs, sections of a page | `role="tablist" data-ice-tabs="line"`, `ice-change` |
 | A segmented switch, small tabs | `role="tablist" data-ice-tabs`, `ice-change` |
+| `<div class="card">`, a panel with a heading | `.ice-sheet` |
+| A `<dl>`, a table of two columns with names and values | `.ice-facts` |
+| `<pre>`, a diff viewer, a copy button over code | `.ice-source` |
+| A console, a log, a timeline, comments | `.ice-log`, `.ice-feed` |
 | A colored badge | `.ice-tag` with `data-ice-tone` |
 | A spinner over the page | `busy()` on the button, `.ice-skeleton` in place of the content |
 | `--brand: #…`, a theme file | `data-ice-accent`; the other colors are tokens |

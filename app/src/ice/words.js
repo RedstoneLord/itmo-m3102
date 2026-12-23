@@ -4,6 +4,7 @@ const all = {
   en: {
     busy:'Working', done:'Done', error:'Failed', hold:'Hold', confirm:' to confirm',
     copying:'Copying', copied:'Copied', notCopied:'Could not copy',
+    copy:'Copy', added:'Added', removed:'Removed',
     chooseDate:'Choose a date', choosePeriod:'Choose a period', today:'Today', thisMonth:'This month', clear:'Clear',
     previousMonth:'Previous month', nextMonth:'Next month', previousYear:'Previous year', nextYear:'Next year',
     pages:'Pages', page:'Page', previousPage:'Previous page', nextPage:'Next page',
@@ -13,6 +14,7 @@ const all = {
   ru: {
     busy:'Выполняется', done:'Готово', error:'Не удалось', hold:'Удерживайте', confirm:', чтобы подтвердить',
     copying:'Копирую', copied:'Скопировано', notCopied:'Не скопировалось',
+    copy:'Скопировать', added:'Добавлено', removed:'Удалено',
     chooseDate:'Выберите дату', choosePeriod:'Выберите период', today:'Сегодня', thisMonth:'Этот месяц', clear:'Очистить',
     previousMonth:'Предыдущий месяц', nextMonth:'Следующий месяц', previousYear:'Предыдущий год', nextYear:'Следующий год',
     pages:'Страницы', page:'Страница', previousPage:'Предыдущая страница', nextPage:'Следующая страница',

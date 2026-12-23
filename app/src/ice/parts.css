@@ -3,7 +3,7 @@
 :where(.ice-ui) { --ice-row: 42px; --ice-bar: 54px; --ice-r: 10px; --ice-r-pane: 14px; --ice-text: 14px; --ice-small: 12.5px; --ice-thumb: 16px; --ice-item: 34px }
 [data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-row: 36px; --ice-bar: 48px; --ice-r: 6px; --ice-r-pane: 10px; --ice-text: 13px; --ice-small: 12px; --ice-thumb: 14px; --ice-item: 30px }
 /* The pane is always the lighter of the two layers: white on grey in light, a step above black in AMOLED. */
-[data-tone=dark] { --ice-side-bg: var(--panel); --ice-pane-bg: color-mix(in srgb, var(--ink) 4%, var(--panel)) }
+[data-tone=dark] { --ice-side-bg: var(--panel); --ice-pane-bg: color-mix(in srgb, var(--ink) 5.5%, var(--panel)) }
 [data-tone=light] { --ice-side-bg: color-mix(in srgb, var(--ink) 3.5%, var(--panel)); --ice-pane-bg: var(--panel) }
 
 /* Text field: a box around an input, with an optional icon, key hint or button inside.
@@ -57,6 +57,8 @@
 .ice-form > :is(h2, h3) { font-size: calc(var(--ice-text) + 2px); font-weight: 600; letter-spacing: -.012em }
 .ice-form > p { font-size: var(--ice-text); line-height: 1.45; color: var(--faint) }
 .ice-form > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px }
+/* Fields side by side, one under another where there is no room. */
+.ice-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--ice-fields, 180px), 100%), 1fr)); align-items: start; gap: 16px; min-width: 0 }
 
 /* Slider: a native range input. parts.js keeps --ice-at (0…1) in step with the value. */
 .ice-range {
@@ -124,6 +126,7 @@
 .ice-empty strong { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 500 }
 
 /* App shell: a sidebar and an inset pane, optionally with an aside inside the pane. */
+:where(body):is(.ice-app, :has(> .ice-app)) { margin: 0 }
 .ice-app { height: 100svh; display: grid; grid-template-columns: var(--ice-side-w, 248px) minmax(0, 1fr); overflow: clip;
   background: var(--ice-side-bg); color: var(--ink); font-size: var(--ice-text); line-height: 1.4; -webkit-font-smoothing: antialiased }
 .ice-app :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0 }
@@ -248,19 +251,29 @@
 
 /* Rows: a <ul class="ice-list"> of <li class="ice-row">. The .ice-open button stretches over the row, so the
    whole line is the target while other buttons in it stay separate (give them class ice-above). */
-.ice-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--ice-row); padding: 0 12px 0 16px; transition: background-color .12s ease-out }
+.ice-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--ice-row); padding-block: 0; padding-inline: calc(16px + var(--ice-level, 0) * 28px + var(--ice-spare, 0px)) 12px; transition: background-color .12s ease-out }
 .ice-list { list-style: none; margin: 0; padding: 0; font-size: var(--ice-text) }
 .ice-list[data-lines] .ice-row { border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent) }
 /* data-sheet: a list that stands on the page by itself lies on a sheet, like settings and a table do. */
 .ice-list[data-sheet] { overflow: clip; border-radius: var(--ice-r-pane); background: var(--ice-pane-bg, var(--panel)); box-shadow: inset 0 0 0 1px var(--line) }
-.ice-list[data-sheet] > :last-child { border-bottom: 0 }
+.ice-list[data-sheet] > :last-child, .ice-list[data-sheet] > :last-child .ice-row:last-child { border-bottom: 0 }
+/* Rows inside a row: a list in an <li> after it, or data-level="1" to "3" on rows that lie flat. A step is a tick and its gap, so a tick stands under the words above it. */
+.ice-list .ice-list, .ice-row[data-level="1"] { --ice-level: 1 } .ice-list .ice-list .ice-list, .ice-row[data-level="2"] { --ice-level: 2 } .ice-list .ice-list .ice-list .ice-list, .ice-row[data-level="3"] { --ice-level: 3 }
+.ice-list .ice-list > .ice-row::before, .ice-row[data-level]:not([data-level="0"])::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 24px; width: calc(var(--ice-level) * 28px); background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 28px); pointer-events: none }
+/* Neighbours without rows of their own begin where the others do. */
+.ice-list:has(> .ice-row > [data-ice-disclosure]) > .ice-row:not(:has(> [data-ice-disclosure])) { --ice-spare: 28px }
+.ice-ui .ice-row > .ice-square.ice-square[data-ice-disclosure] { width: 24px; height: 24px; margin-inline: -3px; border-radius: 6px }
+/* The arrow already says that it is open. */
+.ice-ui :is(.ice-row, figcaption) > .ice-quiet[data-ice-disclosure][aria-expanded=true]:not(:hover) { background: none; color: var(--faint) }
+.ice-row > .ice-square[data-ice-disclosure]::after { content: ""; position: absolute; inset: -8px -6px }
+.ice-row > [data-ice-disclosure] > [data-ice-icon=chevron-right] { transition: rotate var(--ice-release) } .ice-row > [data-ice-disclosure][aria-expanded=true] > [data-ice-icon=chevron-right] { rotate: 90deg }
 /* data-tall: two lines in a row, a name and a <small> under it. */
 .ice-list[data-tall] .ice-row { min-height: calc(var(--ice-row) + 16px); padding-block: 8px }
 .ice-list[data-tall] .ice-row small { font-size: var(--ice-small); font-weight: 400; color: var(--faint); overflow: hidden; text-overflow: ellipsis }
 .ice-row:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); transition: none }
 .ice-row[data-current] { background: color-mix(in srgb, var(--ink) 7%, transparent) }
 .ice-row:has(.ice-open:focus-visible) { box-shadow: inset 2px 0 0 var(--focus) }
-.ice-ui .ice-open { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; font-weight: 500; outline: none }
+.ice-ui .ice-open { display: flex; align-items: center; flex: 1; min-width: 0; justify-content: flex-start; text-align: left; font-weight: 500; color: inherit; text-decoration: none; outline: none }
 .ice-open::after { content: ""; position: absolute; inset: 0 }
 .ice-open > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .ice-list[data-tall] .ice-open > span { flex: 1; min-width: 0; display: grid; gap: 3px; line-height: 1.4 }
@@ -345,7 +358,7 @@
 .ice-form:has(> .ice-close) > :is(h2, h3) { padding-inline-end: 40px }
 
 /* Dialog and command palette (parts.js: openDialog, mountPalette). */
-dialog.ice-dialog { border: 0; padding: 0; margin: 14vh auto auto; width: min(480px, 100% - 24px); max-height: 70vh; overflow: hidden; color: var(--ink); font: inherit; border-radius: var(--ice-r-pane) }
+dialog.ice-dialog { --ice-dialog-top: 14vh; border: 0; padding: 0; margin: var(--ice-dialog-top) auto auto; width: min(var(--ice-dialog-w, 480px), 100% - 24px); max-height: calc(100dvh - var(--ice-dialog-top) - 24px); overflow: hidden auto; overscroll-behavior: contain; scroll-padding-block: 64px 76px; scrollbar-width: thin; scrollbar-color: var(--idle) transparent; color: var(--ink); background: var(--pop, var(--panel)); font: inherit; border-radius: var(--ice-r-pane) }
 /* Animate UI Dialog: tips forward out of depth on a 150/25 spring. Pure CSS transitions, so every way of closing
    (Escape, close(), a form) leaves smoothly and an interrupted one turns around. transform and filter end at none:
    menus inside the dialog must not be trapped by them. */
@@ -359,8 +372,27 @@ dialog.ice-dialog[open]::backdrop { background: var(--ice-scrim, #0000007a); tra
   dialog.ice-dialog[open]::backdrop { background: #0000 }
 }
 [data-ice-style=strict] dialog.ice-dialog { border-radius: 12px }
-dialog.ice-palette { width: min(600px, 100% - 24px) }
+@media (max-height: 760px) { dialog.ice-dialog { --ice-dialog-top: 6vh } }
+dialog.ice-palette { --ice-dialog-w: 600px; overflow: hidden }
+/* A form longer than the window: the dialog scrolls and not the form, or the form would take the focus from its first field.
+   The name, the cross and the actions stay in sight. A column and not a grid: in a grid a sticky item may not leave its own row. */
+:where(dialog.ice-dialog) > .ice-form { display: flex; flex-direction: column }
+:where(dialog.ice-dialog) > .ice-form > * { flex: none }
+dialog.ice-dialog > .ice-form > :is(:is(h2, h3):first-child, footer:not(:has(~ :not(.ice-close)))) { position: sticky; z-index: 1; margin-inline: -20px; padding-inline: 20px; background: var(--pop, var(--panel)) }
+dialog.ice-dialog > .ice-form > :is(h2, h3):first-child { top: 0; margin-block: -20px -12px; padding-block: 20px 12px }
+dialog.ice-dialog > .ice-form > footer:not(:has(~ :not(.ice-close))) { bottom: 0; margin-block: -12px -20px; padding-block: 12px 20px }
+/* Up to its place at the top and as far back below, so it takes no room of its own. */
+.ice-ui dialog.ice-dialog > .ice-form > .ice-close { position: sticky; inset: 12px auto auto; order: -1; align-self: flex-end; z-index: 2; margin: -8px -8px calc(-4px - var(--control)) 0 }
+/* Where the scroll can drive an animation they get a face and a line only while something is under them. */
+@supports (animation-timeline: scroll()) {
+  dialog.ice-dialog > .ice-form > :is(:is(h2, h3):first-child, footer:not(:has(~ :not(.ice-close)))) { background: none; animation: ice-form-top linear both; animation-timeline: scroll(); animation-range: 0 16px }
+  dialog.ice-dialog > .ice-form > footer:not(:has(~ :not(.ice-close))) { animation-name: ice-form-end; animation-range: calc(100% - 16px) 100% }
+}
+@keyframes ice-form-top { from { background: #0000; box-shadow: 0 1px #0000 } to { background: var(--pop, var(--panel)); box-shadow: 0 1px var(--line) } }
+@keyframes ice-form-end { from { background: var(--pop, var(--panel)); box-shadow: 0 -1px var(--line) } to { background: #0000; box-shadow: 0 -1px #0000 } }
 [data-tone=light] dialog.ice-dialog { --ice-scrim: #0a0a1238 }
+/* A dark window is lighter than the pane: a sheet in it is a step above the window and not a hole to the page. */
+[data-tone=dark] dialog.ice-dialog :is(.ice-settings, .ice-sheet, .ice-list[data-sheet]) { background: color-mix(in srgb, var(--ink) 4%, transparent) }
 /* A window lies over the dimmed page. A thin material would show that dimness as dirt, so it is nearly opaque here. */
 :is([data-ice-surface=clear], [data-ice-surface=acrylic], [data-ice-surface=glass]) dialog.ice-dialog.ice-material {
   --ice-mat-bg: color-mix(in srgb, var(--pop, var(--panel)) var(--ice-dialog-fill, 84%), transparent) }
@@ -392,9 +424,9 @@ dialog.ice-palette { width: min(600px, 100% - 24px) }
 @media (max-width: 460px) { .ice-aside { width: 100%; border: 0 } }
 @media (pointer: coarse) { :where(.ice-ui) { --ice-row: 48px; --ice-item: 42px; --ice-thumb: 20px } }
 @media (pointer: coarse) { [data-ice-style=strict].ice-ui, [data-ice-style=strict] .ice-ui { --ice-row: 44px; --ice-item: 40px; --ice-thumb: 18px } }
-.still :is(.ice-side, .ice-field, .ice-row, dialog.ice-dialog), .still dialog.ice-dialog::backdrop { transition: none }
+.still :is(.ice-side, .ice-field, .ice-row, .ice-row > [data-ice-disclosure] > *, dialog.ice-dialog), .still dialog.ice-dialog::backdrop { transition: none }
 @media (prefers-reduced-motion: reduce) {
-  .ice-side, .ice-field, .ice-row, dialog.ice-dialog, dialog.ice-dialog::backdrop { transition: none !important }
+  .ice-side, .ice-field, .ice-row, .ice-row > [data-ice-disclosure] > *, dialog.ice-dialog, dialog.ice-dialog::backdrop { transition: none !important }
   .ice-range::-webkit-slider-thumb, .ice-range-pair::before, .ice-range-pair::after { transition: none }
 }
 @media (forced-colors: active) {

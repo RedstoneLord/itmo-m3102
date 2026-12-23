@@ -2,6 +2,32 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.6.0
+
+What a panel for several agents had to make by itself, and a long form that could not be sent.
+
+**New**
+
+- `.ice-sheet`: a card with a name, content and actions. Lists, tables, settings and code in it go from edge to edge.
+- `.ice-facts`: names and values of one thing. A value may be a button.
+- `.ice-source`: code with a copy button. `data-ice-source="diff"` reads the text of `git diff`: numbers, colors, the words that changed, the count of lines.
+- `.ice-log` with `data-ice-follow`: a journal that stays at its end while lines come and waits while a person reads above. `.ice-feed`: people, events and comments.
+- Rows inside rows: `.ice-list` in a list, folded by an arrow, or `data-level` on the rows.
+- `.ice-brand`: the name or the logo of the product over the menu.
+- `.ice-fields`: fields side by side. `--ice-dialog-w` and `--ice-dialog-top`: the width of a dialog and the gap above it.
+- `check` also finds parts a project made by itself, a `.card` with a background and corners of its own, and names the part of the kit to take. Tell it what belongs to the product with `ice-own:` in a comment.
+
+**Changed**
+
+- The dark page is no longer pure black. It is made from the accent, almost black with a breath of its hue, so that apps differ and layers are seen; with `ink` it is a plain gray. `data-ice-dark="#000000"`, or `dark` in `setTheme()`, brings the black back; a page color you have set stays. For other programs: `darkPage(accent)` in `theme.js`.
+- In the dark the pane, sheets and tables are a little lighter over the page: `--ice-pane-bg` has 5.5% of the text color instead of 4%, `themeTokens()` too.
+
+**Fixed**
+
+- A form longer than the screen was cut off in a dialog, together with its buttons. The dialog scrolls now, its heading and actions stay in sight.
+- Links had the blue and the underline of the browser: `a.ice-open` in a row, a link in a table cell, a plain link in a text.
+- The browser's own margin around a page made of `.ice-app` alone is gone. `body { margin: 0 }` of your own is no longer needed.
+
 ## 2.5.0
 
 What a site built with Vite from single parts of the kit ran into.

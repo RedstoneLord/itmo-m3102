@@ -1,7 +1,7 @@
 import { bindControls } from './animate.js'
 import { mountMagicCards, hoverLabel } from './magic.js'
 import { mountDock } from './dock.js'
-import { parseHex, themeTokens, applyTokens, styles } from './theme.js'
+import { parseHex, themeTokens, darkPage, applyTokens, styles } from './theme.js'
 import { mountPresets } from './presets.js'
 import { mountHold } from './button.js'
 import { mountParts } from './parts.js'
@@ -9,6 +9,7 @@ import { mountIcons } from './icons.js'
 import { mountLive } from './live.js'
 import { mountData } from './data.js'
 import { mountCharts } from './chart.js'
+import { mountSheets } from './sheet.js'
 import { mountSelect } from './select.js'
 import { mountDate } from './calendar.js'
 import { mountPages } from './pager.js'
@@ -20,7 +21,7 @@ import { setSurface, mountRefraction, mountGlare } from './surface.js'
 export { controlMotion } from './animate.js'
 export { dockMotion, mountDock } from './dock.js'
 export { hoverLabel } from './magic.js'
-export { themeTokens, styles } from './theme.js'
+export { themeTokens, darkPage, styles } from './theme.js'
 export { mountHighlight, highlightMotion } from './highlight.js'
 export { transitionTheme } from './transition.js'
 export { mountSpectrum } from './spectrum.js'
@@ -59,16 +60,16 @@ const chosen = new WeakMap()
 const darkSystem = view => view.matchMedia('(prefers-color-scheme: dark)')
 /**
  * Colors of a page from its own color and one accent. `theme` takes the page color from `light` or `dark`;
- * with 'system' a mounted root also follows the system later. `panel` sets the page color itself.
+ * with 'system' a mounted root also follows the system later. Without `dark` it is made from the accent. `panel` sets the page color itself.
  * @param {HTMLElement} root @param {Colors} colors
  */
 export function setTheme(root, colors = {}) {
-  const {theme = 'light', light = '#FFFFFF', dark = '#000000'} = colors
+  // 'ink' is the colour of the text. The strict style has no accent of its own, so this is what it starts with.
+  const {accent = styleOf(root) === 'strict' ? 'ink' : '#3366E6'} = colors
+  const {theme = 'light', light = '#FFFFFF', dark = darkPage(accent)} = colors
   if (!['light', 'dark', 'system'].includes(theme)) throw new RangeError('Theme must be light, dark or system.')
   const {panel = theme === 'dark' || (theme === 'system' && darkSystem(root.ownerDocument.defaultView).matches) ? dark : light} = colors
   const bg = parseHex(panel)
-  // 'ink' is the colour of the text. The strict style has no accent of its own, so this is what it starts with.
-  const {accent = styleOf(root) === 'strict' ? 'ink' : '#3366E6'} = colors
   const primary = accent === 'ink' ? bg && themeTokens(bg, bg).ink : parseHex(accent)
   if (!bg || !primary) throw new TypeError('Use a 3 or 6 digit HEX color for panel and accent, or ink for the accent.')
   const tokens = themeTokens(bg, primary, styleOf(root))
@@ -191,10 +192,10 @@ export function mountIce(root, options = {}) {
   root.style.setProperty('--time', motion.duration / rate + 'ms')
   root.style.setProperty('--curve', motion.easing)
   prepare(root)
-  const icons = mountIcons(root), live = mountLive(root), presets = mountPresets(root), parts = mountParts(root), data = mountData(root), charts = mountCharts(root)
+  const icons = mountIcons(root), live = mountLive(root), presets = mountPresets(root), parts = mountParts(root), data = mountData(root), charts = mountCharts(root), sheets = mountSheets(root)
   root.style.setProperty('--ice-dialog-spring', springEase({stiffness:150, damping:25}).easing)
   root.style.setProperty('--ice-lift-spring', springEase({stiffness:300, damping:26}).easing)
-  const release = [bindControls(root), mountMagicCards(root), icons, live, presets, parts, data, charts, mountGlare(root, options.glare)]
+  const release = [bindControls(root), mountMagicCards(root), icons, live, presets, parts, data, charts, sheets, mountGlare(root, options.glare)]
   /** One list per kind: an element may be a Dock and refract the light. @type {Map<string, Map<Element, () => void>>} */
   const kinds = new Map()
   const add = (selector, mount) => {
@@ -228,6 +229,7 @@ export function mountIce(root, options = {}) {
       parts.scan()
       data.scan()
       charts.scan()
+      sheets.scan()
       scan()
     })
     observer.observe(root, {childList:true, subtree:true})

@@ -38,6 +38,7 @@ export function openDialog(dialog) {
   if (!dialog.iceBackdrop && !CSS.supports('overlay', 'auto')) {
     // Safari drops a closed dialog at once. The observer runs before the next frame, so a copy fades in its place.
     new MutationObserver(() => { if (!dialog.open) fadeCopy(dialog) }).observe(dialog, {attributes:true, attributeFilter:['open']})
+    dialog.addEventListener('scroll', () => { if (dialog.open) dialog.iceTop = dialog.scrollTop }, {passive:true})
   }
   dialog.showModal()
   if (!dialog.iceBackdrop) {
@@ -63,6 +64,8 @@ function fadeCopy(dialog) {
   copy.popover = 'manual';
   (dialog.closest('.ice-ui') ?? dialog.parentElement).append(copy)
   copy.showPopover()
+  // A long form fades from where it was read. A closed dialog has no scroll any more, so its place was kept.
+  copy.scrollTop = dialog.iceTop ?? 0
   const time = {duration:200, easing:'ease-in'}, scrim = getComputedStyle(copy).getPropertyValue('--ice-scrim').trim() || '#0000007a'
   copy.animate([{backgroundColor:scrim}, {backgroundColor:'#0000'}], {...time, pseudoElement:'::backdrop'})
   // It ends in the look of a closed dialog, which is the plain style of the copy.

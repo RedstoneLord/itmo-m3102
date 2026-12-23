@@ -19,7 +19,7 @@ The kit's folder is the one with `ice.lock.json`, usually `src/ice` or `ice`. No
 2. Read only their sections: `grep -n '^## ' CATALOG.md`, then the line ranges. A new project also needs Setup; React and others also need Frameworks.
 3. Start from the App shell block, put the parts into it, change the words. A whole screen close to yours may be in `examples/` of led-ui. Copy the blocks: names are exact, there are no aliases.
 4. Connect data through the events named in the section. The kit changes `aria-checked`, `aria-expanded` and `aria-selected` itself, then sends the event.
-5. Run the script next to this file from the project's root: `node <this skill>/scripts/check.mjs`. It finds names that do not exist, icon buttons without a name, and icons, colors and libraries that did not come from the kit. Fix until it says “no problems”.
+5. Run the script next to this file from the project's root: `node <this skill>/scripts/check.mjs`. It finds names that do not exist, icon buttons without a name, and icons, colors, libraries and parts that did not come from the kit: a `.card` with a background and corners of its own is one. Fix until it says “no problems”.
 6. Look at the page in light and dark, at 1440 and 375 px. No browser: say so in the answer.
 
 An interface that already exists is moved by [MOVE.md](./MOVE.md): the same product in other clothes, screen by screen.
@@ -33,7 +33,9 @@ An interface that already exists is moved by [MOVE.md](./MOVE.md): the same prod
 | A page that opens with its name | `.ice-head`; `data-ice-title="wide"` when the product has a character of its own, not in an admin panel |
 | Sections of a page | `data-ice-tabs="line"`; a view, a period or a filter inside a section: plain `data-ice-tabs` |
 | A state in every row | `.ice-tag` with `data-ice-tone` |
-| What lies under a list or a table | A sheet: `data-sheet`, `.ice-table`. `.ice-material` only floats |
+| A card, a topic with a heading | `.ice-sheet`; a list alone on the page: `data-sheet`. `.ice-material` only floats |
+| What is known about one thing | `.ice-facts`, not a table and not a line of tags |
+| Output of a program, history, comments | `.ice-log`; people and events: `.ice-feed`; code and a diff: `.ice-source` |
 | A settings page | `.ice-settings`, one sheet per topic, a heading over each |
 | The main action | One `data-main` per screen and per dialog, the rest plain or `.ice-quiet` |
 | Destructive and cannot be undone | `data-ice-hold`, no confirmation window |
@@ -57,6 +59,7 @@ Layout is yours: grid, gaps, widths. Everything visible comes from tokens, `colo
 
 | Instead of | Take |
 |---|---|
+| `.card`, `.badge`, `.log`: a background, a border and corners of your own | `.ice-sheet`, `.ice-tag`, `.ice-log` |
 | `backdrop-filter`, translucent fills, shadows of your own | `.ice-material`, `data-ice-surface` |
 | `#hex` and `rgb()` | Tokens |
 | `<svg>` or an icon library | `<i data-ice-icon="…">` |

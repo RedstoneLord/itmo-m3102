@@ -197,7 +197,10 @@
   padding: 4px 12px;
 }
 
+/* Очередь лежит внутри строки срока, но это не вложенные строки: без отступа и линии ветки, которые рисует набор */
 .person {
+  --ice-level: 0;
+
   padding: 0 4px 0 12px;
   border-radius: var(--ice-r);
 }
@@ -225,11 +228,6 @@
 
 .person > img {
   --ice-avatar-size: 26px;
-}
-
-.who > a:global(.ice-open) {
-  display: flex;
-  text-decoration: none;
 }
 
 .place {

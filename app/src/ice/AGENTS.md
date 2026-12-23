@@ -14,6 +14,7 @@
 | Icons: shapes and motion, morphing | `icon-set.js`, `flow.js`; the engine is `icons.js` |
 | Buttons; fields, shell, lists, dialog, palette | `button.*`; `parts.*` |
 | Table, progress; tooltip, digits, sparks | `data.*`; `live.*` |
+| Sheet, facts, code with changes, journal, feed, brand | `sheet.*` |
 | Charts, sparks, figures; the list of a select | `chart.*`; `select.js`, its look is in `parts.css` |
 | Page heading, tags; the two faces | `parts.css`; `fonts.css` |
 | Menu, tabs, disclosure, toast, presets; Dock | `presets.*`; `dock.js` |

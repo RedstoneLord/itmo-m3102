@@ -77,6 +77,14 @@ function action(accent) {
   return {solid:accent,on:ensureContrast('#19191E',accent,4.6)}
 }
 
+/** The page of the dark theme: almost black, with a breath of the accent, so that two apps do not look like one. The layers over it are mixed
+ *  from it and keep the hue. Warm hues turn brown in the dark and get less; a gray accent, or 'ink', gives a plain gray.
+ *  @param {string} accent */
+export function darkPage(accent) {
+  const [,C,H]=toLch(parseHex(accent) ?? '#F5F5F7'),angle=(H*180/Math.PI+360)%360
+  return fromLch(.155,C*(angle>20&&angle<115?.045:.07),H)
+}
+
 /** @typedef {'soft'|'strict'} Style */
 /** @type {Style[]} */
 export const styles=['soft','strict']
@@ -149,7 +157,7 @@ function sheetTokens({panel,ink},dark) {
     'ice-ok':dark?'#5BD08D':'#1C8148',
     'ice-warn':dark?'#F0B44C':'#9A6200',
     'ice-danger-ink':dark?'#FF8B8D':'#C62A2F',
-    'ice-pane-bg':dark?mix(panel,ink,.04):panel,
+    'ice-pane-bg':dark?mix(panel,ink,.055):panel,
     'ice-side-bg':dark?panel:mix(panel,ink,.035)
   }
 }

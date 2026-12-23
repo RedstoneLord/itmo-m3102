@@ -9,6 +9,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | The two lines, theme, accent, density | `ice.css`, `auto.js`, `data-ice-*` on `<body>` | [Setup](#setup) |
 | React, Vue, Svelte, a router | `mountIce(root, {watch:true})` | [Frameworks](#frameworks) |
 | A page with a sidebar, a header, a side panel | `.ice-app` | [App shell](#app-shell) |
+| The name or the logo of the product over the menu | `.ice-brand` | [App shell](#app-shell) |
 | The name of a page, a line about it, its actions | `.ice-head` | [Page heading](#page-heading) |
 | Where the page stands: Projects / Website / Settings | `.ice-path` | [Path and pages](#path-and-pages) |
 | Pages of a long list | `data-ice-pages` | [Path and pages](#path-and-pages) |
@@ -20,6 +21,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | Details of a person or a thing when the pointer rests on its name | `data-ice-card` | [Card on hover](#card-on-hover) |
 | Actions on a right click | `data-ice-context` | [Menu and popover](#menu-and-popover) |
 | Text, search, select, textarea, validation | `.ice-field`, `.ice-label` | [Fields](#fields) |
+| Fields side by side in a form | `.ice-fields` | [Fields](#fields) |
 | One of many: region, branch, person, state | `<select>` in `.ice-field`, `data-ice-search` | [Select](#select) |
 | A date, a period: due date, report from and to | `data-ice-date`, `setDate()` | [Dates](#dates) |
 | A code from a message or an authenticator | `data-ice-code` | [Code](#code) |
@@ -29,10 +31,16 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | A value on a line: volume, zoom | `input.ice-range` | [Slider](#slider) |
 | A range on a line, “from” and “to”: price, hours, dates | `.ice-range-pair` | [Slider](#slider) |
 | Rows that open, move, appear and leave | `.ice-list`, `moveList()` | [List](#list) |
+| Rows inside a row: subtasks, folders, answers | `.ice-list` in a list, `data-level` | [List](#list) |
+| A card with a heading: a server, an order, a chart with its name | `.ice-sheet` | [Sheet](#sheet) |
+| What is known about one thing: name and value | `.ice-facts` | [Facts](#facts) |
 | Things with a picture: games, projects, files | `.ice-tiles`, `.ice-tile` | [Tiles](#tiles) |
 | Data with columns, sorting, bulk actions | `.ice-table` | [Table](#table) |
 | A search and filters over a table or a list | `.ice-tools` | [Table](#table) |
 | Values over time or by group: requests, load, sales | `.ice-chart`, `setChart()` | [Charts](#charts) |
+| Code, a command to copy, what changed in a file | `.ice-source`, `data-ice-source="diff"` | [Source](#source) |
+| Lines that keep coming: a build, a server, an agent at work | `.ice-log`, `data-ice-follow` | [Journal and feed](#journal-and-feed) |
+| Who did or said what: history, comments, messages | `.ice-feed` | [Journal and feed](#journal-and-feed) |
 | One figure with its change and trend | `.ice-stat`, `.ice-spark` | [Figures](#figures) |
 | Sections of a page: orders and returns, open and closed | `data-ice-tabs="line"` | [Tabs](#tabs) |
 | Switching a view in place; one of a few on screen: grid or list, day or week | `data-ice-tabs` | [Tabs](#tabs) |
@@ -72,7 +80,7 @@ Every part of the kit: what it is for, its markup, attributes, events and calls.
 | `data-ice-theme` | `system` (default), `light`, `dark` |
 | `data-ice-accent` | HEX of the brand, or `ink`, the color of the text. Default: `#3366E6`, in strict `ink`. A pale color is deepened where it fills a button |
 | `data-ice-title` | `wide`: the name of a page in Unbounded. Without it: Onest, like the rest. See [Page heading](#page-heading) |
-| `data-ice-light`, `data-ice-dark` | Page color of each theme, default `#FFFFFF` and `#000000` |
+| `data-ice-light`, `data-ice-dark` | Page color of each theme. Light is `#FFFFFF`; dark is made from the accent, almost black with a breath of its hue, plain with `ink`. Pure black: `data-ice-dark="#000000"` |
 
 A button that switches the theme needs one attribute with `auto.js`:
 
@@ -160,6 +168,7 @@ A sidebar and one pane; an optional panel on the right. Below 820 px the sidebar
 ```html
 <div class="ice-app">
   <aside class="ice-side" id="side">
+    <a class="ice-brand" href="#home"><i>N</i><span>North</span></a>
     <nav class="ice-nav" aria-label="Sections">
       <a href="#home" aria-current="page"><i data-ice-icon="home"></i>Overview</a>
       <a href="#deploys"><i data-ice-icon="rocket"></i>Deploys<b>12</b></a>
@@ -182,6 +191,7 @@ A sidebar and one pane; an optional panel on the right. Below 820 px the sidebar
 ```
 
 - `.ice-app` fills the window; `.ice-scroll` is the part that scrolls. `.ice-push` sends an item and everything after it to the right end of a bar. An `.ice-field` in a bar is 240 px wide; `data-wrap` on the bar moves it to a line of its own below 560 px.
+- `.ice-brand` stands level with the bar beside it. First a picture: `<i>` with a letter (`--ice-tint` colors it), `<i data-ice-icon>`, `<img>` or your own `<svg>`; then the name in a `<span>`, a `<small>` in it is a second line. A button may follow. It works in `.ice-bar` too, on a page without a sidebar.
 - `.ice-nav` moves its mark to the item with `aria-current`. Change the attribute, the mark glides. A trailing `<b>` or `<small>` is a counter. `data-tall` on the nav gives two-line items: `.ice-avatar` or `<img>`, then `<span><strong>…</strong><small>…</small></span>`.
 - `data-ice-side="id"` opens the drawer. Esc, a press outside, a choice in `.ice-nav` or `data-ice-side-close` close it.
 - `togglePanel(aside)` opens and closes `.ice-aside`, pushing the content.
@@ -352,6 +362,8 @@ Opens when the pointer rests on the element or the keyboard gets there, stays wh
 
 The border belongs to `.ice-field`, so icons, keys and buttons go inside. For an error set `aria-invalid="true"` on the control and put the reason into `<small>`: both turn red. `disabled` works as usual.
 
+`<div class="ice-fields">` puts two or three `.ice-label` side by side, and one under another where there is no room. `--ice-fields` is the least width of one, 180px.
+
 ## Select
 
 ```html
@@ -496,6 +508,20 @@ Two thumbs on one line, “from” and “to”:
 
 `.ice-open` stretches over the row, so the whole line opens it; other buttons in the row need `.ice-above`. `data-lines` draws separators, `data-current` marks the opened row. `data-tall` gives two lines, a name and a `<small>`. `data-sheet` puts the list on a sheet, for a list that stands on the page by itself; inside `.ice-pane` it is not needed.
 
+Rows inside a row are a list of their own in the next `<li>`:
+
+```html
+<ul class="ice-list" data-lines data-sheet>
+  <li class="ice-row"><button class="ice-quiet ice-square ice-above" data-ice-disclosure aria-controls="sub-app" aria-expanded="false" aria-label="Tasks of the app"><i data-ice-icon="chevron-right"></i></button>
+    <button class="ice-open"><span>New version of the app</span></button></li>
+  <li id="sub-app"><ul class="ice-list" data-lines>
+    <li class="ice-row"><a class="ice-open" href="#offline"><span>Offline mode</span></a></li></ul></li>
+  <li class="ice-row"><button class="ice-open"><span>Move the mail</span></button></li>
+</ul>
+```
+
+Three steps deep at most. Without folding leave the arrow out. Rows that lie in one list, a table of contents or a tree drawn from data, take the same step from `data-level="1"` to `"3"`.
+
 `moveList(container, selector, key, update)` animates any re-render, even a full `innerHTML`: rows that stay travel to their new places, new ones grow in, removed ones shrink away.
 
 ```js
@@ -562,6 +588,42 @@ toast(`${rows.length} removed`, {action:{label:'Undo', onClick:() => table.put(r
 
 - `--ice-table-height` limits the height; the headings stay in view.
 
+## Sheet
+
+A card: a thing or a topic with its name, on a sheet of its own.
+
+```html
+<section class="ice-sheet" aria-labelledby="server-name">
+  <header><h2 id="server-name">api-fra-01</h2><span class="ice-tag" data-ice-tone="success">Running</span>
+    <button class="ice-quiet ice-square ice-push" data-ice-tip="More"><i data-ice-icon="ellipsis"></i></button></header>
+  <dl class="ice-facts"><dt>Region</dt><dd>Frankfurt</dd><dt>Address</dt><dd>10.0.4.12</dd></dl>
+  <footer><small>Checked a minute ago</small><button class="ice-button">Restart</button></footer>
+</section>
+<section class="ice-sheet" aria-labelledby="duty-name">
+  <header><h2 id="duty-name">On duty</h2><small>this week</small></header>
+  <ul class="ice-list" data-lines><li class="ice-row"><a class="ice-open" href="#vera"><span>Vera Orlova</span></a><span class="ice-tag">Mon to Wed</span></li></ul>
+</section>
+```
+
+- Every part is optional. What stands between the header and the footer keeps away from the edge by itself: text, `.ice-chart`, `.ice-tools`, `.ice-note`. `.ice-list`, `.ice-table`, `.ice-settings`, `.ice-source`, `.ice-log` and `.ice-form` go from edge to edge, without a frame of their own.
+- A form that is a card: both classes, `<form class="ice-sheet ice-form">`.
+- Where the cards stand is your grid. A sheet does not go into a sheet; inside use a heading or `.ice-facts`.
+- A card with a picture that opens something is a [tile](#tiles), one figure is `.ice-stat`, a hint on hover is [Card on hover](#card-on-hover).
+- Variable: `--ice-sheet-pad`, 18px in soft and 14px in strict.
+
+## Facts
+
+```html
+<dl class="ice-facts">
+  <dt>Status</dt><dd><button class="ice-quiet"><i data-ice-icon="activity"></i>In progress</button></dd>
+  <dt>Due</dt><dd>Dec 28</dd>
+  <dt>Project</dt><dd><a href="#site">New website</a></dd>
+</dl>
+<dl class="ice-facts" data-lines data-ends><dt>Delivery</dt><dd>$18</dd><dt>Total</dt><dd><strong>$1,198</strong></dd></dl>
+```
+
+The names take as much as the longest of them, the values the rest. An `.ice-quiet` as a value stands in line with plain ones: give it a menu to change the value in place. `data-lines` parts the pairs, `data-ends` moves the values to the far side, for sums. A pair may be wrapped in a `<div>`.
+
 ## Tiles
 
 ```html
@@ -618,6 +680,44 @@ setChart(chart, {labels:['Mon', 'Tue'], series:[{name:'Load', values:[42, 58]}],
 
 `data-good` and `data-bad` say whether the change is good news, not where it went. `--ice-stat` on the group is the smallest width of one, 190 px. `.ice-spark` works alone too, in a row or a table cell: numbers with a point, separated by spaces, in `data-ice-values`; change the attribute and it moves. It is decoration next to a number; where it stands alone give it an `aria-label`.
 
+## Source
+
+Code, a command, or the changes in a file.
+
+```html
+<figure class="ice-source"><pre><code>npm run build</code></pre></figure>
+<figure class="ice-source" data-ice-source="diff"><figcaption><span>server/limits.js</span></figcaption>
+<pre><code>@@ -8,3 +8,3 @@ export const limits = {
+   people:40,
+-  wait:30,
++  wait:60,
+   size:25e6</code></pre></figure>
+```
+
+- The copy button comes by itself: in the `<figcaption>`, or over the code when there is no name. Buttons of your own go into the `<figcaption>`, the first with `ice-push`.
+- `data-ice-source="diff"` reads what `git diff` prints, one file or many, and bare lines that begin with `+` and `-`. It adds numbers, colors, the words that changed and the count in the name. The text stays the same, so what is copied is the diff itself. `"lines"` only numbers the lines, from `data-ice-from`.
+- To show something else set the text: `code.textContent = diff`. In React and Vue it is `{diff}` inside `<code>`.
+- Code is escaped like any text. The language is not colored; without `data-ice-source` the inside is left alone, so the output of a highlighter works.
+- `data-wrap` breaks long lines instead of scrolling. A name with `<button data-ice-disclosure aria-controls="id of the pre">` folds the code away. Variable: `--ice-source-height`.
+
+## Journal and feed
+
+```html
+<ol class="ice-log" data-ice-follow aria-label="Deploy" style="--ice-log-height:240px">
+  <li><time>12:04:31</time><span>Building the page</span></li>
+  <li data-quiet><time>12:04:34</time><span>142 files, 1.8 MB</span></li>
+  <li data-ice-tone="error"><time>12:04:36</time><span>Singapore does not answer</span></li>
+</ol>
+<ol class="ice-feed">
+  <li><span class="ice-avatar">VO</span><div><strong>Vera Orlova</strong> asked for a review<time>09:20</time><p>The page of orders is ready.</p></div></li>
+  <li><i data-ice-icon="circle-check" data-ice-tone="success"></i><div><strong>Checks</strong> passed<time>09:24</time></div></li>
+</ol>
+```
+
+`.ice-log` is for a machine: dense lines, a time and a text. `data-quiet` for what is rarely read, `data-ice-tone` for the rest: `success`, `warning`, `error`, `info`. `data-ice-follow` keeps the end in sight while lines are added with `append`, and lets go when a person scrolls up. It goes on whatever scrolls: the journal with `--ice-log-height`, or your own `.ice-scroll` around it. Keep the last few hundred lines and remove the older ones. To have new lines read aloud add `role="log"`; not for a journal that never stops.
+
+`.ice-feed` is for people: a face or an icon, who and what, the time, a `<p>` with the words. A quote, `.ice-source` or `.ice-note` may follow in the same `<div>`. `data-small` is for a side panel. New items: `enter(item)` or `moveList()`.
+
 ## Tabs
 
 ```html
@@ -673,7 +773,9 @@ form.addEventListener('submit', async event => {
 })
 ```
 
-Open with `openDialog(dialog)`. Esc, a press outside, `[data-ice-close]` and `dialog.close()` close it, all with the same motion. Give Cancel `type="button"`: Enter in a field presses the first submit button of the form. Menus, tooltips and toasts work over an open dialog. `.ice-form` lays out a heading, a `<p>` under it that says what the dialog is for, fields and a `<footer>` with the actions; it works outside a dialog too. A cross in the corner is `<button type="button" class="ice-quiet ice-square ice-close" data-ice-close aria-label="Close"><i data-ice-icon="x"></i></button>`, the last thing in the form, so that the focus starts in the first field. Take it when there is no Cancel. Variables: `--ice-dialog-fill`, `--ice-scrim`.
+A window is as wide as `--ice-dialog-w` on it says, 480px by itself; about 620px for fields side by side (`.ice-fields`). When the form is longer than the screen the window scrolls, the heading and the `<footer>` stay in sight: put the heading first and the footer last, straight into `.ice-form`.
+
+Open with `openDialog(dialog)`. Esc, a press outside, `[data-ice-close]` and `dialog.close()` close it, all with the same motion. Give Cancel `type="button"`: Enter in a field presses the first submit button of the form. Menus, tooltips and toasts work over an open dialog. `.ice-form` lays out a heading, a `<p>` under it that says what the dialog is for, fields and a `<footer>` with the actions; it works outside a dialog too. A cross in the corner is `<button type="button" class="ice-quiet ice-square ice-close" data-ice-close aria-label="Close"><i data-ice-icon="x"></i></button>`, the last thing in the form, so that the focus starts in the first field. Take it when there is no Cancel. Variables: `--ice-dialog-w`, `--ice-dialog-top` (the gap above it, 14vh), `--ice-dialog-fill`, `--ice-scrim`.
 
 ## Command palette
 
@@ -773,6 +875,8 @@ A floating strip that keeps its size; the highlight and the tooltip glide betwee
 <span class="ice-sr">Only for screen readers</span>
 ```
 
+A plain `<a href>` is a link in the color of the accent. In `.ice-open`, in a table cell and in every part that is a link itself it keeps the looks of that part.
+
 `data-ice-tone` colors the whole tag: `info` (the accent), `success`, `warning`, `error`; `--ice-tint` on it gives any other color, the text stays readable. Take it for what must be noticed in a row, and no dot with it. A plain tag with a dot is for a state that is fine most of the time.
 
 `.ice-avatar` also goes on an `<img>`; `--ice-avatar-size:72px` makes a large one. `data-ice-copy` takes text or `#id` of an element and sends `ice-copy`. `data-ice-ripple` adds a wave to any button; `data-main` has it already. `.ice-magic` lights the edge of a card under the pointer.
@@ -834,7 +938,7 @@ Use these in your own CSS instead of literal colors; they follow the theme, the 
 
 `data-tone="light\|dark"` appears on the mounted root, for the rare rule that needs the theme.
 
-For a program that takes only CSS, a theme of a player or a game client, the same colors come without a page: `themeTokens(panel, accent, style)` from `ice/theme.js` runs in Node and returns them by the names above without the dashes, `tokens['ice-ok']`, `tokens.solid`. `springEase({stiffness, damping})` from `ice/spring.js` gives `duration` and `easing` of a spring for a CSS transition. The face is in `ice/fonts`, its license goes with it: `ONEST-LICENSE.txt`.
+For a program that takes only CSS, a theme of a player or a game client, the same colors come without a page: `themeTokens(panel, accent, style)` from `ice/theme.js` runs in Node and returns them by the names above without the dashes, `tokens['ice-ok']`, `tokens.solid`. `darkPage(accent)` next to it is the page color of the dark theme, to give as `panel`. `springEase({stiffness, damping})` from `ice/spring.js` gives `duration` and `easing` of a spring for a CSS transition. The face is in `ice/fonts`, its license goes with it: `ONEST-LICENSE.txt`.
 
 ## Color picker
 
