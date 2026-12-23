@@ -61,10 +61,10 @@ test.describe('Legacy and Classic', () => {
       await expect(page.locator('.brand-logo')).toHaveCSS('filter', theme === 'light' ? 'invert(1)' : 'none');
       await page.screenshot({ path: info.outputPath(`legacy-${theme}-${width}.png`), fullPage: true });
     }
-    const first = await page.locator('.hero-hedgehog').evaluate(el => ({ left: getComputedStyle(el).left, hop: getComputedStyle(el).translate }));
-    await page.clock.fastForward(1400);
-    const next = await page.locator('.hero-hedgehog').evaluate(el => ({ left: getComputedStyle(el).left, hop: getComputedStyle(el).translate }));
-    expect(next).not.toEqual(first);
+    // CSS-анимация идёт по настоящему времени, часы страницы на неё не действуют: ждём, пока ёжик сдвинется
+    const pose = () => page.locator('.hero-hedgehog').evaluate(el => ({ left: getComputedStyle(el).left, hop: getComputedStyle(el).translate }));
+    const first = await pose();
+    await expect.poll(pose).not.toEqual(first);
   });
 
   test('switching in settings remembers the version and preserves personal data', async ({ page }, info) => {
