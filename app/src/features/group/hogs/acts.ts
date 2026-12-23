@@ -348,26 +348,88 @@ function laptop(g: Pen, x: number, screen: () => void) {
   screen();
 }
 
-const answer: Act = {
-  pose: ({ t, on }) => ({ turn: -0.09 * on, lift: 0.1 * Math.max(0, sin(t * 5)) * on }),
-  held: (g, { light }) => {
-    // Полотенце — самая нужная вещь в галактике
-    shape(g, '#eef1f7', 'M-0.66 -1.96C-0.3 -2.16 0.1 -2.02 0.24 -1.72L0.2 -0.5C0 -0.42 -0.34 -0.44 -0.62 -0.52Z');
-    if (light) line(g, '#a9b2c6', 0.04, [-0.66, -1.96], [-0.62, -0.52], [0.2, -0.5], [0.24, -1.72]);
-    for (const y of [-0.72, -0.94, -1.66]) line(g, '#4b8dff', 0.08, [-0.6, y], [0.2, y + 0.03]);
+/** Ладошка с поднятыми пальцами: count — сколько, up — насколько вытянуты */
+function palm(g: Pen, x: number, y: number, count: number, turn: number) {
+  at(
+    g,
+    x,
+    y,
+    () => {
+      for (const [ink, wide] of [
+        ['#c98560', 0.25],
+        [PAW, 0.17],
+      ] as const) {
+        for (let i = 0; i < count; i++) {
+          const side = i - (count - 1) / 2;
+          line(g, ink, wide, [side * 0.17, -0.1], [side * 0.25, -0.62 + Math.abs(side) * 0.07]);
+        }
+        line(g, ink, wide * 2.2, [-0.12, 0.06], [0.12, 0.06]);
+        line(g, ink, wide * 1.6, [0, 0.1], [0, 0.5]);
+      }
+      if (count < 4) line(g, '#c98560', 0.05, [-0.16, 0.02], [0.18, 0.06]);
+    },
+    turn,
+  );
+}
+
+/** «42, братуха»: шуба, тёмные очки, жест «два и четыре» и номер Кемеровской области */
+const bratuha: Act = {
+  wear: 'shades',
+  pose: ({ t, on }) => {
+    const beat = Math.abs(sin(t * 5.2)) * on;
+    return { lift: 0.16 * beat, turn: -0.06 * on + 0.08 * sin(t * 5.2) * on, sy: 1 - 0.05 * (1 - beat) * on };
   },
-  front: (g, { t, on }) => {
-    box(g, '#a89f8c', 2.6, 0, 1.3, 0.3, 0.08);
-    box(g, '#d8cfba', 2.6, -0.24, 1.86, 1.62, 0.16);
-    box(g, '#bdb39c', 3.42, -0.3, 0.2, 1.5, 0.08);
-    box(g, '#0d1f17', 2.54, -0.5, 1.46, 1.14, 0.12);
-    const k = loop(t, 3.4);
-    // Семь с половиной миллионов лет расчётов — и ответ
-    const busy = on > 0.5 && k < 0.55;
-    const value = busy ? String(Math.floor(((sin(Math.floor(t * 16) * 12.9898) * 43758.5) % 1) * 45 + 54) % 100).padStart(2, '0') : '42';
-    glow(g, '74, 222, 128', 2.54, -1.06, 1.2, busy ? 0.25 : 0.35 + 0.45 * on);
-    text(g, busy ? '#2f8f5b' : '#6bf3a5', value, 2.54, -1.04, 0.86, '700 1px Unbounded, sans-serif');
-    disc(g, busy ? '#f5a524' : '#4ade80', 3.24, -0.36, 0.05);
+  held: (g, { t, on }) => {
+    // Леопардовая шуба с пушистым воротником: иголки торчат сверху
+    const sway = 0.03 * sin(t * 5.2) * on;
+    const hem: [number, number, number][] = [
+      [-1.16, -0.44, 0.24],
+      [-0.92, -0.26, 0.22],
+      [-0.62, -0.2, 0.22],
+      [-0.32, -0.2, 0.22],
+      [-0.04, -0.24, 0.22],
+      [-1.2, -0.76, 0.22],
+      [-1.06, -1.02, 0.2],
+    ];
+    for (const [x, y, r] of hem) disc(g, '#b9813c', x + sway, y, r);
+    shape(g, '#e0a95a', 'M-1.24 -0.42C-1.36 -0.9 -1.08 -1.26 -0.62 -1.24C-0.3 -1.22 0.02 -1.28 0.2 -1.2L0.3 -0.3C-0.1 -0.14 -0.9 -0.12 -1.24 -0.42Z');
+    for (const [x, y, turn] of [
+      [-0.98, -0.86, 0.4],
+      [-0.72, -0.52, -0.3],
+      [-0.62, -1, 0.9],
+      [-0.4, -0.72, 0.2],
+      [-0.32, -0.38, -0.6],
+      [-0.2, -1.02, 0.5],
+      [-1.02, -0.5, 1],
+      [-0.06, -0.62, -0.2],
+    ] as const) {
+      disc(g, '#6b3f1c', x + sway, y, 0.13, 0.1, turn);
+      disc(g, '#c98a3f', x + sway + 0.015, y, 0.06, 0.045, turn);
+    }
+    const collar: [number, number, number][] = [
+      [-0.04, -1.5, 0.21],
+      [0.16, -1.34, 0.23],
+      [0.26, -1.06, 0.23],
+      [0.28, -0.76, 0.22],
+      [0.24, -0.48, 0.2],
+    ];
+    for (const [x, y, r] of collar) disc(g, '#c9b8d6', x + sway, y, r * 1.12);
+    for (const [x, y, r] of collar) disc(g, '#fbf6ff', x + sway - 0.02, y - 0.02, r);
+  },
+  front: (g, { t, on, pen }) => {
+    const beat = sin(t * 5.2);
+    glow(g, '255, 214, 120', 2.8, -1.6, 1.5, 0.3 * on);
+    palm(g, 2.2, -1.66 - 0.3 * Math.max(0, beat) * on, 2, -0.16 + 0.1 * beat * on);
+    palm(g, 3.36, -1.66 - 0.3 * Math.max(0, -beat) * on, 4, 0.16 + 0.1 * beat * on);
+    // Номер: регион 42
+    line(g, '#6c7488', 0.1, [2.2, 0], [2.2, -0.5]);
+    line(g, '#6c7488', 0.1, [3.36, 0], [3.36, -0.5]);
+    box(g, '#161922', 2.78, -0.38, 2.5, 0.78, 0.12);
+    box(g, '#fbfcff', 2.78, -0.43, 2.4, 0.68, 0.09);
+    line(g, '#161922', 0.045, [3.24, -0.45], [3.24, -1.09]);
+    text(g, '#161922', 'О042ОО', 2.4, -0.76, 0.34, '700 1px Onest, sans-serif');
+    text(g, on > 0.4 && beat > 0 ? pen : '#161922', '42', 3.61, -0.86, 0.38, '700 1px Unbounded, sans-serif');
+    ['#ffffff', '#3b63c4', '#d63a3a'].forEach((ink, i) => box(g, ink, 3.61, -0.58 + i * 0.05, 0.36, 0.05));
   },
 };
 
@@ -444,24 +506,54 @@ const cola: Act = {
   },
 };
 
-/** √Радик: под корнем ёжик становится меньше */
-const radical: Act = {
+/** «Радика забанят»: молот бана каждый раз опускается рядом — ёжик успевает свернуться и отпрыгнуть */
+const banhammer: Act = {
   pose: ({ t, on }) => {
-    const small = on * ease(sin(loop(t, 3) * Math.PI) * 1.6);
-    return { sx: 1 - 0.42 * small, sy: 1 - 0.42 * small };
+    const k = loop(t, 2.6);
+    const hop = clamp((k - 0.46) / 0.3);
+    const curl = ease(clamp((k - 0.4) / 0.08)) * (1 - ease(clamp((k - 0.8) / 0.12)));
+    return {
+      curl: curl * on,
+      roll: -6.28 * ease(hop) * on,
+      lift: 0.95 * sin(hop * Math.PI) * on,
+      turn: 0.12 * sin(k * 30) * (k < 0.4 ? k : 0) * on,
+      sy: 1 - 0.1 * on * clamp(1 - Math.abs(k - 0.79) / 0.05),
+    };
   },
-  back: (g, { t, on, pen, pen2 }) => {
-    const small = on * ease(sin(loop(t, 3) * Math.PI) * 1.6);
-    const top = mix(-2.5, -1.62, small);
-    const right = mix(2, 1.3, small);
-    const ink = g.createLinearGradient(-2.4, 0, 2.2, 0);
-    ink.addColorStop(0, pen);
-    ink.addColorStop(1, pen2);
-    line(g, ink, 0.17, [-2.1, -0.96], [-1.88, -1.12], [-1.64, -0.08], [mix(-1.4, -1.06, small), top], [right, top], [right, top + 0.26]);
-    g.save();
-    g.globalAlpha *= 0.55 + 0.45 * on;
-    text(g, ink, small > 0.5 ? '= 1' : '= ?', 2.95, -1, 0.78, '600 1px Unbounded, sans-serif');
-    g.restore();
+  front: (g, { t, on, pen }) => {
+    const k = loop(t, 2.6);
+    // Замах, удар, отскок и обратно наверх
+    const swing =
+      k < 0.38
+        ? -0.16 * sin((k / 0.38) * Math.PI * 0.5)
+        : k < 0.48
+          ? mix(-0.16, 1.24, ((k - 0.38) / 0.1) ** 2)
+          : 1.24 - 0.1 * sin(clamp((k - 0.48) / 0.12) * Math.PI) - 1.24 * ease(clamp((k - 0.68) / 0.3));
+    const hit = clamp(1 - Math.abs(k - 0.53) / 0.08) * (k > 0.47 ? 1 : 0) * on;
+    disc(g, 'rgba(0, 0, 0, 0.2)', 3.3, 0.03, 0.34, 0.06);
+    at(
+      g,
+      3.3,
+      -0.12,
+      () => {
+        line(g, '#6b4326', 0.24, [0, 0], [0, -2.1]);
+        line(g, '#b07a4a', 0.09, [-0.05, -0.1], [-0.05, -1.4]);
+        for (const y of [-0.06, -0.24, -0.42]) line(g, '#3c2516', 0.07, [-0.13, y], [0.13, y - 0.07]);
+        box(g, '#353b4d', 0, -1.32, 1.36, 0.84, 0.1);
+        box(g, '#5c657d', 0, -1.97, 1.36, 0.19, [0.1, 0.1, 0, 0]);
+        box(g, '#e5484d', -0.59, -1.32, 0.18, 0.84, 0.06);
+        box(g, '#e5484d', 0.59, -1.32, 0.18, 0.84, 0.06);
+        text(g, '#ffffff', 'БАН', 0, -1.7, 0.36, '700 1px Unbounded, sans-serif');
+      },
+      -swing * on,
+    );
+    if (hit > 0) {
+      for (let i = 0; i < 5; i++) {
+        const turn = -2.7 + i * 0.56;
+        star(g, i % 2 ? pen : '#ffd76a', 1.5 + Math.cos(turn) * (1.5 - hit * 0.7), -0.3 + sin(turn) * (1.3 - hit * 0.6), 0.16 * hit, turn);
+      }
+      for (const side of [-1, 1]) disc(g, `rgba(150, 156, 176, ${0.4 * hit})`, 1.5 + side * (1.2 - hit * 0.4), -0.08, 0.34, 0.17);
+    }
   },
 };
 
@@ -846,28 +938,77 @@ const cadet: Act = {
   },
 };
 
-/** Доска мелом: 2.3 */
-const chalk: Act = {
-  pose: ({ t, on }) => ({ turn: -0.06 * on + 0.03 * sin(t * 5) * on }),
-  front: (g, { t, on }) => {
-    line(g, '#8a5a30', 0.12, [2.1, 0], [2.5, -2.7]);
-    line(g, '#8a5a30', 0.12, [3.4, 0], [3, -2.7]);
-    box(g, '#a8703a', 2.75, -0.62, 2.3, 1.72, 0.08);
-    box(g, '#23483c', 2.75, -0.73, 2.08, 1.5, 0.04);
-    box(g, '#8a5a30', 2.75, -0.56, 2.3, 0.1, 0.03);
-    const k = mix(1, loop(t, 3) * 1.7, on);
+const KIDNEY =
+  'M-0.06 -0.52C0.3 -0.6 0.42 -0.26 0.4 0.02C0.38 0.36 0.18 0.56 -0.06 0.5C-0.26 0.44 -0.22 0.24 -0.1 0.14C-0.02 0.06 -0.02 -0.06 -0.1 -0.14C-0.24 -0.26 -0.26 -0.46 -0.06 -0.52Z';
+
+/** 2,3 почки: рентген находит две целые и ещё треть третьей */
+const kidneys: Act = {
+  pose: ({ t, on }) => {
+    const k = loop(t, 3.6);
+    const wow = clamp(1 - Math.abs(k - 0.62) / 0.07);
+    return { turn: -0.08 * on - 0.1 * wow * on, lift: 0.4 * wow * on };
+  },
+  front: (g, { t, on, pen }) => {
+    const k = mix(1, loop(t, 3.6), on);
+    const wave = (from: number) => ease(clamp((k - from) / 0.08));
+    line(g, '#6c7488', 0.12, [2.75, 0], [2.75, -0.5]);
+    line(g, '#6c7488', 0.12, [2.2, -0.03], [3.3, -0.03]);
+    glow(g, '110, 190, 255', 2.75, -1.6, 1.9, 0.2 + 0.25 * on);
+    box(g, '#8b94aa', 2.75, -0.42, 2.44, 2.46, 0.16);
+    box(g, '#0b1e33', 2.75, -0.52, 2.24, 2.26, 0.1);
+    // Рёбра и позвоночник — еле видно, как на снимке
+    for (let i = 0; i < 4; i++)
+      for (const side of [-1, 1])
+        bend(
+          g,
+          'rgba(150, 205, 255, 0.17)',
+          0.09,
+          [2.75 + side * 0.08, -2.62 + i * 0.34],
+          [2.75 + side * 0.86, -2.7 + i * 0.34],
+          [2.75 + side * 0.94, -2.28 + i * 0.34],
+        );
+    for (let i = 0; i < 7; i++) box(g, 'rgba(150, 205, 255, 0.2)', 2.75, -1.12 - i * 0.22, 0.17, 0.15, 0.04);
+    const bean = (x: number, turn: number, size: number, part: number, tilt: number) => {
+      if (size <= 0.01) return;
+      at(
+        g,
+        x,
+        -1.76 + 0.05 * sin(t * 4 + x * 3) * on,
+        () => {
+          if (part < 1) {
+            // Чего нет — пунктиром
+            g.save();
+            g.setLineDash([0.09, 0.08]);
+            g.lineWidth = 0.04;
+            g.strokeStyle = 'rgba(255, 170, 170, 0.75)';
+            g.stroke(new Path2D(KIDNEY));
+            g.restore();
+            g.beginPath();
+            g.rect(-0.6, 0.6 - 1.2 * part, 1.2, 1.2);
+            g.clip();
+          }
+          shape(g, '#e0626a', KIDNEY);
+          disc(g, 'rgba(255, 255, 255, 0.28)', 0.18, -0.3, 0.09, 0.15, 0.5);
+          if (part < 1) return;
+          for (const eye of [0.08, 0.27]) disc(g, '#3a1016', eye, -0.05, 0.035, 0.055);
+          bend(g, '#3a1016', 0.035, [0.1, 0.1], [0.18, 0.2], [0.27, 0.1]);
+        },
+        turn + tilt * sin(t * 4) * on,
+        size,
+      );
+    };
     g.save();
-    g.beginPath();
-    g.rect(1.7, -2.4, 2.1 * clamp(k), 2);
-    g.clip();
-    text(g, '#f4f7f2', '2.3', 2.75, -1.54, 0.98, '600 1px Unbounded, sans-serif');
+    at(g, 2.12, 0, () => (g.scale(-1, 1), bean(0, 0.12, 0.92 * wave(0.1), 1, 0.08)));
     g.restore();
-    const under = clamp(k * 1.7 - 1.7);
-    if (under > 0) bend(g, '#ffd76a', 0.06, [2.1, -0.98], [mix(2.1, 2.7, under), -0.9], [mix(2.1, 3.4, under), -1.02]);
-    // Лапка с мелом идёт за надписью
-    const x = mix(1.62, 1.9 + 1.7 * clamp(k), on * (k < 1 ? 1 : 0));
-    const y = mix(-0.62, -1.4 + 0.24 * sin(t * 14), on * (k < 1 ? 1 : 0));
-    box(g, '#fdfdf8', x, y, 0.1, 0.26, 0.03);
+    bean(2.88, 0.12, 0.92 * wave(0.3), 1, 0.08);
+    g.save();
+    bean(3.52, 0.12, 0.66 * wave(0.55), 0.36, 0);
+    g.restore();
+    const count = k < 0.12 ? '0' : k < 0.32 ? '1' : k < 0.58 ? '2' : '2,3';
+    text(g, count === '2,3' ? pen : '#9ed0ff', count, 2.75, -0.82, 0.46, '700 1px Unbounded, sans-serif');
+    // Луч сканера идёт сверху вниз
+    const scan = loop(t, 1.8);
+    if (on > 0.05) line(g, `rgba(150, 225, 255, ${0.5 * on * (1 - scan * 0.6)})`, 0.045, [1.7, -2.7 + scan * 2.1], [3.8, -2.7 + scan * 2.1]);
   },
 };
 
@@ -984,10 +1125,10 @@ export const ACTS: Record<string, Act> = {
   artemiks727: deer,
   'Xnow1-jpg': builder,
   MaxDemidov08: contest,
-  AIAlDem: answer,
+  AIAlDem: bratuha,
   CHuD00: acoustic,
   h1xman: cola,
-  Noname132089: radical,
+  Noname132089: banhammer,
   Max112008: football,
   LazerProOk1: electric,
   RedstoneLord: rocker,
@@ -997,7 +1138,7 @@ export const ACTS: Record<string, Act> = {
   sniper2450: skater,
   davidossss: career,
   KaplanianArman: cadet,
-  Art21kir: chalk,
+  Art21kir: kidneys,
   maryasch: reader,
   EkaterinaPopova6: knitting,
 };
