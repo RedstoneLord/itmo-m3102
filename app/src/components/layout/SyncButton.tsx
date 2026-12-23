@@ -3,7 +3,7 @@ import { Check, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { useSyncStore } from '../../services/syncStore';
-import { HedgehogSvg } from '../hedgehog/Hedgehog';
+import { HogBall } from '../hedgehog/HogFigure';
 import { buttonClass } from '../ui/Button';
 import { LiveIcon } from '../ice/LiveIcon';
 import styles from './SyncButton.module.css';
@@ -45,10 +45,10 @@ export function SyncButton() {
     >
       {status === 'syncing' ? (
         <motion.span className={styles.rolling} animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}>
-          <HedgehogSvg size={22} />
+          <HogBall size={8} className={styles.ball} />
         </motion.span>
       ) : status === 'error' ? (
-        <TriangleAlert size={16} strokeWidth={1.75} className={styles.error} aria-hidden />
+        <LiveIcon icon={TriangleAlert} size={16} className={styles.error} />
       ) : flash ? (
         <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={styles.ok}>
           <Check size={16} strokeWidth={2} aria-hidden />

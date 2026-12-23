@@ -5,11 +5,17 @@
 
 /* Ёжик шире иконки на 7px — кнопка от него не раздвигается */
 .rolling {
-  display: grid;
-  place-items: center;
+  position: relative;
   width: 22px;
   height: 16px;
   margin-inline: -3.5px;
+}
+
+/* Точка — под лапами: на 1,12 радиуса ниже середины клубка, вокруг неё он и катится */
+.ball {
+  position: absolute;
+  top: calc(50% + 9px);
+  left: 50%;
 }
 
 .ok {

@@ -1,0 +1,12 @@
+.figure {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+/* Точка под лапами: рисунок сам расходится от неё */
+.spot {
+  position: absolute;
+  bottom: 6%;
+  left: 48%;
+}

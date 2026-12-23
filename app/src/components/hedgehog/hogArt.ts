@@ -2,8 +2,10 @@ import { drawItmo } from '../../lib/itmoMark';
 import { useCallback, useEffect, useState } from 'react';
 import { toISODate } from '../../lib/dates';
 import type { Sky } from '../../lib/landscape';
+import { HOLIDAY_HATS } from './holidayHats';
 import { CARRY_SECONDS, HOG_R as R, type Pose, type Walker } from './hogWalker';
-import { seasonOf } from './season';
+import { patch, trace } from './ink';
+import { holidayOn } from './season';
 
 /** Живой ёжик на canvas — для дорожки (GameHogLane) и для побега (RunawayHedgehog). Рисует его сам код игры «Ёжик-кувырок» */
 export type GameArt = Pick<typeof import('../../features/game/hedgehogGame.js'), 'drawHog' | 'drawObstacle' | 'drawPickup' | 'HATS'>;
@@ -32,18 +34,17 @@ export function usePhrase(): [string, (phrase: string, ms?: number) => void] {
   return [phrase, useCallback((next: string, time = 2000) => setPhrase({ phrase: next, ms: time }), [])];
 }
 
-const SEASON_HATS = { newyear: 'party', halloween: 'wizard', knowledge: 'itmocap' };
-
-/** Шляпа: надетая в игре «Ёжик-кувырок», иначе — праздничная по дате */
-export function hatOf(art: GameArt): string {
+/** Шляпа: в праздник — праздничная, в остальные дни — надетая в игре «Ёжик-кувырок» */
+export function hatOf(art: GameArt, date = toISODate(new Date())): string {
+  const holiday = holidayOn(date);
+  if (holiday) return holiday.hat === 'student' ? 'itmocap' : holiday.hat;
   try {
     const saved = (JSON.parse(localStorage.getItem('hh_save_v1') ?? '{}') as { hat?: string }).hat;
-    if (saved && saved !== 'none' && art.HATS.some((hat) => hat.id === saved)) return saved;
+    if (saved && art.HATS.some((hat) => hat.id === saved)) return saved;
   } catch {
     // Сохранение игры не читается — ёжик просто без шляпы
   }
-  const season = seasonOf(toISODate(new Date()));
-  return season ? SEASON_HATS[season] : 'none';
+  return 'none';
 }
 
 export const STILL: Pose = { lift: 0, turn: 0, curl: 0, roll: 0, run: 0, leg: 0, sx: 1, sy: 1, face: 1 };
@@ -187,21 +188,6 @@ function paintShades(g: CanvasRenderingContext2D) {
   shape(glass, [0.92, -0.12], [1.06, -0.12], [1.04, 0.1], [0.98, 0.14]);
   shape('rgba(255, 255, 255, 0.75)', [0.55, -0.1], [0.64, -0.1], [0.57, 0.08], [0.53, 0.04]);
 }
-
-const trace = (g: CanvasRenderingContext2D, ink: string | CanvasGradient, w: number, path: () => void) => {
-  g.strokeStyle = ink;
-  g.lineWidth = w * R;
-  g.lineCap = g.lineJoin = 'round';
-  g.beginPath();
-  path();
-  g.stroke();
-};
-const patch = (g: CanvasRenderingContext2D, ink: string | CanvasGradient, path: () => void) => {
-  g.fillStyle = ink;
-  g.beginPath();
-  path();
-  g.fill();
-};
 
 /** Визор: чёрная дуга вокруг головы, по ней светится полоса */
 function paintVisor(g: CanvasRenderingContext2D) {
@@ -356,7 +342,17 @@ export function paintHog(
   if (ball < 1) {
     g.save();
     g.scale(1 - 0.32 * ball, 1 - 0.32 * ball);
-    art.drawHog(g, R, { curl: 0, run: pose.run, leg: pose.leg, blink, hat, sleepy: asleep ? 1 : 0 });
+    const own = hat in HOLIDAY_HATS ? HOLIDAY_HATS[hat as keyof typeof HOLIDAY_HATS] : undefined;
+    art.drawHog(g, R, { curl: 0, run: pose.run, leg: pose.leg, blink, hat: own ? 'none' : hat, sleepy: asleep ? 1 : 0 });
+    if (own) {
+      // Туда же и того же размера, что шляпы самой игры
+      g.save();
+      g.translate(0.62 * R, -0.3 * R);
+      g.rotate(0.2);
+      g.scale(0.72, 0.72);
+      own(g);
+      g.restore();
+    }
     if (wear) WEAR[wear](g);
     if (bold) {
       const spot = (x: number, y: number, w: number, h: number, color: string) => {

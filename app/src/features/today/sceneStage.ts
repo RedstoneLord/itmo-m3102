@@ -188,7 +188,7 @@ export function stageScene(canvas: HTMLCanvasElement, options: StageOptions): St
     const words = header?.getBoundingClientRect();
     const lamp = root.querySelector('[data-lamp]')?.getBoundingClientRect();
     if (!box.width) return;
-    zoom = box.width < 768 ? 0.66 : 1;
+    zoom = framed || box.width < 768 ? 0.66 : 1;
     canvas.width = Math.round(box.width * scale);
     canvas.height = Math.round(box.height * scale);
     gl.viewport(0, 0, canvas.width, canvas.height);

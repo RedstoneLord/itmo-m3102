@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Hedgehog } from '../../components/hedgehog/Hedgehog';
+import { HogFigure } from '../../components/hedgehog/HogFigure';
 import { easeUpdate } from '../../components/ice/events';
 import { DaysAhead, showRow, type DayMark } from '../../components/ui/DaysAhead';
 import { toISODate } from '../../lib/dates';
@@ -198,7 +198,7 @@ function DeadlinesList({ tabs }: { tabs: ReactNode }) {
         </div>
       ) : deadlines.length === 0 ? (
         <div className="ice-empty">
-          <Hedgehog size={64} still className={styles.mascot} />
+          <HogFigure className={styles.mascot} />
           <strong>Дедлайнов пока нет</strong>
           Они появятся после синхронизации с репозиторием группы.
         </div>

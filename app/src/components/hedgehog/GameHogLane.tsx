@@ -6,6 +6,7 @@ import { isWinter, type Sky } from '../../lib/landscape';
 import { useSettingsStore } from '../../features/settings/settingsStore';
 import { hillside } from './hillside';
 import { BOX, FOOT, hatOf, lightsOf, paintBadge, paintHog, STILL, TINT, useGameArt, usePhrase, type HogWear } from './hogArt';
+import { holidayOn } from './season';
 import {
   capLift,
   CATCH_SECONDS,
@@ -62,7 +63,7 @@ const PRINT_LIFE = 18;
 /** Насколько вещь врыта в землю, px */
 const SUNK: Partial<Record<ThingKind, number>> = { rock: 5, log: 5, snail: 1 };
 /** Во сколько раз ёжик крупнее, чем в расчётах (hogWalker.ts): холмы большие, и он на них не должен теряться */
-const zoomFor = (width: number) => (width < 768 ? 1.15 : 1.5);
+const zoomFor = (small: boolean) => (small ? 1.15 : 1.5);
 /** Земля под дорожкой — ближний холм сцены */
 function groundUnder(lane: HTMLElement, zoom: number): { height: World['height']; ridge: World['height'] } {
   const edge = hillside(lane.parentElement!.parentElement!.querySelector<SVGPathElement>('[data-ground]'));
@@ -135,6 +136,8 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
   /** Звуки самого ёжика — только глазами: скринридеру незачем слышать их раз в минуту */
   const [sound, mutter] = usePhrase();
   const greeted = useRef(false);
+  /** Поздравление с праздником — на первое нажатие, дальше обычные реплики */
+  const wish = useRef(holidayOn(toISODate(new Date()))?.word);
   useEffect(() => {
     if (!art || greeted.current) return;
     const hello = setTimeout(
@@ -161,9 +164,9 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
     if (!art || !lane || !canvas || !button || !context || !hogContext) return undefined;
 
     const scene = lane.parentElement!.parentElement!.querySelector<HTMLElement>('[data-scene]');
-    /** Сцена на главной — во всё окно, в настройках — в рамке */
-    const wide = () => scene?.clientWidth ?? innerWidth;
-    let zoom = zoomFor(wide());
+    /** Сцена на главной — во всё окно; в рамке и на телефоне она мельче, какой бы широкой рамка ни была */
+    const small = () => scene?.dataset.framed !== undefined || (scene?.clientWidth ?? innerWidth) < 768;
+    let zoom = zoomFor(small());
     let width = lane.clientWidth / zoom;
     let scale = 1;
     let frame = 0;
@@ -188,7 +191,9 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
     let leaning = 0;
     let prints: { x: number; low: number; age: number; rolled: boolean }[] = [];
     let printed = 0;
-    const hat = gear?.helmet || gear?.wear ? 'none' : hatOf(art);
+    // Очки и визор шапке не мешают, а гогглы и повязка сидят на её месте
+    const bare = gear?.helmet || gear?.wear === 'goggles' || gear?.wear === 'band';
+    const hat = bare ? 'none' : hatOf(art);
     const { color: ink, fontFamily: font } = getComputedStyle(lane);
     const palette = { night: DUSK[sky] };
     let blinkIn = 2 + Math.random() * 3;
@@ -251,10 +256,10 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
       soil.lineTo(width + 4, CANVAS_H * 2);
     };
     const resize = () => {
-      zoom = zoomFor(wide());
+      zoom = zoomFor(small());
       width = lane.clientWidth / zoom;
       // В пиксельном виде точка холста — клетка: на телефоне она мельче, как и вся сцена
-      scale = (gear?.cell ? 1 / (gear.cell * (wide() < 768 ? 0.66 : 1)) : Math.min(devicePixelRatio || 1, 2)) * zoom;
+      scale = (gear?.cell ? 1 / (gear.cell * (small() ? 0.66 : 1)) : Math.min(devicePixelRatio || 1, 2)) * zoom;
       canvas.style.height = `${CANVAS_H * zoom}px`;
       button.style.width = `${HOG_W * zoom}px`;
       button.style.height = `${R * 2.6 * zoom}px`;
@@ -676,6 +681,9 @@ export function GameHogLane({ night, sky, greeting, gear }: GameHogLaneProps) {
         asleep = false;
         sleepy = false;
         say('Фыр! Я не спал.');
+      } else if (wish.current) {
+        say(wish.current, 3500);
+        wish.current = undefined;
       } else say(PHRASES[Math.floor(Math.random() * PHRASES.length)]!);
       // Спокойный режим — только реплика, без прыжков
       flip = still ? 0 : 1;

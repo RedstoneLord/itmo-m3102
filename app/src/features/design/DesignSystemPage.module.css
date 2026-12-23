@@ -328,3 +328,31 @@
   justify-content: center;
   gap: var(--space-2);
 }
+
+.holidays {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: var(--space-5) var(--space-3);
+  width: 100%;
+}
+
+.holidays li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+.holidays strong {
+  font-weight: var(--weight-semibold);
+}
+
+.holidays small {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.holidays [data-now] strong {
+  color: var(--color-accent-text);
+}

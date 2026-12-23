@@ -147,7 +147,7 @@ export function HomeScene({ scenery, date, time, room, peek, framed = false }: H
     const place = () => {
       // По ширине самой картины: на главной это ширина окна, в настройках — рамки
       const wide = scene.clientWidth;
-      const zoom = wide < 768 ? LAND_ZOOM : 1;
+      const zoom = framed || wide < 768 ? LAND_ZOOM : 1;
       const top = scene.parentElement!.getBoundingClientRect();
       const box = scene.getBoundingClientRect();
       const x =

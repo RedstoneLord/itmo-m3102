@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
-import { Hedgehog } from '../hedgehog/Hedgehog';
+import { HogFigure } from '../hedgehog/HogFigure';
 import styles from './EmptyState.module.css';
 
 interface EmptyStateProps {
@@ -24,7 +24,7 @@ export function EmptyState({ icon: Icon, title, description, action, compact = f
         </span>
       ) : (
         // Без своей иконки — ёжик: пустой экран не выглядит сломанным
-        !compact && <Hedgehog size={64} still className={styles.mascot} />
+        !compact && <HogFigure className={styles.mascot} />
       )}
       <strong>{title}</strong>
       {description && <p className={styles.description}>{description}</p>}

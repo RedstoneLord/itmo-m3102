@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { CLEARED_EVENT, CLEARED_PHRASES } from '../../lib/celebrate';
-import { HedgehogSvg } from './Hedgehog';
+import { HogFigure } from './HogFigure';
 import styles from './CelebrateHedgehog.module.css';
 
 /**
@@ -39,7 +39,7 @@ export function CelebrateHedgehog() {
           role="status"
         >
           <span className={styles.bubble}>{phrase}</span>
-          <HedgehogSvg size={72} />
+          <HogFigure size={25} />
         </motion.div>
       )}
     </AnimatePresence>
