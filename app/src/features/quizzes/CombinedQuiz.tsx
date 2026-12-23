@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { QuizRunner } from '../../components/quiz/Quiz';
 import { parseQuiz, type QuizData } from '../../components/quiz/parseQuiz';
 import { toISODate } from '../../lib/dates';
@@ -30,13 +30,15 @@ interface CombinedQuizProps {
   description?: string;
   /** Не больше стольких вопросов (случайные) */
   limit?: number;
+  /** Вместо теста, если ни одного вопроса в тестах уже нет: конспект переписали, а запись об ошибке осталась */
+  empty?: ReactNode;
 }
 
 /**
  * Вопросы из нескольких тестов одним прохождением — повторение ошибок и тест перед контрольной.
  * Каждый ответ записывается в повторение исходного вопроса: ошибся здесь — вопрос вернётся завтра.
  */
-export function CombinedQuiz({ picks, title, description = '', limit }: CombinedQuizProps) {
+export function CombinedQuiz({ picks, title, description = '', limit, empty = null }: CombinedQuizProps) {
   const recordAnswer = useQuizStore((state) => state.recordAnswer);
   const [built, setBuilt] = useState<{ data: QuizData; origins: Origin[] } | null>(null);
   const picksKey = JSON.stringify(picks);
@@ -67,11 +69,12 @@ export function CombinedQuiz({ picks, title, description = '', limit }: Combined
   }, [picksKey, title, description, limit]);
 
   if (!built) return null;
-  if (!built.data.questions.length) return null;
+  if (!built.data.questions.length) return empty;
   return (
     <QuizRunner
       data={built.data}
       full
+      pageTitled
       onAnswer={(index, ok) => {
         const origin = built.origins[index];
         if (origin) recordAnswer(origin.key, origin.index, ok, toISODate(new Date()));

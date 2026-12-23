@@ -10,7 +10,7 @@ import { pluralize } from '../../lib/pluralize';
 import { useSyncReady } from '../../services/syncStore';
 import type { ISODate, Subject } from '../../types/models';
 import { QuizProgressBar, useSubjectQuizProgress } from '../quizzes/QuizProgress';
-import { dueCards, useQuizStore } from '../quizzes/quizStore';
+import { useDueCards } from '../quizzes/useDueCards';
 import { nextOccurrence, type ScheduleData } from '../schedule/occurrences';
 import { useScheduleData } from '../schedule/scheduleStore';
 import { useSubjectsStore } from '../subjects/subjectsStore';
@@ -60,7 +60,7 @@ export function SubjectsPanel({ today, time }: { today: ISODate; time: string })
 
 /** Напоминание на главной, когда есть вопросы на повторение */
 export function ReviewBanner({ today }: { today: ISODate }) {
-  const due = useQuizStore((state) => dueCards(state.review, today).length);
+  const due = useDueCards(today).length;
   if (!due) return null;
   return (
     <Link to={SECTIONS.review.path} className={cn('ice-note', styles.banner)}>

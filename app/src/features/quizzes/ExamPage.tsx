@@ -26,8 +26,8 @@ export function ExamPage() {
       {sources.length ? (
         <CombinedQuiz
           picks={sources.map((source) => ({ key: source.key }))}
-          title={`Перед контрольной: ${subject.name}`}
-          description={`${EXAM_QUESTIONS} случайных вопросов из всех тестов предмета. Ошибки попадут в «Повторение».`}
+          title={subject.name}
+          description="Случайные вопросы из всех тестов предмета. Ошибки попадут в «Повторение»."
           limit={EXAM_QUESTIONS}
         />
       ) : (
