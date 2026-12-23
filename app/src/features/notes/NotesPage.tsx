@@ -97,7 +97,7 @@ export function NotesPage() {
           description={query ? `Ничего не найдено по запросу «${query.trim()}».` : 'Храните здесь всё, что стоит запомнить.'}
         />
       ) : (
-        <List>
+        <List sheet>
           {visibleNotes.map((note) => (
             <NoteRow key={note.id} note={note} today={today} onEdit={dialog.openEdit} showSubject />
           ))}

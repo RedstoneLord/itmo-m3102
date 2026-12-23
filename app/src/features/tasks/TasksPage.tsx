@@ -94,7 +94,7 @@ export function TasksPage() {
       {visibleTasks.length === 0 ? (
         <EmptyState compact icon={SquareCheck} title="Здесь пока нет задач" description="Задачи, подходящие под этот фильтр, появятся здесь." />
       ) : (
-        <List>
+        <List sheet>
           {visibleTasks.map((task) => (
             <TaskRow key={task.id} task={task} today={today} onEdit={dialog.openEdit} />
           ))}

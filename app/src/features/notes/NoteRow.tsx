@@ -5,9 +5,11 @@ import { IconButton } from '../../components/ui/IconButton';
 import { ListItem } from '../../components/ui/List';
 import { formatDayLabel } from '../../lib/dates';
 import type { ISODate, Note } from '../../types/models';
+import { SubjectDrawing } from '../subjects/SubjectDrawing';
 import { useOptionalSubjectName } from '../subjects/subjectsStore';
 import { useNotesStore } from './notesStore';
 import styles from '../materials/MaterialRow.module.css';
+import own from './NoteRow.module.css';
 
 interface NoteRowProps {
   note: Note;
@@ -32,15 +34,21 @@ export function NoteRow({ note, today, onEdit, showSubject = false }: NoteRowPro
   const confirmDelete = useConfirmDelete<Note>();
 
   const preview = firstLine(note.content);
-  const meta = showSubject ? [subjectName, preview].filter(Boolean).join(' · ') : (preview ?? 'Пока нет текста');
+  const meta = showSubject ? [subjectName, preview].filter(Boolean).join(': ') : (preview ?? 'Пока нет текста');
 
   return (
     <>
       <ListItem
         leading={
-          <span className={styles.icon}>
-            <NotebookPen size={14} strokeWidth={1.75} aria-hidden />
-          </span>
+          // Общий список: рисунок предмета отличает строки друг от друга. Внутри предмета он был бы одинаков у всех
+          showSubject &&
+          (note.subjectId && subjectName ? (
+            <SubjectDrawing subjectId={note.subjectId} name={subjectName} className={own.drawing} />
+          ) : (
+            <span className={own.blank}>
+              <NotebookPen size={16} strokeWidth={1.75} aria-hidden />
+            </span>
+          ))
         }
         title={
           <button type="button" className={styles.titleButton} onClick={() => onEdit(note)} data-row-action>
