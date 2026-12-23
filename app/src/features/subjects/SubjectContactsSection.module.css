@@ -4,12 +4,6 @@
   color: var(--color-text-muted);
 }
 
-.empty {
-  padding: var(--space-2) 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
 .contactLink {
   display: inline-flex;
   align-items: center;

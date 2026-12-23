@@ -1,6 +1,5 @@
 import { Plus } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import { List } from '../../components/ui/List';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { pluralize } from '../../lib/pluralize';
 import { useEditMode } from '../settings/EditModeContext';
@@ -8,6 +7,7 @@ import { SubjectDialog } from './SubjectDialog';
 import { SubjectRow } from './SubjectRow';
 import { useSubjectDialog } from './useSubjectDialog';
 import { useSubjectsStore } from './subjectsStore';
+import styles from './SubjectsPage.module.css';
 
 /** Страница предметов. Предметы хранятся в localStorage. */
 export function SubjectsPage() {
@@ -29,11 +29,11 @@ export function SubjectsPage() {
         }
       />
 
-      <List sheet className="stagger">
+      <ul className={styles.list}>
         {subjects.map((subject) => (
           <SubjectRow key={subject.id} subject={subject} />
         ))}
-      </List>
+      </ul>
 
       <SubjectDialog target={dialog.target} onClose={dialog.close} />
     </>

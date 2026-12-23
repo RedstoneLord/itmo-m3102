@@ -14,11 +14,10 @@ interface SubjectContactsSectionProps {
 
 /** Компактный блок в шапке предмета: контакты по ролям и ссылка на общий чат. */
 export function SubjectContactsSection({ contacts, telegramChatUrl }: SubjectContactsSectionProps) {
+  if (!contacts.length && !telegramChatUrl) return null;
   return (
     <Section title="Контакты" className={styles.section}>
-      {contacts.length === 0 ? (
-        <p className={styles.empty}>Контакты не добавлены</p>
-      ) : (
+      {contacts.length > 0 && (
         <List>
           {contacts.map((contact, index) => (
             <ListItem

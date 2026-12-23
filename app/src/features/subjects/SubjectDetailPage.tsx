@@ -18,6 +18,7 @@ import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { MaterialDialog } from '../materials/MaterialDialog';
 import { useMaterialDialog } from '../materials/useMaterialDialog';
 import { useMaterialsStore } from '../materials/materialsStore';
+import { SubjectSemester } from '../materials/SemesterMap';
 import { NoteDialog } from '../notes/NoteDialog';
 import { useNoteDialog } from '../notes/useNoteDialog';
 import { useNotesStore } from '../notes/notesStore';
@@ -41,6 +42,7 @@ import { SubjectLinksTab } from './SubjectLinksTab';
 import { SubjectMaterialsTab } from './SubjectMaterialsTab';
 import { SubjectNotesTab } from './SubjectNotesTab';
 import { SubjectOverview } from './SubjectOverview';
+import { LiveScene } from './SubjectScene';
 import { SubjectTasksTab } from './SubjectTasksTab';
 import { getNextDeadline, getOverdueCount } from './subjectStats';
 import { useSubjectDialog } from './useSubjectDialog';
@@ -126,7 +128,7 @@ export function SubjectDetailPage() {
 
   const subtitle = [
     subject.teacherPrimary ?? 'Преподаватель не назначен',
-    overdue > 0 ? `Просрочено: ${overdue}` : nextDeadline ? `Ближайший дедлайн ${formatShortDate(nextDeadline, 'long')}` : ready && 'Нет дедлайнов',
+    tab !== 'overview' && (overdue > 0 ? `Просрочено: ${overdue}` : nextDeadline ? `Ближайший дедлайн ${formatShortDate(nextDeadline, 'long')}` : ''),
     stamp,
   ]
     .filter(Boolean)
@@ -136,30 +138,33 @@ export function SubjectDetailPage() {
 
   return (
     <>
-      <PageHeader
-        title={subject.name}
-        subtitle={subtitle}
-        reveal={shouldRevealTitle}
-        actions={
-          <>
-            <AiDigestButton
-              subjectId={subject.id}
-              subjectName={subject.name}
-              info={subjectInfoItems}
-              notes={subjectLectureNotes}
-              materials={[...subjectMaterials, ...subjectLinks]}
-              links={subjectGroupLinks}
-              personalNotes={subjectNotes}
-              today={today}
-            />
-            {isEditMode && (
-              <Button variant="secondary" icon={Pencil} onClick={() => subjectDialog.openEdit(subject)}>
-                Изменить
-              </Button>
-            )}
-          </>
-        }
-      />
+      <div className={styles.head} data-tab={tab}>
+        <PageHeader
+          title={subject.name}
+          subtitle={subtitle}
+          reveal={shouldRevealTitle}
+          actions={
+            <>
+              <AiDigestButton
+                subjectId={subject.id}
+                subjectName={subject.name}
+                info={subjectInfoItems}
+                notes={subjectLectureNotes}
+                materials={[...subjectMaterials, ...subjectLinks]}
+                links={subjectGroupLinks}
+                personalNotes={subjectNotes}
+                today={today}
+              />
+              {isEditMode && (
+                <Button variant="secondary" icon={Pencil} onClick={() => subjectDialog.openEdit(subject)}>
+                  Изменить
+                </Button>
+              )}
+            </>
+          }
+        />
+        <LiveScene key={subject.id} subjectId={subject.id} name={subject.name} className={styles.scene} />
+      </div>
 
       <Tabs label="Разделы предмета" items={tabItems} value={tab} onChange={setTab} className={styles.tabs} />
 
@@ -167,11 +172,12 @@ export function SubjectDetailPage() {
         {tab === 'overview' && (
           <>
             <SubjectCover subjectId={subject.id} today={today} time={time} nextDeadline={nextDeadline} overdue={overdue} />
+            <SubjectSemester subject={subject} notes={subjectLectureNotes} />
             <SubjectOverview
-              lead={
+              about={
                 <>
-                  <SubjectInfoSection items={subjectInfoItems} onEdit={subjectInfoDialog.openEdit} />
                   <SubjectContactsSection contacts={resolvedContacts} telegramChatUrl={subject.telegramChatUrl} />
+                  <SubjectInfoSection items={subjectInfoItems} onEdit={subjectInfoDialog.openEdit} />
                 </>
               }
               subjectId={subject.id}

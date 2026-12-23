@@ -25,8 +25,8 @@ const QUICK_LINKS_LIMIT = 5;
 const LAST_NOTES_LIMIT = 4;
 
 interface SubjectOverviewProps {
-  /** Плитки перед остальными: контакты и «О курсе» */
-  lead?: ReactNode;
+  /** Справочное после остального: контакты и «О курсе» */
+  about?: ReactNode;
   subjectId: string;
   lectureNotes: LectureNote[];
   onEditNote: (note: LectureNote) => void;
@@ -42,10 +42,10 @@ interface SubjectOverviewProps {
 
 /**
  * Всё по предмету на одном экране: дедлайны и ДЗ группы по этому предмету, конспекты последних занятий,
- * свой учебный план, материалы и ссылки. Раньше «Обзор» показывал только личные задачи — общего тут не было.
+ * свой учебный план, материалы и ссылки. Пустых блоков нет: сколько чего, видно по числам на вкладках.
  */
 export function SubjectOverview({
-  lead,
+  about,
   subjectId,
   lectureNotes,
   onEditNote,
@@ -79,74 +79,66 @@ export function SubjectOverview({
 
   return (
     <div className={styles.grid}>
-      {lead}
+      <DeadlinesPanel subjectId={subjectId} hideEmpty />
 
-      <DeadlinesPanel subjectId={subjectId} />
+      <HomeworkPanel subjectId={subjectId} today={today} hideEmpty />
 
-      <HomeworkPanel subjectId={subjectId} today={today} />
-
-      <Section
-        title="Конспекты занятий"
-        action={
-          // «Все» — в папки конспектов этого предмета (раздел «Материалы → Конспекты»)
-          <Link to={`${SECTIONS.materials.path}?s=${encodeURIComponent(subjectId)}`} className={buttonClass('ghost', 'sm')}>
-            Все
-          </Link>
-        }
-      >
-        {!ready ? (
-          <LinesSkeleton label="Загружаем конспекты" />
-        ) : lastNotes.length === 0 ? (
-          <p className={styles.empty}>Конспектов пока нет.</p>
-        ) : (
-          <List>
-            {lastNotes.map((note) => (
-              <LectureNoteRow key={note.id} note={note} today={today} onEdit={onEditNote} />
-            ))}
-          </List>
-        )}
-      </Section>
-
-      <Section title="Быстрые ссылки" action={seeAll('links')}>
-        {groupLinks.length > 0 && <LinkRows links={groupLinks} />}
-        {!ready ? (
-          <LinesSkeleton label="Загружаем ссылки" />
-        ) : quickLinks.length === 0 ? (
-          groupLinks.length === 0 && <p className={styles.empty}>Ссылок пока нет.</p>
-        ) : (
-          <List>
-            {quickLinks.map((link) => (
-              <MaterialRow key={link.id} material={link} today={today} onEdit={onEditMaterial} />
-            ))}
-          </List>
-        )}
-      </Section>
-
-      <Section title="Мой план" meta={plan.length || undefined} action={seeAll('tasks')}>
-        {plan.length === 0 ? (
-          <p className={styles.empty}>Своих задач по предмету нет.</p>
-        ) : (
+      {plan.length > 0 && (
+        <Section title="Мой план" meta={plan.length} action={seeAll('tasks')}>
           <List>
             {plan.map((task) => (
               <TaskRow key={task.id} task={task} today={today} onEdit={onEditTask} />
             ))}
           </List>
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section title="Материалы" action={seeAll('materials')}>
-        {!ready ? (
-          <LinesSkeleton label="Загружаем материалы" />
-        ) : recentMaterials.length === 0 ? (
-          <p className={styles.empty}>Материалов пока нет.</p>
-        ) : (
+      {(!ready || lastNotes.length > 0) && (
+        <Section
+          title="Последние конспекты"
+          action={
+            // «Все» — в папки конспектов этого предмета (раздел «Материалы → Конспекты»)
+            <Link to={`${SECTIONS.materials.path}?s=${encodeURIComponent(subjectId)}`} className={buttonClass('ghost', 'sm')}>
+              Все
+            </Link>
+          }
+        >
+          {ready ? (
+            <List>
+              {lastNotes.map((note) => (
+                <LectureNoteRow key={note.id} note={note} today={today} onEdit={onEditNote} />
+              ))}
+            </List>
+          ) : (
+            <LinesSkeleton label="Загружаем конспекты" />
+          )}
+        </Section>
+      )}
+
+      {recentMaterials.length > 0 && (
+        <Section title="Материалы" action={seeAll('materials')}>
           <List>
             {recentMaterials.map((material) => (
               <MaterialRow key={material.id} material={material} today={today} onEdit={onEditMaterial} />
             ))}
           </List>
-        )}
-      </Section>
+        </Section>
+      )}
+
+      {groupLinks.length + quickLinks.length > 0 && (
+        <Section title="Быстрые ссылки" action={seeAll('links')}>
+          {groupLinks.length > 0 && <LinkRows links={groupLinks} />}
+          {quickLinks.length > 0 && (
+            <List>
+              {quickLinks.map((link) => (
+                <MaterialRow key={link.id} material={link} today={today} onEdit={onEditMaterial} />
+              ))}
+            </List>
+          )}
+        </Section>
+      )}
+
+      {about}
     </div>
   );
 }

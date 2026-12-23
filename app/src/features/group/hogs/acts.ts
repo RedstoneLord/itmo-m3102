@@ -1,6 +1,6 @@
 import type { Pose } from '../../../components/hedgehog/hogWalker';
 import type { HogWear } from '../../../components/hedgehog/hogArt';
-import { at, bend, box, clamp, disc, ease, flame, glow, line, loop, mix, note, poly, shape, star, text, type Pen } from './brush';
+import { at, bend, box, clamp, disc, ease, flame, glow, line, loop, mix, note, poly, shape, star, text, type Pen } from '../../../lib/brush';
 
 /** Что сейчас происходит: t — секунды игры, on — насколько ёжик занят своим делом (0 — просто стоит) */
 export interface Play {

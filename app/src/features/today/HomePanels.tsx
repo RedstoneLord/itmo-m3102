@@ -70,7 +70,7 @@ function DeadlineRow({ item, done }: { item: GroupDeadline; done: boolean }) {
   );
 }
 
-export function DeadlinesPanel({ subjectId }: { subjectId?: string }) {
+export function DeadlinesPanel({ subjectId, hideEmpty = false }: { subjectId?: string; hideEmpty?: boolean }) {
   const allDeadlines = useGroupStore((state) => state.deadlines);
   const deadlines = subjectId ? allDeadlines.filter((item) => deadlineSubjectId(item.name) === subjectId) : allDeadlines;
   const done = useGroupStore((state) => state.deadlinesDone);
@@ -79,6 +79,7 @@ export function DeadlinesPanel({ subjectId }: { subjectId?: string }) {
   const completed = deadlines.filter((item) => done[item.id]);
   const ready = useSyncReady();
   useConfettiWhenCleared(active.length);
+  if (hideEmpty && ready && !deadlines.length) return null;
 
   return (
     <Section title="Ближайшие дедлайны" action={<SectionLink to={SECTIONS.deadlines.path}>Все дедлайны</SectionLink>}>
@@ -111,12 +112,13 @@ export function DeadlinesPanel({ subjectId }: { subjectId?: string }) {
 }
 
 /** 5 ближайших невыполненных заданий группы */
-export function HomeworkPanel({ today, subjectId }: { today: ISODate; subjectId?: string }) {
+export function HomeworkPanel({ today, subjectId, hideEmpty = false }: { today: ISODate; subjectId?: string; hideEmpty?: boolean }) {
   const items = useHomeworkStore((state) => state.items);
   const done = useHomeworkStore((state) => state.done);
   const open = items.filter((item) => !done[item.id] && (!subjectId || resolveSubjectFolder(item.subject) === subjectId));
   const ready = useSyncReady();
   useConfettiWhenCleared(open.length);
+  if (hideEmpty && ready && !open.length) return null;
   const active = open.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 5);
 
   return (

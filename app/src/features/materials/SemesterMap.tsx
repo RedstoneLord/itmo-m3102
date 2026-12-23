@@ -8,7 +8,8 @@ import { SubjectDrawing } from '../subjects/SubjectDrawing';
 import { noteLink } from './LessonHits';
 import { LESSONS, lessonRange, percent } from './LessonList';
 import { fullTitle } from './noteTopics';
-import type { Reading } from './readingStore';
+import { useLectureNotesStore } from './lectureNotesStore';
+import { firstSyncOf, unfinished, useReadingStore, type Reading } from './readingStore';
 import { stonesOf, type Stone } from './stones';
 import styles from './SemesterMap.module.css';
 
@@ -25,17 +26,19 @@ interface SemesterMapProps {
 const stoneLink = (stone: Stone, subjectId: string) =>
   stone.notes.length === 1 ? noteLink(stone.notes[0]!.id) : `/materials?s=${subjectId}&n=${encodeURIComponent(stone.label)}`;
 
+const linesOf = (notes: LectureNote[], reads: Record<string, Reading>, firstSync: string) =>
+  LESSONS.map((group) => ({ ...group, stones: stonesOf(notes, group.kind, reads, firstSync) })).filter(({ stones }) => stones.length);
+type LessonLine = ReturnType<typeof linesOf>[number];
+const placesOf = (lines: LessonLine[]) => Math.max(12, ...lines.flatMap(({ stones }) => stones.map((stone) => stone.to)));
+
 /**
  * Семестр на одном экране: строка — предмет, место — номер занятия, поэтому лекции всех предметов стоят друг под другом. Место залито
  * настолько, насколько конспект прочитан, и открывает его одним нажатием; тема — в подсказке. На телефоне вместо карты — список
  * (LectureNotesTab): в 24 места на узком экране не попасть.
  */
 export function SemesterMap({ shelf, reads, firstSync, currentId, onSelect }: SemesterMapProps) {
-  const rows = shelf.map((row) => ({
-    ...row,
-    lines: LESSONS.map((group) => ({ ...group, stones: stonesOf(row.inside, group.kind, reads, firstSync) })).filter(({ stones }) => stones.length),
-  }));
-  const places = Math.max(12, ...rows.flatMap(({ lines }) => lines.flatMap(({ stones }) => stones.map((stone) => stone.to))));
+  const rows = shelf.map((row) => ({ ...row, lines: linesOf(row.inside, reads, firstSync) }));
+  const places = placesOf(rows.flatMap(({ lines }) => lines));
 
   // IceRoot — ради подсказок набора: одна на все места, переезжает от номера к номеру
   return (
@@ -50,21 +53,42 @@ export function SemesterMap({ shelf, reads, firstSync, currentId, onSelect }: Se
               </button>
               {about}
             </div>
-            <div className={styles.lines}>
-              {lines.map(({ kind, title, type, stones }) => (
-                <div key={kind} className={styles.line} style={{ '--type-color': classTypeColorVar(type) } as CSSProperties}>
-                  <span aria-hidden>{title}</span>
-                  <ol aria-label={`${subject.name}, ${title.toLowerCase()}`}>
-                    {stones.map((stone) => (
-                      <StoneMark key={stone.from} stone={stone} kind={kind} subject={subject} currentId={currentId} />
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </div>
+            <Lines subject={subject} lines={lines} currentId={currentId} />
           </li>
         ))}
       </ul>
+    </IceRoot>
+  );
+}
+
+function Lines({ subject, lines, currentId }: { subject: Subject; lines: LessonLine[]; currentId?: string }) {
+  return (
+    <div className={styles.lines}>
+      {lines.map(({ kind, title, type, stones }) => (
+        <div key={kind} className={styles.line} style={{ '--type-color': classTypeColorVar(type) } as CSSProperties}>
+          <span aria-hidden>{title}</span>
+          <ol aria-label={`${subject.name}, ${title.toLowerCase()}`}>
+            {stones.map((stone) => (
+              <StoneMark key={stone.from} stone={stone} kind={kind} subject={subject} currentId={currentId} />
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Семестр одного предмета — на его странице: что было, что прочитано и где остановились */
+export function SubjectSemester({ subject, notes }: { subject: Subject; notes: LectureNote[] }) {
+  const all = useLectureNotesStore((state) => state.lectureNotes);
+  const reads = useReadingStore((state) => state.reads);
+  const lines = linesOf(notes, reads, firstSyncOf(all));
+  if (!lines.length) return null;
+  return (
+    <IceRoot>
+      <div className={styles.solo} style={{ '--places': placesOf(lines) } as CSSProperties}>
+        <Lines subject={subject} lines={lines} currentId={unfinished(notes, reads)?.id} />
+      </div>
     </IceRoot>
   );
 }

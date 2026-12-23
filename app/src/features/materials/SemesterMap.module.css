@@ -181,3 +181,40 @@
   font-weight: 450;
   color: var(--faint);
 }
+
+/* Страница предмета: места лежат прямо на странице, крупнее и без списка вокруг */
+.solo {
+  margin-bottom: 32px;
+}
+
+.solo :is(.stone, .gap > span) {
+  height: 38px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+
+/* На телефоне 24 места в ряд — это иголки: переносим по семь, как неделю в календаре */
+@media (max-width: 767px) {
+  .solo .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .solo .line + .line {
+    margin-top: 10px;
+  }
+
+  .solo .line > ol {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .solo .line li {
+    grid-column: span var(--span);
+  }
+
+  .solo :is(.stone, .gap > span) {
+    height: 44px;
+  }
+}

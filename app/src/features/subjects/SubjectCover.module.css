@@ -1,17 +1,10 @@
-/* Один лист, три колонки: тесты — главное действие, им больше места */
+/* Три ответа прямо на странице: когда пара, что сдавать, как тесты. Без листа — это текст шапки, а не плитки */
 .cover {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
-  margin-bottom: 20px;
-  overflow: clip;
-  border-radius: var(--ice-r-pane);
-  background: var(--ice-pane-bg);
-  box-shadow: var(--sheet-edge);
-}
-
-:global(:root[data-style='glass']) .cover {
-  background: var(--surface-tile);
-  box-shadow: var(--surface-shadow);
+  grid-template-columns: auto auto minmax(260px, 420px);
+  gap: 16px 56px;
+  align-items: start;
+  margin-bottom: 28px;
 }
 
 .card {
@@ -19,11 +12,6 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  padding: 16px 20px;
-}
-
-.card + .card {
-  border-left: 1px solid var(--line);
 }
 
 .label {
@@ -69,24 +57,20 @@
   margin-top: var(--space-1);
 }
 
-@media (max-width: 767px) {
-  /* Две карточки в ряд — по ~160px: крупный заголовок («Просрочено: 1») не помещался и вылезал за край */
-  .card {
-    padding: var(--space-3) var(--space-4);
-  }
-
-  /* Переносить можно только по пробелу: «Просрочено: 1» — слово целиком, число строкой ниже, а не «Просрочен / о» */
-  .value {
-    font-size: 1rem;
-  }
-
+@media (max-width: 900px) {
   .cover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px 20px;
   }
 
   .card:last-child {
     grid-column: 1 / -1;
-    border-top: 1px solid var(--line);
-    border-left: 0;
+  }
+}
+
+/* Переносить можно только по пробелу: «Просрочено: 1» — слово целиком, число строкой ниже, а не «Просрочен / о» */
+@media (max-width: 767px) {
+  .value {
+    font-size: 1rem;
   }
 }

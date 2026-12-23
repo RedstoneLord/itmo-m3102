@@ -20,10 +20,3 @@
     margin-bottom: var(--space-3);
   }
 }
-
-/* Пустая плитка — одной строкой: высокие «пока нет» отодвигали то, что есть */
-.empty {
-  margin: 0;
-  font-size: var(--ice-text);
-  color: var(--faint);
-}

@@ -1,7 +1,7 @@
 import { BOX, FOOT, paintHog, STILL, type GameArt } from '../../../components/hedgehog/hogArt';
 import { HOG_R } from '../../../components/hedgehog/hogWalker';
 import { ACTS, type Act, type Play } from './acts';
-import { at, clamp, ease, type Pen } from './brush';
+import { at, clamp, ease, type Pen } from '../../../lib/brush';
 
 /** Ширина сцены в радиусах ёжика и место ёжика от её левого края: справа стоят его вещи */
 const WIDTH = 6.2;

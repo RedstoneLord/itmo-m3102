@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../lib/motion';
-import { clamp } from './hogs/brush';
+import { clamp } from '../../lib/brush';
 import styles from './KhinkaliHeap.module.css';
 
 const BODY = 'M12 3.4C13 6.2 16.2 7.4 18.8 10.2C21.6 13.2 21.4 18 18 19.8C15 21.4 9 21.4 6 19.8C2.6 18 2.4 13.2 5.2 10.2C7.8 7.4 11 6.2 12 3.4Z';

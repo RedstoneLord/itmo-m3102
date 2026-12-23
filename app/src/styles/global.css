@@ -421,6 +421,10 @@ html {
   view-transition-name: morph-title;
 }
 
+:root:not(.morph-from) [data-morph-art-target] {
+  view-transition-name: morph-art;
+}
+
 /* Переход по ссылке должен ощущаться мгновенным: заголовок перетекает быстро, страница меняется ещё быстрее
    (420 мс у смены темы здесь давали «залипание» на телефоне) */
 :root.morphing::view-transition-old(root),
@@ -428,7 +432,8 @@ html {
   animation-duration: 160ms;
 }
 
-::view-transition-group(morph-title) {
+::view-transition-group(morph-title),
+::view-transition-group(morph-art) {
   animation-duration: 280ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }

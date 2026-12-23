@@ -42,7 +42,7 @@ export function SubjectCover({ subjectId, today, time, nextDeadline, overdue = 0
             </strong>
             <span className={styles.sub}>
               {CLASS_TYPE_LABELS[next.details.type]}
-              {next.details.room && ` · ауд. ${next.details.room}`}
+              {next.details.room && ` в ${next.details.room}`}
             </span>
           </>
         ) : (
