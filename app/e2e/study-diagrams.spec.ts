@@ -2,13 +2,16 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { mockGithub } from './github';
 
-const notePath = 'Конспекты/Линейная_Алгебра/Лекция_11/Матрица_перехода_СЛАУ_и_векторы_в_пространстве.md';
+/** Адрес как у лекции, а текст свой (fixtures/study-note.md): настоящие лекции группа делит и переименовывает */
+const notePath = 'Конспекты/Линейная_Алгебра/Лекция_99/Проверка_схем.md';
+const noteFile = 'app/e2e/fixtures/study-note.md';
 const classicNote = '#/note/' + notePath.split('/').map(encodeURIComponent).join('/');
 const modernNote = '#/materials/notes/' + encodeURIComponent('gh:' + notePath);
 
 async function prepare(page: Page, classic: boolean, theme: 'light' | 'dark' = 'light', path = notePath) {
   await mockGithub(page);
-  const note = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+  const file = path === notePath ? noteFile : path;
+  const note = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
   const entry = { path, type: 'blob', sha: '11' };
   const context = page.context();
   const tree = { truncated: false, tree: [entry] };
