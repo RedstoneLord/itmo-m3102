@@ -1,3 +1,5 @@
+import { Checkbox } from '../../components/ui/Checkbox';
+import { Dropdown, type DropdownOption } from '../../components/ui/Dropdown';
 import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
 import { readEdge, readNode, updateEdge, updateNode } from './diagramEdits';
@@ -5,23 +7,23 @@ import styles from './DiagramEditorPage.module.css';
 
 export type Selection = { node: string } | { edge: number } | { shape: number } | null;
 
-const COLORS = [
-  ['', 'Как обычно'],
-  ['red', 'Красный'],
-  ['orange', 'Оранжевый'],
-  ['green', 'Зелёный'],
-  ['blue', 'Синий'],
-  ['purple', 'Фиолетовый'],
-  ['gray', 'Серый'],
-] as const;
-const SHAPES = [
-  ['box', 'Прямоугольник'],
-  ['round', 'Скруглённый'],
-  ['diamond', 'Ромб (условие)'],
-  ['circle', 'Круг'],
-  ['db', 'База данных'],
-  ['note', 'Заметка'],
-] as const;
+const COLORS: DropdownOption[] = [
+  { value: '', label: 'Как обычно' },
+  { value: 'red', label: 'Красный' },
+  { value: 'orange', label: 'Оранжевый' },
+  { value: 'green', label: 'Зелёный' },
+  { value: 'blue', label: 'Синий' },
+  { value: 'purple', label: 'Фиолетовый' },
+  { value: 'gray', label: 'Серый' },
+];
+const SHAPES: DropdownOption[] = [
+  { value: 'box', label: 'Прямоугольник' },
+  { value: 'round', label: 'Скруглённый' },
+  { value: 'diamond', label: 'Ромб (условие)' },
+  { value: 'circle', label: 'Круг' },
+  { value: 'db', label: 'База данных' },
+  { value: 'note', label: 'Заметка' },
+];
 
 interface DiagramInspectorProps {
   lang: string;
@@ -32,7 +34,7 @@ interface DiagramInspectorProps {
 
 /**
  * Свойства выбранного на холсте: подпись, цвет, форма вершины; вес, цвет, пунктир и направление ребра.
- * Каждое изменение — правка строки исходного текста (diagramEdits.ts), её видно слева и в конспекте.
+ * Каждое изменение — правка строки исходного текста (diagramEdits.ts), её видно в поле «Исходный текст» и в конспекте.
  */
 export function DiagramInspector({ lang, source, selection, onChange }: DiagramInspectorProps) {
   const graphLike = lang === 'graph' || lang === 'diagram';
@@ -57,23 +59,11 @@ export function DiagramInspector({ lang, source, selection, onChange }: DiagramI
         </Field>
         {kind === 'diagram' ? (
           <Field label="Форма">
-            <select className={styles.select} value={node.shape} onChange={(event) => apply({ shape: event.target.value })}>
-              {SHAPES.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <Dropdown aria-label="Форма" value={node.shape ?? ''} options={SHAPES} onChange={(value) => apply({ shape: value })} />
           </Field>
         ) : (
           <Field label="Цвет">
-            <select className={styles.select} value={node.color ?? ''} onChange={(event) => apply({ color: event.target.value || undefined })}>
-              {COLORS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <Dropdown aria-label="Цвет" value={node.color ?? ''} options={COLORS} onChange={(value) => apply({ color: value || undefined })} />
           </Field>
         )}
       </section>
@@ -100,31 +90,19 @@ export function DiagramInspector({ lang, source, selection, onChange }: DiagramI
           />
         </Field>
         <Field label="Цвет">
-          <select className={styles.select} value={edge.color ?? ''} onChange={(event) => apply({ color: event.target.value || undefined })}>
-            {COLORS.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <Dropdown aria-label="Цвет" value={edge.color ?? ''} options={COLORS} onChange={(value) => apply({ color: value || undefined })} />
         </Field>
-        <label className={styles.check}>
-          <input type="checkbox" checked={edge.arrow !== '--'} onChange={(event) => apply({ directed: event.target.checked })} />
-          Со стрелкой
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" checked={edge.dashed} onChange={(event) => apply({ dashed: event.target.checked })} />
-          Пунктир
-        </label>
+        <Checkbox label="Со стрелкой" checked={edge.arrow !== '--'} onChange={(event) => apply({ directed: event.target.checked })} />
+        <Checkbox label="Пунктир" checked={edge.dashed} onChange={(event) => apply({ dashed: event.target.checked })} />
       </section>
     );
   }
 
   const hint =
     lang === 'graph' || lang === 'diagram'
-      ? 'Нажмите на вершину или ребро, чтобы изменить подпись и цвет. Вершины перетаскиваются мышью.'
+      ? 'Нажмите на вершину или ребро, чтобы изменить подпись и цвет.'
       : lang === 'canvas'
-        ? 'Фигуры перетаскиваются мышью. «Добавить» — новый прямоугольник там, где нажмёте.'
-        : 'Меняйте текст слева — картинка обновляется сразу.';
+        ? '«Добавить» ставит новый прямоугольник там, где нажмёте.'
+        : 'Меняйте исходный текст — картинка обновится сразу.';
   return <p className={styles.inspectorHint}>{hint}</p>;
 }

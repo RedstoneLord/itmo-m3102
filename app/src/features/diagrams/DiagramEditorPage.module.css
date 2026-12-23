@@ -1,9 +1,11 @@
-/* Конструктор: панель инструментов, холст слева, исходный текст и свойства справа */
+/* Конструктор: лист с инструментами, холстом и масштабом слева, исходный текст и свойства справа */
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
 }
 
 .toolGroup {
@@ -12,62 +14,26 @@
   gap: 2px;
 }
 
-.toolGroup + .toolGroup {
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--color-border);
-}
-
-.tool {
-  border: 0;
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  height: 32px;
-  padding: 0 var(--space-2-5);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-@media (hover: hover) {
-  .tool:hover:not(:disabled) {
-    background: var(--color-bg-hover);
-    color: var(--color-text);
-  }
-}
-
 .tool:disabled {
   opacity: 0.4;
 }
 
-.toolActive {
-  background: var(--color-accent-soft);
+.tool.toolActive,
+.tool.toolActive:hover {
+  background: color-mix(in srgb, var(--accent-base) 14%, transparent);
   color: var(--color-accent-text);
 }
 
-@media (hover: hover) {
-  .toolActive:hover:not(:disabled) {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-text);
+/* Подписи помещаются только на широком экране; у значка остаётся подсказка и имя для скринридера */
+@container (max-width: 800px) {
+  .toolbar .tool > span {
+    display: none;
   }
 }
 
-.zoomValue {
-  border: 0;
-  background: transparent;
-  min-width: 52px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
+.zoomValue.zoomValue {
+  min-width: 56px;
   font-variant-numeric: tabular-nums;
-}
-
-@media (hover: hover) {
-  .zoomValue:hover {
-    background: var(--color-bg-hover);
-  }
 }
 
 .workspace {
@@ -85,15 +51,39 @@
 }
 
 .canvasPanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  container-type: inline-size;
   min-width: 0;
+  overflow: clip;
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .canvasPanel {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
+}
+
+.stageFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 8px 6px 16px;
+  border-top: 1px solid var(--line);
 }
 
 .toolHint {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  font-size: var(--ice-small);
+  color: var(--faint);
+}
+
+/* С пальца ни Ctrl, ни колеса нет */
+@media (pointer: coarse) {
+  .wheel {
+    display: none;
+  }
 }
 
 /* Холст: сетка точек, двигается и масштабируется; рисунок внутри — та же диаграмма, что в конспекте */
@@ -101,10 +91,7 @@
   position: relative;
   min-height: 460px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-bg-subtle);
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-text-muted) 28%, transparent) 1px, transparent 1px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1px);
   background-size: 20px 20px;
   cursor: grab;
   touch-action: none;
@@ -128,8 +115,12 @@
   transform-origin: 50% 0;
 }
 
-.viewport > figure {
+/* Рисунок лежит прямо на холсте: своя рамка из конспекта была бы карточкой в карточке */
+.canvasPanel .stage .viewport.viewport figure {
   margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 /* На холсте вершины и фигуры — «ручки» */
@@ -156,39 +147,25 @@
   min-width: 0;
 }
 
-.editor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.editorHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
 /* Исходный текст с номерами строк; строка с ошибкой — красным номером */
 .sourceWrap {
   display: flex;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .sourceWrap {
+  background: var(--surface-tile);
 }
 
 .sourceWrap:focus-within {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: 2px solid var(--focus);
 }
 
-.sourceInvalid {
-  border-color: color-mix(in srgb, var(--color-danger) 60%, var(--color-border));
+.sourceWrap.sourceInvalid {
+  outline: 2px solid var(--color-danger);
 }
 
 .gutter {
@@ -251,13 +228,18 @@
 
 .hint,
 .inspectorHint {
-  font-size: var(--text-xs);
+  font-size: var(--ice-small);
   line-height: 1.5;
-  color: var(--color-text-muted);
+  color: var(--faint);
+}
+
+.hint {
+  margin-top: 10px;
 }
 
 .error {
-  font-size: var(--text-xs);
+  margin-top: 10px;
+  font-size: var(--ice-small);
   line-height: 1.5;
   color: var(--color-danger);
 }
@@ -266,10 +248,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
+  padding: 16px;
+  border-radius: var(--ice-r-pane);
+  background: var(--ice-pane-bg);
+  box-shadow: var(--sheet-edge);
+}
+
+:global(:root[data-style='glass']) .inspector {
+  background: var(--surface-tile);
+  box-shadow: var(--surface-shadow);
 }
 
 .inspectorHead {
@@ -277,28 +264,6 @@
   font-weight: var(--weight-semibold);
 }
 
-.select {
-  width: 100%;
-  height: 36px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-sm);
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.check input {
-  accent-color: var(--color-accent);
-}
 .stage.studyStage {
   touch-action: auto;
 }
