@@ -79,7 +79,7 @@ export const MOBILE_TABS: Section[] = [SECTIONS.today, SECTIONS.schedule, SECTIO
 
 /** Страница «Ещё»: всё, что не поместилось в нижнюю панель, — теми же группами, что в боковом меню */
 export const MORE_GROUPS: { title: string; sections: Section[] }[] = [
-  { title: 'Учёба', sections: [SECTIONS.subjects, SECTIONS.tasks, SECTIONS.review, SECTIONS.notes] },
+  { title: 'Учёба', sections: [SECTIONS.tasks, SECTIONS.subjects, SECTIONS.review, SECTIONS.notes] },
   { title: 'Группа', sections: SIDEBAR_GROUP },
   { title: 'Игры', sections: SIDEBAR_GAMES },
 ];
