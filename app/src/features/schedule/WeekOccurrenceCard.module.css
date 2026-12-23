@@ -177,6 +177,15 @@
   opacity: 0.88;
 }
 
+/* Бледное (opacity) встаёт поверх кнопки карточки — прошедшая пара не открывалась по нажатию на текст */
+.past > :is(.about, .place) {
+  pointer-events: none;
+}
+
+.past .menu {
+  pointer-events: auto;
+}
+
 .past .subject,
 .past .room {
   color: var(--color-text-secondary);
