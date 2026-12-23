@@ -152,7 +152,21 @@ export function dress(host: HTMLElement, extra?: (host: HTMLElement) => void): (
     dressAll(host);
   };
   run();
+  // Маджонг меняет страницу целиком и тут же меряет кости. Наблюдатель сработал бы после замера, и поле прыгало на разницу раскладок,
+  // поэтому подмену всей разметки одеваем сразу
+  const html = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML')!;
+  Object.defineProperty(host, 'innerHTML', {
+    configurable: true,
+    get: () => html.get!.call(host),
+    set: (value: string) => {
+      html.set!.call(host, value);
+      run();
+    },
+  });
   const observer = new MutationObserver(run);
   observer.observe(host, { subtree: true, childList: true, characterData: true });
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    delete (host as { innerHTML?: string }).innerHTML;
+  };
 }

@@ -15,17 +15,18 @@ function own(page: HTMLElement) {
 
 /**
  * Одна игра для обоих оформлений: общий интерфейс, анимации и сохранения. Игра перерисовывает страницу целиком на каждый ход и тут же
- * меряет кости для их движения, поэтому переставлять её части нельзя — раскладка целиком в стилях, а кнопки одевает games/dress.ts.
+ * меряет кости для их движения, поэтому раскладка целиком в стилях, а кнопки games/dress.ts одевает до замера.
  */
 export default function MahjongPage() {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!host.current) return;
-    const stop = renderMahjongPage(host.current, { backHref: '#/more' });
+    // Сначала одеваем: первая же отрисовка меряет кости уже в нашей раскладке
     const undress = dress(host.current, own);
+    const stop = renderMahjongPage(host.current, { backHref: '#/more' });
     return () => {
-      undress();
       stop?.();
+      undress();
     };
   }, []);
   return <div ref={host} className={styles.host} />;

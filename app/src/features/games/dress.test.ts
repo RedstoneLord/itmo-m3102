@@ -52,6 +52,15 @@ it('окно игры: заголовок первым, кнопки после�
   expect([...host.querySelectorAll('#b footer button')].map((button) => button.textContent)).toEqual(['Передумал', 'Взять']);
 });
 
+it('подмена всей страницы одета сразу: игра меряет её, не дожидаясь наблюдателя', () => {
+  const host = page('');
+  stop = dress(host);
+  host.innerHTML = '<button class="btn2">Подсказка</button>';
+  expect(host.querySelector('button')!.classList.contains('ice-button')).toBe(true);
+  stop();
+  expect(Object.hasOwn(host, 'innerHTML')).toBe(false);
+});
+
 it('наблюдатель не гоняет сам себя по кругу и снимается', async () => {
   const host = page('<button class="btn2">Раздать [Enter]</button>');
   const extra = vi.fn();
