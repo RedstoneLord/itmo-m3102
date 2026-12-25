@@ -108,3 +108,6 @@ export function layoutDay(occurrences: ClassOccurrence[]): GridSlot[] {
   close();
   return slots;
 }
+
+/** Сколько полосок отменённых пар встаёт рядом в самом тесном месте дня */
+export const stripsOf = (occurrences: ClassOccurrence[]): number => Math.max(0, ...layoutDay(occurrences).map((slot) => slot.strips));

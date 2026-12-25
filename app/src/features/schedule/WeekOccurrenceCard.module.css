@@ -255,13 +255,7 @@
   writing-mode: vertical-rl;
 }
 
-/* Рядом с полоской на ноутбуке: длинная метка («Дополнительно») помещается целиком, а если нет — кончается многоточием */
-.badges > * {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+/* Рядом с полоской на ноутбуке карточка узкая: отступы меньше, чтобы метка («Дополнительно») помещалась целиком */
 @container (min-width: 60px) and (max-width: 132px) {
   .card {
     padding: 8px 6px 6px 14px;

@@ -12,7 +12,7 @@ import { useEditMode } from '../settings/EditModeContext';
 import type { OccurrenceAction } from './OccurrenceMenuItems';
 import { takesPlace, type ClassOccurrence, type DaySchedule } from './occurrences';
 import { WeekAgenda } from './WeekAgenda';
-import { freeTimes, gridBounds, layoutDay, pairTimes } from './weekGrid';
+import { freeTimes, gridBounds, layoutDay, pairTimes, stripsOf } from './weekGrid';
 import { WeekOccurrenceCard } from './WeekOccurrenceCard';
 import styles from './WeekView.module.css';
 
@@ -67,7 +67,7 @@ export function WeekView({ days, today, time, onOpenDay, onAddDate, onAction }: 
         style={
           {
             '--span': to - from,
-            gridTemplateColumns: `var(--gutter) ${shown.map((day) => (day.occurrences.length || isEditMode ? 'minmax(var(--day), 1fr)' : 'minmax(76px, 0.42fr)')).join(' ')}`,
+            gridTemplateColumns: `var(--gutter) ${shown.map((day) => (day.occurrences.length || isEditMode ? `minmax(calc(var(--day) + ${stripsOf(day.occurrences)} * var(--strip)), 1fr)` : 'minmax(76px, 0.42fr)')).join(' ')}`,
           } as CSSProperties
         }
       >

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ClassOccurrence } from './occurrences';
-import { freeTimes, gridBounds, layoutDay, pairTimes } from './weekGrid';
+import { freeTimes, gridBounds, layoutDay, pairTimes, stripsOf } from './weekGrid';
 
 const at = (key: string, startTime: string, endTime: string, status = 'regular') =>
   ({ key, date: '2026-10-05', status, details: { startTime, endTime } }) as unknown as ClassOccurrence;
@@ -44,6 +44,14 @@ describe('сетка недели', () => {
       ['y', 1, 2, 1],
       ['z', 0, 2, 1],
     ]);
+  });
+
+  it('день просит место под полоски: рядом с экзаменом — одна, просто отменённая пара — ни одной', () => {
+    const exam = at('exam', '09:50', '15:00');
+    expect(stripsOf([exam, at('off1', '09:50', '11:20', 'cancelled'), at('off2', '11:30', '13:00', 'cancelled')])).toBe(1);
+    expect(stripsOf([exam, at('off1', '09:50', '11:20', 'cancelled'), at('off2', '10:00', '11:00', 'cancelled')])).toBe(2);
+    expect(stripsOf([at('off', '09:50', '11:20', 'cancelled')])).toBe(0);
+    expect(stripsOf([])).toBe(0);
   });
 
   const day = (...occurrences: ClassOccurrence[]) => ({ date: '2026-10-05', occurrences });
