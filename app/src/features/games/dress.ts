@@ -1,5 +1,5 @@
 import { buttonLook } from '../../components/ui/Button';
-import { icon } from '../../ice/icons.js';
+import { icon, type IconName } from '../../ice/icons.js';
 
 /**
  * Игры группы рисуют себя сами, строками HTML, и их файлы мы не меняем. Здесь их разметка переодевается в набор Ice: кнопки, иконки,
@@ -8,7 +8,7 @@ import { icon } from '../../ice/icons.js';
  */
 
 /** Что написано на кнопке → иконка набора. Порядок важен: берётся первое совпадение */
-const ICONS: [RegExp, string][] = [
+const ICONS: [RegExp, IconName][] = [
   [/^[−-]$/, 'minus'],
   [/^\+$/, 'plus'],
   [/^[✕×]$/, 'x'],

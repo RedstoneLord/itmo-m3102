@@ -6,8 +6,8 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { extname, join, relative, resolve, sep } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { describe, help, own as homemade } from './own.mjs'
+import { fileURLToPath } from 'node:url'
+import { borrowed, describe, help, own as homemade } from './own.mjs'
 
 export const LOCK = 'ice.lock.json'
 export const walk = (dir, skip = () => false) => readdirSync(dir, {withFileTypes:true}).flatMap(item => {
@@ -41,7 +41,8 @@ const tag = /<button\b(?:[^>"'{]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*>/g
 export async function check(now) {
   let advice = ''
   const problems = edited(now).map(name => `${join(now.dir, name)}: edited, an update will stop here`)
-  const {icons} = await import(pathToFileURL(resolve(now.dir, 'icon-set.js')).href)
+  // By its text and not by its address: in a project with "type":"commonjs" Node would read the file as CommonJS and stop.
+  const {icons} = await import('data:text/javascript;base64,' + readFileSync(join(now.dir, 'icon-set.js')).toString('base64'))
   const source = names(now.dir).filter(name => /\.(js|css|md)$/.test(name)).map(name => readFileSync(join(now.dir, name), 'utf8')).join('\n')
   const known = pattern => new Set(source.match(pattern))
   const attributes = known(/data-ice-[a-z-]*[a-z]/g), classes = known(/ice-[a-z-]*[a-z]/g)
@@ -51,19 +52,24 @@ export async function check(now) {
   const all = sources(), kits = [now.dir, ...all.filter(path => path.split(sep).at(-1) === LOCK).map(path => join(path, '..'))]
   const own = path => kits.every(dir => relative(dir, path).startsWith('..'))
   const files = all.filter(path => own(path) && /^\.(html|js|jsx|ts|tsx|mjs|vue|svelte|astro|php|erb|css|scss|sass|less|pcss)$/.test(extname(path)) && statSync(path).size < 1e6)
-  for (const file of files) {
-    const text = readFileSync(file, 'utf8')
+  const texts = new Map(files.map(file => [file, readFileSync(file, 'utf8')])), found = new Map()
+  // Icons of the project: the names of the drawings in every file that calls addIcons().
+  const added = new Set([...texts.values()].filter(text => /\baddIcons\s*\(/.test(text)).flatMap(text => [...text.matchAll(/(?<=[{,(\s])(["']?)([\w-]+)\1\s*:\s*\[/g)].map(m => m[2])))
+  const drawn = name => icons[name] || added.has(name)
+  for (const [file, text] of texts) {
     const report = (index, message) => problems.push(`${file}:${text.slice(0, index).split('\n').length}: ${message}`)
-    for (const m of text.matchAll(/data-ice-icon=["']([\w-]+)["']|iceIcon\s*=\s*["']([\w-]+)["']/g)) if (!icons[m[1] ?? m[2]]) report(m.index, `no icon "${m[1] ?? m[2]}", see "Icon names" in CATALOG.md`)
+    for (const m of text.matchAll(/data-ice-icon=["']([\w-]+)["']|iceIcon\s*=\s*["']([\w-]+)["']/g)) if (!drawn(m[1] ?? m[2])) report(m.index, `no icon "${m[1] ?? m[2]}", see "Icon names" in CATALOG.md`)
     // data-ice-icon={playing ? 'pause' : 'play'}: the words after ? and :, not the ones compared.
-    for (const m of text.matchAll(/data-ice-icon=\{([^}]*)\}/g)) for (const [, name] of m[1].matchAll(/(?:^|[?:|]|=>)\s*["'`]([\w-]+)["'`]/g)) if (!icons[name]) report(m.index, `no icon "${name}", see "Icon names" in CATALOG.md`)
+    for (const m of text.matchAll(/data-ice-icon=\{([^}]*)\}/g)) for (const [, name] of m[1].matchAll(/(?:^|[?:|]|=>)\s*["'`]([\w-]+)["'`]/g)) if (!drawn(name)) report(m.index, `no icon "${name}", see "Icon names" in CATALOG.md`)
     for (const m of text.matchAll(/data-ice-[a-z-]*[a-z]/g)) if (!attributes.has(m[0])) report(m.index, `no attribute ${m[0]}`)
     for (const m of text.matchAll(/(?:class|className)=["']([^"']+)["']/g)) for (const name of m[1].split(/\s+/)) if (/^ice-/.test(name) && !classes.has(name)) report(m.index, `no class ${name}`)
     for (const m of text.matchAll(tag)) if (/\bice-square\b/.test(m[0]) && !/aria-label|data-ice-tip|aria-labelledby/.test(m[0])) report(m.index, 'an icon button without a name: add data-ice-tip or aria-label')
-    const mine = describe(file, homemade(file, text))
-    problems.push(...mine)
+    const mine = homemade(file, text)
+    found.set(file, mine)
+    problems.push(...describe(file, mine))
     if (mine.length) advice = help
   }
+  problems.push(...borrowed(found))
   return {problems, files:files.length, advice}
 }
 

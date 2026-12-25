@@ -28,20 +28,27 @@ const partOf = name => {
   return Object.keys(parts).find(part => { const known = parts[part].split(' '); return known.includes(words.at(-1)) || known.includes(words.slice(-2).join('')) })
 }
 const surface = '.ice-sheet'
+/** Words that also name a line of a player and a state of a cell. By themselves they say nothing: a feed and an empty screen hold content. */
+const vague = /feed|empty/
 const nothing = /^(none|0(px)?|transparent|inherit|unset|initial|revert)\b/
 /** Does this rule draw a part? Either a plate, with round corners and a face or an edge, or something with a known name and looks of its own. @returns {{what:string, part:string}|null} */
 function partIn(selector, body) {
   const ends = selector.split(',').map(one => one.trim().split(/[\s>+~]+/).at(-1) ?? '')
   // Rules on the kit's own parts, on the page, on pictures, on words inside a text and on drawn details.
-  if (!selector.trim() || selector.trim().startsWith('@') || ends.every(end => /\.ice-|\[data-ice|::|^(html|body|:root|\*|from|to|[\d.]+%|img|video|canvas|iframe|picture|svg|code|kbd|mark)(?![\w-])/.test(end))) return null
+  if (!selector.trim() || selector.trim().startsWith('@') || ends.every(end => /\.ice-|\[data-ice|::|^(html|body|:root|\*|from|to|[\d.]+%|img|video|canvas|iframe|picture|svg|code|kbd|mark|i)(?![\w-])/.test(end))) return null
   const set = new Map([...body.matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)].map(m => [m[1].toLowerCase(), m[2].trim()]))
   const has = pattern => [...set].some(([name, value]) => pattern.test(name) && !nothing.test(value))
   const small = ['width', 'height'].every(name => parseFloat(set.get(name) ?? '') <= 48 && /^[\d.]+(px|em|rem)?$/.test(set.get(name) ?? ''))
-  const round = set.get('border-radius') ?? '', plate = !small && !!round && !nothing.test(round) && !/^(50|100)%|^\d{2,}9(\.\d+)?(px|em|rem)|^99px/.test(round) && has(/^(background(-color)?|border(-(top|right|bottom|left|block|inline|width|style|color))?|box-shadow)$/)
+  // A line has no room for content: the way of an audio, the present moment on a schedule, a mark at the side of a row.
+  const line = ['width', 'height', 'inline-size', 'block-size'].some(name => { const [, size, unit] = (set.get(name) ?? '').match(/^([\d.]+)(px|em|rem)?$/) ?? []; return size !== undefined && size * (/em/.test(unit ?? '') ? 16 : 1) <= 8 })
+  const round = set.get('border-radius') ?? '', plate = !small && !line && !!round && !nothing.test(round) && !/^(50|100)%|^\d{2,}9(\.\d+)?(px|em|rem)|^99px/.test(round) && has(/^(background(-color)?|border(-(top|right|bottom|left|block|inline|width|style|color))?|box-shadow)$/)
   for (const end of ends) for (const [, name] of end.matchAll(/\.([\w-]+)/g)) {
     const part = partOf(name), looks = [/^background/, /^border(?!-radius|-collapse|-spacing)/, /^border-radius$/, /^box-shadow$/, /^color$/, /^font-(size|weight)$/].filter(has).length
     // These are recognised by how they stand, colors or not.
-    if (part && (plate || looks > 1 || (set.size > 2 && /facts|source|log|feed|brand/.test(part)) || (has(/^font-size$/) && has(/^font-weight$/)))) return {what:'.' + name, part}
+    // is-empty, isEmpty: a state of something else.
+    if (!part || line || /^(is|has)(?=[-_A-Z])/.test(name)) continue
+    if (vague.test(part) && ![...set.keys()].some(name => /^padding/.test(name))) continue
+    if (plate || looks > 1 || (set.size > 2 && /facts|source|log|brand/.test(part)) || (has(/^font-size$/) && has(/^font-weight$/))) return {what:'.' + name, part}
   }
   return plate ? {what:ends[0] || 'a plate', part:surface} : null
 }
@@ -128,15 +135,28 @@ export function own(file, text) {
   return found
 }
 
-/** One line per file and kind: a sheet full of colors is one problem, not forty. */
+/** One line per file and kind: a sheet full of colors is one problem, not forty. Libraries are counted for the whole project, see borrowed(). */
 export function describe(file, found) {
   const groups = new Map()
-  for (const item of found) { const key = item.kind === 'library' ? item.what : item.kind + (item.part ?? ''); groups.set(key, [...groups.get(key) ?? [], item]) }
+  for (const item of found) { if (item.kind === 'library') continue; const key = item.kind + (item.part ?? ''); groups.set(key, [...groups.get(key) ?? [], item]) }
   return [...groups.values()].map(items => {
     items.sort((a, b) => a.line - b.line)
     const lines = [...new Set(items.map(item => item.line))], more = lines.length - 6, {kind, what} = items[0]
-    const message = kind === 'library' ? `"${what}": ${instead[libraryOf(what)]}` : kind === 'icon' ? 'an icon of its own: take <i data-ice-icon="…">' : kind === 'part' ? `a part of its own, ${[...new Set(items.map(item => item.what))].slice(0, 4).join(' ')}: Ice has ${items[0].part}` : `a color of its own, ${what}: take a token, see "Tokens" in CATALOG.md`
+    const message = kind === 'icon' ? 'an icon of its own: take <i data-ice-icon="…">' : kind === 'part' ? `a part of its own, ${[...new Set(items.map(item => item.what))].slice(0, 4).join(' ')}: Ice has ${items[0].part}` : `a color of its own, ${what}: take a token, see "Tokens" in CATALOG.md`
     return `${file}:${more > 0 ? `${lines.slice(0, 6).join(', ')} and ${more} more` : lines.join(', ')}: ${message}`
+  })
+}
+
+/** One line per library: a set of icons imported in a hundred files is one decision. @param {Map<string, ReturnType<typeof own>>} files */
+export function borrowed(files) {
+  const places = new Map()
+  for (const [file, found] of files) for (const {kind, what, line} of found) if (kind === 'library') {
+    if (!places.has(what)) places.set(what, new Map())
+    places.get(what).set(file, [...places.get(what).get(file) ?? [], line])
+  }
+  return [...places].map(([what, at]) => {
+    const [[file, found]] = at, lines = [...new Set(found)].sort((a, b) => a - b), advice = instead[libraryOf(what)]
+    return at.size > 1 ? `"${what}" in ${at.size} files, ${file}:${lines[0]} and others: ${advice}` : `${file}:${lines.join(', ')}: "${what}": ${advice}`
   })
 }
 

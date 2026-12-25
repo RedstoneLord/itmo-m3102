@@ -32,7 +32,6 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     <div
       ref={rowRef}
       role="radiogroup"
-      data-fade-x
       aria-label={label}
       className={`ice-tabs ice-highlighted ${styles.root}`}
       onKeyDown={(event) =>

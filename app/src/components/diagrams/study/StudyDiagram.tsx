@@ -50,7 +50,7 @@ const Stage = memo(function Stage({ model }: { model: StudyModel }) {
     <div
       className="study-stage"
       data-study-stage
-      data-fade-x={model.kind === 'matrix' ? '' : undefined}
+      data-ice-fade={model.kind === 'matrix' ? '' : undefined}
       tabIndex={0}
       role="group"
       aria-label={name}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { cn } from '../../lib/cn';
 import { useLectureNotesStore } from '../materials/lectureNotesStore';
 import { quizzesOfSubject, type QuizSource } from './quizSources';
@@ -42,7 +42,7 @@ export function QuizProgressBar({ passed, total, className }: { passed: number; 
       aria-valuemax={total}
       aria-valuenow={passed}
     >
-      <span className={cn('ice-progress-now', styles.now)} style={{ translate: `${total ? (passed / total) * 100 - 100 : -100}% 0` }} />
+      <span className={cn('ice-progress-now', styles.now)} style={{ '--ice-at': total ? (passed / total) * 100 : 0 } as CSSProperties} />
     </span>
   );
 }

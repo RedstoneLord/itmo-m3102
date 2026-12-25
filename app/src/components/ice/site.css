@@ -21,33 +21,14 @@
   --ice-title-font: var(--font-display);
 }
 
-/* Лист набора — та же карточка сайта: --panel уже её цвет (look.ts), на тёмной теме светлее не делаем */
-.ice-ui[data-tone='dark'] {
-  --ice-pane-bg: var(--panel);
-}
-
 /* Воздух между названием строки и тем, что справа */
 :where(.ice-ui .ice-open) {
   gap: 12px;
 }
 
-/* Иконка в записке: пока не ожила, она lucide, поэтому цвет и место — обеим */
-.ice-note > :is(svg, [data-ice-icon]) {
-  flex: none;
-  margin-top: calc((var(--ice-text) * 1.45 - 17px) / 2);
-  color: var(--ice-note);
-}
-
 /* Liquid Glass: строка под заголовком — на ярком фоне, без плитки под ней */
 :root[data-style='glass'] .ice-head p {
   color: var(--color-text-secondary);
-}
-
-/* Узкий экран: набор ставит полям 16px, чтобы iOS не увеличивала страницу. Поле даты — кнопка, ей столько же */
-@media (max-width: 820px) {
-  .ice-field.ice-field button {
-    font-size: max(16px, var(--ice-text));
-  }
 }
 
 /* «Плотность: Компактно» */

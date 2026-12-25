@@ -172,7 +172,7 @@ export function ArrayPlayer({ model }: { model: ArrayModel }) {
       onKeyDown={onKeyDown}
     >
       <div className={styles.main}>
-        <div ref={stageRef} className={styles.stageWrap} data-fade-x>
+        <div ref={stageRef} className={styles.stageWrap} data-ice-fade>
           <div className={styles.stage} style={{ width: gutter + columns * cell, height: y, '--cell': `${cell}px` } as CSSProperties}>
             {rowKeys.map((key) => {
               const top = rowTop.get(key)!;

@@ -82,7 +82,7 @@ export const Markdown = memo(function Markdown({ content, sourceRef, baseUrl, cl
             <img {...rest} src={resolveAsset(String(src ?? ''), baseUrl)} alt={alt ?? ''} loading="lazy" />
           ),
           table: ({ node: _node, ...rest }) => (
-            <div className={styles.table} data-fade-x>
+            <div className={styles.table} data-ice-fade>
               <table {...rest} />
             </div>
           ),

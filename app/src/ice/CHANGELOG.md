@@ -2,6 +2,45 @@
 
 The kit follows [Semantic Versioning](https://semver.org/): a major version changes markup, attributes, events or calls that a page may rely on, and says here what to replace.
 
+## 2.9.0
+
+What two more moves to the kit ran into, a site and a player in React with Tailwind.
+
+**Added**
+
+- Colors of a cover: `data-ice-cover` on a part in another theme gives it a page and an accent from a picture and follows it to the next one. `coverColors()` for a page of your own, `pictureColors()` in `theme.js` for raw pixels.
+- On a phone a menu, a calendar and the list of a select with a search open as a drawer at the bottom. `data-ice-drawer="none"` keeps them at the trigger, `data-ice-drawer` makes a drawer of any other panel.
+- `addIcons()`: icons of a project next to those of the kit, with types through `IceIcons`. The format is in the catalog.
+- 22 icons, 229 in all: `repeat-one library compass headphones music lyrics pip thumb-down list-plus list-x list-start list-end to-top to-bottom enter tuning panel grip square phone2 command hash`. `repeat` flows into `repeat-one`.
+- `mountIce(root, {parts:['icons', 'glare']})` mounts only what is named and leaves the rest of the markup to a framework. `mountIcons`, `mountLive`, `mountParts`, `mountData`, `mountCharts`, `mountSheets`, `mountSelect`, `mountDate`, `mountPages`, `mountCode`, `mountGrip` and `mountCover` do one part each.
+- `data-ice-prefix` on `<body>`, or `prefix:true`: colors and sizes are written only as `--ice-ink`, `--ice-control`, for a page with an `--ink` of its own. Every style reads the long name first. The catalog lists what each file needs.
+- The kit in a layer for Tailwind 4, `@import './ice/ice.css' layer(ice)`: described and tested.
+- Colors are any color of CSS, `oklch()` and `var()` too. `toHex()` does it for your own code.
+- Color of cards apart from the page: `lightPane`, `darkPane` and `pane` of `setTheme`, `data-ice-light-pane`, `data-ice-dark-pane`, the fourth argument of `themeTokens`.
+- `.ice-glare-edge`: the light on the edge of a button for an element of your own.
+- `data-ice-fade` on a row that scrolls sideways, and tabs that do not fit: the edge that hides something fades, by CSS alone.
+- `.ice-progress` with a filled part written by hand, `--ice-at`, for a page without the script.
+- Every module has types.
+
+**Changed**
+
+- `IconName` is now the names of the kit, `KitIconName`, and those a project has declared.
+- `.ice-glare` no longer sets `position`: an element without a position gets `relative` only when the light comes to it, and one with a position keeps it.
+
+**Fixed**
+
+- A long tag in a narrow place was cut in the middle of a letter; it ends with an ellipsis now.
+- On a phone a select and a date had smaller text than the fields next to them, and Safari zoomed the page: 16px like the others.
+- The corner of a tick did not follow `--ice-r`.
+- An icon that was changed while hidden could stay invisible in Safari.
+- Digits of `data-ice-number` stood as wide as the widest one, with holes around a 1. A digit is as wide as it is drawn.
+- `import { toast } from './ice/index.js'` pulled all the icons into a bundle.
+- A part of a project's own icon without a motion broke the whole icon.
+- The mark under a tab or a menu item stood up to half a pixel beside it.
+- An `<svg>` of a project in an `.ice-note` had the color of the text and another size.
+- `led-ui check` stopped with an error in a project with `"type": "commonjs"`, which `npm init` writes.
+- `led-ui check` took thin lines, bars of an equalizer and empty cells for parts made by hand, and repeated the advice about an icon library for every file.
+
 ## 2.8.0
 
 **Added**

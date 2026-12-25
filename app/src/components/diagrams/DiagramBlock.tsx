@@ -151,7 +151,7 @@ export function DiagramBlock({ lang, source, editable = true }: DiagramBlockProp
         </div>
       )}
       {/* Широкая схема листается вбок: край, за которым есть ещё, гаснет */}
-      <div className={styles.canvas} data-fade-x>
+      <div className={styles.canvas} data-ice-fade>
         {rendered.view}
       </div>
       {rendered.header.caption && (

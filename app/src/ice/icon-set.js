@@ -24,13 +24,11 @@ const ring = '<circle cx="12" cy="12" r="10"/>'
 const mark = (...lines) => lines.map((d, i) => `<path d="${d}" data-m="mark${i || ''}"/>`).join('')
 const marked = {mark:{draw:[0, 1], opacity:[0, 1], time:.5}, mark1:{draw:[0, 1], opacity:[0, 1], time:.4, delay:.2}}
 /* The holes of a notebook. */
-const rings = [6, 10, 14, 18].map(y => `<path d="M2 ${y}h4"/>`).join('')
+const rings = '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/>'
 const pop = {group:{scale:[1, .92, 1.06, 1], time:.6}}
 
-/** `loop` repeats while the pointer stays; data-ice-live on the element repeats any motion until it is removed.
- * name: [shapes, {part: motion}, 'open' or 'press']. 'open' follows aria-expanded of the button instead of the pointer, 'press' waits for the button to be pressed. Lengths are units of the 24×24 grid, times are seconds. */
-/** @type {Record<string, any[]>} */
-export const icons = {
+/* The file only declares: a call that runs when it is read would keep all the drawings in the bundle of a project that takes one function of the kit. */
+const drawn = () => ({
   arrow:[arrow(0), forward],
   bell:['<g data-m="group"><path d="M10.268 21a2 2 0 0 0 3.464 0" data-m="path1"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>',
     {group:{rotate:[0, 20, -10, 10, -5, 3, 0], origin:'top center', time:.9}, path1:{x:[0, -6, 5, -5, 4, -3, 2, 0], time:1.1}}],
@@ -367,23 +365,59 @@ export const icons = {
   'circle-user':[ring + '<circle cx="12" cy="10" r="3" data-m="a"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" data-m="b"/>',
     {a:{y:[0, -1.2, 0], time:.5}, b:{scale:['1 1', '1 .84', '1 1'], origin:'bottom center', time:.5}}],
   quote:['<path d="M14 14a2 2 0 0 0 2-2V8h-2" data-m="b"/><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M8 14a2 2 0 0 0 2-2V8H8" data-m="a"/>',
-    {a:{y:[0, -2, 0], time:.5}, b:{y:[0, -2, 0], time:.5, delay:.12}}]
-}
+    {a:{y:[0, -2, 0], time:.5}, b:{y:[0, -2, 0], time:.5, delay:.12}}],
+
+  // For a player and its queue. Shapes of Lucide 1.52.0, motion written in a project that uses the kit.
+  'thumb-down':['<g data-m="group"><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/><path d="M17 14V2"/></g>', {group:{rotate:[0, -20, -12, 0], origin:'top right', time:.6}}],
+  library:['<path d="m16 6 4 14" data-m="book"/><path d="M12 6v14" data-m="c"/><path d="M8 8v12" data-m="b"/><path d="M4 4v16"/>',
+    {book:{rotate:[0, -16, 4, 0], origin:'bottom right', time:.62}, c:{y:[0, -1.6, 0], time:.42, delay:.06}, b:{y:[0, -1.6, 0], time:.42, delay:.12}}],
+  compass:[ring + '<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" data-m="needle"/>', {needle:{rotate:[0, 150, 110, 200, 180], time:.95}}],
+  headphones:['<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" data-m="path"/>', {path:{rotate:[0, -8, 7, -3, 0], origin:'top center', time:.6}}],
+  music:['<g data-m="group"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g>', {group:{rotate:[0, -9, 7, 0], y:[0, -1.4, 0, 0], time:.55}}],
+  lyrics:['<g data-m="group"><path d="m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12"/><path d="M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5"/><circle cx="16" cy="7" r="5"/></g>',
+    {group:{rotate:[0, -12, 8, 0], origin:'bottom left', time:.6}}],
+  pip:['<path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2" data-m="card"/>', {card:{scale:[1, .72, 1.06, 1], origin:'bottom right', time:.5}}],
+  'list-plus':['<path d="M16 5H3"/><path d="M11 12H3"/><path d="M16 19H3"/><g data-m="plus"><path d="M18 9v6"/><path d="M21 12h-6"/></g>', {plus:{rotate:[0, 90], scale:[1, 1.18, 1], time:.42}}],
+  'list-start':['<path d="M3 5h6"/><path d="M3 12h13"/><path d="M3 19h13"/><g data-m="tip"><path d="m16 8-3-3 3-3"/><path d="M21 19V7a2 2 0 0 0-2-2h-6"/></g>', {tip:{x:[0, -2.4, 0], time:.42}}],
+  'list-end':['<path d="M16 5H3"/><path d="M16 12H3"/><path d="M9 19H3"/><g data-m="tip"><path d="m16 16-3 3 3 3"/><path d="M21 5v12a2 2 0 0 1-2 2h-6"/></g>', {tip:{x:[0, -2.4, 0], time:.42}}],
+  'list-x':['<path d="M16 5H3"/><path d="M11 12H3"/><path d="M16 19H3"/><g data-m="cross"><path d="m15.5 9.5 5 5"/><path d="m20.5 9.5-5 5"/></g>', {cross:{rotate:[0, 90], time:.4}}],
+  'to-bottom':['<path d="M19 21H5"/><g data-m="group"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/></g>', {group:{y:[0, -2, 1, 0], time:.5}}],
+  'to-top':['<path d="M5 3h14"/><g data-m="group"><path d="M12 7v14"/><path d="m18 13-6-6-6 6"/></g>', {group:{y:[0, 2, -1, 0], time:.5}}],
+  'repeat-one':['<g data-m="group"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M11 10h1v4"/>', {group:{rotate:180, spring:[90, 13]}}],
+  panel:['<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18" data-m="line"/>', {line:{x:[0, -2.6, 0], time:.45}}],
+  phone2:['<g data-m="group"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></g>', {group:{rotate:[0, -8, 8, -4, 0], time:.5}}],
+  hash:['<path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21" data-m="a"/><path d="m16 3-2 18" data-m="b"/>', {a:{x:[0, -1.4, 0], time:.4}, b:{x:[0, 1.4, 0], time:.4}}],
+  command:['<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" data-m="path"/>', {path:{rotate:[0, 90], time:.5}}],
+  enter:['<g data-m="group"><path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/></g>', {group:{x:[0, -2, 0], time:.4}}],
+  grip:['<g data-m="a"><circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/></g><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><g data-m="b"><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/></g>',
+    {a:{y:[0, -1.6, 0], time:.45}, b:{y:[0, 1.6, 0], time:.45}}],
+  tuning:['<path d="M10 5H3"/><path d="M21 5h-7"/><path d="M14 3v4" data-m="a"/><path d="M8 12H3"/><path d="M21 12h-9"/><path d="M8 10v4" data-m="b"/><path d="M12 19H3"/><path d="M21 19h-5"/><path d="M16 17v4" data-m="c"/>',
+    {a:{x:[0, -3, 0], time:.5}, b:{x:[0, 3, 0], time:.5, delay:.06}, c:{x:[0, -3, 0], time:.5, delay:.12}}],
+  square:['<rect width="18" height="18" x="3" y="3" rx="2" data-m="group"/>', pop]
+})
 
 /* An icon and the same icon crossed out. A gap runs along the line, so it reads at 16 px. $ becomes a number: a mask needs an id of its own. */
-for (const name of ['bell', 'cloud', 'eye', 'link', 'mic', 'phone', 'pin', 'shield', 'video', 'wifi']) {
-  // The receiver lies along the usual line, so its line goes the other way.
-  const slash = name === 'phone' ? 'M21 3 3 21' : 'M3 3 21 21'
-  icons[name + '-off'] = [`<mask id="ice-cut-$" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28"><path d="M-2-2h28v28h-28z" fill="#fff" stroke="none"/><path d="${slash}" stroke="#000" stroke-width="5" data-slash pathLength="1"/></mask><g mask="url(#ice-cut-$)">${icons[name][0].replaceAll(/ data-m="[^"]*"/g, '')}</g><path d="${slash}" data-slash data-m="line" pathLength="1"/>`,
-    {line:{draw:[0, 1], time:.5}}]
+const withTwins = icons => {
+  for (const name of ['bell', 'cloud', 'eye', 'link', 'mic', 'phone', 'pin', 'shield', 'video', 'wifi']) {
+    // The receiver lies along the usual line, so its line goes the other way.
+    const slash = name === 'phone' ? 'M21 3 3 21' : 'M3 3 21 21'
+    icons[name + '-off'] = [`<mask id="ice-cut-$" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28"><path d="M-2-2h28v28h-28z" fill="#fff" stroke="none"/><path d="${slash}" stroke="#000" stroke-width="5" data-slash pathLength="1"/></mask><g mask="url(#ice-cut-$)">${icons[name][0].replaceAll(/ data-m="[^"]*"/g, '')}</g><path d="${slash}" data-slash data-m="line" pathLength="1"/>`,
+      {line:{draw:[0, 1], time:.5}}]
+  }
+  return icons
 }
+
+/** `loop` repeats while the pointer stays; data-ice-live on the element repeats any motion until it is removed.
+ * name: [shapes, {part: motion}, 'open' or 'press']. 'open' follows aria-expanded of the button instead of the pointer, 'press' waits for the button to be pressed. Lengths are units of the 24×24 grid, times are seconds. */
+/** @type {Record<string, any[]>} */
+export const icons = /* @__PURE__ */ withTwins(/* @__PURE__ */ drawn())
 
 /** Icons of one family flow into each other. The rest change through a point. */
 const families = ['play pause stop',
   'arrow arrow-left arrow-up arrow-down arrow-out chevron chevron-up chevron-left chevron-right plus minus x check checks menu search ellipsis',
-  'loader circle circle-dot circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help', 'download upload downloaded', 'volume mute', 'sun moon', 'lock unlock', 'bookmark bookmark-check',
-  'shield shield-check', 'user-plus user-check user-x', 'expand collapse', 'sidebar sidebar-open', 'grid rows', 'sort sort-up', 'folder folder-open', 'trend trend-down'].map(names => names.split(' '))
+  'loader circle circle-dot circle-check circle-x circle-plus circle-minus circle-alert circle-info circle-help', 'download upload downloaded', 'volume mute', 'repeat repeat-one', 'sun moon', 'lock unlock', 'bookmark bookmark-check',
+  'shield shield-check', 'user-plus user-check user-x', 'expand collapse', 'sidebar sidebar-open', 'grid rows', 'sort sort-up', 'folder folder-open', 'trend trend-down']
 /** @param {string} from @param {string} to */
-export const flows = (from, to) => families.some(names => names.includes(from) && names.includes(to))
+export const flows = (from, to) => families.some(line => { const names = line.split(' '); return names.includes(from) && names.includes(to) })
 /** Is it one icon and its crossed-out twin? */
 export const crossed = (from, to) => (from + '-off' === to || to + '-off' === from) && !!icons[from] && !!icons[to]

@@ -64,7 +64,7 @@ export function ReviewBanner({ today }: { today: ISODate }) {
   if (!due) return null;
   return (
     <Link to={SECTIONS.review.path} className={cn('ice-note', styles.banner)}>
-      <LiveIcon icon={Repeat2} size={17} />
+      <LiveIcon icon={Repeat2} size={22} />
       <div>
         <strong>Повторение</strong>
         {pluralize(due, ['вопрос', 'вопроса', 'вопросов'])} из тестов, где вы ошиблись

@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { mountIce, setSurface, setTheme } from '../../ice/index.js';
 import { cn } from '../../lib/cn';
-import { keepSiteColors, siteLook, watchLook, type SiteLook } from './look';
+import { siteLook, watchLook, type SiteLook } from './look';
 import styles from './IceRoot.module.css';
 
-/** Пустые ключи набор принял бы за неверный цвет — передаём только известное */
-const colors = ({ theme, panel, accent }: SiteLook) => ({ theme, ...(panel && { panel }), ...(accent && { accent }) });
+/** Пустые ключи набор принял бы за неверный цвет — передаём только известное. Карточка — того же цвета, что панель (look.ts) */
+const colors = ({ theme, panel, accent }: SiteLook) => ({ theme, ...(panel && { panel, pane: panel }), ...(accent && { accent }) });
 
 /**
  * Часть страницы, переведённая на набор Ice целиком — с поведением, а не только с видом (src/ice, разметка — src/ice/CATALOG.md).
@@ -24,7 +24,6 @@ export function IceRoot({ className, children }: { className?: string; children:
     const unmount = mountIce(root, { style: 'soft', watch: true, surface: look.surface, ...colors(look) });
     const unwatch = watchLook(root, (current) => {
       setTheme(root, colors(current));
-      keepSiteColors(root);
       setSurface(root, current.surface);
       root.classList.toggle('still', current.still);
     });

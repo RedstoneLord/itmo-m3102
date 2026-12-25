@@ -302,7 +302,7 @@ export function AlbumTab({ c, busy, onOpenCapsule }: AlbumTabProps) {
   return (
     <div className={styles.album}>
       <NowPanel c={c} onOpenCapsule={onOpenCapsule} busy={busy} />
-      <div className={styles.filters} role="group" aria-label="Что показать" data-fade-x>
+      <div className={styles.filters} role="group" aria-label="Что показать" data-ice-fade>
         {[{ kind: 'all', label: 'Всё' }, ...KINDS].map((info) => (
           <button
             key={info.kind}

@@ -30,7 +30,7 @@ export function SceneryPicker() {
         className={styles.scenes}
         role="radiogroup"
         aria-label="Вид"
-        data-fade-x
+        data-ice-fade
         onKeyDown={(event) => onRovingKeyDown(event, ORDER, active, pick)}
       >
         {SCENERIES.map(({ id, name }) => (

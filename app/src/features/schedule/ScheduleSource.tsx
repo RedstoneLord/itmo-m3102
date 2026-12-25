@@ -32,7 +32,7 @@ export function ScheduleChanges({ occurrences }: { occurrences: ClassOccurrence[
   const rooms = changed.filter((item) => item.sourceChange?.changes.includes('room')).length;
   return (
     <div className={cn('ice-note', styles.note)} data-ice-tone="warning" role="status">
-      <AlertTriangle size={17} aria-hidden />
+      <AlertTriangle size={22} aria-hidden />
       <div>
         Изменения в расписании: {cancelled > 0 ? `${cancelled} не проводится или перенесено` : ''}
         {cancelled > 0 && rooms > 0 ? ' · ' : ''}
@@ -49,7 +49,7 @@ export function ClassChangeAlert({ occurrence, subject = false }: { occurrence: 
   const cancelled = !takesPlace(occurrence);
   return (
     <div className={cn('ice-note', styles.note)} data-ice-tone={cancelled ? 'error' : 'warning'} role="status">
-      <AlertTriangle size={17} aria-hidden />
+      <AlertTriangle size={22} aria-hidden />
       <div>
         {subject && (
           <strong>

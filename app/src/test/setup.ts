@@ -34,6 +34,8 @@ if (typeof window !== 'undefined') {
   window.ResizeObserver ??= Observer as unknown as typeof ResizeObserver;
   window.IntersectionObserver ??= Observer as unknown as typeof IntersectionObserver;
   window.scrollTo = () => {};
+  // Холста в jsdom нет, и о каждом обращении он пишет в вывод: набор читает им цвета и без него берёт свои
+  HTMLCanvasElement.prototype.getContext = () => null;
   // Докачка страниц в простое (App.tsx) в тестах не нужна: импорты переживали тест и падали после teardown
   window.requestIdleCallback = () => 0;
   // Тесты не ходят в сеть: синхронизация видит «нет интернета» и остаётся на сохранённых данных

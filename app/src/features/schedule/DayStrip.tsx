@@ -58,7 +58,7 @@ export function DayStrip({ id, label, days, selected, today, onSelect, week = fa
       className={cn(styles.strip, week && styles.week)}
       role="tablist"
       aria-label={label}
-      data-fade-x
+      data-ice-fade
       onKeyDown={(event) =>
         onRovingKeyDown(
           event,

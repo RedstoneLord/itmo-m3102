@@ -1,3 +1,5 @@
+import type { IconName } from '../../ice/icons.js';
+
 /** Типы для перенесённой игры (сам код — обычный JS, см. hedgehogGame.js) */
 export const HedgehogGame: {
   /** Рисует игру в container; возвращает функцию остановки (снимает обработчики, сохраняет прогресс) */
@@ -6,7 +8,7 @@ export const HedgehogGame: {
 
 /** Детали интерфейса, из которых игра собирает меню: сама она о наборе Ice не знает */
 export interface GameKit {
-  icon: (name: string) => string;
+  icon: (name: IconName) => string;
   look: (variant: 'primary' | 'secondary' | 'ghost') => { className: string; 'data-main'?: string };
   /** Классы шапки страницы (PageHeader) */
   head: { header: string; actions: string };

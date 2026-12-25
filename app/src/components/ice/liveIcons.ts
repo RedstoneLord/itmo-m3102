@@ -1,19 +1,25 @@
 import type { LucideIcon } from 'lucide-react';
-import { icon, icons, mountIcons, playIcon, restIcon } from '../../ice/icons.js';
+import { addIcons, icon, icons, mountIcons, playIcon, restIcon, type IconMotion, type IconName } from '../../ice/icons.js';
 
 /**
  * Живые иконки набора Ice для сайта. Грузятся отдельно, когда страница уже показана (LiveIcon.tsx).
  * Рисунки набора и lucide — одни и те же контуры, поэтому подмена незаметна: иконка просто начинает двигаться.
  */
 
-type Motion = Record<string, unknown>;
-/** Какие линии рисунка двигаются вместе (номера по порядку в lucide) и как. Движение — в записи набора, см. icon-set.js */
-type Moves = [parts: number[], motion: Motion][];
+declare global {
+  /** Рисунки, которые сайт добавляет к набору: site- и имя иконки в lucide */
+  interface IceIcons {
+    [name: `site-${string}`]: true;
+  }
+}
 
-const nudge = (x: number, y: number, delay = 0): Motion => ({ x: [0, x, 0], y: [0, y, 0], time: 0.5, delay });
-const write = (delay = 0, time = 0.35): Motion => ({ draw: [0, 1], opacity: [0, 1], time, delay });
-const push = (x: number, y: number): Motion => ({ x, y, spring: [250, 15] });
-const pop = (delay = 0): Motion => ({ scale: [1, 0.82, 1.12, 1], time: 0.6, delay });
+/** Какие линии рисунка двигаются вместе (номера по порядку в lucide) и как. Движение — в записи набора, см. icon-set.js */
+type Moves = [parts: number[], motion: IconMotion][];
+
+const nudge = (x: number, y: number, delay = 0): IconMotion => ({ x: [0, x, 0], y: [0, y, 0], time: 0.5, delay });
+const write = (delay = 0, time = 0.35): IconMotion => ({ draw: [0, 1], opacity: [0, 1], time, delay });
+const push = (x: number, y: number): IconMotion => ({ x, y, spring: [250, 15] });
+const pop = (delay = 0): IconMotion => ({ scale: [1, 0.82, 1.12, 1], time: 0.6, delay });
 
 /**
  * ice-own: рисунков, которых нет в наборе. Контур берётся у самой иконки lucide, здесь только движение — поэтому подмена незаметна
@@ -74,16 +80,11 @@ export const MOVES: Record<string, Moves> = {
     [[3], push(1, 1)],
   ],
   Sigma: [[[0], write(0, 0.6)]],
-  SlidersHorizontal: [
-    [[2], nudge(-3, 0)],
-    [[3], nudge(-3, 0, 0.12)],
-    [[7], nudge(3, 0, 0.06)],
-  ],
   Spline: [[[2], write(0, 0.5)]],
 };
 
 /** Иконка lucide → рисунок набора. Здесь те, чьи контуры совпадают, и проигрыватель: у набора «играть» перетекает в «паузу» */
-export const NAMES: Record<string, string> = {
+export const NAMES: Record<string, IconName> = {
   AArrowDown: 'text-smaller',
   AArrowUp: 'text-larger',
   ALargeSmall: 'text-size',
@@ -191,6 +192,7 @@ export const NAMES: Record<string, string> = {
   Shuffle: 'shuffle',
   SkipBack: 'prev',
   SkipForward: 'next',
+  SlidersHorizontal: 'tuning',
   Sparkles: 'sparkles',
   SquareCheck: 'task',
   SquarePlus: 'square-plus',
@@ -217,10 +219,10 @@ type Node = [tag: string, attrs: Record<string, string>];
 export const nodesOf = (from: LucideIcon) =>
   (from as unknown as { render: (props: object, ref: null) => { props: { icon: { node: Node[] } } } }).render({}, null).props.icon.node;
 
-/** Имя рисунка для набора. Своё движение дописывается в его список при первой встрече; нет ни там, ни там — иконка стоит */
-export function nameOf(from: LucideIcon): string | undefined {
+/** Имя рисунка для набора. Своё движение добавляется в набор при первой встрече; нет ни там, ни там — иконка стоит */
+export function nameOf(from: LucideIcon): IconName | undefined {
   const own = from.displayName ?? '';
-  const name = `site-${own}`;
+  const name = `site-${own}` as const;
   if (NAMES[own] || name in icons) return NAMES[own] ?? name;
   const moves = MOVES[own];
   if (!moves) return undefined;
@@ -231,15 +233,13 @@ export function nameOf(from: LucideIcon): string | undefined {
   });
   const moved = new Set(moves.filter(([parts]) => parts.length > 1).flatMap(([parts]) => parts));
   const groups = moves.map(([parts], part) => (parts.length > 1 ? `<g data-m="${part}">${parts.map((index) => lines[index]).join('')}</g>` : ''));
-  icons[name] = [
-    lines.filter((_, index) => !moved.has(index)).join('') + groups.join(''),
-    Object.fromEntries(moves.map(([, motion], part) => [part, motion])),
-  ];
+  const shapes = lines.filter((_, index) => !moved.has(index)).join('') + groups.join('');
+  addIcons({ [name]: [shapes, Object.fromEntries(moves.map(([, motion], part) => [part, motion]))] });
   return name;
 }
 
 /** Разметка рисунка без обёртки: её <i> рисует React */
-export function draw(name: string) {
+export function draw(name: IconName) {
   const box = document.createElement('div');
   box.innerHTML = icon(name);
   return box.firstElementChild!.innerHTML;

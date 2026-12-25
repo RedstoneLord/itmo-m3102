@@ -35,7 +35,6 @@ export function Tabs<T extends string>({ items, value, onChange, label, classNam
     <div
       ref={rowRef}
       role="tablist"
-      data-fade-x
       aria-label={label}
       data-ice-tabs="line"
       className={cn('ice-tabs ice-highlighted', className)}

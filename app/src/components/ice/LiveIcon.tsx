@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { IconName } from '../../ice/icons.js';
 
 type Live = typeof import('./liveIcons');
 let live: Live | null = null;
@@ -48,7 +49,7 @@ export function LiveIcon({ icon: Icon, size = 16, className, greet = false }: Li
   return <Drawing name={name} kit={kit} size={size} className={className} greet={greet} />;
 }
 
-function Drawing({ name, kit, size, className, greet }: { name: string; kit: Live; size: number; className?: string; greet: boolean }) {
+function Drawing({ name, kit, size, className, greet }: { name: IconName; kit: Live; size: number; className?: string; greet: boolean }) {
   const root = useRef<HTMLElement>(null);
   // Рисует React только первый раз: дальше содержимое меняет сам набор, когда видит новое имя
   const [first] = useState(() => ({ name, html: { __html: kit.draw(name) } }));
